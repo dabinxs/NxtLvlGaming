@@ -4,7 +4,7 @@ import {
   Activity, ArrowLeft, ArrowUpRight, BarChart3, Camera, Check, ChevronDown,
   CircleAlert, CircleCheck, Clock3, Cloud, FileImage, ImagePlus, LayoutDashboard, Sparkles,
   Eye, EyeOff, KeyRound, LogOut, MonitorCog, PanelsTopLeft, Plus, Save, ShieldCheck, Trash2, Upload,
-  Users, X,
+  Users, X, Palette, ExternalLink,
 } from "lucide-react";
 import { CMS_ADMIN_EMAIL, CMS_ADMIN_EMAILS, CMS_MEDIA_BUCKET, supabase } from "../lib/supabase";
 import { CMS_PAGES } from "../lib/cmsPages";
@@ -440,6 +440,7 @@ function AdminPage() {
     { id: "analytics", label: "Analytics", icon: BarChart3 },
     { id: "content", label: "Events & experiences", icon: PanelsTopLeft },
     { id: "novelties", label: "Novelties page", icon: Sparkles },
+    { id: "build-novelty", label: "Build Novelty Studio", icon: Palette },
     { id: "design-inbox", label: "Design submissions", icon: FileImage },
     { id: "novelty-access", label: "Novelty access", icon: KeyRound },
     { id: "maintenance", label: "Maintenance", icon: MonitorCog },
@@ -486,6 +487,40 @@ function AdminPage() {
           </>}
           {tab === "content" && <CmsEditor activeSlug={activeSlug} activePage={activePage} onSave={refresh} />}
           {tab === "novelties" && <NoveltyPageEditor adminEmail={user.email} />}
+          {tab === "build-novelty" && (
+            <section className="cms-build-novelty-tab">
+              <div className="cms-editor-heading">
+                <div>
+                  <p className="cms-eyebrow">ORIGINAL IN-HOUSE STUDIO</p>
+                  <h2>Build Novelty Studio</h2>
+                  <p>Access the full in-house interactive design studio with drawing tools, RGB color picker, photo fusion, and 11 customizable novelty products.</p>
+                </div>
+                <div style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
+                  <a
+                    href="/admin/build-novelty"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="cms-primary-button"
+                  >
+                    <ExternalLink size={15} /> OPEN FULLSCREEN STUDIO
+                  </a>
+                </div>
+              </div>
+              <div className="cms-panel" style={{ padding: 0, overflow: "hidden", borderRadius: "14px", border: "1px solid rgba(137,162,201,.15)" }}>
+                <iframe
+                  src="/admin/build-novelty"
+                  title="Build Novelty Interactive Studio"
+                  style={{
+                    width: "100%",
+                    height: "900px",
+                    border: "none",
+                    display: "block",
+                    background: "#041222",
+                  }}
+                />
+              </div>
+            </section>
+          )}
           {tab === "design-inbox" && <NoveltyDesignInbox />}
           {tab === "novelty-access" && <NoveltyAccessManager adminEmail={user.email} />}
           {tab === "analytics" && <section className="cms-analytics-page"><p className="cms-eyebrow">PERFORMANCE & ENGAGEMENT</p><h1>Analytics</h1><p className="cms-analytics-intro">Connect Google Analytics to measure visits, popular pages, and how people find your experiences.</p><div className="cms-analytics-empty"><div><BarChart3 size={24} /></div><h2>Visitor tracking isn’t connected yet</h2><p>No Google Analytics property is linked, so the CMS has no real visitor metrics to display. Link an Analytics property to enable traffic reports. This does not affect the quote or contact forms.</p><a className="cms-primary-button" href="https://analytics.google.com/" target="_blank" rel="noreferrer">OPEN GOOGLE ANALYTICS <ArrowUpRight size={15} /></a></div><div className="cms-stat-grid cms-analytics-foot-cards"><article className="cms-stat-card"><small>EDITABLE OFFERINGS</small><strong>{CMS_PAGES.length}</strong><span>Page content managed here</span></article><article className="cms-stat-card"><small>CMS ADMINS</small><strong>1</strong><span>Verified team inbox</span></article><article className="cms-stat-card"><small>LAST CONTENT CHANGE</small><strong className="cms-date-stat">{contentCount.lastUpdate ? contentCount.lastUpdate.toLocaleDateString() : "—"}</strong><span>Saved from this dashboard</span></article></div></section>}

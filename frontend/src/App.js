@@ -30,6 +30,7 @@ const GlowPark = lazy(() => import("./components/GlowPark"));
 const ExploreExperiences = lazy(() => import("./components/ExploreExperiences"));
 const QuotePage = lazy(() => import("./components/QuotePage"));
 const AdminPage = lazy(() => import("./components/AdminPage"));
+const BuildNovelty = lazy(() => import("./components/BuildNovelty"));
 const NoveltyAccess = lazy(() => import("./components/NoveltyAccess"));
 const NoveltyOrder = lazy(() => import("./components/NoveltyOrder"));
 const Novelties = lazy(() => import("./components/Novelties"));
@@ -85,7 +86,7 @@ const LANDING_ALIASES = new Set([
 
 const PublicBackToHomeCTA = () => {
   const { pathname } = useLocation();
-  if (pathname === "/" || pathname === "/quote" || pathname === "/cms" || LANDING_ALIASES.has(pathname)) {
+  if (pathname === "/" || pathname === "/quote" || pathname === "/cms" || pathname.startsWith("/admin") || LANDING_ALIASES.has(pathname)) {
     return null;
   }
   return <BackToHomeCTA />;
@@ -138,6 +139,7 @@ function App() {
         <Route path="/build-novelty" element={<NoveltyAccess />} />
         <Route path="/build" element={<NoveltyAccess />} />
         <Route path="/cms" element={<AdminPage />} />
+        <Route path="/admin/build-novelty" element={<BuildNovelty />} />
         {/* Legacy Wix URL redirects */}
         <Route path="/gaming-event-party" element={<Navigate to="/gaming-events" replace />} />
         <Route path="/product-page/*" element={<Navigate to="/movie-nights" replace />} />
