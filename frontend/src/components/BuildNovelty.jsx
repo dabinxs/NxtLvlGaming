@@ -569,6 +569,8 @@ const getDefaultSurfaceTransform = (productId) => ({
   warp: ["trucker-hats", "hats-beanies"].includes(productId) ? 0.2 : ["custom-bracelets", "intention-bracelets", "stamped-rings"].includes(productId) ? 0.28 : 0.1,
 });
 
+const DEFAULT_DOLL_BODY_SIZE = { width: 18.9, height: 20.3 };
+
 const BuildNovelty = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
@@ -580,6 +582,7 @@ const BuildNovelty = () => {
   );
   const [advancedProductPreview, setAdvancedProductPreview] = useState(false);
   const [surfaceTransform, setSurfaceTransform] = useState(() => getDefaultSurfaceTransform(selectedIdFromUrl || "trucker-hats"));
+  const [dollBodySize, setDollBodySize] = useState(DEFAULT_DOLL_BODY_SIZE);
   const surfaceDragRef = useRef(null);
 
   const selectedProduct =
@@ -687,6 +690,7 @@ const BuildNovelty = () => {
     if (id === selectedProductId) return;
     resetProductDesign();
     setSurfaceTransform(getDefaultSurfaceTransform(id));
+    setDollBodySize(DEFAULT_DOLL_BODY_SIZE);
     setSelectedProductId(id);
     setActiveView("front");
     setSearchParams({ product: id });
@@ -718,6 +722,7 @@ const BuildNovelty = () => {
     if (nextProductId !== selectedProductId) {
       resetProductDesign();
       setSurfaceTransform(getDefaultSurfaceTransform(nextProductId));
+      setDollBodySize(DEFAULT_DOLL_BODY_SIZE);
       setSelectedProductId(nextProductId);
       setActiveView("front");
     }
@@ -832,6 +837,7 @@ const BuildNovelty = () => {
         uploadedImages,
         bgImage,
         surfaceTransform,
+        dollBodySize,
         drawing: getDrawingLayerCanvas().toDataURL("image/png"),
       };
       const currentIndex = historyIndexRef.current;
@@ -843,6 +849,7 @@ const BuildNovelty = () => {
         previous?.uploadedImages === snapshot.uploadedImages &&
         previous?.bgImage === snapshot.bgImage &&
         JSON.stringify(previous?.surfaceTransform) === JSON.stringify(snapshot.surfaceTransform)
+        && JSON.stringify(previous?.dollBodySize) === JSON.stringify(snapshot.dollBodySize)
       ) return;
       nextHistory.push(snapshot);
       historyRef.current = nextHistory;
@@ -852,7 +859,7 @@ const BuildNovelty = () => {
     } catch (error) {
       console.error("Unable to save novelty design history", error);
     }
-  }, [bgImage, getActiveCanvas, getDrawingLayerCanvas, layers, uploadedImages, surfaceTransform]);
+  }, [bgImage, dollBodySize, getActiveCanvas, getDrawingLayerCanvas, layers, uploadedImages, surfaceTransform]);
 
   useEffect(() => {
     saveCanvasStateRef.current = saveCanvasState;
@@ -903,6 +910,10 @@ const BuildNovelty = () => {
         } else {
           drawH = h * 0.82;
           drawW = drawH * imgAspect;
+        }
+        if (selectedProductId === "pillow-dolls") {
+          drawW *= dollBodySize.width / DEFAULT_DOLL_BODY_SIZE.width;
+          drawH *= dollBodySize.height / DEFAULT_DOLL_BODY_SIZE.height;
         }
         drawX = (w - drawW) / 2;
         drawY = (h - drawH) / 2;
@@ -1067,7 +1078,7 @@ const BuildNovelty = () => {
 
 
     },
-    [getDrawingLayerCanvas, productTemplateImg, bgImage, uploadedImages, layers, selectedDesignObject, tool, advancedProductPreview, selectedProductId, surfaceTransform]
+    [getDrawingLayerCanvas, productTemplateImg, bgImage, uploadedImages, layers, selectedDesignObject, tool, advancedProductPreview, selectedProductId, surfaceTransform, dollBodySize]
   );
 
   const redrawCanvas = useCallback(() => {
@@ -1531,6 +1542,7 @@ const BuildNovelty = () => {
     setUploadedImages(snapshot.uploadedImages);
     setBgImage(snapshot.bgImage);
     if (snapshot.surfaceTransform) setSurfaceTransform(snapshot.surfaceTransform);
+    if (snapshot.dollBodySize) setDollBodySize(snapshot.dollBodySize);
     const drawingLayer = getDrawingLayerCanvas();
     const drawingCtx = drawingLayer.getContext("2d");
     drawingCtx.clearRect(0, 0, drawingLayer.width, drawingLayer.height);
@@ -1568,6 +1580,25 @@ const BuildNovelty = () => {
     setShowModal(true);
     setIsSubmitted(false);
   };
+
+  const renderDollBodySizeControls = () => selectedProductId === "pillow-dolls" && (
+    <section className="rounded-2xl border border-[#168fff]/25 bg-[#061426] p-4" aria-label="Doll body size">
+      <div className="mb-4 flex items-center justify-between">
+        <h3 className="text-base font-semibold text-white">Body Size</h3>
+        <button type="button" onClick={() => setDollBodySize(DEFAULT_DOLL_BODY_SIZE)} className="text-xs font-semibold text-[#62baff] hover:text-white">Reset</button>
+      </div>
+      {[
+        { key: "width", label: "Width", min: 12, max: 30 },
+        { key: "height", label: "Height", min: 12, max: 28 },
+      ].map(({ key, label, min, max }) => (
+        <label key={key} className="mb-4 block last:mb-0">
+          <span className="mb-2 flex justify-between text-sm text-white/70"><span>{label}</span><span className="text-white">{dollBodySize[key].toFixed(1)}&quot;</span></span>
+          <input type="range" min={min} max={max} step="0.1" value={dollBodySize[key]} onChange={(event) => setDollBodySize((current) => ({ ...current, [key]: Number(event.target.value) }))} className="w-full accent-[#0099FF]" />
+        </label>
+      ))}
+      <p className="mt-3 text-xs text-white/50">Adjust the doll template width and height in the preview.</p>
+    </section>
+  );
 
   const renderObjectControls = (variant = "compact") => {
     if (!selectedDesignObject) return null;
@@ -1756,6 +1787,9 @@ const BuildNovelty = () => {
       const { data: authData } = await supabase.auth.getUser();
       const quickUsername = sessionStorage.getItem("nxtlvl-novelty-quick-username");
       const submitterIdentity = authData.user?.email || (quickUsername ? `Quick access: ${quickUsername}` : null);
+      const submissionDescription = selectedProductId === "pillow-dolls"
+        ? `${description.trim()}${description.trim() ? "\n" : ""}Doll body size: ${dollBodySize.width.toFixed(1)}\" W × ${dollBodySize.height.toFixed(1)}\" H`
+        : description;
       const design = {
         id: submissionId,
         productId: selectedProduct.id,
@@ -1763,7 +1797,8 @@ const BuildNovelty = () => {
         imageUrl: imageData.publicUrl,
         imagePath: storagePath,
         styles: activePills,
-        description,
+        description: submissionDescription,
+        bodySize: selectedProductId === "pillow-dolls" ? dollBodySize : undefined,
         submittedByEmail: submitterIdentity || "",
         createdAt: new Date().toISOString(),
       };
@@ -1774,7 +1809,7 @@ const BuildNovelty = () => {
         image_url: imageData.publicUrl,
         image_path: storagePath,
         styles: activePills,
-        description,
+        description: submissionDescription,
         submitted_by_email: submitterIdentity,
         status: "new",
       });
@@ -1940,6 +1975,8 @@ const BuildNovelty = () => {
                 })}
               </div>
             </div>
+
+            {renderDollBodySizeControls()}
 
             {/* 3. SKETCH PAD / DESIGN CANVAS STUDIO BOX */}
             <div className="relative rounded-[24px] border border-white/15 bg-[#091424] p-4 sm:p-6 shadow-2xl overflow-hidden">
@@ -2558,6 +2595,8 @@ const BuildNovelty = () => {
 
             {/* RIGHT SIDEBAR (Matching media_1791298023510.png & media_1791297977842.png) */}
             <div className="custom-scrollbar flex min-h-0 w-72 shrink-0 flex-col gap-5 overflow-y-auto overscroll-contain border-l border-white/10 bg-[#061222] p-4">
+
+              {renderDollBodySizeControls()}
               
               {/* 1. TOP CARD: Product View Switcher Box (Matching user reference photo 4 & 5) */}
               <div className="rounded-2xl border border-white/10 bg-[#040c18] p-3.5 shadow-lg">
