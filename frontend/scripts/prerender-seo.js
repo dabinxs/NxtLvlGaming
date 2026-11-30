@@ -448,7 +448,9 @@ function run() {
     if (routeKey === "/360-booth") continue;
     const outFileName = routeKey === "/" ? "index.html" : `${routeKey.replace(/^\/+/, "")}.html`;
     const outHtml = buildRouteHtml(baseHtml, routeKey, seo);
-    fs.writeFileSync(path.join(buildDir, outFileName), outHtml, "utf8");
+    const targetFile = path.join(buildDir, outFileName);
+    fs.mkdirSync(path.dirname(targetFile), { recursive: true });
+    fs.writeFileSync(targetFile, outHtml, "utf8");
     count++;
   }
 

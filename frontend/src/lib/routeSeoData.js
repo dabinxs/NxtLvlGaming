@@ -1857,6 +1857,12 @@ const ROUTE_SEO = {
     canonicalPath: "/build-novelty",
     noindex: true,
   },
+  "/admin/build-novelty": {
+    title: "Build Novelty Studio | Next Level Gaming & Novelties",
+    description: "Internal in-house interactive novelty studio.",
+    canonicalPath: "/admin/build-novelty",
+    noindex: true,
+  },
   "/cms": {
     title: "Website CMS | Next Level Gaming & Novelties",
     description: "Admin content management dashboard for Next Level Gaming & Novelties.",

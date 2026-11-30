@@ -247,6 +247,12 @@
         "destination": "/contact",
         "type": 301
       }
+    ],
+    "rewrites": [
+      {
+        "source": "/admin/**",
+        "destination": "/index.html"
+      }
     ]
   }
 }
