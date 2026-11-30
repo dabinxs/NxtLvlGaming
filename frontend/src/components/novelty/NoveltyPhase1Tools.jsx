@@ -1121,7 +1121,7 @@ export const HeadCutoutStudioModal = ({ isOpen, onClose, initialImageObj, onAddC
             <input
               type="range"
               min="0.5"
-              max="3.5"
+              max="8"
               step="0.05"
               value={zoom}
               onChange={(e) => setZoom(Number(e.target.value))}
