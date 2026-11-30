@@ -570,6 +570,7 @@ const getDefaultSurfaceTransform = (productId) => ({
 });
 
 const DEFAULT_DOLL_BODY_SIZE = { width: 18.9, height: 20.3 };
+const HEAD_CUTOUT_EXCLUDED_PRODUCTS = new Set(["custom-bracelets", "intention-bracelets", "stamped-rings", "laser-keychains"]);
 
 const BuildNovelty = () => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -588,6 +589,7 @@ const BuildNovelty = () => {
   const selectedProduct =
     NOVELTY_PRODUCTS.find((p) => p.id === selectedProductId) ||
     NOVELTY_PRODUCTS[0];
+  const showHeadCutout = !HEAD_CUTOUT_EXCLUDED_PRODUCTS.has(selectedProductId);
 
   // Product View Mode (for hats: front, side, back)
   const [activeView, setActiveView] = useState("front");
@@ -1647,13 +1649,13 @@ const BuildNovelty = () => {
                 >
                   <Eraser className="h-3 w-3 text-[#38adff]" /> 4× Zoom Eraser
                 </button>
-                <button
+                {showHeadCutout && <button
                   type="button"
                   onClick={() => setShowHeadCutoutModal(true)}
                   className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-white hover:bg-white/20"
                 >
                   <Scissors className="h-3 w-3 text-[#38adff]" /> Crop Head / Patch Cutout
-                </button>
+                </button>}
               </div>
               <label className="grid gap-1.5 text-[10px] font-bold uppercase tracking-wider text-white/55 sm:col-span-2">
                 Image size <span className="text-[#38adff]">{Math.round(selectedPhoto.width)} px</span>
@@ -2240,7 +2242,7 @@ const BuildNovelty = () => {
                 </button>
 
                 {/* 3. Head & Patch Cutout Studio Card */}
-                <button
+                {showHeadCutout && <button
                   type="button"
                   onClick={() => setShowHeadCutoutModal(true)}
                   className="group flex flex-col items-center justify-center gap-3 rounded-[20px] border-2 border-dashed border-white/20 bg-[#061426]/50 p-6 text-center transition-all duration-300 hover:border-[#0099FF] hover:bg-[#091b33]/80 hover:shadow-[0_0_24px_rgba(0,153,255,0.15)]"
@@ -2256,7 +2258,7 @@ const BuildNovelty = () => {
                       Small (3×2¾″) & Large (6.6×7.6″) Doll / Hat Crop
                     </span>
                   </div>
-                </button>
+                </button>}
 
                 {/* 4. Fuse 2 Images Studio Card */}
                 <button
@@ -2529,14 +2531,14 @@ const BuildNovelty = () => {
                   <Camera className="h-4 w-4 text-[#0099FF]" />
                   <span>Take Live Photo</span>
                 </button>
-                <button
+                {showHeadCutout && <button
                   type="button"
                   onClick={() => setShowHeadCutoutModal(true)}
                   className="w-full flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/5 p-2.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-white/10"
                 >
                   <UserCheck className="h-4 w-4 text-[#0099FF]" />
                   <span>Head / Patch Cutout</span>
-                </button>
+                </button>}
                 <button
                   type="button"
                   onClick={() => setShowImageFusionModal(true)}
@@ -2909,7 +2911,7 @@ const BuildNovelty = () => {
         onApplyErasedImage={handleReplaceSelectedImageDataUrl}
       />
       <HeadCutoutStudioModal
-        isOpen={showHeadCutoutModal}
+        isOpen={showHeadCutoutModal && showHeadCutout}
         onClose={() => setShowHeadCutoutModal(false)}
         initialImageObj={selectedImage || selectedBackgroundImage}
         onAddCutoutToCanvas={handleAddDataUrlImageToCanvas}
