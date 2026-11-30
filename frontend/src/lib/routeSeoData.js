@@ -389,11 +389,11 @@ const ROUTE_SEO = {
     ],
   },
   "/virtual-reality": {
-    title: "VR Event Games & Mobile Virtual Reality Rentals | NH, MA & NC",
+    title: "VR Gaming Arcade, VR Event Games & Mobile VR Rentals | NH & NC",
     description:
       "Virtual reality games for events & mobile VR arcade rentals (Beat Saber, SUPERHOT VR & 4-player VR escape rooms) in Durham, Charlotte, Raleigh NC, NH & Boston.",
     keywords:
-      "virtual reality games for events, vr event games, vr escape room near me, durham virtual reality rental, vr games near me for adults, vr room near me, virtual reality center near me, vr experience near me, virtual reality near me, vr arcade near me, vr arena near me, vr gaming near me, superhot virtual reality, nh vr rental, virtual reality rental, VR event rental, VR party rental, virtual reality rental NH, virtual reality rental Boston MA, VR party rental Charlotte NC, virtual reality rental Durham NC, virtual reality rental Durham NH, mobile VR escape room rental, college VR entertainment, Beat Saber party rental",
+      "virtual reality games for events, vr event games, vr party rental charlotte, vr party rental charlotte nc, vr escape room near me, durham virtual reality rental, vr games near me for adults, vr room near me, virtual reality center near me, vr experience near me, virtual reality near me, vr arcade near me, vr arena near me, vr gaming near me, superhot virtual reality, nh vr rental, virtual reality rental, VR event rental, VR party rental, virtual reality rental NH, virtual reality rental Boston MA, virtual reality rental Durham NC, virtual reality rental Durham NH, mobile VR escape room rental, college VR entertainment, Beat Saber party rental",
     image: `${SITE_URL}/experience-virtual-reality.jpg`,
     canonicalPath: "/virtual-reality",
     heroEyebrow: "MOBILE VR ARCADE, VR ARENA & 4-PLAYER VR ESCAPE ROOMS · NH, MA & NC",
@@ -1404,7 +1404,7 @@ const ROUTE_SEO = {
     description:
       "Turnkey NC event & party rentals: mobile LED screen rentals, outdoor movie screens, 360 photo booths, live gaming events, VR & novelties in Charlotte & Raleigh.",
     keywords:
-      "North Carolina event rentals, mobile led screen rental nc, LED video wall rental NC, party rentals Charlotte NC, Raleigh NC event rentals, party rentals Greensboro NC, Durham NC party rentals, durham virtual reality rental, gamer birthday party NC, Eastern NC party rentals, New Bern NC party rentals, 360 photo booth rental Charlotte NC, outdoor movie screen rental Raleigh NC, video game truck alternative NC",
+      "North Carolina event rentals, vr party rental charlotte, vr party rental charlotte nc, mobile led screen rental nc, LED video wall rental NC, party rentals Charlotte NC, Raleigh NC event rentals, party rentals Greensboro NC, Durham NC party rentals, durham virtual reality rental, gamer birthday party NC, Eastern NC party rentals, New Bern NC party rentals, 360 photo booth rental Charlotte NC, outdoor movie screen rental Raleigh NC, video game truck alternative NC",
     image: `${SITE_URL}/experience-virtual-reality.jpg`,
     heroImageLocal: "/experience-virtual-reality.jpg",
     canonicalPath: "/north-carolina-event-rentals",
@@ -1621,7 +1621,7 @@ const ROUTE_SEO = {
       { "@type": "State", name: "New Hampshire" },
     ],
     keywords:
-      "manchester nh party rentals, party rentals manchester nh, event rentals manchester nh, manchester nh photo booth rental, photo booth nh, outdoor movie screen rental manchester nh, bedford nh party rentals, goffstown nh party rentals, hooksett nh party rentals, SNHU campus event rentals, Saint Anselm college event rentals",
+      "manchester nh party rentals, party rentals manchester nh, event rentals manchester nh, manchester nh photo booth rental, photo booth nh, outdoor movie screen rental manchester nh, casino night rentals manchester nh, corporate party entertainment manchester nh, bedford nh party rentals, goffstown nh party rentals, hooksett nh party rentals, SNHU campus event rentals, Saint Anselm college event rentals",
     image: `${SITE_URL}/gaming-events-experience-2.jpg`,
     heroImageLocal: "/gaming-events-experience-2.jpg",
     canonicalPath: "/manchester-nh-event-rentals",

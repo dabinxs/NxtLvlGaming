@@ -179,12 +179,12 @@
       },
       {
         "source": "/360videobooth",
-        "destination": "/360-video-booth",
+        "destination": "/photo-booth",
         "type": 301
       },
       {
         "source": "/360-booth",
-        "destination": "/360-video-booth",
+        "destination": "/photo-booth",
         "type": 301
       },
       {
