@@ -37,7 +37,21 @@ import {
   Download,
   CheckCircle2,
   Palette,
+  Camera,
+  Scissors,
+  UserCheck,
 } from "lucide-react";
+import {
+  STUDIO_FONTS,
+  useStudioGoogleFonts,
+  CameraCaptureModal,
+  EdgeSmootherModal,
+  PrecisionEraserModal,
+  HeadCutoutStudioModal,
+  ImageFusionModal,
+  RichTextStudioModal,
+  drawStudioRichTextLayer,
+} from "./novelty/NoveltyPhase1Tools";
 import Navbar from "./Navbar";
 import Footer from "./Footer";
 import { supabase, CMS_MEDIA_BUCKET } from "../lib/supabase";
@@ -459,10 +473,11 @@ const getDesignObjectBounds = (object, ctx) => {
   }
   if (object.type === "text") {
     ctx.save();
-    ctx.font = `bold ${object.fontSize || 28}px sans-serif`;
-    const width = Math.max(40, ctx.measureText(object.text || "").width + 12);
+    ctx.font = `bold ${object.fontSize || 28}px "${object.fontFamily || "sans-serif"}", sans-serif`;
+    const width = Math.max(40, ctx.measureText(object.text || "").width + 16);
     ctx.restore();
-    return { x: object.x - width / 2, y: object.y - (object.fontSize || 28) / 2 - 6, width, height: (object.fontSize || 28) + 12 };
+    const curveExtra = Math.abs(object.curveAngle || 0) >= 5 ? (object.fontSize || 28) * 0.65 : 0;
+    return { x: object.x - width / 2, y: object.y - (object.fontSize || 28) / 2 - 6 - curveExtra / 2, width, height: (object.fontSize || 28) + 12 + curveExtra };
   }
   return { x: object.x - 30, y: object.y - 30, width: 60, height: 60 };
 };
@@ -624,6 +639,19 @@ const BuildNovelty = () => {
   const [isSavingDesign, setIsSavingDesign] = useState(false);
   const [designError, setDesignError] = useState("");
   const [savedDesign, setSavedDesign] = useState(null);
+
+  // Load all 41 studio display & engraving Google Fonts
+  useStudioGoogleFonts();
+
+  // Phase 1 Studio Modal States
+  const [showCameraModal, setShowCameraModal] = useState(false);
+  const [showEdgeSmootherModal, setShowEdgeSmootherModal] = useState(false);
+  const [showPrecisionEraserModal, setShowPrecisionEraserModal] = useState(false);
+  const [showHeadCutoutModal, setShowHeadCutoutModal] = useState(false);
+  const [showImageFusionModal, setShowImageFusionModal] = useState(false);
+  const [showRichTextModal, setShowRichTextModal] = useState(false);
+  const [editingTextLayer, setEditingTextLayer] = useState(null);
+  const [pendingTextCoords, setPendingTextCoords] = useState(null);
 
   // File Upload Refs
   const fileInputRef = useRef(null);
@@ -956,21 +984,18 @@ const BuildNovelty = () => {
           ctx.restore();
         } else if (item.objectKind === "layer" && item.visible !== false) {
           ctx.save();
-          if (item.type === "text") {
-            ctx.font = `bold ${item.fontSize || 28}px sans-serif`;
-            ctx.fillStyle = item.color || "#ffffff";
-            ctx.textAlign = "center";
-            ctx.textBaseline = "middle";
-          } else if (item.type === "sticker") {
-            ctx.font = "46px sans-serif";
-            ctx.textAlign = "center";
-            ctx.textBaseline = "middle";
-          }
           ctx.translate(item.x, item.y);
           ctx.rotate(((item.rotation || 0) * Math.PI) / 180);
           ctx.scale(item.flipX ? -1 : 1, item.flipY ? -1 : 1);
           ctx.globalAlpha = item.opacity ?? 1;
-          ctx.fillText(item.type === "text" ? item.text : item.symbol || "⭐", 0, 0);
+          if (item.type === "text") {
+            drawStudioRichTextLayer(ctx, item);
+          } else if (item.type === "sticker") {
+            ctx.font = "46px sans-serif";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(item.symbol || "⭐", 0, 0);
+          }
           ctx.restore();
         }
       });
@@ -1159,29 +1184,9 @@ const BuildNovelty = () => {
     }
 
     if (tool === "text") {
-      const text = prompt("Enter custom text for novelty design:", "NEXT LEVEL");
-      if (text) {
-        const layer = {
-            id: `layer-${Date.now()}-${Math.random().toString(16).slice(2)}`,
-            name: text,
-            type: "text",
-            visible: true,
-            text,
-            color: brushColor,
-            x,
-            y,
-            fontSize: 28,
-            rotation: 0,
-            opacity: 1,
-            flipX: false,
-            flipY: false,
-            visible: true,
-            zIndex: getNextDesignZIndex(),
-          };
-        setLayers((prev) => [...prev, layer]);
-        setSelectedLayerId(layer.id);
-        setTool("select");
-      }
+      setEditingTextLayer(null);
+      setPendingTextCoords({ x, y });
+      setShowRichTextModal(true);
       return;
     }
 
@@ -1311,6 +1316,89 @@ const BuildNovelty = () => {
     surfaceDragRef.current = null;
     setSurfaceTransform((current) => ({ ...current }));
     setTimeout(() => saveCanvasStateRef.current?.(), 100);
+  };
+
+
+  // Add a dataURL image (from Webcam, Head Cutout, or Image Fusion) onto the canvas
+  const handleAddDataUrlImageToCanvas = (dataUrl, label = "Studio Photo") => {
+    const img = new Image();
+    img.onload = () => {
+      const canvas = getActiveCanvas() || compactCanvasRef.current;
+      const cw = canvas ? canvas.width : 640;
+      const ch = canvas ? canvas.height : 440;
+      const aspect = (img.naturalWidth || img.width) / (img.naturalHeight || img.height || 1);
+      const targetW = Math.min(220, cw * 0.45);
+      const targetH = targetW / aspect;
+      const id = `image-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+      setUploadedImages((prev) => [
+        ...prev,
+        {
+          id,
+          name: label,
+          imgObj: img,
+          x: cw / 2 - targetW / 2,
+          y: ch / 2 - targetH / 2,
+          width: targetW,
+          height: targetH,
+          rotation: 0,
+          opacity: 1,
+          flipX: false,
+          flipY: false,
+          cropZoom: 1,
+          cropOffsetX: 0.5,
+          cropOffsetY: 0.5,
+          visible: true,
+          zIndex: getNextDesignZIndex(),
+        },
+      ]);
+      setSelectedLayerId(id);
+      setTool("select");
+    };
+    img.src = dataUrl;
+  };
+
+  // Replace the currently selected image layer's imgObj after BG removal or Precision Eraser
+  const handleReplaceSelectedImageDataUrl = (dataUrl) => {
+    if (!selectedLayerId) return;
+    const img = new Image();
+    img.onload = () => {
+      updateSelectedObject({ imgObj: img });
+    };
+    img.src = dataUrl;
+  };
+
+  // Add or update a 41-font Rich Text layer
+  const handleSaveRichTextLayer = (textConfig) => {
+    if (editingTextLayer) {
+      updateSelectedObject({
+        ...textConfig,
+        name: textConfig.text,
+      });
+      setEditingTextLayer(null);
+      return;
+    }
+    const canvas = getActiveCanvas() || compactCanvasRef.current;
+    const cx = pendingTextCoords?.x ?? (canvas ? canvas.width / 2 : 320);
+    const cy = pendingTextCoords?.y ?? (canvas ? canvas.height / 2 : 220);
+    const layer = {
+      id: `layer-${Date.now()}-${Math.random().toString(16).slice(2)}`,
+      name: textConfig.text,
+      type: "text",
+      visible: true,
+      ...textConfig,
+      x: cx,
+      y: cy,
+      fontSize: 34,
+      rotation: 0,
+      opacity: 1,
+      flipX: false,
+      flipY: false,
+      zIndex: getNextDesignZIndex(),
+    };
+    setLayers((prev) => [...prev, layer]);
+    setSelectedLayerId(layer.id);
+    setPendingTextCoords(null);
+    setTool("select");
   };
 
   // Image Upload Handlers
@@ -1510,6 +1598,32 @@ const BuildNovelty = () => {
           </label>
           {isImage ? (
             <>
+              <div className="sm:col-span-2 flex flex-wrap items-center gap-2 rounded-xl border border-[#0099FF]/30 bg-[#0099FF]/10 p-2.5">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-[#63baff] mr-1">
+                  Photo AI / Cutout Tools:
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setShowEdgeSmootherModal(true)}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[#0099FF] px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-white shadow hover:brightness-110"
+                >
+                  <Sparkles className="h-3 w-3" /> 1-Click Remove BG & Smooth Edges
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowPrecisionEraserModal(true)}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-white hover:bg-white/20"
+                >
+                  <Eraser className="h-3 w-3 text-[#38adff]" /> 4× Zoom Eraser
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowHeadCutoutModal(true)}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-white hover:bg-white/20"
+                >
+                  <Scissors className="h-3 w-3 text-[#38adff]" /> Crop Head / Patch Cutout
+                </button>
+              </div>
               <label className="grid gap-1.5 text-[10px] font-bold uppercase tracking-wider text-white/55 sm:col-span-2">
                 Image size <span className="text-[#38adff]">{Math.round(selectedPhoto.width)} px</span>
                 <input type="range" min="24" max={maxWidth} step="1" value={Math.max(24, Math.min(maxWidth, selectedPhoto.width))} onChange={(e) => { const width = Number(e.target.value); updateSelectedObject({ width, height: width / imageAspect }); }} className="w-full accent-[#0099FF]" />
@@ -1528,10 +1642,59 @@ const BuildNovelty = () => {
               </label>
             </>
           ) : selectedDesignObject.type === "text" ? (
-            <label className="grid gap-1.5 text-[10px] font-bold uppercase tracking-wider text-white/55 sm:col-span-2">
-              Text size <span className="text-[#38adff]">{Math.round(selectedDesignObject.fontSize || 28)} px</span>
-              <input type="range" min="12" max="128" step="1" value={Math.max(12, Math.min(128, selectedDesignObject.fontSize || 28))} onChange={(e) => updateSelectedObject({ fontSize: Number(e.target.value) })} className="w-full accent-[#0099FF]" />
-            </label>
+            <>
+              <div className="sm:col-span-2 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#0099FF]/30 bg-[#0099FF]/10 p-2.5">
+                <div className="flex items-center gap-2">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#63baff]">
+                    Font: {selectedDesignObject.fontFamily || "Sans-Serif"}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setEditingTextLayer(selectedDesignObject);
+                    setShowRichTextModal(true);
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[#0099FF] px-3.5 py-1.5 text-[10px] font-bold uppercase tracking-wider text-white shadow hover:brightness-110"
+                >
+                  <Type className="h-3 w-3" /> Open 41-Font & Effects Studio
+                </button>
+              </div>
+              <label className="grid gap-1.5 text-[10px] font-bold uppercase tracking-wider text-white/55">
+                Font Family (41 Fonts)
+                <select
+                  value={selectedDesignObject.fontFamily || "Anton"}
+                  onChange={(e) => updateSelectedObject({ fontFamily: e.target.value })}
+                  className="rounded-md border border-white/15 bg-[#040c17] px-2.5 py-1.5 text-xs text-white"
+                >
+                  {STUDIO_FONTS.map((f) => (
+                    <option key={f.name} value={f.name}>
+                      {f.name} ({f.category})
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="grid gap-1.5 text-[10px] font-bold uppercase tracking-wider text-white/55">
+                Fill Style
+                <select
+                  value={selectedDesignObject.fillMode || "solid"}
+                  onChange={(e) => updateSelectedObject({ fillMode: e.target.value })}
+                  className="rounded-md border border-white/15 bg-[#040c17] px-2.5 py-1.5 text-xs text-white"
+                >
+                  <option value="solid">Solid Color</option>
+                  <option value="two-tone">2-Tone Vertical Gradient</option>
+                  <option value="rainbow">Rainbow Spectrum</option>
+                </select>
+              </label>
+              <label className="grid gap-1.5 text-[10px] font-bold uppercase tracking-wider text-white/55">
+                Text size <span className="text-[#38adff]">{Math.round(selectedDesignObject.fontSize || 28)} px</span>
+                <input type="range" min="12" max="128" step="1" value={Math.max(12, Math.min(128, selectedDesignObject.fontSize || 28))} onChange={(e) => updateSelectedObject({ fontSize: Number(e.target.value) })} className="w-full accent-[#0099FF]" />
+              </label>
+              <label className="grid gap-1.5 text-[10px] font-bold uppercase tracking-wider text-white/55">
+                Arc / Curve <span className="text-[#38adff]">{Math.round(selectedDesignObject.curveAngle || 0)}°</span>
+                <input type="range" min="-180" max="180" step="5" value={selectedDesignObject.curveAngle || 0} onChange={(e) => updateSelectedObject({ curveAngle: Number(e.target.value) })} className="w-full accent-[#0099FF]" />
+              </label>
+            </>
           ) : null}
           <label className="grid grid-cols-[auto_1fr] items-center gap-2 text-[10px] font-bold uppercase tracking-wider text-white/55">
             Position X
@@ -1811,8 +1974,13 @@ const BuildNovelty = () => {
                   </button>
 
                   <button
-                    onClick={() => setTool("text")}
-                    title="Add Text"
+                    onClick={() => {
+                      setTool("text");
+                      setEditingTextLayer(null);
+                      setPendingTextCoords(null);
+                      setShowRichTextModal(true);
+                    }}
+                    title="Add 41-Font Rich Text"
                     className={`p-2 rounded-full transition-colors ${
                       tool === "text"
                         ? "bg-[#0099FF] text-white"
@@ -1995,39 +2163,121 @@ const BuildNovelty = () => {
                 OR UPLOAD YOUR PHOTO
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {/* Upload Photo Button Card */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                {/* 1. Upload Photo Button Card */}
                 <button
+                  type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="group flex flex-col items-center justify-center gap-3 rounded-[20px] border-2 border-dashed border-white/20 bg-[#061426]/50 p-8 text-center transition-all duration-300 hover:border-[#0099FF] hover:bg-[#091b33]/80 hover:shadow-[0_0_24px_rgba(0,153,255,0.15)]"
+                  className="group flex flex-col items-center justify-center gap-3 rounded-[20px] border-2 border-dashed border-white/20 bg-[#061426]/50 p-6 text-center transition-all duration-300 hover:border-[#0099FF] hover:bg-[#091b33]/80 hover:shadow-[0_0_24px_rgba(0,153,255,0.15)]"
                 >
-                  <div className="flex h-12 w-12 items-center justify-center rounded-full border border-white/15 bg-white/5 transition-transform duration-300 group-hover:scale-110 group-hover:border-[#0099FF] group-hover:bg-[#0099FF]/20">
-                    <Upload className="h-6 w-6 text-white/80 group-hover:text-[#0099FF]" />
+                  <div className="flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-white/5 transition-transform duration-300 group-hover:scale-110 group-hover:border-[#0099FF] group-hover:bg-[#0099FF]/20">
+                    <Upload className="h-5 w-5 text-white/80 group-hover:text-[#0099FF]" />
                   </div>
                   <div>
-                    <span className="block text-sm font-bold text-white uppercase tracking-wider group-hover:text-[#0099FF]">
+                    <span className="block text-xs font-bold text-white uppercase tracking-wider group-hover:text-[#0099FF]">
                       UPLOAD PHOTO
                     </span>
-                    <span className="mt-1 block text-xs text-white/50">
-                      PNG, JPG, WEBP • Drag & drop or click
+                    <span className="mt-1 block text-[11px] text-white/50">
+                      PNG, JPG, WEBP • Auto BG removal ready
                     </span>
                   </div>
                 </button>
 
-                {/* Fuse Photo & Drawing Card */}
+                {/* 2. Take Live Webcam Photo Card */}
                 <button
-                  onClick={() => fuseInputRef.current?.click()}
-                  className="group flex flex-col items-center justify-center gap-3 rounded-[20px] border-2 border-dashed border-white/20 bg-[#061426]/50 p-8 text-center transition-all duration-300 hover:border-[#0099FF] hover:bg-[#091b33]/80 hover:shadow-[0_0_24px_rgba(0,153,255,0.15)]"
+                  type="button"
+                  onClick={() => setShowCameraModal(true)}
+                  className="group flex flex-col items-center justify-center gap-3 rounded-[20px] border-2 border-dashed border-white/20 bg-[#061426]/50 p-6 text-center transition-all duration-300 hover:border-[#0099FF] hover:bg-[#091b33]/80 hover:shadow-[0_0_24px_rgba(0,153,255,0.15)]"
                 >
-                  <div className="flex h-12 w-12 items-center justify-center rounded-full border border-white/15 bg-white/5 transition-transform duration-300 group-hover:scale-110 group-hover:border-[#0099FF] group-hover:bg-[#0099FF]/20">
-                    <Layers className="h-6 w-6 text-white/80 group-hover:text-[#0099FF]" />
+                  <div className="flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-white/5 transition-transform duration-300 group-hover:scale-110 group-hover:border-[#0099FF] group-hover:bg-[#0099FF]/20">
+                    <Camera className="h-5 w-5 text-white/80 group-hover:text-[#0099FF]" />
                   </div>
                   <div>
-                    <span className="block text-sm font-bold text-white uppercase tracking-wider group-hover:text-[#0099FF]">
+                    <span className="block text-xs font-bold text-white uppercase tracking-wider group-hover:text-[#0099FF]">
+                      TAKE LIVE PHOTO
+                    </span>
+                    <span className="mt-1 block text-[11px] text-white/50">
+                      Snap webcam selfie or mascot photo
+                    </span>
+                  </div>
+                </button>
+
+                {/* 3. Head & Patch Cutout Studio Card */}
+                <button
+                  type="button"
+                  onClick={() => setShowHeadCutoutModal(true)}
+                  className="group flex flex-col items-center justify-center gap-3 rounded-[20px] border-2 border-dashed border-white/20 bg-[#061426]/50 p-6 text-center transition-all duration-300 hover:border-[#0099FF] hover:bg-[#091b33]/80 hover:shadow-[0_0_24px_rgba(0,153,255,0.15)]"
+                >
+                  <div className="flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-white/5 transition-transform duration-300 group-hover:scale-110 group-hover:border-[#0099FF] group-hover:bg-[#0099FF]/20">
+                    <UserCheck className="h-5 w-5 text-white/80 group-hover:text-[#0099FF]" />
+                  </div>
+                  <div>
+                    <span className="block text-xs font-bold text-white uppercase tracking-wider group-hover:text-[#0099FF]">
+                      HEAD & PATCH CUTOUT
+                    </span>
+                    <span className="mt-1 block text-[11px] text-white/50">
+                      Small (3×2¾″) & Large (6.6×7.6″) Doll / Hat Crop
+                    </span>
+                  </div>
+                </button>
+
+                {/* 4. Fuse 2 Images Studio Card */}
+                <button
+                  type="button"
+                  onClick={() => setShowImageFusionModal(true)}
+                  className="group flex flex-col items-center justify-center gap-3 rounded-[20px] border-2 border-dashed border-white/20 bg-[#061426]/50 p-6 text-center transition-all duration-300 hover:border-[#0099FF] hover:bg-[#091b33]/80 hover:shadow-[0_0_24px_rgba(0,153,255,0.15)]"
+                >
+                  <div className="flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-white/5 transition-transform duration-300 group-hover:scale-110 group-hover:border-[#0099FF] group-hover:bg-[#0099FF]/20">
+                    <Sparkles className="h-5 w-5 text-white/80 group-hover:text-[#0099FF]" />
+                  </div>
+                  <div>
+                    <span className="block text-xs font-bold text-white uppercase tracking-wider group-hover:text-[#0099FF]">
+                      FUSE 2 IMAGES
+                    </span>
+                    <span className="mt-1 block text-[11px] text-white/50">
+                      Combine 2 photos side-by-side or double exposure
+                    </span>
+                  </div>
+                </button>
+
+                {/* 5. Add Background Photo Card */}
+                <button
+                  type="button"
+                  onClick={() => fuseInputRef.current?.click()}
+                  className="group flex flex-col items-center justify-center gap-3 rounded-[20px] border-2 border-dashed border-white/20 bg-[#061426]/50 p-6 text-center transition-all duration-300 hover:border-[#0099FF] hover:bg-[#091b33]/80 hover:shadow-[0_0_24px_rgba(0,153,255,0.15)]"
+                >
+                  <div className="flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-white/5 transition-transform duration-300 group-hover:scale-110 group-hover:border-[#0099FF] group-hover:bg-[#0099FF]/20">
+                    <Layers className="h-5 w-5 text-white/80 group-hover:text-[#0099FF]" />
+                  </div>
+                  <div>
+                    <span className="block text-xs font-bold text-white uppercase tracking-wider group-hover:text-[#0099FF]">
                       ADD BACKGROUND PHOTO
                     </span>
-                    <span className="mt-1 block text-xs text-white/50">
-                      Place behind artwork, then move, crop, or resize it
+                    <span className="mt-1 block text-[11px] text-white/50">
+                      Place behind artwork, then move, crop, or resize
+                    </span>
+                  </div>
+                </button>
+
+                {/* 6. 41-Font Typography & Engraving Studio Card */}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setEditingTextLayer(null);
+                    setPendingTextCoords(null);
+                    setShowRichTextModal(true);
+                  }}
+                  className="group flex flex-col items-center justify-center gap-3 rounded-[20px] border-2 border-dashed border-white/20 bg-[#061426]/50 p-6 text-center transition-all duration-300 hover:border-[#0099FF] hover:bg-[#091b33]/80 hover:shadow-[0_0_24px_rgba(0,153,255,0.15)]"
+                >
+                  <div className="flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-white/5 transition-transform duration-300 group-hover:scale-110 group-hover:border-[#0099FF] group-hover:bg-[#0099FF]/20">
+                    <Type className="h-5 w-5 text-white/80 group-hover:text-[#0099FF]" />
+                  </div>
+                  <div>
+                    <span className="block text-xs font-bold text-white uppercase tracking-wider group-hover:text-[#0099FF]">
+                      41-FONT TEXT STUDIO
+                    </span>
+                    <span className="mt-1 block text-[11px] text-white/50">
+                      2-Tone, Rainbow, Outline, Shadow, Arc & Ring Fonts
                     </span>
                   </div>
                 </button>
@@ -2224,14 +2474,51 @@ const BuildNovelty = () => {
                 </div>
               </div>
 
-              {/* Quick Image Upload in Sidebar */}
+              {/* Quick Image & Studio Tools in Sidebar */}
               <div className="border-t border-white/10 pt-4 flex flex-col gap-2">
                 <button
+                  type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="w-full flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/5 p-3 text-xs font-bold uppercase tracking-wider text-white hover:bg-white/10"
+                  className="w-full flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/5 p-2.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-white/10"
                 >
                   <Upload className="h-4 w-4 text-[#0099FF]" />
                   <span>Upload Graphic</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowCameraModal(true)}
+                  className="w-full flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/5 p-2.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-white/10"
+                >
+                  <Camera className="h-4 w-4 text-[#0099FF]" />
+                  <span>Take Live Photo</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowHeadCutoutModal(true)}
+                  className="w-full flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/5 p-2.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-white/10"
+                >
+                  <UserCheck className="h-4 w-4 text-[#0099FF]" />
+                  <span>Head / Patch Cutout</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowImageFusionModal(true)}
+                  className="w-full flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/5 p-2.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-white/10"
+                >
+                  <Sparkles className="h-4 w-4 text-[#0099FF]" />
+                  <span>Fuse 2 Images</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setEditingTextLayer(null);
+                    setPendingTextCoords(null);
+                    setShowRichTextModal(true);
+                  }}
+                  className="w-full flex items-center justify-center gap-2 rounded-xl border border-[#0099FF]/40 bg-[#0099FF]/15 p-2.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#0099FF]/25"
+                >
+                  <Type className="h-4 w-4 text-[#38adff]" />
+                  <span>41-Font Text Studio</span>
                 </button>
               </div>
             </div>
@@ -2563,6 +2850,47 @@ const BuildNovelty = () => {
           </div>
         </div>
       )}
+
+      {/* ================= PHASE 1 STUDIO MODALS ================= */}
+      <CameraCaptureModal
+        isOpen={showCameraModal}
+        onClose={() => setShowCameraModal(false)}
+        onCapturePhoto={handleAddDataUrlImageToCanvas}
+      />
+      <EdgeSmootherModal
+        isOpen={showEdgeSmootherModal}
+        onClose={() => setShowEdgeSmootherModal(false)}
+        targetImageObj={selectedImage || selectedBackgroundImage}
+        onApplyProcessedImage={handleReplaceSelectedImageDataUrl}
+      />
+      <PrecisionEraserModal
+        isOpen={showPrecisionEraserModal}
+        onClose={() => setShowPrecisionEraserModal(false)}
+        targetImageObj={selectedImage || selectedBackgroundImage}
+        onApplyErasedImage={handleReplaceSelectedImageDataUrl}
+      />
+      <HeadCutoutStudioModal
+        isOpen={showHeadCutoutModal}
+        onClose={() => setShowHeadCutoutModal(false)}
+        initialImageObj={selectedImage || selectedBackgroundImage}
+        onAddCutoutToCanvas={handleAddDataUrlImageToCanvas}
+      />
+      <ImageFusionModal
+        isOpen={showImageFusionModal}
+        onClose={() => setShowImageFusionModal(false)}
+        onAddFusedImage={handleAddDataUrlImageToCanvas}
+      />
+      <RichTextStudioModal
+        isOpen={showRichTextModal}
+        onClose={() => {
+          setShowRichTextModal(false);
+          setEditingTextLayer(null);
+        }}
+        defaultColor={brushColor}
+        selectedProductId={selectedProductId}
+        initialTextLayer={editingTextLayer}
+        onSaveTextLayer={handleSaveRichTextLayer}
+      />
 
       <Footer />
     </div>
