@@ -2313,7 +2313,7 @@ const BuildNovelty = () => {
 
       {/* ================= DEDICATED FULL SKETCH STUDIO MODE OVERLAY ================= */}
       {isFullSketchMode && (
-        <div className="fixed inset-0 z-50 flex flex-col bg-[#040c17] text-white animate-in fade-in duration-200">
+        <div className="fixed inset-0 z-50 flex h-dvh min-h-0 flex-col overflow-hidden bg-[#040c17] text-white animate-in fade-in duration-200">
           
           {/* FULL SKETCH TOP TOOLBAR */}
           <div className="h-16 border-b border-white/10 bg-[#061426] px-6 flex items-center justify-between shrink-0">
@@ -2379,10 +2379,10 @@ const BuildNovelty = () => {
           </div>
 
           {/* MAIN FULL SKETCH WORKSPACE BODY */}
-          <div className="flex-1 flex overflow-hidden">
+          <div className="flex min-h-0 flex-1 overflow-hidden">
             
             {/* LEFT TOOLBOX SIDEBAR */}
-            <div className="w-64 border-r border-white/10 bg-[#061222] p-4 flex flex-col gap-6 shrink-0 overflow-y-auto custom-scrollbar">
+            <div className="custom-scrollbar flex min-h-0 w-64 shrink-0 flex-col gap-6 overflow-y-auto overscroll-contain border-r border-white/10 bg-[#061222] p-4">
               {/* Tool Selector */}
               <div>
                 <span className="text-[10px] font-bold uppercase tracking-widest text-white/50 block mb-2">
@@ -2524,7 +2524,7 @@ const BuildNovelty = () => {
             </div>
 
             {/* CENTER FULL CANVAS AREA */}
-            <div className="flex-1 flex flex-col items-center justify-center bg-[#030912] p-6 relative overflow-hidden">
+            <div className="custom-scrollbar relative flex min-h-0 min-w-0 flex-1 flex-col items-center overflow-y-auto overscroll-contain bg-[#030912] p-6">
               <div className="relative rounded-2xl border border-white/15 bg-[#070e1b] p-4 shadow-2xl">
                 <canvas
                   ref={fullCanvasRef}
@@ -2557,7 +2557,7 @@ const BuildNovelty = () => {
             </div>
 
             {/* RIGHT SIDEBAR (Matching media_1791298023510.png & media_1791297977842.png) */}
-            <div className="w-72 border-l border-white/10 bg-[#061222] p-4 flex flex-col gap-5 shrink-0 overflow-y-auto custom-scrollbar">
+            <div className="custom-scrollbar flex min-h-0 w-72 shrink-0 flex-col gap-5 overflow-y-auto overscroll-contain border-l border-white/10 bg-[#061222] p-4">
               
               {/* 1. TOP CARD: Product View Switcher Box (Matching user reference photo 4 & 5) */}
               <div className="rounded-2xl border border-white/10 bg-[#040c18] p-3.5 shadow-lg">
