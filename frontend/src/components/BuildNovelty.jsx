@@ -54,6 +54,10 @@ import {
 } from "./novelty/NoveltyPhase1Tools";
 import Navbar from "./Navbar";
 import Footer from "./Footer";
+import BraceletControls from "./novelty/BraceletControls";
+import { createDefaultBracelet, drawBraceletCustomization } from "./novelty/braceletCustomizer";
+import SequinPillowControls from "./novelty/SequinPillowControls";
+import { createDefaultSequinPillow, drawSequinPillow, getSequinPillowBounds, isInsideSequinPillow } from "./novelty/sequinPillowCustomizer";
 import { supabase, CMS_MEDIA_BUCKET } from "../lib/supabase";
 
 // Interactive 2D Full RGB Spectrum Color Picker (Matching user reference)
@@ -339,8 +343,8 @@ export const NOVELTY_PRODUCTS = [
   },
   {
     id: "sequence-pillows",
-    title: "Custom Sequence Pillows",
-    tag: "SEQUENCE PILLOWS",
+    title: "Custom Sequin Pillows",
+    tag: "SEQUIN PILLOWS",
     desc: "Create interactive reversible sequin pillows with custom photos or artwork revealed on swipe.",
     image: "/novelty-templates/sequin-pillow.jpg",
     mockupType: "pillow",
@@ -572,6 +576,207 @@ const getDefaultSurfaceTransform = (productId) => ({
 const DEFAULT_DOLL_BODY_SIZE = { width: 18.9, height: 20.3 };
 const HEAD_CUTOUT_EXCLUDED_PRODUCTS = new Set(["custom-bracelets", "intention-bracelets", "stamped-rings", "laser-keychains"]);
 
+const HAT_COLOR_OPTIONS = [
+  { name: "White", hex: "#f5f5f2" }, { name: "Black", hex: "#202431" },
+  { name: "Gray", hex: "#858a94" }, { name: "Navy Blue", hex: "#253d68" },
+  { name: "Royal Blue", hex: "#2263ba" }, { name: "Red", hex: "#bd343b" },
+  { name: "Pink", hex: "#d879a5" }, { name: "Green", hex: "#34835a" },
+  { name: "Yellow", hex: "#e6b83f" }, { name: "Orange", hex: "#db7636" },
+  { name: "Purple", hex: "#7654a4" }, { name: "Beige", hex: "#b89c78" },
+];
+const DEFAULT_HAT_COLORS = { panel: "White", mesh: "Black", brim: "Black", stitching: "White", strap: "Black" };
+const HAT_PARTS = [
+  { id: "panel", label: "Front panel" }, { id: "mesh", label: "Mesh" },
+  { id: "brim", label: "Brim" }, { id: "stitching", label: "Stitching" },
+  { id: "strap", label: "Snapback strap" },
+];
+// Supplier rules can replace these null values with color-name arrays per part
+// and an array of permitted { panel, mesh, brim, stitching, strap } combinations.
+const HAT_COLOR_AVAILABILITY = {
+  byPart: { panel: null, mesh: null, brim: null, stitching: null, strap: null },
+  combinations: null,
+};
+const getAvailableHatColors = (partId, selected) => HAT_COLOR_OPTIONS.filter((option) => {
+  const partColors = HAT_COLOR_AVAILABILITY.byPart[partId];
+  if (partColors && !partColors.includes(option.name)) return false;
+  const combinations = HAT_COLOR_AVAILABILITY.combinations;
+  return !combinations || combinations.some((combination) =>
+    HAT_PARTS.every((part) => combination[part.id] === (part.id === partId ? option.name : selected[part.id])));
+});
+const HAT_MASKS = {
+  front: {
+    mesh: ["M 225 73 Q 161 130 148 439 Q 140 468 178 491 L 222 487 Q 214 308 271 142 Z", "M 777 119 Q 855 149 890 447 Q 903 477 856 498 L 808 482 Q 819 307 777 119 Z"],
+    panel: ["M 504 40 Q 286 45 226 192 Q 206 266 218 486 Q 500 428 810 487 Q 836 271 790 179 Q 712 42 504 40 Z"],
+    brim: ["M 213 480 Q 504 424 816 482 Q 874 499 865 568 Q 855 662 744 640 Q 512 566 271 640 Q 164 673 168 560 Q 162 503 213 480 Z"],
+    stitching: ["M 223 477 Q 507 425 808 479", "M 243 504 Q 509 451 785 507", "M 268 529 Q 509 484 761 531", "M 292 552 Q 514 515 737 555", "M 314 570 Q 512 540 711 570", "M 501 58 L 501 163"],
+  },
+  side: {
+    mesh: ["M 585 214 Q 750 160 902 235 Q 1072 310 1082 510 L 1020 655 Q 865 689 553 625 Q 507 551 515 435 Z"],
+    panel: ["M 505 203 Q 575 183 677 204 Q 568 303 515 435 L 516 601 Q 441 579 358 514 Q 358 360 432 262 Q 460 219 505 203 Z"],
+    brim: ["M 365 503 Q 462 544 581 609 Q 521 687 311 698 Q 174 701 112 630 Q 102 558 274 521 Z"],
+    strap: ["M 1011 635 Q 1057 629 1074 641 L 1064 685 Q 1048 701 1011 698 Z"],
+    stitching: ["M 516 227 Q 510 398 516 596", "M 142 600 Q 337 629 494 626", "M 185 578 Q 330 596 454 601", "M 539 414 Q 777 424 1007 608"],
+  },
+  back: {
+    mesh: ["M 603 143 Q 824 129 947 312 Q 1001 444 957 650 Q 931 714 791 730 L 774 625 Q 757 506 603 503 Q 446 500 424 628 L 420 732 Q 254 713 235 631 Q 202 370 335 232 Q 423 149 603 143 Z"],
+    strap: ["M 421 648 Q 592 655 784 646 L 785 722 Q 606 739 421 727 Z"],
+    stitching: ["M 603 159 L 603 496", "M 428 651 Q 601 667 779 652", "M 446 710 Q 591 719 734 709"],
+  },
+};
+const drawHatColors = (ctx, image, bounds, view, colors) => {
+  const masks = HAT_MASKS[view] || HAT_MASKS.front;
+  ctx.save();
+  ctx.translate(bounds.x, bounds.y);
+  ctx.scale(bounds.width / image.width, bounds.height / image.height);
+  ["mesh", "panel", "brim", "strap"].forEach((part) => {
+    const color = HAT_COLOR_OPTIONS.find((option) => option.name === colors[part])?.hex;
+    if (!color || !masks[part]) return;
+    const darkPhotoPart = view !== "front" && part !== "panel";
+    ctx.globalCompositeOperation = darkPhotoPart ? "source-over" : "multiply";
+    ctx.globalAlpha = darkPhotoPart ? 0.62 : 0.85;
+    ctx.fillStyle = color;
+    masks[part].forEach((path) => ctx.fill(new Path2D(path)));
+  });
+  ctx.globalCompositeOperation = "source-over";
+  ctx.globalAlpha = 0.9;
+  ctx.strokeStyle = HAT_COLOR_OPTIONS.find((option) => option.name === colors.stitching)?.hex || "#f5f5f2";
+  ctx.lineWidth = view === "front" ? 2 : 3;
+  (masks.stitching || []).forEach((path) => ctx.stroke(new Path2D(path)));
+  ctx.restore();
+};
+
+const DEFAULT_BEANIE_COLORS = { body: "White", cuff: "White" };
+const BEANIE_PARTS = [{ id: "body", label: "Beanie body" }, { id: "cuff", label: "Folded cuff" }];
+// The current beanie image has no pom-pom. Add its mask and color option when a
+// pom-pom product template is available.
+const BEANIE_COLOR_AVAILABILITY = {
+  byPart: { body: null, cuff: null },
+  combinations: null,
+};
+const getAvailableBeanieColors = (partId, selected) => HAT_COLOR_OPTIONS.filter((option) => {
+  const partColors = BEANIE_COLOR_AVAILABILITY.byPart[partId];
+  if (partColors && !partColors.includes(option.name)) return false;
+  const combinations = BEANIE_COLOR_AVAILABILITY.combinations;
+  return !combinations || combinations.some((combination) =>
+    BEANIE_PARTS.every((part) => combination[part.id] === (part.id === partId ? option.name : selected[part.id])));
+});
+const BEANIE_MASKS = {
+  body: "M 78 563 C 74 300 188 110 403 48 Q 466 25 503 40 Q 548 23 649 49 C 834 100 947 309 949 561 Q 490 430 78 563 Z M 70 858 Q 519 789 947 860 L 924 876 Q 519 891 103 875 Z",
+  cuff: "M 49 562 Q 490 430 971 555 Q 995 567 985 611 L 994 810 Q 1000 848 947 860 Q 519 789 70 858 Q 22 850 30 805 L 38 612 Q 28 581 49 562 Z",
+};
+const drawBeanieColors = (ctx, bounds, colors) => {
+  ctx.save();
+  ctx.translate(bounds.x, bounds.y);
+  ctx.scale(bounds.width / 1024, bounds.height / 906);
+  ctx.globalCompositeOperation = "multiply";
+  ctx.globalAlpha = 0.92;
+  BEANIE_PARTS.forEach((part) => {
+    ctx.fillStyle = HAT_COLOR_OPTIONS.find((option) => option.name === colors[part.id])?.hex || "#f5f5f2";
+    ctx.fill(new Path2D(BEANIE_MASKS[part.id]));
+  });
+  ctx.restore();
+};
+
+const SOCK_PARTS = ["body", "cuff", "heel", "toe"];
+const SOCK_STYLES = ["Crew", "Mid-calf", "Ankle"];
+const DEFAULT_SOCK_COLORS = { body: "White", cuff: "White", heel: "White", toe: "White" };
+const DEFAULT_SOCK_PATTERN = { enabled: false, source: null, size: 72, spacing: 20, rotation: 0 };
+const SOCK_COLOR_AVAILABILITY = { byPart: { body: null, cuff: null, heel: null, toe: null } };
+const SOCK_MASKS = {
+  left: {
+    body: "M 324 40 L 495 40 L 499 314 Q 497 376 515 405 Q 533 435 509 460 Q 461 481 410 535 Q 322 659 239 665 Q 171 672 158 600 Q 151 554 195 505 L 291 391 Q 318 353 317 294 Z",
+    cuff: "M 323 40 Q 410 38 495 40 L 497 120 Q 410 115 319 123 Z",
+    heel: "M 491 373 Q 529 402 519 437 Q 511 466 459 487 L 434 453 Q 475 426 491 373 Z",
+    toe: "M 158 572 Q 183 556 233 569 Q 264 598 273 638 Q 226 676 180 643 Q 158 619 158 572 Z",
+  },
+  right: {
+    body: "M 549 41 L 725 40 L 732 310 Q 729 375 759 407 L 842 496 Q 899 549 885 604 Q 872 665 803 666 Q 718 658 629 538 Q 572 482 541 460 Q 517 433 534 405 Q 550 372 546 310 Z",
+    cuff: "M 550 41 Q 638 38 725 40 L 728 120 Q 638 115 548 123 Z",
+    heel: "M 553 372 Q 570 425 611 452 L 587 486 Q 535 465 528 437 Q 520 402 553 372 Z",
+    toe: "M 810 569 Q 861 554 885 573 Q 887 620 863 642 Q 818 677 772 640 Q 780 602 810 569 Z",
+  },
+};
+const getSockCuffShift = (style) => style === "Ankle" ? 220 : 0;
+const SOCK_PAIR_CACHE = new WeakMap();
+const createSockPairImage = (image, style) => {
+  if (style === "Crew") return image;
+  if (SOCK_PAIR_CACHE.get(image)) return SOCK_PAIR_CACHE.get(image);
+  const canvas = document.createElement("canvas");
+  canvas.width = 1024;
+  canvas.height = 682;
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#000000";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  const crop = style === "Ankle"
+    ? { sx: 230, sy: 70, sw: 1160, sh: 930, dx: 154, dy: 260, dw: 370, dh: 405 }
+    : { sx: 215, sy: 20, sw: 830, sh: 1200, dx: 154, dy: 39, dw: 370, dh: 626 };
+  ctx.drawImage(image, crop.sx, crop.sy, crop.sw, crop.sh, crop.dx, crop.dy, crop.dw, crop.dh);
+  ctx.save();
+  ctx.translate(canvas.width, 0);
+  ctx.scale(-1, 1);
+  ctx.drawImage(image, crop.sx, crop.sy, crop.sw, crop.sh, crop.dx, crop.dy, crop.dw, crop.dh);
+  ctx.restore();
+  SOCK_PAIR_CACHE.set(image, canvas);
+  return canvas;
+};
+const drawSockCustomization = (ctx, image, bounds, colors, patterns, style) => {
+  ctx.save();
+  ctx.translate(bounds.x, bounds.y);
+  ctx.scale(bounds.width / image.width, bounds.height / image.height);
+  ["left", "right"].forEach((side) => {
+    const masks = SOCK_MASKS[side];
+    const basePath = new Path2D(masks.body);
+    ctx.save();
+    ctx.globalCompositeOperation = "multiply";
+    ctx.globalAlpha = 0.9;
+    ctx.fillStyle = HAT_COLOR_OPTIONS.find((option) => option.name === colors[side].body)?.hex || "#f5f5f2";
+    ctx.fill(basePath);
+    ctx.restore();
+
+    const pattern = patterns[side];
+    if (pattern.enabled && pattern.source?.imgObj) {
+      ctx.save();
+      ctx.clip(basePath);
+      ctx.globalCompositeOperation = "multiply";
+      ctx.globalAlpha = 0.88;
+      const source = pattern.source.imgObj;
+      const tileWidth = pattern.size;
+      const tileHeight = tileWidth * (source.naturalHeight / source.naturalWidth);
+      const step = Math.max(tileWidth, tileHeight) + pattern.spacing;
+      const tile = document.createElement("canvas");
+      tile.width = Math.max(1, Math.round(tileWidth));
+      tile.height = Math.max(1, Math.round(tileHeight));
+      tile.getContext("2d").drawImage(source, 0, 0, tile.width, tile.height);
+      const startX = side === "left" ? 150 : 520;
+      const endX = side === "left" ? 535 : 900;
+      for (let y = 30; y < 680; y += step) for (let x = startX; x < endX; x += step) {
+        ctx.save();
+        ctx.translate(x + tileWidth / 2, y + tileHeight / 2);
+        ctx.rotate((pattern.rotation * Math.PI) / 180);
+        ctx.drawImage(tile, -tileWidth / 2, -tileHeight / 2, tileWidth, tileHeight);
+        ctx.restore();
+      }
+      ctx.restore();
+    }
+
+    ["cuff", "heel", "toe"].forEach((part) => {
+      const path = new Path2D(masks[part]);
+      ctx.save();
+      if (part === "cuff") ctx.translate(0, getSockCuffShift(style));
+      ctx.clip(path);
+      // Restore the original fabric before coloring this zone, so its color
+      // remains independent of the body and the repeated artwork.
+      ctx.drawImage(image, 0, part === "cuff" ? -getSockCuffShift(style) : 0);
+      ctx.globalCompositeOperation = "multiply";
+      ctx.globalAlpha = 0.9;
+      ctx.fillStyle = HAT_COLOR_OPTIONS.find((option) => option.name === colors[side][part])?.hex || "#f5f5f2";
+      ctx.fill(path);
+      ctx.restore();
+    });
+  });
+  ctx.restore();
+};
+
 const BuildNovelty = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
@@ -584,6 +789,17 @@ const BuildNovelty = () => {
   const [advancedProductPreview, setAdvancedProductPreview] = useState(false);
   const [surfaceTransform, setSurfaceTransform] = useState(() => getDefaultSurfaceTransform(selectedIdFromUrl || "trucker-hats"));
   const [dollBodySize, setDollBodySize] = useState(DEFAULT_DOLL_BODY_SIZE);
+  const [hatColors, setHatColors] = useState(DEFAULT_HAT_COLORS);
+  const [beanieColors, setBeanieColors] = useState(DEFAULT_BEANIE_COLORS);
+  const [sockColors, setSockColors] = useState({ left: { ...DEFAULT_SOCK_COLORS }, right: { ...DEFAULT_SOCK_COLORS } });
+  const [sockPatterns, setSockPatterns] = useState({ left: { ...DEFAULT_SOCK_PATTERN }, right: { ...DEFAULT_SOCK_PATTERN } });
+  const [sockTarget, setSockTarget] = useState("both");
+  const [sockStyle, setSockStyle] = useState("Crew");
+  const [braceletDesign, setBraceletDesign] = useState(createDefaultBracelet);
+  const [sequinDesign, setSequinDesign] = useState(createDefaultSequinPillow);
+  const [selectedBeadIndex, setSelectedBeadIndex] = useState(0);
+  const [applyAllBeads, setApplyAllBeads] = useState(false);
+  const sequinSwipeRef = useRef(null);
   const surfaceDragRef = useRef(null);
 
   const selectedProduct =
@@ -661,6 +877,7 @@ const BuildNovelty = () => {
   // File Upload Refs
   const fileInputRef = useRef(null);
   const fuseInputRef = useRef(null);
+  const sockPatternInputRef = useRef(null);
 
   // Sync selected product with URL search param
   const resetCanvasHistory = useCallback(() => {
@@ -693,6 +910,16 @@ const BuildNovelty = () => {
     resetProductDesign();
     setSurfaceTransform(getDefaultSurfaceTransform(id));
     setDollBodySize(DEFAULT_DOLL_BODY_SIZE);
+    setHatColors(DEFAULT_HAT_COLORS);
+    setBeanieColors(DEFAULT_BEANIE_COLORS);
+    setSockColors({ left: { ...DEFAULT_SOCK_COLORS }, right: { ...DEFAULT_SOCK_COLORS } });
+    setSockPatterns({ left: { ...DEFAULT_SOCK_PATTERN }, right: { ...DEFAULT_SOCK_PATTERN } });
+    setSockTarget("both");
+    setSockStyle("Crew");
+    setBraceletDesign(createDefaultBracelet());
+    setSequinDesign(createDefaultSequinPillow());
+    setSelectedBeadIndex(0);
+    setApplyAllBeads(false);
     setSelectedProductId(id);
     setActiveView("front");
     setSearchParams({ product: id });
@@ -725,6 +952,16 @@ const BuildNovelty = () => {
       resetProductDesign();
       setSurfaceTransform(getDefaultSurfaceTransform(nextProductId));
       setDollBodySize(DEFAULT_DOLL_BODY_SIZE);
+      setHatColors(DEFAULT_HAT_COLORS);
+      setBeanieColors(DEFAULT_BEANIE_COLORS);
+      setSockColors({ left: { ...DEFAULT_SOCK_COLORS }, right: { ...DEFAULT_SOCK_COLORS } });
+      setSockPatterns({ left: { ...DEFAULT_SOCK_PATTERN }, right: { ...DEFAULT_SOCK_PATTERN } });
+      setSockTarget("both");
+      setSockStyle("Crew");
+      setBraceletDesign(createDefaultBracelet());
+      setSequinDesign(createDefaultSequinPillow());
+      setSelectedBeadIndex(0);
+      setApplyAllBeads(false);
       setSelectedProductId(nextProductId);
       setActiveView("front");
     }
@@ -747,8 +984,14 @@ const BuildNovelty = () => {
         imgUrl = selectedProduct.backImage;
       }
     }
+    if (selectedProduct.id === "custom-socks") {
+      imgUrl = sockStyle === "Ankle" ? "/novelty-templates/sock-ankle.png"
+        : sockStyle === "Mid-calf" ? "/novelty-templates/sock-mid-calf.png"
+          : selectedProduct.image;
+    }
 
     let isCurrent = true;
+    if (selectedProduct.id === "custom-socks") setProductTemplateImg(null);
     const img = new Image();
     img.crossOrigin = "anonymous";
     img.onload = () => {
@@ -761,7 +1004,7 @@ const BuildNovelty = () => {
     return () => {
       isCurrent = false;
     };
-  }, [selectedProduct, activeView]);
+  }, [selectedProduct, activeView, sockStyle]);
 
   const togglePill = (pillName) => {
     setActivePills((prev) =>
@@ -840,6 +1083,13 @@ const BuildNovelty = () => {
         bgImage,
         surfaceTransform,
         dollBodySize,
+        hatColors,
+        beanieColors,
+        sockColors,
+        sockPatterns,
+        sockStyle,
+        braceletDesign,
+        sequinDesign,
         drawing: getDrawingLayerCanvas().toDataURL("image/png"),
       };
       const currentIndex = historyIndexRef.current;
@@ -852,6 +1102,13 @@ const BuildNovelty = () => {
         previous?.bgImage === snapshot.bgImage &&
         JSON.stringify(previous?.surfaceTransform) === JSON.stringify(snapshot.surfaceTransform)
         && JSON.stringify(previous?.dollBodySize) === JSON.stringify(snapshot.dollBodySize)
+        && JSON.stringify(previous?.hatColors) === JSON.stringify(snapshot.hatColors)
+        && JSON.stringify(previous?.beanieColors) === JSON.stringify(snapshot.beanieColors)
+        && JSON.stringify(previous?.sockColors) === JSON.stringify(snapshot.sockColors)
+        && previous?.sockPatterns === snapshot.sockPatterns
+        && previous?.sockStyle === snapshot.sockStyle
+        && previous?.braceletDesign === snapshot.braceletDesign
+        && previous?.sequinDesign === snapshot.sequinDesign
       ) return;
       nextHistory.push(snapshot);
       historyRef.current = nextHistory;
@@ -861,7 +1118,7 @@ const BuildNovelty = () => {
     } catch (error) {
       console.error("Unable to save novelty design history", error);
     }
-  }, [bgImage, dollBodySize, getActiveCanvas, getDrawingLayerCanvas, layers, uploadedImages, surfaceTransform]);
+  }, [bgImage, dollBodySize, hatColors, beanieColors, sockColors, sockPatterns, sockStyle, braceletDesign, sequinDesign, getActiveCanvas, getDrawingLayerCanvas, layers, uploadedImages, surfaceTransform]);
 
   useEffect(() => {
     saveCanvasStateRef.current = saveCanvasState;
@@ -901,8 +1158,9 @@ const BuildNovelty = () => {
       let productBounds = null;
       if (productTemplateImg) {
         ctx.save();
+        const displayTemplate = selectedProductId === "custom-socks" ? createSockPairImage(productTemplateImg, sockStyle) : productTemplateImg;
         // Fit template image neatly in center
-        const imgAspect = productTemplateImg.width / productTemplateImg.height;
+        const imgAspect = displayTemplate.width / displayTemplate.height;
         const canvasAspect = w / h;
         let drawW, drawH, drawX, drawY;
 
@@ -917,11 +1175,21 @@ const BuildNovelty = () => {
           drawW *= dollBodySize.width / DEFAULT_DOLL_BODY_SIZE.width;
           drawH *= dollBodySize.height / DEFAULT_DOLL_BODY_SIZE.height;
         }
+        if (selectedProductId === "sequence-pillows") {
+          const sequinBounds = getSequinPillowBounds(w, h, productTemplateImg, sequinDesign);
+          drawW = sequinBounds.width;
+          drawH = sequinBounds.height;
+        }
         drawX = (w - drawW) / 2;
         drawY = (h - drawH) / 2;
         productBounds = { x: drawX, y: drawY, width: drawW, height: drawH };
 
-        ctx.drawImage(productTemplateImg, drawX, drawY, drawW, drawH);
+        if (selectedProductId === "sequence-pillows") drawSequinPillow(ctx, productTemplateImg, productBounds, sequinDesign);
+        else ctx.drawImage(displayTemplate, drawX, drawY, drawW, drawH);
+        if (selectedProductId === "trucker-hats") drawHatColors(ctx, productTemplateImg, productBounds, activeView, hatColors);
+        if (selectedProductId === "hats-beanies") drawBeanieColors(ctx, productBounds, beanieColors);
+        if (selectedProductId === "custom-socks") drawSockCustomization(ctx, displayTemplate, productBounds, sockColors, sockPatterns, sockStyle);
+        if (selectedProductId === "custom-bracelets") drawBraceletCustomization(ctx, productBounds, braceletDesign);
         ctx.restore();
       }
 
@@ -1080,7 +1348,7 @@ const BuildNovelty = () => {
 
 
     },
-    [getDrawingLayerCanvas, productTemplateImg, bgImage, uploadedImages, layers, selectedDesignObject, tool, advancedProductPreview, selectedProductId, surfaceTransform, dollBodySize]
+    [getDrawingLayerCanvas, productTemplateImg, bgImage, uploadedImages, layers, selectedDesignObject, tool, advancedProductPreview, selectedProductId, surfaceTransform, dollBodySize, activeView, hatColors, beanieColors, sockColors, sockPatterns, sockStyle, braceletDesign, sequinDesign]
   );
 
   const redrawCanvas = useCallback(() => {
@@ -1128,6 +1396,17 @@ const BuildNovelty = () => {
   const startDrawing = (e, canvasRefTarget) => {
     const canvas = canvasRefTarget.current;
     if (!canvas) return;
+    if (selectedProductId === "sequence-pillows" && sequinDesign.swipeEnabled && !advancedProductPreview) {
+      const point = getCanvasPoint(e, canvas);
+      const bounds = getSequinPillowBounds(canvas.width, canvas.height, productTemplateImg, sequinDesign);
+      if (!productTemplateImg || !isInsideSequinPillow(point, bounds, sequinDesign.shape)) return;
+      if (e.cancelable) e.preventDefault();
+      canvas.setPointerCapture?.(e.pointerId);
+      sequinSwipeRef.current = e.pointerId;
+      const normalized = { x: (point.x - bounds.x) / bounds.width, y: (point.y - bounds.y) / bounds.height };
+      setSequinDesign((current) => ({ ...current, revealMode: "custom", strokes: [...(current.revealMode === "custom" ? current.strokes : []), [normalized]] }));
+      return;
+    }
     if (e.cancelable) e.preventDefault();
     canvas.setPointerCapture?.(e.pointerId);
     const { x, y } = getCanvasPoint(e, canvas);
@@ -1222,6 +1501,14 @@ const BuildNovelty = () => {
   const draw = (e, canvasRefTarget) => {
     const canvas = canvasRefTarget.current;
     if (!canvas) return;
+    if (sequinSwipeRef.current === e.pointerId) {
+      const point = getCanvasPoint(e, canvas);
+      const bounds = getSequinPillowBounds(canvas.width, canvas.height, productTemplateImg, sequinDesign);
+      const normalized = { x: Math.max(0, Math.min(1, (point.x - bounds.x) / bounds.width)), y: Math.max(0, Math.min(1, (point.y - bounds.y) / bounds.height)) };
+      setSequinDesign((current) => ({ ...current, strokes: current.strokes.map((stroke, index) => index === current.strokes.length - 1 ? [...stroke, normalized] : stroke) }));
+      if (e.cancelable) e.preventDefault();
+      return;
+    }
     if (e.cancelable && (isDrawing || dragRef.current)) e.preventDefault();
     const { x, y } = getCanvasPoint(e, canvas);
 
@@ -1288,6 +1575,11 @@ const BuildNovelty = () => {
   };
 
   const stopDrawing = () => {
+    if (sequinSwipeRef.current !== null) {
+      sequinSwipeRef.current = null;
+      setTimeout(() => saveCanvasStateRef.current?.(), 60);
+      return;
+    }
     if (dragRef.current) {
       dragRef.current = null;
       setTimeout(() => saveCanvasStateRef.current?.(), 60);
@@ -1545,6 +1837,13 @@ const BuildNovelty = () => {
     setBgImage(snapshot.bgImage);
     if (snapshot.surfaceTransform) setSurfaceTransform(snapshot.surfaceTransform);
     if (snapshot.dollBodySize) setDollBodySize(snapshot.dollBodySize);
+    if (snapshot.hatColors) setHatColors(snapshot.hatColors);
+    if (snapshot.beanieColors) setBeanieColors(snapshot.beanieColors);
+    if (snapshot.sockColors) setSockColors(snapshot.sockColors);
+    if (snapshot.sockPatterns) setSockPatterns(snapshot.sockPatterns);
+    if (snapshot.sockStyle) setSockStyle(snapshot.sockStyle);
+    if (snapshot.braceletDesign) setBraceletDesign(snapshot.braceletDesign);
+    if (snapshot.sequinDesign) setSequinDesign(snapshot.sequinDesign);
     const drawingLayer = getDrawingLayerCanvas();
     const drawingCtx = drawingLayer.getContext("2d");
     drawingCtx.clearRect(0, 0, drawingLayer.width, drawingLayer.height);
@@ -1601,6 +1900,127 @@ const BuildNovelty = () => {
       <p className="mt-3 text-xs text-white/50">Adjust the doll template width and height in the preview.</p>
     </section>
   );
+
+  const renderHatColorControls = () => selectedProductId === "trucker-hats" && (
+    <section className="rounded-2xl border border-[#168fff]/25 bg-[#061426] p-4" aria-label="Trucker hat colors">
+      <div className="mb-3 flex items-center justify-between gap-3">
+        <h3 className="text-sm font-bold uppercase tracking-wide text-white">Hat colors</h3>
+        <button type="button" onClick={() => setHatColors(DEFAULT_HAT_COLORS)} className="text-xs font-semibold text-[#62baff] hover:text-white">Reset</button>
+      </div>
+      <div className="grid gap-3">
+        {HAT_PARTS.map((part) => (
+          <label key={part.id} className="flex items-center justify-between gap-3 text-xs text-white/80">
+            <span>{part.label}</span>
+            <span className="flex min-w-0 items-center gap-2">
+              <span aria-hidden="true" className="h-5 w-5 shrink-0 rounded-full border border-white/30" style={{ backgroundColor: HAT_COLOR_OPTIONS.find((option) => option.name === hatColors[part.id])?.hex }} />
+              <select value={hatColors[part.id]} onChange={(event) => { setHatColors((current) => ({ ...current, [part.id]: event.target.value })); setActiveView(part.id === "strap" ? "back" : part.id === "mesh" ? "side" : "front"); }} className="min-w-0 rounded-lg border border-white/15 bg-[#040c18] px-2 py-1.5 text-xs text-white focus:border-[#0099FF] focus:outline-none">
+                {getAvailableHatColors(part.id, hatColors).map((option) => <option key={option.name} value={option.name}>{option.name}</option>)}
+              </select>
+            </span>
+          </label>
+        ))}
+      </div>
+      <p className="mt-3 text-[11px] text-white/45">Preview palette. Final production availability will be confirmed by our team.</p>
+    </section>
+  );
+
+  const renderBeanieColorControls = () => selectedProductId === "hats-beanies" && (
+    <section className="rounded-2xl border border-[#168fff]/25 bg-[#061426] p-4" aria-label="Beanie colors">
+      <div className="mb-3 flex items-center justify-between gap-3">
+        <h3 className="text-sm font-bold uppercase tracking-wide text-white">Beanie colors</h3>
+        <button type="button" onClick={() => setBeanieColors(DEFAULT_BEANIE_COLORS)} className="text-xs font-semibold text-[#62baff] hover:text-white">Reset</button>
+      </div>
+      <div className="grid gap-3">
+        {BEANIE_PARTS.map((part) => (
+          <label key={part.id} className="flex items-center justify-between gap-3 text-xs text-white/80">
+            <span>{part.label}</span>
+            <span className="flex min-w-0 items-center gap-2">
+              <span aria-hidden="true" className="h-5 w-5 shrink-0 rounded-full border border-white/30" style={{ backgroundColor: HAT_COLOR_OPTIONS.find((option) => option.name === beanieColors[part.id])?.hex }} />
+              <select value={beanieColors[part.id]} onChange={(event) => setBeanieColors((current) => ({ ...current, [part.id]: event.target.value }))} className="min-w-0 rounded-lg border border-white/15 bg-[#040c18] px-2 py-1.5 text-xs text-white focus:border-[#0099FF] focus:outline-none">
+                {getAvailableBeanieColors(part.id, beanieColors).map((option) => <option key={option.name} value={option.name}>{option.name}</option>)}
+              </select>
+            </span>
+          </label>
+        ))}
+      </div>
+      <p className="mt-3 text-[11px] text-white/45">Preview palette. Final production availability will be confirmed by our team.</p>
+    </section>
+  );
+
+  const updateSockColor = (part, color) => setSockColors((current) => {
+    const next = { ...current };
+    (sockTarget === "both" ? ["left", "right"] : [sockTarget]).forEach((side) => { next[side] = { ...next[side], [part]: color }; });
+    return next;
+  });
+  const updateSockPattern = (updates) => setSockPatterns((current) => {
+    const next = { ...current };
+    (sockTarget === "both" ? ["left", "right"] : [sockTarget]).forEach((side) => { next[side] = { ...next[side], ...updates }; });
+    return next;
+  });
+  const handleSockPatternUpload = (event) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => updateSockPattern({ enabled: true, source: { name: file.name, imgObj: img } });
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+    event.target.value = "";
+  };
+  const handleSequinArtworkUpload = (file, key) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => setSequinDesign((current) => ({ ...current, [key]: { id: `${Date.now()}-${Math.random()}`, name: file.name, imgObj: img } }));
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  };
+  const renderSockControls = () => selectedProductId === "custom-socks" && (() => {
+    const sides = sockTarget === "both" ? ["left", "right"] : [sockTarget];
+    const pattern = sockPatterns[sides[0]];
+    const mixedPatterns = sides.length === 2 && sockPatterns.left.source?.name !== sockPatterns.right.source?.name;
+    return <section className="rounded-2xl border border-[#168fff]/25 bg-[#061426] p-4 text-white" aria-label="Custom sock options">
+      <h3 className="text-sm font-bold uppercase tracking-wide">Sock customization</h3>
+      <div className="mt-4 grid gap-3">
+        <label className="flex items-center justify-between gap-3 text-xs text-white/80">Sock style
+          <select value={sockStyle} onChange={(event) => setSockStyle(event.target.value)} className="rounded-lg border border-white/15 bg-[#040c18] px-2 py-1.5 text-xs text-white focus:border-[#0099FF] focus:outline-none">
+            {SOCK_STYLES.map((style) => <option key={style}>{style}</option>)}
+          </select>
+        </label>
+        <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Customize which sock">
+          {[["both", "Both socks"], ["left", "Left sock"], ["right", "Right sock"]].map(([value, label]) => <button key={value} type="button" onClick={() => setSockTarget(value)} aria-pressed={sockTarget === value} className={`rounded-full border px-3 py-1.5 text-xs font-semibold ${sockTarget === value ? "border-[#0099FF] bg-[#0099FF]/20 text-white" : "border-white/15 text-white/65 hover:bg-white/10"}`}>{label}</button>)}
+        </div>
+        {SOCK_PARTS.map((part) => {
+          const selected = sockColors[sides[0]][part];
+          const mixed = sides.length === 2 && selected !== sockColors.right[part];
+          const permitted = SOCK_COLOR_AVAILABILITY.byPart[part];
+          return <label key={part} className="flex items-center justify-between gap-3 text-xs text-white/80">
+            <span className="capitalize">{part}</span>
+            <span className="flex items-center gap-2">
+              {!mixed && <span aria-hidden="true" className="h-5 w-5 rounded-full border border-white/30" style={{ backgroundColor: HAT_COLOR_OPTIONS.find((option) => option.name === selected)?.hex }} />}
+              <select value={mixed ? "" : selected} onChange={(event) => updateSockColor(part, event.target.value)} className="rounded-lg border border-white/15 bg-[#040c18] px-2 py-1.5 text-xs text-white focus:border-[#0099FF] focus:outline-none">
+                {mixed && <option value="" disabled>Mixed</option>}
+                {HAT_COLOR_OPTIONS.filter((option) => !permitted || permitted.includes(option.name)).map((option) => <option key={option.name} value={option.name}>{option.name}</option>)}
+              </select>
+            </span>
+          </label>;
+        })}
+      </div>
+      <div className="mt-4 border-t border-white/10 pt-4">
+        <div className="flex items-center justify-between gap-3"><h4 className="text-xs font-bold uppercase tracking-wide">Repeat pattern</h4><button type="button" onClick={() => updateSockPattern({ enabled: false })} className="text-xs text-[#62baff] hover:text-white">Remove</button></div>
+        <button type="button" onClick={() => sockPatternInputRef.current?.click()} className="mt-3 w-full rounded-lg border border-[#0099FF]/40 bg-[#0099FF]/10 px-3 py-2 text-xs font-semibold text-white hover:bg-[#0099FF]/20">Upload photo, logo or graphic</button>
+        <p className="mt-2 truncate text-[11px] text-white/55">{mixedPatterns ? "Different images on each sock" : pattern.source?.name || "No pattern uploaded"}</p>
+        {pattern.source && <div className="mt-3 grid gap-3">
+          <label className="flex items-center gap-2 text-xs text-white/75"><input type="checkbox" checked={sides.every((side) => sockPatterns[side].enabled)} onChange={(event) => updateSockPattern({ enabled: event.target.checked })} className="accent-[#0099FF]" /> Repeat on {sockTarget === "both" ? "both socks" : `${sockTarget} sock`}</label>
+          {[["size", "Pattern size", 24, 180, "px"], ["spacing", "Spacing", 0, 100, "px"], ["rotation", "Rotation", -180, 180, "°"]].map(([key, label, min, max, unit]) => <label key={key} className="grid gap-1 text-xs text-white/70"><span className="flex justify-between"><span>{label}</span><span>{pattern[key]}{unit}</span></span><input type="range" min={min} max={max} value={pattern[key]} onChange={(event) => updateSockPattern({ [key]: Number(event.target.value) })} className="w-full accent-[#0099FF]" /></label>)}
+        </div>}
+      </div>
+      <p className="mt-3 text-[11px] text-white/45">Colors are a temporary preview palette pending supplier confirmation.</p>
+    </section>;
+  })();
 
   const renderObjectControls = (variant = "compact") => {
     if (!selectedDesignObject) return null;
@@ -1791,6 +2211,16 @@ const BuildNovelty = () => {
       const submitterIdentity = authData.user?.email || (quickUsername ? `Quick access: ${quickUsername}` : null);
       const submissionDescription = selectedProductId === "pillow-dolls"
         ? `${description.trim()}${description.trim() ? "\n" : ""}Doll body size: ${dollBodySize.width.toFixed(1)}\" W × ${dollBodySize.height.toFixed(1)}\" H`
+        : selectedProductId === "trucker-hats"
+          ? `${description.trim()}${description.trim() ? "\n" : ""}Hat colors: ${HAT_PARTS.map((part) => `${part.label} ${hatColors[part.id]}`).join(", ")}`
+        : selectedProductId === "hats-beanies"
+          ? `${description.trim()}${description.trim() ? "\n" : ""}Beanie colors: ${BEANIE_PARTS.map((part) => `${part.label} ${beanieColors[part.id]}`).join(", ")}`
+        : selectedProductId === "custom-socks"
+          ? `${description.trim()}${description.trim() ? "\n" : ""}Sock style: ${sockStyle}\nLeft colors: ${SOCK_PARTS.map((part) => `${part} ${sockColors.left[part]}`).join(", ")}\nRight colors: ${SOCK_PARTS.map((part) => `${part} ${sockColors.right[part]}`).join(", ")}\nRepeat pattern: ${["left", "right"].map((side) => `${side} ${sockPatterns[side].enabled ? `${sockPatterns[side].source?.name || "image"} (${sockPatterns[side].size}px, ${sockPatterns[side].spacing}px spacing, ${sockPatterns[side].rotation}°)` : "none"}`).join("; ")}`
+        : selectedProductId === "custom-bracelets"
+          ? `${description.trim()}${description.trim() ? "\n" : ""}Bead-tastics options (illustrative, supplier unconfirmed):\nBeads in order: ${braceletDesign.beads.map((bead, index) => `${index + 1}. ${bead.color} ${bead.material} ${bead.shape}${bead.shape === "Letter" ? ` ${bead.letter}` : ""} ${bead.size}`).join("; ")}\nCord: ${braceletDesign.cord}; charm: ${braceletDesign.charm}${braceletDesign.charm === "Initials" ? ` ${braceletDesign.charmInitials}` : ""}; nameplate: ${braceletDesign.nameplate.finish}, engraved "${braceletDesign.nameplate.text || "none"}"`
+        : selectedProductId === "sequence-pillows"
+          ? `${description.trim()}${description.trim() ? "\n" : ""}Sequin pillow options (illustrative, supplier unconfirmed): ${sequinDesign.shape}, ${sequinDesign.size}; ${sequinDesign.sequinColor} sequins; ${sequinDesign.backFabricColor} back fabric. Hidden photo: ${sequinDesign.hiddenPhoto?.name || "none"}; graphic file: ${sequinDesign.hiddenGraphic?.name || "none"}; graphic: ${sequinDesign.graphic}; text: "${sequinDesign.hiddenText}"; reveal: ${sequinDesign.revealMode}.`
         : description;
       const design = {
         id: submissionId,
@@ -1801,6 +2231,28 @@ const BuildNovelty = () => {
         styles: activePills,
         description: submissionDescription,
         bodySize: selectedProductId === "pillow-dolls" ? dollBodySize : undefined,
+        hatColors: selectedProductId === "trucker-hats" ? hatColors : undefined,
+        beanieColors: selectedProductId === "hats-beanies" ? beanieColors : undefined,
+        sockCustomization: selectedProductId === "custom-socks" ? {
+          style: sockStyle, colors: sockColors,
+          patterns: Object.fromEntries(["left", "right"].map((side) => [side, {
+            enabled: sockPatterns[side].enabled, imageName: sockPatterns[side].source?.name || null,
+            size: sockPatterns[side].size, spacing: sockPatterns[side].spacing, rotation: sockPatterns[side].rotation,
+          }])),
+        } : undefined,
+        braceletCustomization: selectedProductId === "custom-bracelets" ? braceletDesign : undefined,
+        sequinCustomization: selectedProductId === "sequence-pillows" ? {
+          sequinColor: sequinDesign.sequinColor,
+          backFabricColor: sequinDesign.backFabricColor,
+          shape: sequinDesign.shape,
+          size: sequinDesign.size,
+          hiddenPhotoName: sequinDesign.hiddenPhoto?.name || null,
+          hiddenGraphicName: sequinDesign.hiddenGraphic?.name || null,
+          hiddenText: sequinDesign.hiddenText,
+          graphic: sequinDesign.graphic,
+          revealMode: sequinDesign.revealMode,
+          strokes: sequinDesign.strokes,
+        } : undefined,
         submittedByEmail: submitterIdentity || "",
         createdAt: new Date().toISOString(),
       };
@@ -1847,6 +2299,7 @@ const BuildNovelty = () => {
         accept="image/*"
         className="hidden"
       />
+      <input type="file" ref={sockPatternInputRef} onChange={handleSockPatternUpload} accept="image/png,image/jpeg,image/webp" className="hidden" aria-label="Upload sock pattern image" />
 
       <main className="pt-28 pb-20 px-4 sm:px-6 lg:px-10 max-w-[1520px] mx-auto w-full flex-1">
         
@@ -1979,6 +2432,11 @@ const BuildNovelty = () => {
             </div>
 
             {renderDollBodySizeControls()}
+            {renderHatColorControls()}
+            {renderBeanieColorControls()}
+            {renderSockControls()}
+            {selectedProductId === "custom-bracelets" && <BraceletControls design={braceletDesign} setDesign={setBraceletDesign} selectedIndex={selectedBeadIndex} setSelectedIndex={setSelectedBeadIndex} applyAll={applyAllBeads} setApplyAll={setApplyAllBeads} />}
+            {selectedProductId === "sequence-pillows" && <SequinPillowControls design={sequinDesign} setDesign={setSequinDesign} onUpload={handleSequinArtworkUpload} />}
 
             {/* 3. SKETCH PAD / DESIGN CANVAS STUDIO BOX */}
             <div className="relative rounded-[24px] border border-white/15 bg-[#091424] p-4 sm:p-6 shadow-2xl overflow-hidden">
@@ -2129,7 +2587,7 @@ const BuildNovelty = () => {
                   onPointerMove={advancedProductPreview ? moveSurfaceArtwork : (e) => draw(e, compactCanvasRef)}
                   onPointerUp={advancedProductPreview ? stopSurfaceDrag : stopDrawing}
                   onPointerCancel={advancedProductPreview ? stopSurfaceDrag : stopDrawing}
-                  className={`w-full max-w-[640px] h-[380px] sm:h-[440px] touch-none object-contain ${advancedProductPreview ? "cursor-grab active:cursor-grabbing" : tool === "select" ? "cursor-move" : "cursor-crosshair"}`}
+                  className={`w-full max-w-[640px] h-[380px] sm:h-[440px] touch-none object-contain ${advancedProductPreview ? "cursor-grab active:cursor-grabbing" : selectedProductId === "sequence-pillows" && sequinDesign.swipeEnabled ? "cursor-crosshair" : tool === "select" ? "cursor-move" : "cursor-crosshair"}`}
                 />
 
                 {/* Bottom Color Palette Bar with Edit RGB Spectrum Button */}
@@ -2573,7 +3031,7 @@ const BuildNovelty = () => {
                   onPointerMove={advancedProductPreview ? undefined : (e) => draw(e, fullCanvasRef)}
                   onPointerUp={advancedProductPreview ? undefined : stopDrawing}
                   onPointerCancel={advancedProductPreview ? undefined : stopDrawing}
-                  className={`w-[800px] h-[540px] touch-none object-contain max-w-full max-h-[70vh] ${advancedProductPreview ? "cursor-default" : tool === "select" ? "cursor-move" : "cursor-crosshair"}`}
+                  className={`w-[800px] h-[540px] touch-none object-contain max-w-full max-h-[70vh] ${advancedProductPreview ? "cursor-default" : selectedProductId === "sequence-pillows" && sequinDesign.swipeEnabled ? "cursor-crosshair" : tool === "select" ? "cursor-move" : "cursor-crosshair"}`}
                 />
               </div>
 
@@ -2599,6 +3057,11 @@ const BuildNovelty = () => {
             <div className="custom-scrollbar flex min-h-0 w-72 shrink-0 flex-col gap-5 overflow-y-auto overscroll-contain border-l border-white/10 bg-[#061222] p-4">
 
               {renderDollBodySizeControls()}
+              {renderHatColorControls()}
+              {renderBeanieColorControls()}
+              {renderSockControls()}
+              {selectedProductId === "custom-bracelets" && <BraceletControls design={braceletDesign} setDesign={setBraceletDesign} selectedIndex={selectedBeadIndex} setSelectedIndex={setSelectedBeadIndex} applyAll={applyAllBeads} setApplyAll={setApplyAllBeads} />}
+              {selectedProductId === "sequence-pillows" && <SequinPillowControls design={sequinDesign} setDesign={setSequinDesign} onUpload={handleSequinArtworkUpload} />}
               
               {/* 1. TOP CARD: Product View Switcher Box (Matching user reference photo 4 & 5) */}
               <div className="rounded-2xl border border-white/10 bg-[#040c18] p-3.5 shadow-lg">

@@ -1,0 +1,46 @@
+import React, { useRef } from "react";
+import { createDefaultSequinPillow, SEQUIN_PILLOW_OPTIONS } from "./sequinPillowCustomizer";
+
+export default function SequinPillowControls({ design, setDesign, onUpload }) {
+  const photoInput = useRef(null);
+  const graphicInput = useRef(null);
+  const update = (key, value) => setDesign((current) => ({ ...current, [key]: value }));
+  const select = (label, key, options) => <label className="flex items-center justify-between gap-3 text-xs text-white/80">
+    <span>{label}</span>
+    <select value={design[key]} onChange={(event) => update(key, event.target.value)} className="max-w-36 rounded-lg border border-white/15 bg-[#040c18] px-2 py-1.5 text-xs text-white focus:border-[#0099FF] focus:outline-none">
+      {options.map((option) => <option key={typeof option === "string" ? option : option.name} value={typeof option === "string" ? option : option.name}>{typeof option === "string" ? option : option.name}</option>)}
+    </select>
+  </label>;
+  const fileButton = (label, key, inputRef) => <div className="grid gap-1.5">
+    <input ref={inputRef} type="file" accept="image/*" className="hidden" onChange={(event) => { const file = event.target.files?.[0]; if (file) onUpload(file, key); event.target.value = ""; }} />
+    <button type="button" onClick={() => inputRef.current?.click()} className="rounded-lg border border-[#0099FF]/40 bg-[#0099FF]/10 px-3 py-2 text-left text-xs font-semibold text-white hover:bg-[#0099FF]/20">{label}</button>
+    {design[key] && <div className="flex items-center justify-between gap-2 text-[11px] text-white/55"><span className="truncate" title={design[key].name}>{design[key].name}</span><button type="button" onClick={() => update(key, null)} className="shrink-0 text-[#62baff] hover:text-white">Remove</button></div>}
+  </div>;
+
+  return <section className="rounded-2xl border border-[#168fff]/25 bg-[#061426] p-4 text-white" aria-label="Sequin pillow customization">
+    <h3 className="text-sm font-bold uppercase tracking-wide">Sequin pillow</h3>
+    <div className="mt-4 grid gap-3">
+      {select("Sequin color", "sequinColor", SEQUIN_PILLOW_OPTIONS.sequinColors)}
+      {select("Pillow shape", "shape", SEQUIN_PILLOW_OPTIONS.shapes)}
+      {select("Pillow size", "size", SEQUIN_PILLOW_OPTIONS.sizes)}
+      {select("Back fabric", "backFabricColor", SEQUIN_PILLOW_OPTIONS.backFabricColors)}
+    </div>
+    <div className="mt-4 grid gap-3 border-t border-white/10 pt-4">
+      <h4 className="text-xs font-bold uppercase tracking-wide">Hidden artwork</h4>
+      {fileButton("Upload hidden photo", "hiddenPhoto", photoInput)}
+      {fileButton("Upload logo or graphic", "hiddenGraphic", graphicInput)}
+      {select("Graphic", "graphic", SEQUIN_PILLOW_OPTIONS.graphics)}
+      <label className="grid gap-1 text-xs text-white/80">Hidden text<input type="text" maxLength={40} value={design.hiddenText} onChange={(event) => update("hiddenText", event.target.value)} placeholder="Add a message" className="w-full rounded-lg border border-white/15 bg-[#040c18] px-3 py-2 text-xs text-white placeholder-white/35 focus:border-[#0099FF] focus:outline-none" /></label>
+    </div>
+    <div className="mt-4 border-t border-white/10 pt-4">
+      <label className="flex items-center gap-2 text-xs text-white/80"><input type="checkbox" checked={design.swipeEnabled} onChange={(event) => update("swipeEnabled", event.target.checked)} className="accent-[#0099FF]" />Swipe preview with mouse or touch</label>
+      <p className="mt-2 text-[11px] text-white/55">Drag across the pillow to reveal the artwork. Turn off swipe preview to use the sketch tools.</p>
+      <div className="mt-3 flex flex-wrap gap-2">
+        <button type="button" onClick={() => setDesign((current) => ({ ...current, revealMode: "hidden", strokes: [] }))} className="rounded-lg border border-white/15 bg-white/5 px-3 py-2 text-[11px] font-semibold text-white hover:bg-white/10">Hide Artwork</button>
+        <button type="button" onClick={() => update("revealMode", "revealed")} className="rounded-lg border border-[#0099FF]/40 bg-[#0099FF]/15 px-3 py-2 text-[11px] font-semibold text-white hover:bg-[#0099FF]/25">Reveal Artwork</button>
+        <button type="button" onClick={() => setDesign(createDefaultSequinPillow())} className="rounded-lg border border-white/15 bg-white/5 px-3 py-2 text-[11px] font-semibold text-white hover:bg-white/10">Reset</button>
+      </div>
+    </div>
+    <p className="mt-4 text-[11px] text-white/45">Illustrative preview options. Supplier availability and dimensions are not yet confirmed.</p>
+  </section>;
+}
