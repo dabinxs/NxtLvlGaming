@@ -207,8 +207,8 @@ const ROUTE_SEO = {
         description: "Giant commercial air-inflated cinema screens with high-lumen HD projection, concert-grade audio towers, and on-site projectionist crew for 75 ft to 200 ft viewing distances.",
       },
       {
-        name: "14 ft, 16 ft & 20 ft Daylight Mobile LED Video Wall Trailer Rentals",
-        description: "Ultra-bright daylight-visible mobile LED video wall trailers engineered for midday outdoor festivals, college tailgates, graduation ceremonies, and sports watch parties.",
+        name: "14 ft, 16 ft & 20 ft Daylight Mobile LED Video Wall Trailer & Mobile LED Screen Rental NC / NH",
+        description: "Ultra-bright daylight-visible mobile LED video wall trailers engineered for midday outdoor festivals, college tailgates, graduation ceremonies, and sports watch parties across NH, Boston MA, and North Carolina.",
       },
       {
         name: "Drive-In Movie FM Radio Transmitter & Concert Sound Package",
@@ -1255,7 +1255,7 @@ const ROUTE_SEO = {
     keywords:
       "About Next Level Gaming, Calvin Reid, Yaw Boateng, Hudson NH event rental company, North Carolina event rental branch, New England college entertainment company",
     image: `${SITE_URL}/about-gaming-event.jpg`,
-    preloadImage: "/hero-bg.jpg",
+    preloadImage: "/about-gaming-event.jpg",
     canonicalPath: "/about",
     serviceName: "About Next Level Gaming & Novelties — Insured Event Production Team",
     heading: "About Next Level Gaming & Novelties — Hudson NH & North Carolina Team",
@@ -1402,9 +1402,9 @@ const ROUTE_SEO = {
   "/north-carolina-event-rentals": {
     title: "North Carolina Event & Party Rentals | Charlotte & Raleigh",
     description:
-      "Turnkey NC event & party rentals: mobile LED screen rentals, outdoor movie screens, 360 photo booths, live gaming events, VR & novelties in Charlotte & Raleigh.",
+      "Turnkey NC event & party rentals: Raleigh virtual reality rental, Charlotte VR parties, mobile LED screens, 360 photo booths & live gaming in Raleigh & Charlotte.",
     keywords:
-      "North Carolina event rentals, vr party rental charlotte, vr party rental charlotte nc, mobile led screen rental nc, LED video wall rental NC, party rentals Charlotte NC, Raleigh NC event rentals, party rentals Greensboro NC, Durham NC party rentals, durham virtual reality rental, gamer birthday party NC, Eastern NC party rentals, New Bern NC party rentals, 360 photo booth rental Charlotte NC, outdoor movie screen rental Raleigh NC, video game truck alternative NC",
+      "North Carolina event rentals, raleigh virtual reality rental, virtual reality rental raleigh nc, vr party rental charlotte, vr party rental charlotte nc, mobile led screen rental nc, LED video wall rental NC, party rentals Charlotte NC, Raleigh NC event rentals, party rentals Greensboro NC, Durham NC party rentals, durham virtual reality rental, gamer birthday party NC, Eastern NC party rentals, New Bern NC party rentals, 360 photo booth rental Charlotte NC, outdoor movie screen rental Raleigh NC, video game truck alternative NC",
     image: `${SITE_URL}/experience-virtual-reality.jpg`,
     heroImageLocal: "/experience-virtual-reality.jpg",
     canonicalPath: "/north-carolina-event-rentals",
@@ -1412,31 +1412,49 @@ const ROUTE_SEO = {
     heroDisplayTitle: "North Carolina\nEvent & Party Rentals",
     heroSubtitleOverride:
       "Turnkey event entertainment from our North Carolina regional crew: outdoor movie screens, LED video walls, 360 & mirror photo booths, live gaming events, VR escape rooms, glow park & custom novelties.",
-    serviceName: "North Carolina Interactive Event Rentals, Mobile LED Screen Rental NC & Entertainment",
-    heading: "North Carolina Event Rentals, Mobile LED Screen Rental NC & Party Entertainment — Charlotte, Raleigh & Durham",
+    serviceName: "North Carolina Event Rentals, Raleigh Virtual Reality Rental & Mobile LED Screen Rental NC",
+    heading: "North Carolina Event Rentals, Raleigh Virtual Reality Rental & Party Rentals — Charlotte, Raleigh & Durham",
     summary:
-      "Next Level Gaming & Novelties delivers turnkey North Carolina event rentals, party rentals, mobile LED screen rental NC (14 ft, 16 ft, and 20 ft daylight mobile LED video wall trailers), giant 16–40 ft inflatable outdoor movie screens, gamer birthday parties, video gaming events, esports tournaments, Durham virtual reality rentals and VR escape rooms, 360 video booths, mirror photo booths, Silent Disco wireless headphones, Sim Racing cockpits, Glow Park swings, live Trivia Nights, and custom novelty workshops across Charlotte, Raleigh, Durham, Chapel Hill, Greensboro, Winston-Salem, Cary, Concord, Wilmington, Fayetteville, Greenville, New Bern, Northeast NC, and Asheville, North Carolina.",
+      "Next Level Gaming & Novelties delivers turnkey North Carolina event rentals, party rentals, Raleigh virtual reality rental stations, Charlotte VR party rentals, Durham virtual reality rentals and 4-player VR escape rooms, mobile LED screen rental NC (14 ft, 16 ft, and 20 ft daylight mobile LED video wall trailers), giant 16–40 ft inflatable outdoor movie screens, gamer birthday parties, video gaming events, esports tournaments, 360 video booths, mirror photo booths, Silent Disco wireless headphones, Sim Racing cockpits, Glow Park swings, live Trivia Nights, and custom novelty workshops across Charlotte, Raleigh, Durham, Chapel Hill, Greensboro, Winston-Salem, Cary, Concord, Wilmington, Fayetteville, Greenville, New Bern, Northeast NC, and Asheville, North Carolina.",
     subhead: "Serving Universities, High Schools, Corporate Teams & Celebrations Across NC",
     details:
       "Our North Carolina branch provides full delivery, setup, and on-site event staff in the Charlotte Metro, Research Triangle (Raleigh-Durham-Chapel Hill), Piedmont Triad (Greensboro-Winston-Salem-High Point), Coastal & Eastern NC (New Bern, Greenville, Wilmington), and Western NC.",
     highlights: [
-      "Charlotte, Concord, Mooresville, Matthews & Gastonia Metro NC coverage",
-      "Research Triangle coverage: Raleigh, Durham, Chapel Hill, Cary, Apex & Wake Forest",
-      "Piedmont Triad & Eastern NC: Greensboro, Winston-Salem, New Bern & Greenville",
-      "Full lineup: 360 Photo Booths, Movie Screens, Live Gaming, VR, Glow Park & Novelties",
+      "Raleigh virtual reality rental, Durham VR & Research Triangle Park (RTP) corporate activations",
+      "Charlotte VR party rentals, Concord, Mooresville, Matthews & Gastonia Metro NC coverage",
+      "Mobile LED screen rental NC (14–20 ft daylight trailers) & 16–40 ft outdoor movie screens",
+      "Full lineup: 360 Photo Booths, Live Gaming Events, VR Escape Rooms, Glow Park & Novelties",
     ],
     relatedLinks: [
-      { label: "Live Gaming Events & Esports NC", href: "/gaming-events" },
-      { label: "Outdoor Movie Screens & LED Walls NC", href: "/movie-nights" },
+      { label: "Video Game Event Production & Live Gaming Events NC", href: "/gaming-events" },
+      { label: "Outdoor Movie Screens & Mobile LED Screen Rental NC", href: "/movie-nights" },
       { label: "360 & Mirror Photo Booth Rentals NC", href: "/photo-booth" },
-      { label: "Virtual Reality & VR Escape Rooms NC", href: "/virtual-reality" },
-      { label: "Sim Racing Cockpit Simulators NC", href: "/sim-racing" },
-      { label: "All 11 Custom Novelties NC", href: "/novelties" },
+      { label: "Raleigh Virtual Reality Rental & VR Event Games", href: "/virtual-reality" },
+      { label: "Sim Racing & Race Car Simulator Rentals NC", href: "/sim-racing" },
+      { label: "All 11 Custom Event Novelties NC", href: "/novelties" },
       ...ALL_NH_LINKS_EXCEPT("/north-carolina-event-rentals"),
+    ],
+    offers: [
+      {
+        name: "Raleigh Virtual Reality Rental, Durham VR & Charlotte VR Party Rentals",
+        description: "Turnkey mobile VR arcade stations (Beat Saber, SUPERHOT VR, Walkabout Mini Golf) and 4-player cooperative VR escape rooms delivered with HD spectator TVs and staff across Raleigh, Durham, and Charlotte, NC.",
+      },
+      {
+        name: "Mobile LED Screen Rental NC & Giant Outdoor Inflatable Movie Screens",
+        description: "14 ft, 16 ft, and 20 ft daylight-visible mobile LED video wall trailers plus 16–40 ft inflatable outdoor cinema screens with concert audio for North Carolina festivals, campuses, and corporate events.",
+      },
+      {
+        name: "Charlotte & Raleigh Live Gaming Events, 360 Photo Booths & Custom Novelties",
+        description: "Full-scale multiplayer gaming lounges, esports tournament production, 360 slow-motion video booths, Magic Mirror photo booths, and 11 make-and-take novelty maker stations across North Carolina.",
+      },
     ],
     faqs: [
       {
-        q: "Which cities in North Carolina do you deliver event rentals to?",
+        q: "Do you provide Raleigh virtual reality rentals, Durham VR, and Charlotte VR party rentals?",
+        a: "Yes! Our North Carolina regional crew delivers turnkey Raleigh virtual reality rentals, Durham VR escape rooms, and Charlotte VR party rentals complete with motion-tracked headsets, Beat Saber, SUPERHOT VR, live spectator monitors, sanitary masks, and on-site attendants.",
+      },
+      {
+        q: "Which cities in North Carolina do you deliver event rentals and mobile LED screens to?",
         a: "Our North Carolina crew serves Charlotte, Raleigh, Durham, Chapel Hill, Greensboro, Winston-Salem, Cary, Apex, Concord, High Point, Wilmington, New Bern, Greenville, Fayetteville, and Asheville, NC.",
       },
       {
@@ -1473,10 +1491,25 @@ const ROUTE_SEO = {
     ],
     relatedLinks: [
       ...NH_CITY_LINKS,
-      { label: "Photo Booth NH & 360 Booths", href: "/photo-booth" },
-      { label: "Outdoor Movie Screens & LED Walls", href: "/movie-nights" },
-      { label: "Live Gaming Events & Esports CT/NH/MA", href: "/gaming-events" },
+      { label: "NH Photo Booth Rental & Photo Booth Rental New Hampshire", href: "/photo-booth" },
+      { label: "NH Movie Screen Rental & Mobile LED Video Walls", href: "/movie-nights" },
+      { label: "Video Game Event Production & Live Gaming Events", href: "/gaming-events" },
+      { label: "VR Gaming Arcade & VR Event Games", href: "/virtual-reality" },
       { label: "College, School & Corporate Events", href: "/college-school-corporate-events" },
+    ],
+    offers: [
+      {
+        name: "NH & Boston Outdoor Movie Screen & Daylight Mobile LED Video Wall Rentals",
+        description: "14–20 ft daylight-visible mobile LED video wall trailers and 16–40 ft inflatable cinema screens with concert audio delivered from Hudson, NH across New England.",
+      },
+      {
+        name: "New England Video Game Event Production, Bulk Esports & VR Arcade Rentals",
+        description: "Multi-screen console arenas (PS5, Xbox Series X, Switch), bracketed esports tournament production, room-scale VR event games, and force-feedback sim racing across NH, MA, and CT.",
+      },
+      {
+        name: "NH Photo Booth Rentals, Glow Park Swings, Silent Disco & Custom Novelties",
+        description: "360 slow-motion video booths, Magic Mirror photo booths, 8 LED glow swings, 3-channel silent disco headphones, and 11 DIY novelty bars with one insured crew.",
+      },
     ],
     faqs: [
       {
@@ -1521,10 +1554,24 @@ const ROUTE_SEO = {
     ],
     relatedLinks: [
       { label: "All 11 Custom Campus Novelties", href: "/novelties" },
-      { label: "Live Gaming & Esports Production", href: "/gaming-events" },
+      { label: "Video Game Event Production & Esports", href: "/gaming-events" },
       { label: "Glow Park LED Swings & Mini Golf", href: "/glow-park" },
-      { label: "4-Player Mobile VR Escape Rooms", href: "/vr-escape-room-rental" },
+      { label: "VR Gaming Arcade & Mobile VR Escape Rooms", href: "/virtual-reality" },
       ...ALL_NH_LINKS_EXCEPT("/college-school-corporate-events"),
+    ],
+    offers: [
+      {
+        name: "College Welcome Week, Orientation & Spring Weekend Bundles",
+        description: "High-throughput campus entertainment including live gaming arenas, 3-channel Silent Disco (50–5,000+ headphones), 4-player VR escape rooms, and custom DIY novelty stations producing 50–200 items/hr.",
+      },
+      {
+        name: "High School Post-Prom & Project Graduation All-Night Lock-In Packages",
+        description: "Fully insured overnight gymnasium and cafeteria bundles featuring Glow Park LED swings, 360 video booths, Magic Mirror photo booths, inflatable movie screens, and multiplayer console zones.",
+      },
+      {
+        name: "Corporate Team Building, Holiday Parties & Trade Show Activations",
+        description: "Branded force-feedback sim racing fastest-lap leaderboards, live-hosted wireless buzzer trivia game shows, mobile VR stations, and custom trucker hat bars across NH, Boston MA, CT, and NC.",
+      },
     ],
     faqs: [
       {
