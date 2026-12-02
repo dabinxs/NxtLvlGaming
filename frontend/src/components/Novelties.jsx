@@ -24,6 +24,8 @@ const Novelties = () => {
           <img
             src={content.heroImage}
             alt="Custom event novelties and on-site DIY maker workshops including trucker hats, pillow dolls, and custom socks"
+            width="1024"
+            height="420"
             fetchPriority="high"
             decoding="sync"
             className="absolute inset-0 h-full w-full object-cover object-right pointer-events-none select-none z-0"
@@ -60,6 +62,7 @@ const Novelties = () => {
             <div className="mt-10 flex flex-wrap items-center gap-4">
               <a
                 href="/build-novelty"
+                rel="nofollow"
                 className="group inline-flex h-[52px] items-center justify-center gap-2.5 rounded-full blue-gradient-bg px-8 text-[12px] font-bold uppercase tracking-[0.1em] text-white shadow-[0_0_24px_rgba(0,153,255,0.4)] transition-all duration-300 hover:brightness-110 hover:shadow-[0_0_36px_rgba(0,153,255,0.6)]"
               >
                 CUSTOMIZE YOUR NOVELTIES
@@ -194,6 +197,7 @@ const Novelties = () => {
               </div>
               <a
                 href="/build-novelty"
+                rel="nofollow"
                 className="group flex items-center gap-2 text-[12px] font-bold uppercase tracking-[0.15em] text-white hover:text-[#0099FF] transition-colors"
               >
                 CHOOSE AN EXPERIENCE
@@ -207,6 +211,7 @@ const Novelties = () => {
                 <a
                   key={item.id}
                   href={`/build-novelty?product=${item.productId || "trucker-hats"}`}
+                  rel="nofollow"
                   className={`group relative flex flex-col transition-all duration-500 hover:z-30 hover:scale-[1.03] ${item.rotation}`}
                 >
                   {/* Physical Printed Photo Frame */}
@@ -218,9 +223,10 @@ const Novelties = () => {
                     <div className="relative aspect-[1/1] w-full overflow-hidden bg-black rounded-[2px]">
                       <img
                         src={item.image}
-                        alt={item.title}
+                        alt={`${item.title} — custom event novelty workshop rental in NH, MA and NC`}
                         className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-108"
                         loading="lazy"
+                        decoding="async"
                       />
                       {/* Dark gradient overlay over photo */}
                       <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/35 to-transparent" />
@@ -268,7 +274,9 @@ const Novelties = () => {
           {/* Background image */}
           <img
             src="/tangible-bg.jpg"
-            alt="Your Idea Made Tangible background"
+            alt="Custom event novelties and on-site DIY keepsake workshops by Next Level Gaming"
+            loading="lazy"
+            decoding="async"
             className="absolute inset-0 w-full h-full object-cover object-center pointer-events-none select-none"
           />
           {/* Dark overlay for text readability */}
@@ -283,6 +291,7 @@ const Novelties = () => {
             <div className="mt-10">
               <a
                 href="/build-novelty"
+                rel="nofollow"
                 className="inline-flex h-[54px] items-center justify-center gap-3 rounded-full blue-gradient-bg px-10 text-[13px] font-bold uppercase tracking-[0.15em] text-white shadow-[0_0_30px_rgba(0,153,255,0.5)] transition-all duration-300 hover:brightness-110 hover:shadow-[0_0_50px_rgba(0,153,255,0.7)]"
               >
                 START BUILD →

@@ -1378,9 +1378,31 @@ const ROUTE_SEO = {
       ...NH_CITY_LINKS,
       ...REGIONAL_LINKS,
     ],
+    offers: [
+      {
+        name: "Video Game Event Production, Live Gaming Events & Event Planning Equipment for Gamers",
+        description: "4 to 8 multiplayer 12 ft HD console stations plus 21–40 ft giant championship screens, PS5, Xbox Series X, Nintendo Switch, brackets, and crew across NH, MA, CT & NC.",
+      },
+      {
+        name: "New Hampshire Photo Booth Rental & Portsmouth Photo Booth Rental (360 & Magic Mirror)",
+        description: "360 slow-motion video booth platforms and full-length interactive Magic Mirror photo booths with VIP red carpet, LED lighting, prints, props, and attendant.",
+      },
+      {
+        name: "Outdoor Inflatable Movie Screens (16–40 ft) & Daylight Mobile LED Video Walls (14–20 ft)",
+        description: "Turnkey outdoor cinema screens, HD projection, concert sound towers, FM drive-in radio, and daylight-visible mobile LED screen trailers for NH, MA & NC.",
+      },
+      {
+        name: "VR Gaming Arcade, VR Event Games & 4-Player Mobile VR Escape Rooms",
+        description: "Motion-tracked virtual reality stations (Beat Saber, SUPERHOT VR) and 4-player cooperative VR escape rooms for colleges, corporate events, and parties in NH, MA, Raleigh, Durham & Charlotte NC.",
+      },
+      {
+        name: "Sim Racing Cockpit Simulators, Glow Park LED Swings, Silent Disco, Just Dance, Trivia & Novelties",
+        description: "Force-feedback racing simulators, 8 LED glow swings & mini golf, 3-channel silent disco headphones, Just Dance battles, live trivia game shows, and 11 custom novelty maker bars.",
+      },
+    ],
     faqs: [
       {
-        q: "Can we bundle multiple experiences like Photo Booth, Gaming Events, and Glow Park for one event?",
+        q: "Can we bundle multiple experiences like New Hampshire Photo Booth Rental, Gaming Events, and Glow Park for one event?",
         a: "Yes! Most campus, post-prom, and corporate bookings bundle multiple attractions—such as a 360 video booth, VR escape room, giant movie screen, and custom novelty bar—under one coordinated crew.",
       },
     ],
