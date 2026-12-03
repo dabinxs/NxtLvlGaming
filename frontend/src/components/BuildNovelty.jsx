@@ -60,6 +60,10 @@ import SequinPillowControls from "./novelty/SequinPillowControls";
 import { createDefaultSequinPillow, drawSequinPillow, getSequinPillowBounds, isInsideSequinPillow } from "./novelty/sequinPillowCustomizer";
 import IntentionBraceletControls from "./novelty/IntentionBraceletControls";
 import { createDefaultIntentionBracelet, drawIntentionBracelet, getIntentionBraceletBounds } from "./novelty/intentionBraceletCustomizer";
+import KeychainControls from "./novelty/KeychainControls";
+import { createDefaultKeychain, drawKeychain, drawKeychainSafeGuide, keychainSafeArea } from "./novelty/keychainCustomizer";
+import RingControls from "./novelty/RingControls";
+import { createDefaultRing, drawRing, drawRingGuides, getRingVisualBounds, ringSafePath } from "./novelty/ringCustomizer";
 import { supabase, CMS_MEDIA_BUCKET } from "../lib/supabase";
 
 // Interactive 2D Full RGB Spectrum Color Picker (Matching user reference)
@@ -380,7 +384,7 @@ export const NOVELTY_PRODUCTS = [
     title: "Laser-Engraved Keychains",
     tag: "KEYCHAINS",
     desc: "Personalize high-quality wooden, acrylic or metal keychains with custom laser engraving.",
-    image: "/novelty-templates/keychain.jpg",
+    image: "/novelty-templates/keychain.png",
     mockupType: "keychain",
     printableLabel: "LASER ENGRAVING AREA",
     styles: [
@@ -396,7 +400,7 @@ export const NOVELTY_PRODUCTS = [
     title: "Stamped Custom Rings",
     tag: "CUSTOM RINGS",
     desc: "Create custom stamped metallic rings with dates, initials, secret messages, or coordinates.",
-    image: "/novelty-templates/ring.jpg",
+    image: "/novelty-templates/ring.png",
     mockupType: "ring",
     printableLabel: "RING STAMPING SURFACE",
     styles: [
@@ -800,6 +804,30 @@ const BuildNovelty = () => {
   const [braceletDesign, setBraceletDesign] = useState(createDefaultBracelet);
   const [sequinDesign, setSequinDesign] = useState(createDefaultSequinPillow);
   const [intentionDesign, setIntentionDesign] = useState(createDefaultIntentionBracelet);
+  const [keychainDesign, setKeychainDesign] = useState(createDefaultKeychain);
+  const [ringDesign, setRingDesign] = useState(createDefaultRing);
+  const [keychainPhotoImages, setKeychainPhotoImages] = useState({ front: null, back: null });
+  const frontKeychainPhoto = keychainDesign.front.photo;
+  const backKeychainPhoto = keychainDesign.back.photo;
+  useEffect(() => {
+    let cancelled = false;
+    const sources = { front: frontKeychainPhoto, back: backKeychainPhoto };
+    ["front", "back"].forEach((side) => {
+      const source = sources[side];
+      if (!source) { setKeychainPhotoImages((current) => current[side] ? { ...current, [side]: null } : current); return; }
+      const image = new Image();
+      image.onload = () => { if (!cancelled) setKeychainPhotoImages((current) => ({ ...current, [side]: image })); };
+      image.src = source;
+    });
+    return () => { cancelled = true; };
+  }, [frontKeychainPhoto, backKeychainPhoto]);
+  const handleKeychainPhoto = (file) => {
+    if (!file || !file.type.startsWith("image/")) return;
+    const side = keychainDesign.activeSide.toLowerCase();
+    const reader = new FileReader();
+    reader.onload = () => setKeychainDesign((current) => ({ ...current, [side]: { ...current[side], photo: reader.result, photoName: file.name } }));
+    reader.readAsDataURL(file);
+  };
   const [selectedBeadIndex, setSelectedBeadIndex] = useState(0);
   const [applyAllBeads, setApplyAllBeads] = useState(false);
   const sequinSwipeRef = useRef(null);
@@ -922,6 +950,8 @@ const BuildNovelty = () => {
     setBraceletDesign(createDefaultBracelet());
     setSequinDesign(createDefaultSequinPillow());
     setIntentionDesign(createDefaultIntentionBracelet());
+    setKeychainDesign(createDefaultKeychain());
+    setRingDesign(createDefaultRing());
     setSelectedBeadIndex(0);
     setApplyAllBeads(false);
     setSelectedProductId(id);
@@ -965,6 +995,8 @@ const BuildNovelty = () => {
       setBraceletDesign(createDefaultBracelet());
       setSequinDesign(createDefaultSequinPillow());
       setIntentionDesign(createDefaultIntentionBracelet());
+      setKeychainDesign(createDefaultKeychain());
+      setRingDesign(createDefaultRing());
       setSelectedBeadIndex(0);
       setApplyAllBeads(false);
       setSelectedProductId(nextProductId);
@@ -1096,6 +1128,8 @@ const BuildNovelty = () => {
         braceletDesign,
         sequinDesign,
         intentionDesign,
+        keychainDesign,
+        ringDesign,
         drawing: getDrawingLayerCanvas().toDataURL("image/png"),
       };
       const currentIndex = historyIndexRef.current;
@@ -1116,6 +1150,8 @@ const BuildNovelty = () => {
         && previous?.braceletDesign === snapshot.braceletDesign
         && previous?.sequinDesign === snapshot.sequinDesign
         && previous?.intentionDesign === snapshot.intentionDesign
+        && previous?.keychainDesign === snapshot.keychainDesign
+        && previous?.ringDesign === snapshot.ringDesign
       ) return;
       nextHistory.push(snapshot);
       historyRef.current = nextHistory;
@@ -1125,7 +1161,7 @@ const BuildNovelty = () => {
     } catch (error) {
       console.error("Unable to save novelty design history", error);
     }
-  }, [bgImage, dollBodySize, hatColors, beanieColors, sockColors, sockPatterns, sockStyle, braceletDesign, sequinDesign, intentionDesign, getActiveCanvas, getDrawingLayerCanvas, layers, uploadedImages, surfaceTransform]);
+  }, [bgImage, dollBodySize, hatColors, beanieColors, sockColors, sockPatterns, sockStyle, braceletDesign, sequinDesign, intentionDesign, keychainDesign, ringDesign, getActiveCanvas, getDrawingLayerCanvas, layers, uploadedImages, surfaceTransform]);
 
   useEffect(() => {
     saveCanvasStateRef.current = saveCanvasState;
@@ -1198,6 +1234,8 @@ const BuildNovelty = () => {
 
         if (selectedProductId === "sequence-pillows") drawSequinPillow(ctx, productTemplateImg, productBounds, sequinDesign);
         else if (selectedProductId === "intention-bracelets") drawIntentionBracelet(ctx, productTemplateImg, productBounds, intentionDesign);
+        else if (selectedProductId === "laser-keychains") drawKeychain(ctx, productTemplateImg, productBounds, keychainDesign, keychainPhotoImages[keychainDesign.activeSide.toLowerCase()]);
+        else if (selectedProductId === "stamped-rings") drawRing(ctx, productTemplateImg, productBounds, ringDesign);
         else ctx.drawImage(displayTemplate, drawX, drawY, drawW, drawH);
         if (selectedProductId === "trucker-hats") drawHatColors(ctx, productTemplateImg, productBounds, activeView, hatColors);
         if (selectedProductId === "hats-beanies") drawBeanieColors(ctx, productBounds, beanieColors);
@@ -1236,6 +1274,16 @@ const BuildNovelty = () => {
       }
 
       // 3. Draw Fused Background Image if present
+      if (selectedProductId === "laser-keychains" && productBounds && !advancedProductPreview) {
+        const keychainArtwork = document.createElement("canvas");
+        keychainArtwork.width = w;
+        keychainArtwork.height = h;
+        ctx = keychainArtwork.getContext("2d");
+        ctx.save(); keychainSafeArea(ctx, productBounds, keychainDesign); ctx.clip();
+      }
+      if (selectedProductId === "stamped-rings" && productBounds && !advancedProductPreview) {
+        ctx.save(); ringSafePath(ctx, getRingVisualBounds(productBounds, ringDesign), "outer"); ctx.clip();
+      }
       if (bgImage) {
         if (bgImage.imgObj) {
           const centerX = bgImage.x + bgImage.width / 2;
@@ -1296,6 +1344,19 @@ const BuildNovelty = () => {
 
       const drawingLayer = getDrawingLayerCanvas();
       ctx.drawImage(drawingLayer, 0, 0, w, h);
+      if (selectedProductId === "laser-keychains" && productBounds && !advancedProductPreview) {
+        ctx.restore();
+        const keychainArtwork = ctx.canvas;
+        ctx.globalCompositeOperation = "source-in";
+        ctx.fillStyle = keychainDesign.material === "Black Anodized Aluminum" || keychainDesign.material === "Clear Acrylic" ? "#e9f7fc" : keychainDesign.material === "Wood" ? "#4f2a18" : "#343e46";
+        ctx.fillRect(0, 0, w, h);
+        ctx = outputContext;
+        ctx.save(); keychainSafeArea(ctx, productBounds, keychainDesign); ctx.clip();
+        ctx.globalAlpha = .3 + keychainDesign[keychainDesign.activeSide.toLowerCase()].contrast / 140;
+        ctx.drawImage(keychainArtwork, 0, 0);
+        ctx.restore();
+      }
+      if (selectedProductId === "stamped-rings" && productBounds && !advancedProductPreview) ctx.restore();
 
       if (advancedProductPreview && productBounds && artworkCanvas && surfaceArea) {
         const artworkTexture = ctx.canvas;
@@ -1317,6 +1378,10 @@ const BuildNovelty = () => {
           ctx.lineTo(x + surfaceWidth * 0.7, y + surfaceHeight * 0.7);
           ctx.quadraticCurveTo(x + surfaceWidth * 0.69, y + surfaceHeight, x + surfaceWidth * 0.38, y + surfaceHeight * 0.92);
           ctx.lineTo(x, y + surfaceHeight * 0.83); ctx.lineTo(x + surfaceWidth * 0.12, y + surfaceHeight * 0.66);
+        } else if (selectedProductId === "laser-keychains") {
+          keychainSafeArea(ctx, productBounds, keychainDesign);
+        } else if (selectedProductId === "stamped-rings") {
+          ringSafePath(ctx, getRingVisualBounds(productBounds, ringDesign), "outer");
         } else {
           ctx.roundRect(x, y, surfaceWidth, surfaceHeight, Math.min(surfaceWidth, surfaceHeight) * (selectedProductId.includes("bracelet") || selectedProductId === "stamped-rings" ? 0.3 : 0.1));
         }
@@ -1326,6 +1391,13 @@ const BuildNovelty = () => {
         ctx.rotate((surfaceTransform.rotation * Math.PI) / 180);
         drawWrappedArtwork(ctx, artworkTexture, -mappedWidth / 2, -mappedHeight / 2, mappedWidth, mappedHeight, surfaceTransform.warp);
         ctx.restore();
+      }
+
+      if (selectedProductId === "laser-keychains" && productBounds && includeSelection) {
+        drawKeychainSafeGuide(ctx, productBounds, keychainDesign);
+      }
+      if (selectedProductId === "stamped-rings" && productBounds && includeSelection) {
+        drawRingGuides(ctx, productBounds, ringDesign);
       }
 
       if (!advancedProductPreview && includeSelection && tool === "select" && selectedDesignObject && selectedDesignObject.visible !== false) {
@@ -1361,7 +1433,7 @@ const BuildNovelty = () => {
 
 
     },
-    [getDrawingLayerCanvas, productTemplateImg, bgImage, uploadedImages, layers, selectedDesignObject, tool, advancedProductPreview, selectedProductId, surfaceTransform, dollBodySize, activeView, hatColors, beanieColors, sockColors, sockPatterns, sockStyle, braceletDesign, sequinDesign, intentionDesign]
+    [getDrawingLayerCanvas, productTemplateImg, bgImage, uploadedImages, layers, selectedDesignObject, tool, advancedProductPreview, selectedProductId, surfaceTransform, dollBodySize, activeView, hatColors, beanieColors, sockColors, sockPatterns, sockStyle, braceletDesign, sequinDesign, intentionDesign, keychainDesign, keychainPhotoImages, ringDesign]
   );
 
   const redrawCanvas = useCallback(() => {
@@ -1858,6 +1930,8 @@ const BuildNovelty = () => {
     if (snapshot.braceletDesign) setBraceletDesign(snapshot.braceletDesign);
     if (snapshot.sequinDesign) setSequinDesign(snapshot.sequinDesign);
     if (snapshot.intentionDesign) setIntentionDesign(snapshot.intentionDesign);
+    if (snapshot.keychainDesign) setKeychainDesign(snapshot.keychainDesign);
+    if (snapshot.ringDesign) setRingDesign(snapshot.ringDesign);
     const drawingLayer = getDrawingLayerCanvas();
     const drawingCtx = drawingLayer.getContext("2d");
     drawingCtx.clearRect(0, 0, drawingLayer.width, drawingLayer.height);
@@ -2237,6 +2311,10 @@ const BuildNovelty = () => {
           ? `${description.trim()}${description.trim() ? "\n" : ""}Sequin pillow options (illustrative, supplier unconfirmed): ${sequinDesign.shape}, ${sequinDesign.size}; ${sequinDesign.sequinColor} sequins; ${sequinDesign.backFabricColor} back fabric. Hidden photo: ${sequinDesign.hiddenPhoto?.name || "none"}; graphic file: ${sequinDesign.hiddenGraphic?.name || "none"}; graphic: ${sequinDesign.graphic}; text: "${sequinDesign.hiddenText}"; reveal: ${sequinDesign.revealMode}.`
         : selectedProductId === "intention-bracelets"
           ? `${description.trim()}${description.trim() ? "\n" : ""}Intention bracelet options (illustrative, supplier unconfirmed): left cord ${intentionDesign.leftCord}, right cord ${intentionDesign.rightCord}; size ${intentionDesign.size}; ${intentionDesign.shape} plate in ${intentionDesign.finish}; ${intentionDesign.charm} charm; stamped text "${intentionDesign.word}" at ${intentionDesign.textPlacement}, ${intentionDesign.textSize}px, ${intentionDesign.letterSpacing}px spacing, ${intentionDesign.textRotation}° rotation, offset (${intentionDesign.textX}, ${intentionDesign.textY}).`
+        : selectedProductId === "laser-keychains"
+          ? `${description.trim()}${description.trim() ? "\n" : ""}Keychain options (illustrative, supplier unconfirmed): ${keychainDesign.size} ${keychainDesign.shape} ${keychainDesign.material}; ${keychainDesign.ringFinish} keyring. Front: "${keychainDesign.front.text}", photo ${keychainDesign.front.photoName || "none"}, contrast ${keychainDesign.front.contrast}%. Back: "${keychainDesign.back.text}", photo ${keychainDesign.back.photoName || "none"}, contrast ${keychainDesign.back.contrast}%.`
+        : selectedProductId === "stamped-rings"
+          ? `${description.trim()}${description.trim() ? "\n" : ""}Ring options (illustrative, supplier unconfirmed): size ${ringDesign.size}, ${ringDesign.width} ${ringDesign.profile} band, ${ringDesign.metal} ${ringDesign.finish}. Outer: "${ringDesign.outerText}". Inner: "${ringDesign.innerText}". ${ringDesign.font} ${ringDesign.fontSize}px, spacing ${ringDesign.spacing}px.`
         : description;
       const design = {
         id: submissionId,
@@ -2270,6 +2348,8 @@ const BuildNovelty = () => {
           strokes: sequinDesign.strokes,
         } : undefined,
         intentionCustomization: selectedProductId === "intention-bracelets" ? intentionDesign : undefined,
+        keychainCustomization: selectedProductId === "laser-keychains" ? { ...keychainDesign, front: { ...keychainDesign.front, photo: undefined }, back: { ...keychainDesign.back, photo: undefined } } : undefined,
+        ringCustomization: selectedProductId === "stamped-rings" ? ringDesign : undefined,
         submittedByEmail: submitterIdentity || "",
         createdAt: new Date().toISOString(),
       };
@@ -2455,6 +2535,8 @@ const BuildNovelty = () => {
             {selectedProductId === "custom-bracelets" && <BraceletControls design={braceletDesign} setDesign={setBraceletDesign} selectedIndex={selectedBeadIndex} setSelectedIndex={setSelectedBeadIndex} applyAll={applyAllBeads} setApplyAll={setApplyAllBeads} />}
             {selectedProductId === "sequence-pillows" && <SequinPillowControls design={sequinDesign} setDesign={setSequinDesign} onUpload={handleSequinArtworkUpload} />}
             {selectedProductId === "intention-bracelets" && <IntentionBraceletControls design={intentionDesign} setDesign={setIntentionDesign} />}
+            {selectedProductId === "laser-keychains" && <KeychainControls design={keychainDesign} setDesign={setKeychainDesign} onPhoto={handleKeychainPhoto} />}
+            {selectedProductId === "stamped-rings" && <RingControls design={ringDesign} setDesign={setRingDesign} />}
 
             {/* 3. SKETCH PAD / DESIGN CANVAS STUDIO BOX */}
             <div className="relative rounded-[24px] border border-white/15 bg-[#091424] p-4 sm:p-6 shadow-2xl overflow-hidden">
@@ -3081,6 +3163,8 @@ const BuildNovelty = () => {
               {selectedProductId === "custom-bracelets" && <BraceletControls design={braceletDesign} setDesign={setBraceletDesign} selectedIndex={selectedBeadIndex} setSelectedIndex={setSelectedBeadIndex} applyAll={applyAllBeads} setApplyAll={setApplyAllBeads} />}
               {selectedProductId === "sequence-pillows" && <SequinPillowControls design={sequinDesign} setDesign={setSequinDesign} onUpload={handleSequinArtworkUpload} />}
               {selectedProductId === "intention-bracelets" && <IntentionBraceletControls design={intentionDesign} setDesign={setIntentionDesign} />}
+              {selectedProductId === "laser-keychains" && <KeychainControls design={keychainDesign} setDesign={setKeychainDesign} onPhoto={handleKeychainPhoto} />}
+              {selectedProductId === "stamped-rings" && <RingControls design={ringDesign} setDesign={setRingDesign} />}
               
               {/* 1. TOP CARD: Product View Switcher Box (Matching user reference photo 4 & 5) */}
               <div className="rounded-2xl border border-white/10 bg-[#040c18] p-3.5 shadow-lg">
