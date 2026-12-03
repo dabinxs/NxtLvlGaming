@@ -58,6 +58,8 @@ import BraceletControls from "./novelty/BraceletControls";
 import { createDefaultBracelet, drawBraceletCustomization } from "./novelty/braceletCustomizer";
 import SequinPillowControls from "./novelty/SequinPillowControls";
 import { createDefaultSequinPillow, drawSequinPillow, getSequinPillowBounds, isInsideSequinPillow } from "./novelty/sequinPillowCustomizer";
+import IntentionBraceletControls from "./novelty/IntentionBraceletControls";
+import { createDefaultIntentionBracelet, drawIntentionBracelet, getIntentionBraceletBounds } from "./novelty/intentionBraceletCustomizer";
 import { supabase, CMS_MEDIA_BUCKET } from "../lib/supabase";
 
 // Interactive 2D Full RGB Spectrum Color Picker (Matching user reference)
@@ -797,6 +799,7 @@ const BuildNovelty = () => {
   const [sockStyle, setSockStyle] = useState("Crew");
   const [braceletDesign, setBraceletDesign] = useState(createDefaultBracelet);
   const [sequinDesign, setSequinDesign] = useState(createDefaultSequinPillow);
+  const [intentionDesign, setIntentionDesign] = useState(createDefaultIntentionBracelet);
   const [selectedBeadIndex, setSelectedBeadIndex] = useState(0);
   const [applyAllBeads, setApplyAllBeads] = useState(false);
   const sequinSwipeRef = useRef(null);
@@ -918,6 +921,7 @@ const BuildNovelty = () => {
     setSockStyle("Crew");
     setBraceletDesign(createDefaultBracelet());
     setSequinDesign(createDefaultSequinPillow());
+    setIntentionDesign(createDefaultIntentionBracelet());
     setSelectedBeadIndex(0);
     setApplyAllBeads(false);
     setSelectedProductId(id);
@@ -960,6 +964,7 @@ const BuildNovelty = () => {
       setSockStyle("Crew");
       setBraceletDesign(createDefaultBracelet());
       setSequinDesign(createDefaultSequinPillow());
+      setIntentionDesign(createDefaultIntentionBracelet());
       setSelectedBeadIndex(0);
       setApplyAllBeads(false);
       setSelectedProductId(nextProductId);
@@ -1090,6 +1095,7 @@ const BuildNovelty = () => {
         sockStyle,
         braceletDesign,
         sequinDesign,
+        intentionDesign,
         drawing: getDrawingLayerCanvas().toDataURL("image/png"),
       };
       const currentIndex = historyIndexRef.current;
@@ -1109,6 +1115,7 @@ const BuildNovelty = () => {
         && previous?.sockStyle === snapshot.sockStyle
         && previous?.braceletDesign === snapshot.braceletDesign
         && previous?.sequinDesign === snapshot.sequinDesign
+        && previous?.intentionDesign === snapshot.intentionDesign
       ) return;
       nextHistory.push(snapshot);
       historyRef.current = nextHistory;
@@ -1118,7 +1125,7 @@ const BuildNovelty = () => {
     } catch (error) {
       console.error("Unable to save novelty design history", error);
     }
-  }, [bgImage, dollBodySize, hatColors, beanieColors, sockColors, sockPatterns, sockStyle, braceletDesign, sequinDesign, getActiveCanvas, getDrawingLayerCanvas, layers, uploadedImages, surfaceTransform]);
+  }, [bgImage, dollBodySize, hatColors, beanieColors, sockColors, sockPatterns, sockStyle, braceletDesign, sequinDesign, intentionDesign, getActiveCanvas, getDrawingLayerCanvas, layers, uploadedImages, surfaceTransform]);
 
   useEffect(() => {
     saveCanvasStateRef.current = saveCanvasState;
@@ -1180,11 +1187,17 @@ const BuildNovelty = () => {
           drawW = sequinBounds.width;
           drawH = sequinBounds.height;
         }
+        if (selectedProductId === "intention-bracelets") {
+          const intentionBounds = getIntentionBraceletBounds({ x: 0, y: 0, width: drawW, height: drawH }, intentionDesign.size);
+          drawW = intentionBounds.width;
+          drawH = intentionBounds.height;
+        }
         drawX = (w - drawW) / 2;
         drawY = (h - drawH) / 2;
         productBounds = { x: drawX, y: drawY, width: drawW, height: drawH };
 
         if (selectedProductId === "sequence-pillows") drawSequinPillow(ctx, productTemplateImg, productBounds, sequinDesign);
+        else if (selectedProductId === "intention-bracelets") drawIntentionBracelet(ctx, productTemplateImg, productBounds, intentionDesign);
         else ctx.drawImage(displayTemplate, drawX, drawY, drawW, drawH);
         if (selectedProductId === "trucker-hats") drawHatColors(ctx, productTemplateImg, productBounds, activeView, hatColors);
         if (selectedProductId === "hats-beanies") drawBeanieColors(ctx, productBounds, beanieColors);
@@ -1348,7 +1361,7 @@ const BuildNovelty = () => {
 
 
     },
-    [getDrawingLayerCanvas, productTemplateImg, bgImage, uploadedImages, layers, selectedDesignObject, tool, advancedProductPreview, selectedProductId, surfaceTransform, dollBodySize, activeView, hatColors, beanieColors, sockColors, sockPatterns, sockStyle, braceletDesign, sequinDesign]
+    [getDrawingLayerCanvas, productTemplateImg, bgImage, uploadedImages, layers, selectedDesignObject, tool, advancedProductPreview, selectedProductId, surfaceTransform, dollBodySize, activeView, hatColors, beanieColors, sockColors, sockPatterns, sockStyle, braceletDesign, sequinDesign, intentionDesign]
   );
 
   const redrawCanvas = useCallback(() => {
@@ -1844,6 +1857,7 @@ const BuildNovelty = () => {
     if (snapshot.sockStyle) setSockStyle(snapshot.sockStyle);
     if (snapshot.braceletDesign) setBraceletDesign(snapshot.braceletDesign);
     if (snapshot.sequinDesign) setSequinDesign(snapshot.sequinDesign);
+    if (snapshot.intentionDesign) setIntentionDesign(snapshot.intentionDesign);
     const drawingLayer = getDrawingLayerCanvas();
     const drawingCtx = drawingLayer.getContext("2d");
     drawingCtx.clearRect(0, 0, drawingLayer.width, drawingLayer.height);
@@ -2221,6 +2235,8 @@ const BuildNovelty = () => {
           ? `${description.trim()}${description.trim() ? "\n" : ""}Bead-tastics options (illustrative, supplier unconfirmed):\nBeads in order: ${braceletDesign.beads.map((bead, index) => `${index + 1}. ${bead.color} ${bead.material} ${bead.shape}${bead.shape === "Letter" ? ` ${bead.letter}` : ""} ${bead.size}`).join("; ")}\nCord: ${braceletDesign.cord}; charm: ${braceletDesign.charm}${braceletDesign.charm === "Initials" ? ` ${braceletDesign.charmInitials}` : ""}; nameplate: ${braceletDesign.nameplate.finish}, engraved "${braceletDesign.nameplate.text || "none"}"`
         : selectedProductId === "sequence-pillows"
           ? `${description.trim()}${description.trim() ? "\n" : ""}Sequin pillow options (illustrative, supplier unconfirmed): ${sequinDesign.shape}, ${sequinDesign.size}; ${sequinDesign.sequinColor} sequins; ${sequinDesign.backFabricColor} back fabric. Hidden photo: ${sequinDesign.hiddenPhoto?.name || "none"}; graphic file: ${sequinDesign.hiddenGraphic?.name || "none"}; graphic: ${sequinDesign.graphic}; text: "${sequinDesign.hiddenText}"; reveal: ${sequinDesign.revealMode}.`
+        : selectedProductId === "intention-bracelets"
+          ? `${description.trim()}${description.trim() ? "\n" : ""}Intention bracelet options (illustrative, supplier unconfirmed): left cord ${intentionDesign.leftCord}, right cord ${intentionDesign.rightCord}; size ${intentionDesign.size}; ${intentionDesign.shape} plate in ${intentionDesign.finish}; ${intentionDesign.charm} charm; stamped text "${intentionDesign.word}" at ${intentionDesign.textPlacement}, ${intentionDesign.textSize}px, ${intentionDesign.letterSpacing}px spacing, ${intentionDesign.textRotation}° rotation, offset (${intentionDesign.textX}, ${intentionDesign.textY}).`
         : description;
       const design = {
         id: submissionId,
@@ -2253,6 +2269,7 @@ const BuildNovelty = () => {
           revealMode: sequinDesign.revealMode,
           strokes: sequinDesign.strokes,
         } : undefined,
+        intentionCustomization: selectedProductId === "intention-bracelets" ? intentionDesign : undefined,
         submittedByEmail: submitterIdentity || "",
         createdAt: new Date().toISOString(),
       };
@@ -2437,6 +2454,7 @@ const BuildNovelty = () => {
             {renderSockControls()}
             {selectedProductId === "custom-bracelets" && <BraceletControls design={braceletDesign} setDesign={setBraceletDesign} selectedIndex={selectedBeadIndex} setSelectedIndex={setSelectedBeadIndex} applyAll={applyAllBeads} setApplyAll={setApplyAllBeads} />}
             {selectedProductId === "sequence-pillows" && <SequinPillowControls design={sequinDesign} setDesign={setSequinDesign} onUpload={handleSequinArtworkUpload} />}
+            {selectedProductId === "intention-bracelets" && <IntentionBraceletControls design={intentionDesign} setDesign={setIntentionDesign} />}
 
             {/* 3. SKETCH PAD / DESIGN CANVAS STUDIO BOX */}
             <div className="relative rounded-[24px] border border-white/15 bg-[#091424] p-4 sm:p-6 shadow-2xl overflow-hidden">
@@ -3062,6 +3080,7 @@ const BuildNovelty = () => {
               {renderSockControls()}
               {selectedProductId === "custom-bracelets" && <BraceletControls design={braceletDesign} setDesign={setBraceletDesign} selectedIndex={selectedBeadIndex} setSelectedIndex={setSelectedBeadIndex} applyAll={applyAllBeads} setApplyAll={setApplyAllBeads} />}
               {selectedProductId === "sequence-pillows" && <SequinPillowControls design={sequinDesign} setDesign={setSequinDesign} onUpload={handleSequinArtworkUpload} />}
+              {selectedProductId === "intention-bracelets" && <IntentionBraceletControls design={intentionDesign} setDesign={setIntentionDesign} />}
               
               {/* 1. TOP CARD: Product View Switcher Box (Matching user reference photo 4 & 5) */}
               <div className="rounded-2xl border border-white/10 bg-[#040c18] p-3.5 shadow-lg">
