@@ -60,7 +60,7 @@ const ContactPage = () => {
       <main>
         <section className="contact-hero" aria-labelledby="contact-title">
           <div className="contact-hero-art" aria-hidden="true">
-            <img src="/hero-bg.jpg" alt="" />
+            <img src="/hero-bg.jpg" alt="" width="1024" height="436" fetchPriority="high" decoding="sync" />
             <div className="contact-hero-image-shade" />
             <div className="contact-hero-sweep" />
             <span className="contact-art-cross contact-art-cross-one" />
@@ -94,7 +94,7 @@ const ContactPage = () => {
             <span className="contact-detail-copy"><small>GIVE US A CALL</small><strong>{CONTACT_PHONE}</strong></span>
             <ArrowUpRight className="contact-detail-arrow" size={17} />
           </motion.a>
-          <motion.a className="contact-detail contact-detail-location" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(COMPANY_ADDRESS)}`} target="_blank" rel="noreferrer" {...reveal(0.14)}>
+          <motion.a className="contact-detail contact-detail-location" href="https://maps.app.goo.gl/GtLAEfGbnUhzCq567" target="_blank" rel="noopener noreferrer" {...reveal(0.14)}>
             <span className="contact-detail-icon"><MapPin size={19} /></span>
             <span className="contact-detail-copy"><small>OUR HOME BASE</small><strong>{COMPANY_ADDRESS}</strong></span>
             <span className="contact-location-pulse" aria-hidden="true" />

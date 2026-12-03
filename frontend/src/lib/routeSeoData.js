@@ -701,14 +701,20 @@ const ROUTE_SEO = {
     ],
     relatedLinks: [
       { label: "3-Channel Silent Disco Headphone Parties", href: "/silent-disco" },
-      { label: "Live Gaming Events & Esports", href: "/gaming-events" },
-      { label: "Trivia Night & Game Show Rentals", href: "/trivia-nights" },
-      { label: "College, School & Corporate Events", href: "/college-school-corporate-events" },
+      { label: "Video Game Event Production & Live Gaming Events", href: "/gaming-events" },
+      { label: "Trivia Game Rental & Live Trivia Nights", href: "/trivia-nights" },
+      { label: "New Hampshire Photo Booth Rental (360 & Mirror)", href: "/photo-booth" },
+      { label: "Portsmouth NH Photo Booth Rental & Party Rentals", href: "/portsmouth-nh-photo-booth-party-rentals" },
+      { label: "College, School & Corporate Event Rentals", href: "/college-school-corporate-events" },
     ],
     offers: [
       {
         name: "Just Dance Giant-Screen Stage Party Package",
         description: "Multiplayer Just Dance stage setup with 12 ft to 32 ft HD projection screens, high-output concert speakers and subwoofers, dance lighting, and on-site host crew.",
+      },
+      {
+        name: "College Welcome Week & Post-Prom Dance Battle Bundle",
+        description: "High-capacity Just Dance stage paired with Silent Disco headphones, 360 video booth, or live gaming arenas for campuses and high schools across NH, MA, CT & NC.",
       },
     ],
     faqs: [
@@ -748,13 +754,19 @@ const ROUTE_SEO = {
     relatedLinks: [
       { label: "Just Dance Giant-Screen Parties", href: "/just-dance" },
       { label: "Glow Park LED Swings & Mini Golf", href: "/glow-park" },
-      { label: "Photo Booth & 360 Video Booth Rentals", href: "/photo-booth" },
-      { label: "Portsmouth NH & Seacoast Party Rentals", href: "/portsmouth-nh-photo-booth-party-rentals" },
+      { label: "New Hampshire Photo Booth Rental (360 & Mirror)", href: "/photo-booth" },
+      { label: "Portsmouth NH Photo Booth Rental & Party Rentals", href: "/portsmouth-nh-photo-booth-party-rentals" },
+      { label: "Video Game Event Production & Live Gaming Events", href: "/gaming-events" },
+      { label: "Trivia Game Rental & Live Trivia Nights", href: "/trivia-nights" },
     ],
     offers: [
       {
         name: "3-Channel Tri-Color LED Wireless Silent Disco Headphone Rental",
         description: "50 to 5,000+ rechargeable LED wireless headphones with red, green, and blue channel indicators and three long-range audio transmitters.",
+      },
+      {
+        name: "College Campus, Rooftop & Post-Prom Silent Disco Production Package",
+        description: "Zero-noise-curfew late-night Silent Disco headphone rental with on-site staff, sanitized rechargeable gear, and optional Glow Park or 360 photo booth bundles across NH, MA, CT & NC.",
       },
     ],
     faqs: [
@@ -1311,8 +1323,20 @@ const ROUTE_SEO = {
     relatedLinks: [
       { label: "Build a Custom Event Quote", href: "/quote" },
       { label: "Order Custom Event Novelties", href: "/novelty-order" },
+      { label: "New Hampshire Photo Booth Rental (360 & Mirror)", href: "/photo-booth" },
+      { label: "Video Game Event Production & Live Gaming Events", href: "/gaming-events" },
       ...NH_CITY_LINKS,
       ...REGIONAL_LINKS,
+    ],
+    offers: [
+      {
+        name: "Direct Event Availability Check & Custom Rental Quote (NH, MA, CT & NC)",
+        description: "Same-day scheduling, room layout guidance, power specs, and COI documentation for gaming events, photo booths, outdoor movie screens, VR, and custom novelties.",
+      },
+      {
+        name: "Multi-Attraction Campus, Post-Prom & Corporate Bundle Pricing",
+        description: "Custom bundled pricing combining 2+ commercial attractions under one insured crew dispatched from Hudson NH (03051) or our North Carolina regional branch.",
+      },
     ],
     faqs: [
       {
@@ -1330,33 +1354,118 @@ const ROUTE_SEO = {
     description:
       "Build your custom event package and get a fast quote in NH, MA & North Carolina for gaming events, movie screens, VR, 360 booths, glow parks, or novelties.",
     keywords:
-      "gaming event rental quote NH NC, outdoor movie screen rental pricing NH MA NC, book college event entertainment Charlotte Raleigh Boston",
+      "gaming event rental quote NH NC, new hampshire photo booth rental quote, portsmouth photo booth rental pricing, outdoor movie screen rental pricing NH MA NC, trivia game rental quote, raleigh virtual reality rental quote, book college event entertainment Charlotte Raleigh Boston",
     image: DEFAULT_IMAGE,
     preloadImage: null,
     canonicalPath: "/quote",
+    serviceName: "Custom Interactive Event Rental Quote & Package Planner",
     heading: "Request an Event Rental Quote — Next Level Gaming NH, MA & NC",
     summary:
-      "Use our interactive event planner to request a custom rental quote for video gaming events, outdoor movie nights, virtual reality, 360 photo booths, silent disco, sim racing, glow parks, trivia nights, or custom novelties in Hudson NH, Massachusetts, New England, and North Carolina.",
+      "Use our interactive event planner to request a custom rental quote for video game event production, event planning equipment for gamers, New Hampshire and Portsmouth photo booth rentals, outdoor movie screens, mobile LED walls, virtual reality arcades, silent disco, sim racing, glow parks, trivia game rentals, or custom novelties in Hudson NH, Massachusetts, New England, and North Carolina.",
+    subhead: "Fast Custom Pricing for Single Attractions or Multi-Station Event Bundles",
+    details:
+      "Choose your event type, guest count, preferred date, venue city, and attraction package—no payment required up front. Our Hudson NH (03051) and North Carolina booking crews confirm availability, venue layout requirements, and all-inclusive turnkey delivery pricing.",
+    highlights: [
+      "No-obligation turnkey quotes covering delivery, setup, staffing & COI insurance",
+      "Covers 1–25 private parties up to 5,000+ college welcome weeks & corporate days",
+      "Bundle gaming arenas, 360/Mirror photo booths, VR, movie screens & novelties",
+      "Dispatched from Hudson, NH (03051) across New England & our North Carolina branch",
+    ],
+    relatedLinks: [
+      { label: "Video Game Event Production & Live Gaming Events", href: "/gaming-events" },
+      { label: "New Hampshire Photo Booth Rental (360 & Mirror)", href: "/photo-booth" },
+      { label: "Portsmouth NH Photo Booth Rental & Party Rentals", href: "/portsmouth-nh-photo-booth-party-rentals" },
+      { label: "VR Gaming Arcade & Mobile VR Escape Rooms", href: "/virtual-reality" },
+      { label: "Outdoor Movie Screens & Mobile LED Walls", href: "/movie-nights" },
+      { label: "Trivia Game Rental & Live Trivia Nights", href: "/trivia-nights" },
+      ...NH_CITY_LINKS,
+      ...REGIONAL_LINKS,
+    ],
+    offers: [
+      {
+        name: "Deluxe, Ultimate & Esports Tournament Gaming Event Packages",
+        description: "4 to 8 multiplayer 12 ft HD console stations plus giant 21–40 ft tournament screens, PS5, Xbox Series X, Nintendo Switch, brackets, and crew.",
+      },
+      {
+        name: "360 Video Booth, Magic Mirror Photo Booth & Branded Event Packages",
+        description: "Turnkey New Hampshire, Portsmouth, Boston MA & NC photo booth rentals with custom overlays, studio lighting, red carpet, props, and attendant.",
+      },
+      {
+        name: "Outdoor Cinema, VR Lounge, Glow Park, Trivia & Custom Novelty Bundles",
+        description: "Combine 16–40 ft movie screens, mobile LED trailers, 4-player VR escape rooms, 8 LED glow swings, live trivia game shows, and DIY novelty bars.",
+      },
+    ],
+    faqs: [
+      {
+        q: "How quickly will I receive an event rental quote after submitting the planner?",
+        a: "Our booking team reviews every quote submission promptly and follows up with availability, turnkey package pricing, and venue logistics—or call 978-601-5473 for immediate assistance.",
+      },
+      {
+        q: "Do I have to pay anything online to request a custom event quote?",
+        a: "No! Submitting our interactive quote planner is completely free and no-obligation. We confirm your date, venue, and custom package before any booking deposit is arranged.",
+      },
+    ],
   },
   "/novelty-order": {
     title: "Order Custom Event Novelties | Next Level Gaming NH & NC",
     description:
       "Request pricing and book custom event novelty stations in NH, MA & NC—trucker hats, beanies, socks, bracelets, pillow dolls, sequin pillows & keychains.",
     keywords:
-      "order custom event novelties NH NC, college novelty workshop booking North Carolina New England, Patched City hat bar order, custom college orientation giveaways",
+      "order custom event novelties NH NC, custom trucker hat bar order, Patched City hat bar booking, custom photo pillow dolls order, college novelty workshop booking North Carolina New England, custom college orientation giveaways",
     image: `${SITE_URL}/novelties-bg.jpg`,
     preloadImage: null,
     canonicalPath: "/novelty-order",
+    serviceName: "Custom Event Novelty Order & Dropshipping Quote Planner",
     heading: "Order Custom Event Novelties — Next Level Gaming NH & NC",
     summary:
-      "Request pricing and book custom event novelty workshops including Patched City trucker hats and beanies, custom socks, Bead-tastics bracelets, intention bracelets, pillow dolls, sequin pillows, laser-engraved keychains, stamped rings, Silly Sacks, and custom license plates across New Hampshire, Massachusetts, New England, and North Carolina.",
+      "Request pricing and book on-site or shipped custom event novelties including Patched City trucker hats and beanies, custom printed crew socks, Bead-tastics bracelets, intention bracelets, custom photo pillow dolls, reversible sequin pillows, laser-engraved wood and metal keychains, hammerless stamped custom rings, Silly Sacks plush bags, and novelty license plates across New Hampshire, Massachusetts, New England, and North Carolina.",
+    subhead: "Select Multi-Item Quantities for Campus Events, Orientations & Custom Shipped Orders",
+    details:
+      "Build a multi-product custom novelty cart with exact quantities for college welcome weeks, high school post-proms, corporate swag drops, or private celebrations. Our crew confirms artwork, production timelines, and turnkey on-site staffing or shipping.",
+    highlights: [
+      "All 11 signature novelty products available for staffed stations or custom bulk orders",
+      "Patched City Trucker Hats & Beanies, Custom Socks, Pillow Dolls & Sequin Pillows",
+      "Laser-Engraved Wood & Metal Keychains, Stamped Rings, Bracelets & Silly Sacks",
+      "Fast quote confirmation with zero online payment required up front",
+    ],
+    relatedLinks: [
+      { label: "Explore All 11 Custom Event Novelties", href: "/novelties" },
+      { label: "College, School & Corporate Event Rentals", href: "/college-school-corporate-events" },
+      { label: "Request Full Event Rental Quote", href: "/quote" },
+      { label: "Hudson NH Party Rentals (03051)", href: "/hudson-nh-party-rentals" },
+      ...REGIONAL_LINKS,
+    ],
+    offers: [
+      {
+        name: "Patched City Custom Trucker Hats, Beanies & Custom Printed Event Socks",
+        description: "Bulk custom hat bars, heat-pressed knit beanies, and custom sublimated crew socks for college orientations, student activities, and corporate activations.",
+      },
+      {
+        name: "Custom Photo Pillow Dolls, Reversible Sequin Pillows & Silly Sacks Plush Bags",
+        description: "Personalized 3D photo pillow dolls, magic sequin reveal pillows, and custom plush character bags ordered by quantity for campuses and parties.",
+      },
+      {
+        name: "Laser-Engraved Keychains, Hammerless Stamped Rings, Bracelets & License Plates",
+        description: "Permanent personalized metal and wood keychains, quiet hammerless stamped rings, Bead-tastics and intention bracelets, and custom aluminum license plates.",
+      },
+    ],
+    faqs: [
+      {
+        q: "Can we order multiple custom novelty products in a single quote?",
+        a: "Yes! Select quantities across any combination of our 11 novelty items and submit one unified quote request for either staffed on-site maker workshops or shipped custom orders.",
+      },
+      {
+        q: "Do I need finalized artwork before submitting my novelty order quote?",
+        a: "No—our design team confirms school logos, event graphics, patch selections, and custom mockups with you directly after receiving your quote request.",
+      },
+    ],
   },
   "/explore-experiences": {
     title: "All Event Rentals & Interactive Experiences | Next Level",
     description:
       "Explore 10+ turnkey event & party rentals in NH, MA & NC: live gaming, outdoor movie screens, 360 photo booths, VR arcades, silent disco, glow park & more.",
     keywords:
-      "explore events, event rentals, party equipment rentals, interactive experiences, video gaming events, next level fec attraction, outdoor movies, silent disco, virtual reality, photo booth, sim racing, glow park",
+      "explore events, event rentals, party equipment rentals, event planning equipment for gamers, new hampshire photo booth rental, portsmouth photo booth rental, video game event production, video gaming convention production, trivia game rental, next level fec attraction, raleigh virtual reality rental, outdoor movies, silent disco, virtual reality, photo booth, sim racing, glow park",
     image: DEFAULT_IMAGE,
     preloadImage: "/experience-gaming-events.avif",
     canonicalPath: "/explore-experiences",
@@ -1553,7 +1662,7 @@ const ROUTE_SEO = {
     description:
       "Turnkey college welcome week, high school post-prom, grad night, and corporate event rentals in NH, MA, New England & North Carolina.",
     keywords:
-      "college campus event rentals, university welcome week entertainment, spring weekend rentals, high school post prom entertainment NH MA NC, project graduation party rentals, corporate event entertainment Boston Charlotte Raleigh",
+      "college campus event rentals, university welcome week entertainment, spring weekend rentals, high school post prom entertainment NH MA NC, project graduation party rentals, corporate event entertainment Boston Charlotte Raleigh, video game event production, video gaming convention production, event planning equipment for gamers, trivia game rental, new hampshire photo booth rental",
     image: `${SITE_URL}/gaming-events-experience-3.jpg`,
     heroImageLocal: "/gaming-events-experience-3.jpg",
     canonicalPath: "/college-school-corporate-events",
@@ -1577,6 +1686,8 @@ const ROUTE_SEO = {
     relatedLinks: [
       { label: "All 11 Custom Campus Novelties", href: "/novelties" },
       { label: "Video Game Event Production & Esports", href: "/gaming-events" },
+      { label: "New Hampshire Photo Booth Rental (360 & Mirror)", href: "/photo-booth" },
+      { label: "Trivia Game Rental & Live Trivia Nights", href: "/trivia-nights" },
       { label: "Glow Park LED Swings & Mini Golf", href: "/glow-park" },
       { label: "VR Gaming Arcade & Mobile VR Escape Rooms", href: "/virtual-reality" },
       ...ALL_NH_LINKS_EXCEPT("/college-school-corporate-events"),
