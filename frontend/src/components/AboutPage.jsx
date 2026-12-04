@@ -25,26 +25,26 @@ const offerings = [
     title: "Gaming & esports",
     copy: "Multiplayer gaming, tournaments and head-to-head competition, with large screens and the sound to bring everyone into the game.",
     image: "/about-gaming-event.jpg",
-    alt: "Guests playing at a Next Level Gaming event",
+    alt: "Guests playing at a Next Level Gaming live video game event production and esports rental setup in NH, MA and NC",
   },
   {
     title: "Immersive experiences",
     copy: "Photo booth, virtual reality, sim racing and dance experiences give guests new ways to step in and take part.",
     image: "/about-vr-event.jpeg",
-    alt: "A guest playing a virtual reality rhythm game",
+    alt: "Guest playing a mobile VR gaming arcade rhythm game at an interactive event rental in New Hampshire and North Carolina",
   },
   {
     title: "Big-screen entertainment",
     copy: "Movie nights and shared-screen entertainment featuring high-definition mobile LED screens or giant inflatable screens, supported by event-ready projection, DJ-quality sound and lighting.",
     image: "/about-big-screen.jpg",
-    alt: "Large outdoor inflatable movie screen and live LED stage setup",
+    alt: "Giant outdoor inflatable movie screen and mobile LED video wall rental setup in NH, MA and NC",
   },
   {
     title: "Novelty workshops",
     copy: "Interactive craft and maker stations including Patched City trucker hats & beanies, custom socks, bead bracelets, pillow dolls, and laser-engraved crafts.",
     image: "/about-novelties-v2.jpg",
     objectPosition: "right center",
-    alt: "Guests customizing hats, patches, socks, keychains, and novelties at a workshop",
+    alt: "Guests customizing Patched City trucker hats, socks, photo pillow dolls, and keychains at a Next Level novelty workshop",
   },
 ];
 

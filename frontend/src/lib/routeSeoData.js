@@ -1265,14 +1265,14 @@ const ROUTE_SEO = {
     description:
       "Founded by Calvin Reid and Yaw Boateng in Hudson NH with a branch in North Carolina, Next Level Gaming brings 10+ years of event production.",
     keywords:
-      "About Next Level Gaming, Calvin Reid, Yaw Boateng, Hudson NH event rental company, North Carolina event rental branch, New England college entertainment company",
+      "About Next Level Gaming, Calvin Reid, Yaw Boateng, Hudson NH event rental company, esports rental near me, video game tournament production, party planning equipment for gamers, new hampshire photo booth rental, portsmouth photo booth rental, North Carolina event rental branch, New England college entertainment company",
     image: `${SITE_URL}/about-gaming-event.jpg`,
-    preloadImage: "/about-gaming-event.jpg",
+    preloadImage: "/hero-bg.jpg",
     canonicalPath: "/about",
     serviceName: "About Next Level Gaming & Novelties — Insured Event Production Team",
     heading: "About Next Level Gaming & Novelties — Hudson NH & North Carolina Team",
     summary:
-      "Founded by Calvin Reid and Yaw Boateng, Next Level Gaming & Novelties is headquartered in Hudson, New Hampshire (03051) with an expanding regional branch in North Carolina, bringing over 10 years of turnkey event production experience across multiplayer gaming, esports tournaments, outdoor inflatable and mobile LED movie screens, VR, 360 photo booths, and custom novelty workshops.",
+      "Founded by Calvin Reid and Yaw Boateng, Next Level Gaming & Novelties is headquartered in Hudson, New Hampshire (03051) with an expanding regional branch in North Carolina, bringing over 10 years of turnkey video game event production, esports rental near you, party planning equipment for gamers, outdoor inflatable and mobile LED movie screens, VR gaming arcades, New Hampshire and Portsmouth photo booths, trivia game rentals, and custom novelty workshops.",
     subhead: "10+ Years of Insured Turnkey Production Across 23+ Universities, Schools & Corporate Clients",
     details:
       "From a loud game of Madden in 2007 to producing large-scale interactive events for Harvard, Boston University, Penn State, Babson, Quinnipiac, Holy Cross, and hundreds of campuses, high schools, municipalities, and corporations across NH, MA, CT, RI, ME, VT, NC, NY, NJ, PA, and FL.",
@@ -1283,9 +1283,24 @@ const ROUTE_SEO = {
       "Full Commercial General Liability Insurance for Universities & Municipalities",
     ],
     relatedLinks: [
+      { label: "Video Game Event Production & Esports Rental Near Me", href: "/gaming-events" },
+      { label: "New Hampshire Photo Booth Rental (360 & Mirror)", href: "/photo-booth" },
+      { label: "Portsmouth NH Photo Booth Rental & Party Rentals", href: "/portsmouth-nh-photo-booth-party-rentals" },
+      { label: "VR Gaming Arcade & Mobile VR Escape Rooms", href: "/virtual-reality" },
+      { label: "Trivia Game Rental & Live Trivia Nights", href: "/trivia-nights" },
       ...NH_CITY_LINKS,
       ...REGIONAL_LINKS,
       { label: "Request Event Quote", href: "/quote" },
+    ],
+    offers: [
+      {
+        name: "Turnkey Video Game Event Production, Esports Rental & Tournament Management",
+        description: "Fully staffed multiplayer gaming arenas, esports rental packages, and party planning equipment for gamers across NH, MA, CT & North Carolina.",
+      },
+      {
+        name: "New Hampshire & Seacoast Photo Booths, Outdoor Movie Screens, VR & Custom Novelties",
+        description: "Insured delivery and staffing from our Hudson, NH 03051 headquarters and North Carolina regional branch for campuses, schools, weddings, and corporate events.",
+      },
     ],
     faqs: [
       {
@@ -1354,7 +1369,7 @@ const ROUTE_SEO = {
     description:
       "Build your custom event package and get a fast quote in NH, MA & North Carolina for gaming events, movie screens, VR, 360 booths, glow parks, or novelties.",
     keywords:
-      "gaming event rental quote NH NC, new hampshire photo booth rental quote, portsmouth photo booth rental pricing, outdoor movie screen rental pricing NH MA NC, trivia game rental quote, raleigh virtual reality rental quote, book college event entertainment Charlotte Raleigh Boston",
+      "gaming event rental quote NH NC, esports rental near me, video game tournament production, party planning equipment for gamers, new hampshire photo booth rental quote, portsmouth photo booth rental pricing, outdoor movie screen rental pricing NH MA NC, trivia game rental quote, raleigh virtual reality rental quote, book college event entertainment Charlotte Raleigh Boston",
     image: DEFAULT_IMAGE,
     preloadImage: null,
     canonicalPath: "/quote",
@@ -1383,8 +1398,8 @@ const ROUTE_SEO = {
     ],
     offers: [
       {
-        name: "Deluxe, Ultimate & Esports Tournament Gaming Event Packages",
-        description: "4 to 8 multiplayer 12 ft HD console stations plus giant 21–40 ft tournament screens, PS5, Xbox Series X, Nintendo Switch, brackets, and crew.",
+        name: "Deluxe, Ultimate, Esports Rental Near Me & Video Game Tournament Production",
+        description: "4 to 8 multiplayer 12 ft HD console stations, event and party planning equipment for gamers, giant 21–40 ft tournament screens, PS5, Xbox Series X, Nintendo Switch, brackets, and crew.",
       },
       {
         name: "360 Video Booth, Magic Mirror Photo Booth & Branded Event Packages",
