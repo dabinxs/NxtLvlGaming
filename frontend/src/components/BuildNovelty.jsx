@@ -64,6 +64,10 @@ import KeychainControls from "./novelty/KeychainControls";
 import { createDefaultKeychain, drawKeychain, drawKeychainSafeGuide, keychainSafeArea } from "./novelty/keychainCustomizer";
 import RingControls from "./novelty/RingControls";
 import { createDefaultRing, drawRing, drawRingGuides, getRingVisualBounds, ringSafePath } from "./novelty/ringCustomizer";
+import PlushBagControls from "./novelty/PlushBagControls";
+import { createDefaultPlushBag, drawPlushBag } from "./novelty/plushBagCustomizer";
+import LicensePlateControls from "./novelty/LicensePlateControls";
+import { createDefaultPlate, drawLicensePlate, getPlateRatio, plateHolePoints, plateHoleOverlap } from "./novelty/licensePlateCustomizer";
 import { supabase, CMS_MEDIA_BUCKET } from "../lib/supabase";
 
 // Interactive 2D Full RGB Spectrum Color Picker (Matching user reference)
@@ -416,7 +420,7 @@ export const NOVELTY_PRODUCTS = [
     title: "Silly Sacks (Plush Bags)",
     tag: "PLUSH BAGS",
     desc: "Bring your imagination to life with custom character plush backpacks, drawstring sacks and pouches.",
-    image: "/novelty-templates/plush-bag.jpg",
+    image: "/novelty-templates/plush-bag.png",
     mockupType: "bag",
     printableLabel: "CUSTOM FRONT PANEL",
     styles: [
@@ -806,6 +810,10 @@ const BuildNovelty = () => {
   const [intentionDesign, setIntentionDesign] = useState(createDefaultIntentionBracelet);
   const [keychainDesign, setKeychainDesign] = useState(createDefaultKeychain);
   const [ringDesign, setRingDesign] = useState(createDefaultRing);
+  const [plushBagDesign, setPlushBagDesign] = useState(createDefaultPlushBag);
+  const [plateDesign, setPlateDesign] = useState(createDefaultPlate);
+  const [plushArtImage, setPlushArtImage] = useState(null);
+  const uploadPlushArt = (file) => { if(!file||!file.type.startsWith("image/"))return;const reader=new FileReader();reader.onload=()=>{const img=new Image();img.onload=()=>setPlushArtImage(img);img.src=reader.result;setPlushBagDesign(c=>({...c,customArt:reader.result,customArtName:file.name}));};reader.readAsDataURL(file); };
   const [keychainPhotoImages, setKeychainPhotoImages] = useState({ front: null, back: null });
   const frontKeychainPhoto = keychainDesign.front.photo;
   const backKeychainPhoto = keychainDesign.back.photo;
@@ -952,6 +960,9 @@ const BuildNovelty = () => {
     setIntentionDesign(createDefaultIntentionBracelet());
     setKeychainDesign(createDefaultKeychain());
     setRingDesign(createDefaultRing());
+    setPlushBagDesign(createDefaultPlushBag());
+    setPlateDesign(createDefaultPlate());
+    setPlushArtImage(null);
     setSelectedBeadIndex(0);
     setApplyAllBeads(false);
     setSelectedProductId(id);
@@ -997,6 +1008,9 @@ const BuildNovelty = () => {
       setIntentionDesign(createDefaultIntentionBracelet());
       setKeychainDesign(createDefaultKeychain());
       setRingDesign(createDefaultRing());
+      setPlushBagDesign(createDefaultPlushBag());
+      setPlateDesign(createDefaultPlate());
+      setPlushArtImage(null);
       setSelectedBeadIndex(0);
       setApplyAllBeads(false);
       setSelectedProductId(nextProductId);
@@ -1130,6 +1144,8 @@ const BuildNovelty = () => {
         intentionDesign,
         keychainDesign,
         ringDesign,
+        plushBagDesign,
+        plateDesign,
         drawing: getDrawingLayerCanvas().toDataURL("image/png"),
       };
       const currentIndex = historyIndexRef.current;
@@ -1152,6 +1168,8 @@ const BuildNovelty = () => {
         && previous?.intentionDesign === snapshot.intentionDesign
         && previous?.keychainDesign === snapshot.keychainDesign
         && previous?.ringDesign === snapshot.ringDesign
+        && previous?.plushBagDesign === snapshot.plushBagDesign
+        && previous?.plateDesign === snapshot.plateDesign
       ) return;
       nextHistory.push(snapshot);
       historyRef.current = nextHistory;
@@ -1161,7 +1179,7 @@ const BuildNovelty = () => {
     } catch (error) {
       console.error("Unable to save novelty design history", error);
     }
-  }, [bgImage, dollBodySize, hatColors, beanieColors, sockColors, sockPatterns, sockStyle, braceletDesign, sequinDesign, intentionDesign, keychainDesign, ringDesign, getActiveCanvas, getDrawingLayerCanvas, layers, uploadedImages, surfaceTransform]);
+  }, [bgImage, dollBodySize, hatColors, beanieColors, sockColors, sockPatterns, sockStyle, braceletDesign, sequinDesign, intentionDesign, keychainDesign, ringDesign, plushBagDesign, plateDesign, getActiveCanvas, getDrawingLayerCanvas, layers, uploadedImages, surfaceTransform]);
 
   useEffect(() => {
     saveCanvasStateRef.current = saveCanvasState;
@@ -1218,6 +1236,11 @@ const BuildNovelty = () => {
           drawW *= dollBodySize.width / DEFAULT_DOLL_BODY_SIZE.width;
           drawH *= dollBodySize.height / DEFAULT_DOLL_BODY_SIZE.height;
         }
+        if (selectedProductId === "license-plate") {
+          const ratio = getPlateRatio(plateDesign);
+          drawW = Math.min(w * .86, h * .82 * ratio);
+          drawH = drawW / ratio;
+        }
         if (selectedProductId === "sequence-pillows") {
           const sequinBounds = getSequinPillowBounds(w, h, productTemplateImg, sequinDesign);
           drawW = sequinBounds.width;
@@ -1236,6 +1259,8 @@ const BuildNovelty = () => {
         else if (selectedProductId === "intention-bracelets") drawIntentionBracelet(ctx, productTemplateImg, productBounds, intentionDesign);
         else if (selectedProductId === "laser-keychains") drawKeychain(ctx, productTemplateImg, productBounds, keychainDesign, keychainPhotoImages[keychainDesign.activeSide.toLowerCase()]);
         else if (selectedProductId === "stamped-rings") drawRing(ctx, productTemplateImg, productBounds, ringDesign);
+        else if (selectedProductId === "plush-bags") drawPlushBag(ctx, productTemplateImg, productBounds, plushBagDesign, plushArtImage);
+        else if (selectedProductId === "license-plate") drawLicensePlate(ctx, productTemplateImg, productBounds, plateDesign);
         else ctx.drawImage(displayTemplate, drawX, drawY, drawW, drawH);
         if (selectedProductId === "trucker-hats") drawHatColors(ctx, productTemplateImg, productBounds, activeView, hatColors);
         if (selectedProductId === "hats-beanies") drawBeanieColors(ctx, productBounds, beanieColors);
@@ -1433,7 +1458,7 @@ const BuildNovelty = () => {
 
 
     },
-    [getDrawingLayerCanvas, productTemplateImg, bgImage, uploadedImages, layers, selectedDesignObject, tool, advancedProductPreview, selectedProductId, surfaceTransform, dollBodySize, activeView, hatColors, beanieColors, sockColors, sockPatterns, sockStyle, braceletDesign, sequinDesign, intentionDesign, keychainDesign, keychainPhotoImages, ringDesign]
+    [getDrawingLayerCanvas, productTemplateImg, bgImage, uploadedImages, layers, selectedDesignObject, tool, advancedProductPreview, selectedProductId, surfaceTransform, dollBodySize, activeView, hatColors, beanieColors, sockColors, sockPatterns, sockStyle, braceletDesign, sequinDesign, intentionDesign, keychainDesign, keychainPhotoImages, ringDesign, plushBagDesign, plushArtImage, plateDesign]
   );
 
   const redrawCanvas = useCallback(() => {
@@ -1932,6 +1957,8 @@ const BuildNovelty = () => {
     if (snapshot.intentionDesign) setIntentionDesign(snapshot.intentionDesign);
     if (snapshot.keychainDesign) setKeychainDesign(snapshot.keychainDesign);
     if (snapshot.ringDesign) setRingDesign(snapshot.ringDesign);
+    if (snapshot.plushBagDesign) setPlushBagDesign(snapshot.plushBagDesign);
+    if (snapshot.plateDesign) setPlateDesign(snapshot.plateDesign);
     const drawingLayer = getDrawingLayerCanvas();
     const drawingCtx = drawingLayer.getContext("2d");
     drawingCtx.clearRect(0, 0, drawingLayer.width, drawingLayer.height);
@@ -2315,6 +2342,10 @@ const BuildNovelty = () => {
           ? `${description.trim()}${description.trim() ? "\n" : ""}Keychain options (illustrative, supplier unconfirmed): ${keychainDesign.size} ${keychainDesign.shape} ${keychainDesign.material}; ${keychainDesign.ringFinish} keyring. Front: "${keychainDesign.front.text}", photo ${keychainDesign.front.photoName || "none"}, contrast ${keychainDesign.front.contrast}%. Back: "${keychainDesign.back.text}", photo ${keychainDesign.back.photoName || "none"}, contrast ${keychainDesign.back.contrast}%.`
         : selectedProductId === "stamped-rings"
           ? `${description.trim()}${description.trim() ? "\n" : ""}Ring options (illustrative, supplier unconfirmed): size ${ringDesign.size}, ${ringDesign.width} ${ringDesign.profile} band, ${ringDesign.metal} ${ringDesign.finish}. Outer: "${ringDesign.outerText}". Inner: "${ringDesign.innerText}". ${ringDesign.font} ${ringDesign.fontSize}px, spacing ${ringDesign.spacing}px.`
+        : selectedProductId === "plush-bags"
+          ? `${description.trim()}${description.trim() ? "\n" : ""}Silly Sacks options (illustrative, supplier unconfirmed): ${plushBagDesign.style}, ${plushBagDesign.width}×${plushBagDesign.height}×${plushBagDesign.depth} in, ${plushBagDesign.material} ${plushBagDesign.color} ${plushBagDesign.pattern}; ${plushBagDesign.strapStyle} straps ${plushBagDesign.strapLength} in, ${plushBagDesign.closure}; pocket ${plushBagDesign.pocket}, zipper ${plushBagDesign.zipper}; ${plushBagDesign.patchShape} ${plushBagDesign.patchMaterial} patch ${plushBagDesign.patchBorder}, “${plushBagDesign.patchText}”; character ${JSON.stringify(plushBagDesign.partSelections)}; accessories ${plushBagDesign.accessories.join(", ")}; art ${plushBagDesign.customArtName||"none"}.`
+        : selectedProductId === "license-plate"
+          ? `${description.trim()}${description.trim() ? "\n" : ""}NOVELTY/DISPLAY PLATE (not a vehicle registration plate). ${plateDesign.quantity}${plateDesign.pair?" pair(s)":" plate(s)"}; ${plateDesign.format} (${plateDesign.width}×${plateDesign.height} in), ${plateDesign.material}, ${plateDesign.finish}; top “${plateDesign.top}”, main “${plateDesign.main}”, bottom “${plateDesign.bottom}”; ${plateDesign.font}, ${plateDesign.border} border; ${plateDesign.holes?`four ${plateDesign.holeStyle.toLowerCase()} mounting holes`:"no mounting holes"}, grommets ${plateDesign.grommets}, bolt caps ${plateDesign.boltCaps}.`
         : description;
       const design = {
         id: submissionId,
@@ -2350,6 +2381,8 @@ const BuildNovelty = () => {
         intentionCustomization: selectedProductId === "intention-bracelets" ? intentionDesign : undefined,
         keychainCustomization: selectedProductId === "laser-keychains" ? { ...keychainDesign, front: { ...keychainDesign.front, photo: undefined }, back: { ...keychainDesign.back, photo: undefined } } : undefined,
         ringCustomization: selectedProductId === "stamped-rings" ? ringDesign : undefined,
+        plushBagCustomization: selectedProductId === "plush-bags" ? { ...plushBagDesign, customArt: undefined } : undefined,
+        licensePlateCustomization: selectedProductId === "license-plate" ? plateDesign : undefined,
         submittedByEmail: submitterIdentity || "",
         createdAt: new Date().toISOString(),
       };
@@ -2537,6 +2570,8 @@ const BuildNovelty = () => {
             {selectedProductId === "intention-bracelets" && <IntentionBraceletControls design={intentionDesign} setDesign={setIntentionDesign} />}
             {selectedProductId === "laser-keychains" && <KeychainControls design={keychainDesign} setDesign={setKeychainDesign} onPhoto={handleKeychainPhoto} />}
             {selectedProductId === "stamped-rings" && <RingControls design={ringDesign} setDesign={setRingDesign} />}
+            {selectedProductId === "plush-bags" && <PlushBagControls design={plushBagDesign} setDesign={setPlushBagDesign} onUpload={uploadPlushArt} />}
+            {selectedProductId === "license-plate" && <LicensePlateControls design={plateDesign} setDesign={setPlateDesign} bounds={productTemplateImg?{x:0,y:0,width:1000,height:500}:null} />}
 
             {/* 3. SKETCH PAD / DESIGN CANVAS STUDIO BOX */}
             <div className="relative rounded-[24px] border border-white/15 bg-[#091424] p-4 sm:p-6 shadow-2xl overflow-hidden">
@@ -3165,6 +3200,8 @@ const BuildNovelty = () => {
               {selectedProductId === "intention-bracelets" && <IntentionBraceletControls design={intentionDesign} setDesign={setIntentionDesign} />}
               {selectedProductId === "laser-keychains" && <KeychainControls design={keychainDesign} setDesign={setKeychainDesign} onPhoto={handleKeychainPhoto} />}
               {selectedProductId === "stamped-rings" && <RingControls design={ringDesign} setDesign={setRingDesign} />}
+              {selectedProductId === "plush-bags" && <PlushBagControls design={plushBagDesign} setDesign={setPlushBagDesign} onUpload={uploadPlushArt} />}
+              {selectedProductId === "license-plate" && <LicensePlateControls design={plateDesign} setDesign={setPlateDesign} bounds={productTemplateImg?{x:0,y:0,width:1000,height:500}:null} />}
               
               {/* 1. TOP CARD: Product View Switcher Box (Matching user reference photo 4 & 5) */}
               <div className="rounded-2xl border border-white/10 bg-[#040c18] p-3.5 shadow-lg">
