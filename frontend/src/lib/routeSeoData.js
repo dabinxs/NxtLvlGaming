@@ -12,6 +12,7 @@ const NH_CITY_LINKS = [
 const REGIONAL_LINKS = [
   { label: "NH, MA, CT & New England Event Rentals", href: "/new-hampshire-massachusetts-event-rentals", tag: "New England" },
   { label: "North Carolina Branch (Charlotte, Raleigh, Durham & Eastern NC)", href: "/north-carolina-event-rentals", tag: "NC Branch" },
+  { label: "Orlando & Central Florida Event Rentals (Kissimmee, Winter Park & OCCC)", href: "/orlando-fl-event-rentals", tag: "Orlando FL" },
   { label: "College, High School Post-Prom & Corporate Events", href: "/college-school-corporate-events", tag: "Campus & Corp" },
 ];
 
@@ -1369,7 +1370,7 @@ const ROUTE_SEO = {
     description:
       "Build your custom event package and get a fast quote in NH, MA & North Carolina for gaming events, movie screens, VR, 360 booths, glow parks, or novelties.",
     keywords:
-      "gaming event rental quote NH NC, esports rental near me, video game tournament production, party planning equipment for gamers, new hampshire photo booth rental quote, portsmouth photo booth rental pricing, outdoor movie screen rental pricing NH MA NC, trivia game rental quote, raleigh virtual reality rental quote, book college event entertainment Charlotte Raleigh Boston",
+      "gaming event rental quote NH NC FL, orlando event rentals quote, orlando party rentals pricing, esports rental near me, esports venue av equipment, equipment needed for on-site gaming event coverage, sim racing event staffing, video game tournament production, party planning equipment for gamers, new hampshire photo booth rental quote, portsmouth photo booth rental pricing, outdoor movie screen rental pricing NH MA NC FL, trivia game rental quote, raleigh virtual reality rental quote, book college event entertainment Charlotte Raleigh Boston Orlando",
     image: DEFAULT_IMAGE,
     preloadImage: null,
     canonicalPath: "/quote",
@@ -1669,6 +1670,100 @@ const ROUTE_SEO = {
       {
         q: "How far in advance should we reserve event rentals in NH, MA, or CT?",
         a: "We recommend booking 4 to 12 weeks ahead for peak college spring weekends, high school post-prom lock-ins, and summer festivals, though last-minute dates can often be accommodated from our Hudson HQ.",
+      },
+    ],
+  },
+  "/orlando-fl-event-rentals": {
+    title: "Orlando FL Event & Party Rentals | Gaming, VR & Photo Booth",
+    description:
+      "Turnkey Orlando & Central FL event rentals: OCCC trade show sim racing, esports AV production, 360 photo booths, VR, movie screens & novelties near Orlando.",
+    areaServed: [
+      { "@type": "City", name: "Orlando, FL" },
+      { "@type": "City", name: "Kissimmee, FL" },
+      { "@type": "City", name: "Winter Park, FL" },
+      { "@type": "City", name: "Lake Buena Vista, FL" },
+      { "@type": "City", name: "Celebration, FL" },
+      { "@type": "City", name: "Altamonte Springs, FL" },
+      { "@type": "City", name: "Maitland, FL" },
+      { "@type": "City", name: "Oviedo, FL" },
+      { "@type": "City", name: "Lake Mary, FL" },
+      { "@type": "City", name: "Sanford, FL" },
+      { "@type": "City", name: "Winter Garden, FL" },
+      { "@type": "City", name: "Apopka, FL" },
+      { "@type": "City", name: "Clermont, FL" },
+      { "@type": "City", name: "Windermere, FL" },
+      { "@type": "City", name: "Lake Nona, FL" },
+      { "@type": "City", name: "Lakeland, FL" },
+      { "@type": "City", name: "Daytona Beach, FL" },
+      { "@type": "City", name: "Tampa, FL" },
+      { "@type": "State", name: "Florida" },
+    ],
+    keywords:
+      "orlando event rentals, orlando party rentals, party rentals near orlando fl, central florida event rentals, orlando photo booth rental, 360 photo booth rental orlando fl, mirror photo booth rental orlando, winter park photo booth rental, kissimmee party rentals, lake buena vista corporate event rentals, orange county convention center trade show gaming, occc trade show booth attractions orlando, sim racing rental orlando fl, sim racing event staffing, esports rental orlando fl, esports venue av equipment, equipment needed for on-site gaming event coverage, video game event production orlando, video gaming tournament event production florida, virtual reality rental orlando fl, vr arcade rental orlando, outdoor movie screen rental orlando fl, mobile led screen rental orlando fl, silent disco rental orlando fl, glow park rental florida, custom trucker hat bar orlando, custom event novelties orlando fl, altamonte springs party rentals, sanford fl event rentals, winter garden party rentals, lake nona event rentals, ucf campus event rentals",
+    image: `${SITE_URL}/gaming-events-experience-1.jpg`,
+    heroImageLocal: "/gaming-events-experience-1.jpg",
+    canonicalPath: "/orlando-fl-event-rentals",
+    heroEyebrow: "ORLANDO · KISSIMMEE · WINTER PARK · LAKE BUENA VISTA · CENTRAL FL",
+    heroDisplayTitle: "Orlando & Central FL\nEvent & Party Rentals",
+    heroSubtitleOverride:
+      "Turnkey interactive event production for Orlando conventions, OCCC trade shows, resort retreats, campuses & private celebrations: live gaming arenas, esports AV, sim racing staffing, 360 photo booths, VR, LED screens & custom novelties.",
+    serviceName: "Orlando & Central Florida Event Rentals, Esports AV Production & Party Entertainment",
+    heading: "Orlando, FL & Central Florida Event Rentals — Kissimmee, Winter Park, OCCC & Nearby",
+    summary:
+      "Next Level Gaming Events & Novelties delivers insured, fully staffed Orlando event rentals and Central Florida interactive entertainment across Orlando, Kissimmee, Winter Park, Lake Buena Vista, Celebration, International Drive (Orange County Convention Center / OCCC), Altamonte Springs, Maitland, Oviedo, Lake Mary, Sanford, Winter Garden, Apopka, Clermont, Windermere, Lake Nona, Lakeland, Daytona Beach, and Tampa Bay. Book video gaming tournament event production, esports venue AV equipment, complete equipment for on-site gaming event coverage, force-feedback sim racing cockpits with sim racing event staffing, 360 slow-motion and Magic Mirror photo booths, room-scale VR arcades and 4-player VR escape rooms, 16–40 ft inflatable movie screens, 14–20 ft daylight mobile LED video walls, 3-channel Silent Disco headphones, Glow Park LED swings, live Trivia Nights, and 11 custom DIY novelty stations.",
+    subhead: "Serving Orange County Convention Center (OCCC), I-Drive Resorts, UCF & Greater Orlando",
+    details:
+      "Whether activating a trade show booth at the Orange County Convention Center, hosting a corporate reception in Lake Buena Vista or Kissimmee, planning a UCF or Rollins College campus weekend, or throwing a milestone celebration in Winter Park, Lake Nona, or Winter Garden, our crew handles delivery, commercial setup, live technical operation, COI documentation, and teardown.",
+    highlights: [
+      "Full Orlando & Central FL reach: Orlando, Kissimmee, Winter Park, Lake Buena Vista, Sanford & Tampa corridor",
+      "OCCC & I-Drive trade show ready: sim racing event staffing, esports venue AV equipment & branded 360 booths",
+      "Complete on-site gaming event coverage, multiplayer console arenas (16–64+ players) & VR escape rooms",
+      "16–40 ft outdoor movie screens, 14–20 ft daylight LED walls, Glow Park LED swings & 11 custom novelty bars",
+    ],
+    relatedLinks: [
+      { label: "Video Game Event Production & Esports Venue AV", href: "/gaming-events" },
+      { label: "Sim Racing Cockpits & Sim Racing Event Staffing", href: "/sim-racing" },
+      { label: "360 Video Booth & Magic Mirror Photo Booth Rentals", href: "/photo-booth" },
+      { label: "VR Gaming Arcade & 4-Player Mobile VR Escape Rooms", href: "/virtual-reality" },
+      { label: "Outdoor Movie Screens & Daylight Mobile LED Walls", href: "/movie-nights" },
+      { label: "All 11 Custom Event Novelty Maker Stations", href: "/novelties" },
+      ...REGIONAL_LINKS.filter((item) => item.href !== "/orlando-fl-event-rentals"),
+      { label: "Request an Orlando Event Quote", href: "/quote" },
+    ],
+    offers: [
+      {
+        name: "Orlando Esports Production, Venue AV Equipment & On-Site Gaming Event Coverage",
+        description: "Turnkey multiplayer console zones, esports venue AV equipment, giant 12–40 ft screens, live brackets, and staffed on-site gaming event coverage for OCCC conventions, UCF, and corporate events in Orlando, FL.",
+      },
+      {
+        name: "Orlando Trade Show Sim Racing Cockpits & Sim Racing Event Staffing",
+        description: "Commercial force-feedback race car simulators with branded fastest-lap leaderboards and trained sim racing event staffing for Orange County Convention Center (OCCC), I-Drive hotels, and dealership activations.",
+      },
+      {
+        name: "Orlando & Winter Park 360 Video Booths, Magic Mirror Photo Booths & Custom Novelties",
+        description: "Staffed 360 slow-motion booths, full-length Magic Mirror photo booths with prints/QR sharing, and 11 make-and-take novelty bars (Patched City trucker hats, pillow dolls, socks, laser keychains) across Orlando, Kissimmee, and Lake Buena Vista.",
+      },
+      {
+        name: "Central Florida Outdoor Movie Screens, Mobile LED Walls, VR & Glow Park Swings",
+        description: "16–40 ft inflatable cinema screens, 14–20 ft daylight mobile LED video walls, 4-player VR escape rooms, 3-channel Silent Disco, and 8 LED glow swings delivered throughout Greater Orlando and Central Florida.",
+      },
+    ],
+    faqs: [
+      {
+        q: "Which cities near Orlando, FL do you serve for event and party rentals?",
+        a: "We serve Orlando and all surrounding Central Florida communities including Kissimmee, Winter Park, Lake Buena Vista, Celebration, Altamonte Springs, Maitland, Oviedo, Lake Mary, Sanford, Winter Garden, Apopka, Clermont, Windermere, Lake Nona, Lakeland, Daytona Beach, and Tampa Bay.",
+      },
+      {
+        q: "Can you staff trade show booths and corporate events at the Orange County Convention Center (OCCC) and I-Drive resorts?",
+        a: "Yes! Our insured crew supplies COI documentation, branded force-feedback sim racing cockpits with sim racing event staffing, esports venue AV equipment, 360 video booths, VR stations, and custom novelty bars for OCCC exhibitors and International Drive or Lake Buena Vista conference resorts.",
+      },
+      {
+        q: "What equipment is included for on-site gaming event coverage and esports tournaments in Orlando?",
+        a: "Every turnkey gaming event includes commercial console rigs (PS5, Xbox Series X, Nintendo Switch), 12 ft to 40 ft displays, esports venue AV equipment, PA sound, bracket management, and dedicated on-site technicians from setup through teardown.",
+      },
+      {
+        q: "How do I request pricing for an Orlando or Central Florida event rental?",
+        a: "Build your custom event package online at /quote or call 978-601-5473 (or email sales@nextlevelgamingevents.com) with your Orlando-area venue, date, and guest count for fast turnkey pricing.",
       },
     ],
   },
@@ -2102,6 +2197,22 @@ const AREA_SERVED = [
   { "@type": "City", name: "New Bern, NC" },
   { "@type": "City", name: "Greenville, NC" },
   { "@type": "City", name: "Providence, RI" },
+  { "@type": "City", name: "Orlando, FL" },
+  { "@type": "City", name: "Kissimmee, FL" },
+  { "@type": "City", name: "Winter Park, FL" },
+  { "@type": "City", name: "Lake Buena Vista, FL" },
+  { "@type": "City", name: "Celebration, FL" },
+  { "@type": "City", name: "Altamonte Springs, FL" },
+  { "@type": "City", name: "Maitland, FL" },
+  { "@type": "City", name: "Oviedo, FL" },
+  { "@type": "City", name: "Lake Mary, FL" },
+  { "@type": "City", name: "Sanford, FL" },
+  { "@type": "City", name: "Winter Garden, FL" },
+  { "@type": "City", name: "Clermont, FL" },
+  { "@type": "City", name: "Lake Nona, FL" },
+  { "@type": "City", name: "Lakeland, FL" },
+  { "@type": "City", name: "Daytona Beach, FL" },
+  { "@type": "City", name: "Tampa, FL" },
   { "@type": "State", name: "New Hampshire" },
   { "@type": "State", name: "Massachusetts" },
   { "@type": "State", name: "North Carolina" },
@@ -2109,6 +2220,7 @@ const AREA_SERVED = [
   { "@type": "State", name: "Rhode Island" },
   { "@type": "State", name: "Maine" },
   { "@type": "State", name: "Vermont" },
+  { "@type": "State", name: "Florida" },
 ];
 
 const IMAGE_DIMENSIONS = {
