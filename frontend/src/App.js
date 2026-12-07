@@ -76,6 +76,9 @@ const Landing = () => <LandingContent />;
 const LANDING_ALIASES = new Set([
   "/north-carolina-event-rentals",
   "/orlando-fl-event-rentals",
+  "/orlando-photo-booth-rental",
+  "/kissimmee-winter-park-event-rentals",
+  "/tampa-central-florida-event-rentals",
   "/new-hampshire-massachusetts-event-rentals",
   "/college-school-corporate-events",
   "/hudson-nh-party-rentals",
@@ -131,6 +134,9 @@ function App() {
         <Route path="/custom-event-socks-bracelets" element={<Novelties />} />
         <Route path="/north-carolina-event-rentals" element={<LocalLandingPage />} />
         <Route path="/orlando-fl-event-rentals" element={<LocalLandingPage />} />
+        <Route path="/orlando-photo-booth-rental" element={<LocalLandingPage />} />
+        <Route path="/kissimmee-winter-park-event-rentals" element={<LocalLandingPage />} />
+        <Route path="/tampa-central-florida-event-rentals" element={<LocalLandingPage />} />
         <Route path="/new-hampshire-massachusetts-event-rentals" element={<LocalLandingPage />} />
         <Route path="/college-school-corporate-events" element={<LocalLandingPage />} />
         <Route path="/hudson-nh-party-rentals" element={<LocalLandingPage />} />

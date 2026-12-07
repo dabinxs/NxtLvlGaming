@@ -9,10 +9,17 @@ const NH_CITY_LINKS = [
   { label: "Concord, Salem & Derry NH Party Rentals", href: "/concord-salem-derry-nh-party-rentals", tag: "Statewide NH" },
 ];
 
+const FL_CITY_LINKS = [
+  { label: "Orlando & Central Florida Event Rentals (OCCC & I-Drive)", href: "/orlando-fl-event-rentals", tag: "Orlando FL" },
+  { label: "Orlando 360 & Magic Mirror Photo Booth Rental", href: "/orlando-photo-booth-rental", tag: "Orlando Booth" },
+  { label: "Kissimmee, Lake Buena Vista & Winter Park FL Rentals", href: "/kissimmee-winter-park-event-rentals", tag: "Near Orlando" },
+  { label: "Tampa, Lakeland, Daytona & Central FL I-4 Rentals", href: "/tampa-central-florida-event-rentals", tag: "Central FL" },
+];
+
 const REGIONAL_LINKS = [
   { label: "NH, MA, CT & New England Event Rentals", href: "/new-hampshire-massachusetts-event-rentals", tag: "New England" },
   { label: "North Carolina Branch (Charlotte, Raleigh, Durham & Eastern NC)", href: "/north-carolina-event-rentals", tag: "NC Branch" },
-  { label: "Orlando & Central Florida Event Rentals (Kissimmee, Winter Park & OCCC)", href: "/orlando-fl-event-rentals", tag: "Orlando FL" },
+  ...FL_CITY_LINKS,
   { label: "College, High School Post-Prom & Corporate Events", href: "/college-school-corporate-events", tag: "Campus & Corp" },
 ];
 
@@ -1767,6 +1774,219 @@ const ROUTE_SEO = {
       },
     ],
   },
+  "/orlando-photo-booth-rental": {
+    title: "Orlando Photo Booth Rental (360 & Mirror) | Winter Park FL",
+    description:
+      "Rent 360 slow-motion video booths & Magic Mirror photo booths in Orlando, Winter Park, Kissimmee & OCCC with red carpet, custom overlays & attendant.",
+    areaServed: [
+      { "@type": "City", name: "Orlando, FL" },
+      { "@type": "City", name: "Winter Park, FL" },
+      { "@type": "City", name: "Kissimmee, FL" },
+      { "@type": "City", name: "Lake Buena Vista, FL" },
+      { "@type": "City", name: "Celebration, FL" },
+      { "@type": "City", name: "Maitland, FL" },
+      { "@type": "City", name: "Altamonte Springs, FL" },
+      { "@type": "City", name: "Lake Nona, FL" },
+      { "@type": "City", name: "Winter Garden, FL" },
+      { "@type": "State", name: "Florida" },
+    ],
+    keywords:
+      "orlando photo booth rental, photo booth rental orlando fl, 360 photo booth rental orlando, 360 video booth rental orlando fl, mirror photo booth rental orlando, magic mirror photo booth orlando fl, winter park photo booth rental, kissimmee photo booth rental, lake buena vista photo booth rental, occc trade show photo booth orlando, corporate photo booth rental orlando fl, wedding photo booth rental orlando, central florida photo booth rental",
+    image: `${SITE_URL}/experience-360-video-booth.jpg`,
+    heroImageLocal: "/experience-360-video-booth.jpg",
+    canonicalPath: "/orlando-photo-booth-rental",
+    heroEyebrow: "ORLANDO · WINTER PARK · KISSIMMEE · OCCC · LAKE BUENA VISTA",
+    heroDisplayTitle: "Orlando Photo Booth\nRental (360 & Mirror)",
+    heroSubtitleOverride:
+      "Turnkey 360 slow-motion video booths and full-length interactive Magic Mirror photo booths with VIP red carpet, studio LED lighting, custom brand overlays, prints, instant QR/SMS sharing & attendant across Orlando and Central Florida.",
+    serviceName: "Orlando, Winter Park & Kissimmee 360 Video Booth and Magic Mirror Photo Booth Rentals",
+    heading: "Orlando Photo Booth Rental — 360 Video Booths & Magic Mirror Booths in Orlando & Winter Park, FL",
+    summary:
+      "Book a turnkey Orlando photo booth rental from Next Level Gaming Events & Novelties for Orange County Convention Center (OCCC) trade shows, International Drive conferences, Winter Park and Maitland weddings, Lake Buena Vista and Kissimmee resort receptions, UCF formals, and private celebrations. Choose our 360 slow-motion video booth platform or full-length touch-screen Magic Mirror photo booth—both delivered with studio LED lighting, red carpet, VIP stanchions, props, custom event overlays, instant QR/SMS sharing, and a dedicated attendant.",
+    subhead: "OCCC Trade Show Ready · Luxury Winter Park Weddings · Resort Corporate Galas",
+    details:
+      "Every Orlando and Central Florida photo booth package is commercially insured (COI ready for OCCC, Disney-area resorts, and hotel ballrooms) and pairs seamlessly with our Glow Park LED swings, Silent Disco headphones, Sim Racing cockpits, or custom novelty bars.",
+    highlights: [
+      "360 slow-motion video booth platform with custom branded overlays & instant QR/SMS clips",
+      "Full-length interactive Magic Mirror photo booth with glass signing & glossy print strips",
+      "COI-insured setup for OCCC trade shows, I-Drive hotels, Winter Park estates & Kissimmee resorts",
+      "Bundle with Glow Park LED swings, Sim Racing, VR, or Patched City custom trucker hat bars",
+    ],
+    relatedLinks: [
+      { label: "Orlando & Central FL Event Rentals Hub", href: "/orlando-fl-event-rentals" },
+      { label: "Kissimmee, Lake Buena Vista & Winter Park Rentals", href: "/kissimmee-winter-park-event-rentals" },
+      { label: "Tampa, Lakeland & Daytona Central FL Rentals", href: "/tampa-central-florida-event-rentals" },
+      { label: "All 360 & Magic Mirror Photo Booth Specs", href: "/photo-booth" },
+      { label: "Glow Park LED Swings & Mini Golf", href: "/glow-park" },
+      { label: "Request an Orlando Photo Booth Quote", href: "/quote" },
+    ],
+    offers: [
+      {
+        name: "Orlando 360 Slow-Motion Video Booth Rental (OCCC, Resorts & Parties)",
+        description: "Illuminated 360 camera arm platform with studio LED ring lighting, VIP red carpet, stanchions, custom branded video overlays, instant QR/SMS sharing, and attendant.",
+      },
+      {
+        name: "Orlando & Winter Park Full-Length Magic Mirror Photo Booth Rental",
+        description: "Interactive touch-screen full-length mirror booth with animated prompts, on-glass neon signatures, glossy keepsake photo prints, props, and professional attendant.",
+      },
+    ],
+    faqs: [
+      {
+        q: "Do you provide 360 and Magic Mirror photo booth rentals for Orange County Convention Center (OCCC) trade shows and Orlando hotels?",
+        a: "Yes! We carry full commercial general liability insurance (COI ready) and regularly outfit OCCC trade show booths, I-Drive conference hotels, and Lake Buena Vista resort ballrooms with custom-branded 360 video booths and Magic Mirror photo booths.",
+      },
+      {
+        q: "Which cities near Orlando do you deliver photo booths to?",
+        a: "We deliver staffed 360 and Magic Mirror photo booths throughout Orlando, Winter Park, Kissimmee, Lake Buena Vista, Celebration, Maitland, Altamonte Springs, Lake Mary, Sanford, Oviedo, Winter Garden, Windermere, Lake Nona, Lakeland, and Tampa.",
+      },
+      {
+        q: "Are custom corporate logos or wedding monograms included on Orlando photo booth overlays?",
+        a: "Yes! Every Orlando 360 video booth and Magic Mirror photo booth rental includes custom graphic overlay design matching your company branding, trade show campaign, or wedding colors.",
+      },
+    ],
+  },
+  "/kissimmee-winter-park-event-rentals": {
+    title: "Kissimmee, Winter Park & Lake Buena Vista Event Rentals FL",
+    description:
+      "Near-Orlando event & party rentals in Kissimmee, Winter Park, Lake Buena Vista, Celebration, Sanford & Lake Mary: movie screens, VR, gaming, photo booths & glow park.",
+    areaServed: [
+      { "@type": "City", name: "Kissimmee, FL" },
+      { "@type": "City", name: "Winter Park, FL" },
+      { "@type": "City", name: "Lake Buena Vista, FL" },
+      { "@type": "City", name: "Celebration, FL" },
+      { "@type": "City", name: "Maitland, FL" },
+      { "@type": "City", name: "Altamonte Springs, FL" },
+      { "@type": "City", name: "Lake Mary, FL" },
+      { "@type": "City", name: "Sanford, FL" },
+      { "@type": "City", name: "Oviedo, FL" },
+      { "@type": "City", name: "Winter Garden, FL" },
+      { "@type": "City", name: "Apopka, FL" },
+      { "@type": "City", name: "Windermere, FL" },
+      { "@type": "City", name: "Lake Nona, FL" },
+      { "@type": "City", name: "Orlando, FL" },
+      { "@type": "State", name: "Florida" },
+    ],
+    keywords:
+      "kissimmee party rentals, kissimmee event rentals, winter park event rentals, winter park party rentals, lake buena vista corporate event rentals, celebration fl party rentals, sanford fl event rentals, lake mary party rentals, altamonte springs event rentals, oviedo party rentals, winter garden event rentals, windermere party rentals, lake nona event rentals, party rentals near orlando fl, outdoor movie screen rental kissimmee, vr party rental winter park fl, glow park rental near orlando",
+    image: `${SITE_URL}/experience-glow-park.jpg`,
+    heroImageLocal: "/experience-glow-park.jpg",
+    canonicalPath: "/kissimmee-winter-park-event-rentals",
+    heroEyebrow: "KISSIMMEE · WINTER PARK · LAKE BUENA VISTA · SANFORD · LAKE NONA",
+    heroDisplayTitle: "Kissimmee & Winter Park\nEvent & Party Rentals",
+    heroSubtitleOverride:
+      "Turnkey event entertainment for every community surrounding Orlando: Kissimmee resorts, Lake Buena Vista retreats, Winter Park galas, Celebration lawns, Sanford, Lake Mary, Oviedo, Winter Garden & Lake Nona.",
+    serviceName: "Kissimmee, Winter Park, Lake Buena Vista & Greater Orlando Suburbs Event Rentals",
+    heading: "Kissimmee, Winter Park, Lake Buena Vista & Near-Orlando Event Rentals (FL)",
+    summary:
+      "Next Level Gaming Events & Novelties delivers commercial, insured, fully staffed party and event rentals to every city surrounding Orlando—including Kissimmee, Lake Buena Vista, Celebration, Winter Park, Maitland, Altamonte Springs, Lake Mary, Sanford, Oviedo, Winter Garden, Apopka, Windermere, and Lake Nona, FL. Book 16–40 ft outdoor inflatable movie screens, 14–20 ft daylight mobile LED video walls, Glow Park LED swings and glowing mini golf, 360 and Magic Mirror photo booths, room-scale VR arcades, multiplayer live gaming arenas, 3-channel Silent Disco, Sim Racing, live Trivia Nights, and 11 custom DIY novelty stations.",
+    subhead: "Resort Pool Decks, Corporate Campuses, Private Estates & Community Parks Around Orlando",
+    details:
+      "Our crew handles complete freight, commercial setup, COI paperwork for resort and HOA properties, live staffing, and teardown—making it effortless to host unforgettable corporate retreats in Lake Buena Vista, milestone parties in Winter Park or Windermere, or community movie nights in Celebration and Lake Nona.",
+    highlights: [
+      "Direct coverage across Kissimmee, Celebration, Lake Buena Vista, Winter Park & Maitland",
+      "North & West Orlando suburbs: Altamonte Springs, Lake Mary, Sanford, Oviedo, Apopka & Winter Garden",
+      "Zero-noise-curfew Silent Disco & Glow Park LED swings ideal for resorts & HOA neighborhoods",
+      "16–40 ft outdoor cinema screens, daylight LED walls, mobile VR, photo booths & 11 novelty bars",
+    ],
+    relatedLinks: [
+      { label: "Orlando & Central FL Event Rentals Hub", href: "/orlando-fl-event-rentals" },
+      { label: "Orlando 360 & Magic Mirror Photo Booth Rental", href: "/orlando-photo-booth-rental" },
+      { label: "Tampa, Lakeland & Daytona Central FL Rentals", href: "/tampa-central-florida-event-rentals" },
+      { label: "Outdoor Movie Screens & Daylight LED Walls", href: "/movie-nights" },
+      { label: "Glow Park LED Swings & Mini Golf", href: "/glow-park" },
+      { label: "Request a Near-Orlando Event Quote", href: "/quote" },
+    ],
+    offers: [
+      {
+        name: "Kissimmee, Celebration & Lake Nona Outdoor Movie Screens & Mobile LED Walls",
+        description: "Giant 16–40 ft inflatable cinema screens and 14–20 ft daylight LED video wall trailers with concert audio for resort pool decks, HOAs, and parks near Orlando.",
+      },
+      {
+        name: "Winter Park, Lake Buena Vista & Sanford Corporate & Gala Bundles",
+        description: "Staffed 360 and Magic Mirror photo booths, 4-player VR escape rooms, live-hosted wireless buzzer trivia shows, Glow Park LED swings, and custom novelty bars.",
+      },
+    ],
+    faqs: [
+      {
+        q: "Do you deliver event rentals to resorts and private estates in Kissimmee, Lake Buena Vista, and Winter Park?",
+        a: "Yes! We deliver, set up, and staff full turnkey attractions at Kissimmee and Celebration resorts, Lake Buena Vista conference hotels, Winter Park and Windermere estates, and community parks throughout Orange, Osceola, and Seminole counties.",
+      },
+      {
+        q: "Can we host an outdoor Glow Park or Silent Disco at a resort or HOA with evening noise rules?",
+        a: "Yes! Our 3-channel wireless LED Silent Disco produces zero amplified speaker noise, and our truss-mounted Glow Park LED swings and glowing mini golf install cleanly on resort lawns or inside ballrooms.",
+      },
+    ],
+  },
+  "/tampa-central-florida-event-rentals": {
+    title: "Tampa, Lakeland & Daytona Central FL Event Rentals | Next Level",
+    description:
+      "Turnkey I-4 Corridor & Central FL event rentals in Tampa, St. Pete, Lakeland, Daytona Beach & Clermont: sim racing staffing, esports AV, LED walls, VR & booths.",
+    areaServed: [
+      { "@type": "City", name: "Tampa, FL" },
+      { "@type": "City", name: "St. Petersburg, FL" },
+      { "@type": "City", name: "Clearwater, FL" },
+      { "@type": "City", name: "Lakeland, FL" },
+      { "@type": "City", name: "Daytona Beach, FL" },
+      { "@type": "City", name: "Clermont, FL" },
+      { "@type": "City", name: "Melbourne, FL" },
+      { "@type": "City", name: "Cocoa Beach, FL" },
+      { "@type": "City", name: "Ocala, FL" },
+      { "@type": "City", name: "Gainesville, FL" },
+      { "@type": "City", name: "Sarasota, FL" },
+      { "@type": "City", name: "Orlando, FL" },
+      { "@type": "State", name: "Florida" },
+    ],
+    keywords:
+      "tampa event rentals, tampa party rentals, central florida event rentals, i-4 corridor event production, lakeland fl party rentals, daytona beach event rentals, sim racing rental tampa fl, sim racing rental daytona beach, sim racing event staffing florida, esports rental tampa fl, esports venue av equipment florida, mobile led screen rental tampa fl, outdoor movie screen rental tampa, 360 photo booth rental tampa fl, virtual reality rental tampa fl, st petersburg event rentals, clearwater corporate event rentals, clermont fl party rentals, gainesville campus event rentals, space coast melbourne fl event rentals",
+    image: `${SITE_URL}/movie-nights-led.jpg`,
+    heroImageLocal: "/movie-nights-led.jpg",
+    canonicalPath: "/tampa-central-florida-event-rentals",
+    heroEyebrow: "TAMPA · ST. PETERSBURG · LAKELAND · DAYTONA BEACH · SPACE COAST",
+    heroDisplayTitle: "Tampa & Central FL\nI-4 Event Rentals",
+    heroSubtitleOverride:
+      "Commercial event production across the full Central Florida I-4 corridor—Tampa Bay, St. Petersburg, Clearwater, Lakeland, Clermont, Daytona Beach, Space Coast, Ocala & Gainesville.",
+    serviceName: "Tampa Bay, Lakeland, Daytona Beach & Central Florida I-4 Corridor Event Rentals",
+    heading: "Tampa, Lakeland, Daytona Beach & Central Florida I-4 Corridor Event Rentals",
+    summary:
+      "Extending our Orlando and Central Florida coverage coast-to-coast along the I-4 corridor, Next Level Gaming Events & Novelties delivers insured, staffed interactive event rentals across Tampa, St. Petersburg, Clearwater, Lakeland, Clermont, Daytona Beach, Melbourne / Space Coast, Cocoa Beach, Ocala, Gainesville, and Sarasota, FL. Book force-feedback sim racing cockpits with sim racing event staffing, esports venue AV equipment and live gaming tournament production, 14–20 ft daylight mobile LED video wall trailers, 16–40 ft outdoor movie screens, 360 and Magic Mirror photo booths, mobile VR escape rooms, Glow Park swings, Silent Disco, and 11 custom DIY novelty stations.",
+    subhead: "Tampa Convention Center, Daytona Motorsport Activations, Campuses & Gulf/Atlantic Resorts",
+    details:
+      "Built for enterprise trade shows, motorsport hospitality suites, university student activities (USF, UF, Embry-Riddle, Florida Southern, Tampa-area colleges), and municipal festivals requiring COI insurance and turnkey crew logistics.",
+    highlights: [
+      "Full I-4 corridor reach: Tampa, St. Petersburg, Clearwater, Lakeland, Clermont & Daytona Beach",
+      "Space Coast, Ocala, Gainesville & Sarasota coverage for universities, festivals & trade shows",
+      "Daylight-visible 14–20 ft mobile LED video walls built for bright Florida sun",
+      "Sim racing event staffing, esports venue AV equipment, mobile VR, photo booths & 11 novelty bars",
+    ],
+    relatedLinks: [
+      { label: "Orlando & Central FL Event Rentals Hub", href: "/orlando-fl-event-rentals" },
+      { label: "Orlando 360 & Magic Mirror Photo Booth Rental", href: "/orlando-photo-booth-rental" },
+      { label: "Kissimmee, Lake Buena Vista & Winter Park Rentals", href: "/kissimmee-winter-park-event-rentals" },
+      { label: "Sim Racing Cockpits & Event Staffing", href: "/sim-racing" },
+      { label: "Video Game Event Production & Esports AV", href: "/gaming-events" },
+      { label: "Request a Central Florida Event Quote", href: "/quote" },
+    ],
+    offers: [
+      {
+        name: "Tampa & Daytona Force-Feedback Sim Racing & Motorsport Event Staffing",
+        description: "Multi-cockpit racing simulators with fastest-lap leaderboards, big-screen telemetry, and dedicated sim racing event staffing for trade shows and hospitality suites.",
+      },
+      {
+        name: "Central FL Daylight Mobile LED Video Walls, Esports AV & Custom Novelty Bars",
+        description: "14–20 ft sunlight-visible LED trailer walls, turnkey esports venue AV equipment, 4-player VR escape rooms, 360 photo booths, and 11 custom novelty stations across Tampa Bay and Central FL.",
+      },
+    ],
+    faqs: [
+      {
+        q: "How far around Orlando and Central Florida does Next Level Gaming travel?",
+        a: "We serve all of Greater Orlando and the full Central Florida I-4 corridor including Tampa, St. Petersburg, Clearwater, Lakeland, Clermont, Daytona Beach, Melbourne, Cocoa Beach, Ocala, Gainesville, and Sarasota.",
+      },
+      {
+        q: "Can your mobile LED video walls run outdoors during bright Florida afternoons?",
+        a: "Yes! Our 14 ft, 16 ft, and 20 ft high-nit mobile LED video wall trailers are engineered for crisp, vivid visibility in direct daytime Florida sun for tailgates, festivals, and campus events.",
+      },
+    ],
+  },
   "/college-school-corporate-events": {
     title: "College, School & Corporate Event Rentals | Next Level",
     description:
@@ -2213,6 +2433,13 @@ const AREA_SERVED = [
   { "@type": "City", name: "Lakeland, FL" },
   { "@type": "City", name: "Daytona Beach, FL" },
   { "@type": "City", name: "Tampa, FL" },
+  { "@type": "City", name: "St. Petersburg, FL" },
+  { "@type": "City", name: "Clearwater, FL" },
+  { "@type": "City", name: "Melbourne, FL" },
+  { "@type": "City", name: "Cocoa Beach, FL" },
+  { "@type": "City", name: "Ocala, FL" },
+  { "@type": "City", name: "Gainesville, FL" },
+  { "@type": "City", name: "Sarasota, FL" },
   { "@type": "State", name: "New Hampshire" },
   { "@type": "State", name: "Massachusetts" },
   { "@type": "State", name: "North Carolina" },

@@ -6,4 +6,28 @@ Disallow: /build-novelty
 Disallow: /build
 Disallow: /*.mp4$
 
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /admin
+Disallow: /cms
+Disallow: /build-novelty
+Disallow: /build
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /admin
+Disallow: /cms
+Disallow: /build-novelty
+Disallow: /build
+
+User-agent: Claude-SearchBot
+Allow: /
+Disallow: /admin
+Disallow: /cms
+Disallow: /build-novelty
+Disallow: /build
+
 Sitemap: https://nextlevelgamingevents.com/sitemap.xml
+# AI / LLM discovery references:
+# https://nextlevelgamingevents.com/llms.txt
+# https://nextlevelgamingevents.com/llms-full.txt

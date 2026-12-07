@@ -11,7 +11,7 @@ const photos = [
 ];
 
 const WhoWeAre = () => (
-  <section id="who-we-are" className="who-we-are" aria-labelledby="who-we-are-title" style={{ backgroundImage: "url('/indigo-starfield.png')" }}>
+  <section id="who-we-are" className="who-we-are" aria-labelledby="who-we-are-title" style={{ backgroundImage: "url('/indigo-starfield.webp')" }}>
     <div className="who-we-are__card">
       <div className="who-we-are__gallery">
         <div className="who-we-are__photos">
