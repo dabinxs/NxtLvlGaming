@@ -69,6 +69,7 @@ import { createDefaultPlushBag, drawPlushBag } from "./novelty/plushBagCustomize
 import LicensePlateControls from "./novelty/LicensePlateControls";
 import { createDefaultPlate, drawLicensePlate, getPlateRatio, plateHolePoints, plateHoleOverlap } from "./novelty/licensePlateCustomizer";
 import { supabase, CMS_MEDIA_BUCKET } from "../lib/supabase";
+import { CUSTOM_TRUCKER_HAT_CATALOG, getTruckerHatPrice } from "../data/customTruckerHatCatalog";
 
 // Interactive 2D Full RGB Spectrum Color Picker (Matching user reference)
 const RGBSpectrumPicker = ({ activeColor, onChangeColor, onClose }) => {
@@ -586,14 +587,7 @@ const getDefaultSurfaceTransform = (productId) => ({
 const DEFAULT_DOLL_BODY_SIZE = { width: 18.9, height: 20.3 };
 const HEAD_CUTOUT_EXCLUDED_PRODUCTS = new Set(["custom-bracelets", "intention-bracelets", "stamped-rings", "laser-keychains"]);
 
-const HAT_COLOR_OPTIONS = [
-  { name: "White", hex: "#f5f5f2" }, { name: "Black", hex: "#202431" },
-  { name: "Gray", hex: "#858a94" }, { name: "Navy Blue", hex: "#253d68" },
-  { name: "Royal Blue", hex: "#2263ba" }, { name: "Red", hex: "#bd343b" },
-  { name: "Pink", hex: "#d879a5" }, { name: "Green", hex: "#34835a" },
-  { name: "Yellow", hex: "#e6b83f" }, { name: "Orange", hex: "#db7636" },
-  { name: "Purple", hex: "#7654a4" }, { name: "Beige", hex: "#b89c78" },
-];
+const HAT_COLOR_OPTIONS = CUSTOM_TRUCKER_HAT_CATALOG.colors.map(({ name, hex }) => ({ name, hex }));
 const DEFAULT_HAT_COLORS = { panel: "White", mesh: "Black", brim: "Black", stitching: "White", strap: "Black" };
 const HAT_PARTS = [
   { id: "panel", label: "Front panel" }, { id: "mesh", label: "Mesh" },
@@ -603,8 +597,8 @@ const HAT_PARTS = [
 // Supplier rules can replace these null values with color-name arrays per part
 // and an array of permitted { panel, mesh, brim, stitching, strap } combinations.
 const HAT_COLOR_AVAILABILITY = {
-  byPart: { panel: null, mesh: null, brim: null, stitching: null, strap: null },
-  combinations: null,
+  byPart: Object.fromEntries(HAT_PARTS.map((part) => [part.id, CUSTOM_TRUCKER_HAT_CATALOG.colorAvailability.byPart?.[part.id] || null])),
+  combinations: CUSTOM_TRUCKER_HAT_CATALOG.colorAvailability.combinations?.length ? CUSTOM_TRUCKER_HAT_CATALOG.colorAvailability.combinations : null,
 };
 const getAvailableHatColors = (partId, selected) => HAT_COLOR_OPTIONS.filter((option) => {
   const partColors = HAT_COLOR_AVAILABILITY.byPart[partId];
@@ -800,6 +794,10 @@ const BuildNovelty = () => {
   const [surfaceTransform, setSurfaceTransform] = useState(() => getDefaultSurfaceTransform(selectedIdFromUrl || "trucker-hats"));
   const [dollBodySize, setDollBodySize] = useState(DEFAULT_DOLL_BODY_SIZE);
   const [hatColors, setHatColors] = useState(DEFAULT_HAT_COLORS);
+  const [hatBuilderStep, setHatBuilderStep] = useState("hat");
+  const [hatModelId, setHatModelId] = useState(CUSTOM_TRUCKER_HAT_CATALOG.models[0]?.id || "");
+  const [hatCatalogFilter, setHatCatalogFilter] = useState("all");
+  const [hatCatalogSearch, setHatCatalogSearch] = useState("");
   const [beanieColors, setBeanieColors] = useState(DEFAULT_BEANIE_COLORS);
   const [sockColors, setSockColors] = useState({ left: { ...DEFAULT_SOCK_COLORS }, right: { ...DEFAULT_SOCK_COLORS } });
   const [sockPatterns, setSockPatterns] = useState({ left: { ...DEFAULT_SOCK_PATTERN }, right: { ...DEFAULT_SOCK_PATTERN } });
@@ -1029,11 +1027,13 @@ const BuildNovelty = () => {
   useEffect(() => {
     let imgUrl = selectedProduct.image;
     if (selectedProduct.id === "trucker-hats") {
-      if (activeView === "side" && selectedProduct.sideImage) {
-        imgUrl = selectedProduct.sideImage;
-      } else if (activeView === "back" && selectedProduct.backImage) {
-        imgUrl = selectedProduct.backImage;
-      }
+      const model = CUSTOM_TRUCKER_HAT_CATALOG.models.find((entry) => entry.id === hatModelId) || CUSTOM_TRUCKER_HAT_CATALOG.models[0];
+      // Older Product View controls still emit "side". Treat that alias as the
+      // right-facing side render instead of silently falling back to the front
+      // render while applying the side overlay masks.
+      const imageView = activeView === "side" ? "right" : activeView;
+      const viewImage = model?.images?.[imageView] || model?.images?.front;
+      if (viewImage) imgUrl = viewImage;
     }
     if (selectedProduct.id === "custom-socks") {
       imgUrl = sockStyle === "Ankle" ? "/novelty-templates/sock-ankle.png"
@@ -1042,7 +1042,7 @@ const BuildNovelty = () => {
     }
 
     let isCurrent = true;
-    if (selectedProduct.id === "custom-socks") setProductTemplateImg(null);
+    if (["custom-socks", "trucker-hats"].includes(selectedProduct.id)) setProductTemplateImg(null);
     const img = new Image();
     img.crossOrigin = "anonymous";
     img.onload = () => {
@@ -1055,7 +1055,7 @@ const BuildNovelty = () => {
     return () => {
       isCurrent = false;
     };
-  }, [selectedProduct, activeView, sockStyle]);
+  }, [selectedProduct, activeView, sockStyle, hatModelId]);
 
   const togglePill = (pillName) => {
     setActivePills((prev) =>
@@ -1135,6 +1135,7 @@ const BuildNovelty = () => {
         surfaceTransform,
         dollBodySize,
         hatColors,
+        hatModelId,
         beanieColors,
         sockColors,
         sockPatterns,
@@ -1159,6 +1160,7 @@ const BuildNovelty = () => {
         JSON.stringify(previous?.surfaceTransform) === JSON.stringify(snapshot.surfaceTransform)
         && JSON.stringify(previous?.dollBodySize) === JSON.stringify(snapshot.dollBodySize)
         && JSON.stringify(previous?.hatColors) === JSON.stringify(snapshot.hatColors)
+        && previous?.hatModelId === snapshot.hatModelId
         && JSON.stringify(previous?.beanieColors) === JSON.stringify(snapshot.beanieColors)
         && JSON.stringify(previous?.sockColors) === JSON.stringify(snapshot.sockColors)
         && previous?.sockPatterns === snapshot.sockPatterns
@@ -1179,7 +1181,7 @@ const BuildNovelty = () => {
     } catch (error) {
       console.error("Unable to save novelty design history", error);
     }
-  }, [bgImage, dollBodySize, hatColors, beanieColors, sockColors, sockPatterns, sockStyle, braceletDesign, sequinDesign, intentionDesign, keychainDesign, ringDesign, plushBagDesign, plateDesign, getActiveCanvas, getDrawingLayerCanvas, layers, uploadedImages, surfaceTransform]);
+  }, [bgImage, dollBodySize, hatColors, hatModelId, beanieColors, sockColors, sockPatterns, sockStyle, braceletDesign, sequinDesign, intentionDesign, keychainDesign, ringDesign, plushBagDesign, plateDesign, getActiveCanvas, getDrawingLayerCanvas, layers, uploadedImages, surfaceTransform]);
 
   useEffect(() => {
     saveCanvasStateRef.current = saveCanvasState;
@@ -1262,7 +1264,7 @@ const BuildNovelty = () => {
         else if (selectedProductId === "plush-bags") drawPlushBag(ctx, productTemplateImg, productBounds, plushBagDesign, plushArtImage);
         else if (selectedProductId === "license-plate") drawLicensePlate(ctx, productTemplateImg, productBounds, plateDesign);
         else ctx.drawImage(displayTemplate, drawX, drawY, drawW, drawH);
-        if (selectedProductId === "trucker-hats") drawHatColors(ctx, productTemplateImg, productBounds, activeView, hatColors);
+        if (selectedProductId === "trucker-hats") drawHatColors(ctx, productTemplateImg, productBounds, activeView === "right" || activeView === "left" ? "side" : activeView, hatColors);
         if (selectedProductId === "hats-beanies") drawBeanieColors(ctx, productBounds, beanieColors);
         if (selectedProductId === "custom-socks") drawSockCustomization(ctx, displayTemplate, productBounds, sockColors, sockPatterns, sockStyle);
         if (selectedProductId === "custom-bracelets") drawBraceletCustomization(ctx, productBounds, braceletDesign);
@@ -1333,6 +1335,7 @@ const BuildNovelty = () => {
 
       // 4. Draw uploaded images, text, and stickers in their layer-stack order.
       getOrderedDesignObjects(uploadedImages, layers).forEach((item) => {
+        if (selectedProductId === "trucker-hats" && item.hatView && item.hatView !== activeView) return;
         if (item.objectKind === "image" && item.imgObj && item.visible !== false) {
           const centerX = item.x + item.width / 2;
           const centerY = item.y + item.height / 2;
@@ -1549,7 +1552,7 @@ const BuildNovelty = () => {
           if (selectedResizeHandle) selectedHandleMode = "resize";
         }
       }
-      const hitDesignObject = getOrderedDesignObjects(uploadedImages, layers).reverse().find((object) => object.visible !== false && pointInsideDesignObject(point, object, getDesignObjectBounds(object, ctx)));
+      const hitDesignObject = getOrderedDesignObjects(uploadedImages, layers).reverse().find((object) => object.visible !== false && (selectedProductId !== "trucker-hats" || !object.hatView || object.hatView === activeView) && pointInsideDesignObject(point, object, getDesignObjectBounds(object, ctx)));
       const hitBackground = bgImage?.imgObj && bgImage.visible !== false && pointInsideDesignObject(point, bgImage, getDesignObjectBounds(bgImage, ctx)) ? bgImage : null;
       const hit = selectedHandleMode ? selectedDesignObject : hitDesignObject || hitBackground || null;
       setSelectedLayerId(hit?.id || null);
@@ -1630,6 +1633,15 @@ const BuildNovelty = () => {
         if (original.imgObj) {
           values.x = Math.min(canvas.width - 12, Math.max(12 - original.width, values.x));
           values.y = Math.min(canvas.height - 12, Math.max(12 - original.height, values.y));
+          if (selectedProductId === "trucker-hats" && original.hatSafeArea) {
+            const area = original.hatSafeArea;
+            const left = area.x <= 1 ? area.x * canvas.width : area.x;
+            const top = area.y <= 1 ? area.y * canvas.height : area.y;
+            const areaWidth = area.width <= 1 ? area.width * canvas.width : area.width;
+            const areaHeight = area.height <= 1 ? area.height * canvas.height : area.height;
+            values.x = Math.min(left + areaWidth - original.width, Math.max(left, values.x));
+            values.y = Math.min(top + areaHeight - original.height, Math.max(top, values.y));
+          }
         } else {
           values.x = Math.min(canvas.width - 12, Math.max(12, values.x));
           values.y = Math.min(canvas.height - 12, Math.max(12, values.y));
@@ -1864,6 +1876,9 @@ const BuildNovelty = () => {
               id,
               name: file.name.replace(/\.[^.]+$/, "") || "Uploaded image",
               imgObj: img,
+              hatView: selectedProductId === "trucker-hats" ? activeView : undefined,
+              sourceData: event.target.result,
+              hatSafeArea: selectedProductId === "trucker-hats" ? (CUSTOM_TRUCKER_HAT_CATALOG.models.find((model) => model.id === hatModelId)?.designAreas?.[activeView] || null) : undefined,
               x: canvas.width / 2 - targetW / 2,
               y: canvas.height / 2 - targetH / 2,
               width: targetW,
@@ -1948,6 +1963,7 @@ const BuildNovelty = () => {
     if (snapshot.surfaceTransform) setSurfaceTransform(snapshot.surfaceTransform);
     if (snapshot.dollBodySize) setDollBodySize(snapshot.dollBodySize);
     if (snapshot.hatColors) setHatColors(snapshot.hatColors);
+    if (snapshot.hatModelId) setHatModelId(snapshot.hatModelId);
     if (snapshot.beanieColors) setBeanieColors(snapshot.beanieColors);
     if (snapshot.sockColors) setSockColors(snapshot.sockColors);
     if (snapshot.sockPatterns) setSockPatterns(snapshot.sockPatterns);
@@ -2023,6 +2039,11 @@ const BuildNovelty = () => {
         <button type="button" onClick={() => setHatColors(DEFAULT_HAT_COLORS)} className="text-xs font-semibold text-[#62baff] hover:text-white">Reset</button>
       </div>
       <div className="grid gap-3">
+        <label className="grid gap-1 text-xs text-white/70">Hat model
+          <select value={hatModelId} onChange={(event) => setHatModelId(event.target.value)} className="rounded-lg border border-white/15 bg-[#040c18] px-2 py-2 text-xs text-white focus:border-[#0099FF] focus:outline-none">
+            {CUSTOM_TRUCKER_HAT_CATALOG.models.map((model) => <option key={model.id} value={model.id}>{model.name}{model.sku ? ` · ${model.sku}` : ""}</option>)}
+          </select>
+        </label>
         {HAT_PARTS.map((part) => (
           <label key={part.id} className="flex items-center justify-between gap-3 text-xs text-white/80">
             <span>{part.label}</span>
@@ -2035,9 +2056,103 @@ const BuildNovelty = () => {
           </label>
         ))}
       </div>
-      <p className="mt-3 text-[11px] text-white/45">Preview palette. Final production availability will be confirmed by our team.</p>
+      <p className="mt-3 text-[11px] text-white/45">Illustrative palette. Supplier color combinations are not yet confirmed.</p>
     </section>
   );
+
+  const addHatCatalogItem = (item) => {
+    if (!item?.image) return;
+    const compatible = item.compatibleModels;
+    if (Array.isArray(compatible) && !compatible.includes(hatModelId)) {
+      setDesignError(`${item.name} is not listed as compatible with the selected hat model.`);
+      return;
+    }
+    if (item.maxQuantity && uploadedImages.filter((entry) => entry.catalogId === item.id).length >= item.maxQuantity) {
+      setDesignError(`This item has a maximum quantity of ${item.maxQuantity}.`);
+      return;
+    }
+    if ((item.maxPerDesign || (["chain", "chains"].includes(String(item.category || "").toLowerCase()) ? 1 : 0)) && uploadedImages.filter((entry) => entry.category === item.category).length >= (item.maxPerDesign || 1)) {
+      setDesignError(`${item.category || "This accessory"} can only be added ${item.maxPerDesign || 1} time${(item.maxPerDesign || 1) === 1 ? "" : "s"}.`);
+      return;
+    }
+    setDesignError("");
+    const image = new Image();
+    image.onload = () => {
+      const canvas = getActiveCanvas() || compactCanvasRef.current;
+      const maxSize = item.maxDisplaySize || 132;
+      const ratio = image.naturalWidth / image.naturalHeight || 1;
+      const width = ratio >= 1 ? maxSize : maxSize * ratio;
+      const height = ratio >= 1 ? maxSize / ratio : maxSize;
+      const view = activeView;
+      const entry = { id: `hat-item-${item.id}-${Date.now()}`, catalogId: item.id, productId: item.productId, name: item.name, category: item.category, price: item.price, imgObj: image, source: item.image, x: (canvas?.width || 640) / 2 - width / 2, y: (canvas?.height || 440) / 2 - height / 2, width, height, rotation: 0, opacity: 1, visible: true, zIndex: getNextDesignZIndex(), hatView: view, hatSafeArea: (CUSTOM_TRUCKER_HAT_CATALOG.models.find((entry) => entry.id === hatModelId)?.designAreas?.[view]) || null };
+      setUploadedImages((current) => [...current, entry]);
+      setSelectedLayerId(entry.id);
+      setTool("select");
+    };
+    image.onerror = () => setDesignError(`Could not load ${item.name}. Check its catalog image path.`);
+    image.src = item.image;
+  };
+
+  const saveTruckerHatDraft = () => {
+    const draft = {
+      modelId: hatModelId,
+      colors: hatColors,
+      activeView,
+      layers,
+      images: uploadedImages.filter((item) => item.catalogId || item.hatView).map(({ imgObj, sourceData, source, ...item }) => ({ ...item, source: sourceData || source || null })),
+      savedAt: new Date().toISOString(),
+    };
+    localStorage.setItem("nxtlvl-trucker-hat-design-v1", JSON.stringify(draft));
+    setDesignError("Draft saved on this device.");
+  };
+  const loadTruckerHatDraft = async () => {
+    try {
+      const draft = JSON.parse(localStorage.getItem("nxtlvl-trucker-hat-design-v1") || "null");
+      if (!draft) { setDesignError("No saved hat draft was found on this device."); return; }
+      setHatModelId(draft.modelId || hatModelId);
+      setHatColors({ ...DEFAULT_HAT_COLORS, ...(draft.colors || {}) });
+      setActiveView(["front", "right", "back", "left"].includes(draft.activeView) ? draft.activeView : "front");
+      setLayers(Array.isArray(draft.layers) ? draft.layers : []);
+      const restoredImages = await Promise.all((draft.images || []).map((item) => new Promise((resolve) => {
+        if (!item.source) { resolve(null); return; }
+        const imgObj = new Image();
+        imgObj.onload = () => resolve({ ...item, imgObj, sourceData: item.source.startsWith("data:") ? item.source : undefined, source: item.source.startsWith("data:") ? undefined : item.source });
+        imgObj.onerror = () => resolve(null);
+        imgObj.src = item.source;
+      })));
+      setUploadedImages((current) => [...current.filter((item) => !item.hatView && !item.catalogId), ...restoredImages.filter(Boolean)]);
+      setDesignError("Saved hat draft loaded.");
+    } catch (error) {
+      setDesignError("Could not load the saved hat draft. Its data may be incomplete.");
+    }
+  };
+
+  const renderHatViewControls = () => selectedProductId === "trucker-hats" && <div className="absolute bottom-3 left-1/2 z-30 flex -translate-x-1/2 items-center gap-1 rounded-full border border-[#168fff]/35 bg-[#061426]/95 p-1.5 shadow-[0_8px_24px_rgba(0,0,0,0.45)] backdrop-blur-md" role="group" aria-label="Hat view">
+    {[ ["front", "Front"], ["right", "Right"], ["back", "Back"], ["left", "Left"] ].map(([view, label]) => <button key={view} type="button" onClick={() => setActiveView(view)} aria-pressed={activeView === view} className={`rounded-full px-3.5 py-1.5 text-[10px] font-bold uppercase tracking-wide transition-colors ${activeView === view ? "bg-[#087fc4] text-white shadow-[0_0_12px_rgba(0,153,255,0.25)]" : "text-white/65 hover:bg-white/10 hover:text-white"}`}>{label}</button>)}
+  </div>;
+
+  const renderTruckerHatBuilder = () => {
+    if (selectedProductId !== "trucker-hats") return null;
+    const groups = ["patches", "chains", "charms", "pins", "bows", "accents"];
+    const items = hatBuilderStep === "patches" ? CUSTOM_TRUCKER_HAT_CATALOG.patches : groups.slice(1).flatMap((key) => CUSTOM_TRUCKER_HAT_CATALOG.accessories[key] || []);
+    const visibleItems = items.filter((item) => (hatCatalogFilter === "all" || item.category === hatCatalogFilter) && `${item.name} ${item.category || ""}`.toLowerCase().includes(hatCatalogSearch.toLowerCase()));
+    const model = CUSTOM_TRUCKER_HAT_CATALOG.models.find((entry) => entry.id === hatModelId) || {};
+    const selectedItems = uploadedImages.filter((entry) => entry.catalogId);
+    const total = getTruckerHatPrice(model, selectedItems, []);
+    return <section className="rounded-2xl border border-[#168fff]/25 bg-[#061426] p-4" aria-label="Trucker hat builder">
+      <div className="flex flex-wrap gap-2" role="tablist" aria-label="Hat builder steps">
+        {[ ["hat", "Hat"], ["patches", "Patches"], ["accessories", "Accessories"], ["review", "Review"] ].map(([id, label]) => <button key={id} type="button" role="tab" aria-selected={hatBuilderStep === id} onClick={() => setHatBuilderStep(id)} className={`rounded-full border px-3 py-1.5 text-xs font-bold ${hatBuilderStep === id ? "border-[#0099FF] bg-[#0099FF]/20 text-white" : "border-white/10 bg-white/5 text-white/65 hover:text-white"}`}>{label}</button>)}
+      </div>
+      {hatBuilderStep === "hat" && <div className="mt-3 space-y-2 text-xs text-white/65"><p>Choose the hat model and part colors above. Switch views to design each side.</p><p className="text-white/40">Current template and palette are illustrative until supplier assets and combinations are confirmed.</p></div>}
+      {(hatBuilderStep === "patches" || hatBuilderStep === "accessories") && <div className="mt-3 space-y-3">
+        <div className="flex gap-2"><input value={hatCatalogSearch} onChange={(event) => setHatCatalogSearch(event.target.value)} placeholder={`Search ${hatBuilderStep}…`} className="min-w-0 flex-1 rounded-lg border border-white/10 bg-[#040c18] px-3 py-2 text-xs text-white placeholder:text-white/35"/><select value={hatCatalogFilter} onChange={(event) => setHatCatalogFilter(event.target.value)} className="max-w-32 rounded-lg border border-white/10 bg-[#040c18] px-2 py-2 text-xs text-white"><option value="all">All categories</option>{[...new Set(items.map((item) => item.category).filter(Boolean))].map((category) => <option key={category} value={category}>{category}</option>)}</select></div>
+        {visibleItems.length ? <div className="grid grid-cols-2 gap-2">{visibleItems.map((item) => <button key={item.id} type="button" onClick={() => addHatCatalogItem(item)} className="rounded-xl border border-white/10 bg-[#040c18] p-2 text-left hover:border-[#0099FF]/60"><img src={item.image} alt="" className="mb-2 h-20 w-full object-contain"/><span className="block text-xs font-semibold text-white">{item.name}</span><span className="text-[10px] text-white/45">{item.price == null ? "Price pending" : `${CUSTOM_TRUCKER_HAT_CATALOG.currency} ${Number(item.price).toFixed(2)}`}</span></button>)}</div> : <div className="rounded-xl border border-dashed border-white/15 px-3 py-4 text-center"><p className="text-xs font-semibold text-white/75">{hatBuilderStep === "patches" ? "Patch catalog is ready for supplier artwork." : "Accessory catalog is ready for supplier artwork."}</p><p className="mt-1 text-[11px] text-white/45">Add product entries with IDs, transparent images, prices, dimensions, and compatibility in customTruckerHatCatalog.js.</p></div>}
+        {CUSTOM_TRUCKER_HAT_CATALOG.customLogoUploads && <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-[#0099FF]/40 bg-[#0099FF]/10 px-3 py-2 text-xs font-semibold text-white hover:bg-[#0099FF]/20"><Upload className="h-4 w-4 text-[#38adff]"/> Upload custom logo<input type="file" accept="image/*" className="hidden" onChange={(event) => { handlePhotoUpload(event); }} /></label>}
+      </div>}
+      {hatBuilderStep === "review" && <div className="mt-3 space-y-2 text-xs text-white/75"><p>Model: {model.name || "Select a hat model"} {model.sku ? `(${model.sku})` : ""}</p><p>Colors: {HAT_PARTS.map((part) => `${part.label}: ${hatColors[part.id]}`).join(" · ")}</p><div><p className="mb-1">Items: {uploadedImages.filter((entry) => entry.catalogId).length}</p>{uploadedImages.filter((entry) => entry.catalogId).map((entry) => <div key={entry.id} className="flex items-center justify-between gap-2 py-1"><span>{entry.name} · {entry.hatView}</span><span>{entry.price == null ? "Pending" : `${CUSTOM_TRUCKER_HAT_CATALOG.currency} ${Number(entry.price).toFixed(2)}`}</span></div>)}</div><p className="rounded-lg border border-white/10 bg-[#040c18] p-3 font-bold text-white">{total == null ? "Price pending supplier configuration" : `Total: ${CUSTOM_TRUCKER_HAT_CATALOG.currency} ${total.toFixed(2)}`}</p><div className="flex flex-wrap gap-2"><button type="button" onClick={saveTruckerHatDraft} className="rounded-lg border border-[#0099FF]/40 bg-[#0099FF]/10 px-3 py-2 font-semibold text-white">Save design</button><button type="button" onClick={loadTruckerHatDraft} className="rounded-lg border border-white/15 bg-white/5 px-3 py-2 font-semibold text-white">Load saved design</button><button type="button" onClick={() => { setUploadedImages((current) => current.filter((item) => !item.hatView && !item.catalogId)); setSelectedLayerId(null); }} className="rounded-lg border border-red-400/25 bg-red-400/10 px-3 py-2 font-semibold text-red-100">Remove hat items</button></div><p className="text-white/40">Price is only shown when supplier prices are configured. Quote submissions carry the individual design layers and placement data.</p></div>}
+      {designError && <p role="status" className="mt-2 text-[11px] text-[#7fc6ff]">{designError}</p>}
+    </section>;
+  };
 
   const renderBeanieColorControls = () => selectedProductId === "hats-beanies" && (
     <section className="rounded-2xl border border-[#168fff]/25 bg-[#061426] p-4" aria-label="Beanie colors">
@@ -2357,6 +2472,21 @@ const BuildNovelty = () => {
         description: submissionDescription,
         bodySize: selectedProductId === "pillow-dolls" ? dollBodySize : undefined,
         hatColors: selectedProductId === "trucker-hats" ? hatColors : undefined,
+        hatCustomization: selectedProductId === "trucker-hats" ? {
+          modelId: hatModelId,
+          model: CUSTOM_TRUCKER_HAT_CATALOG.models.find((item) => item.id === hatModelId) || null,
+          colors: hatColors,
+          activeView,
+          catalogItems: uploadedImages.filter((item) => item.catalogId).map(({ id, catalogId, productId, name, category, price, x, y, width, height, rotation, zIndex, hatView, source }) => ({ id, catalogId, productId, name, category, price, x, y, width, height, rotation, zIndex, view: hatView, image: source })),
+          artworkState: {
+            layers,
+            images: uploadedImages.map(({ imgObj, sourceData, source, ...item }) => ({ ...item, source: sourceData || source || null })),
+          },
+          price: getTruckerHatPrice(CUSTOM_TRUCKER_HAT_CATALOG.models.find((item) => item.id === hatModelId) || {}, uploadedImages.filter((item) => item.catalogId), []),
+          priceCurrency: CUSTOM_TRUCKER_HAT_CATALOG.currency,
+          priceStatus: "pending_supplier_configuration",
+          catalogVersion: "temporary-configurable",
+        } : undefined,
         beanieColors: selectedProductId === "hats-beanies" ? beanieColors : undefined,
         sockCustomization: selectedProductId === "custom-socks" ? {
           style: sockStyle, colors: sockColors,
@@ -2563,6 +2693,7 @@ const BuildNovelty = () => {
 
             {renderDollBodySizeControls()}
             {renderHatColorControls()}
+            {renderTruckerHatBuilder()}
             {renderBeanieColorControls()}
             {renderSockControls()}
             {selectedProductId === "custom-bracelets" && <BraceletControls design={braceletDesign} setDesign={setBraceletDesign} selectedIndex={selectedBeadIndex} setSelectedIndex={setSelectedBeadIndex} applyAll={applyAllBeads} setApplyAll={setApplyAllBeads} />}
@@ -2724,9 +2855,10 @@ const BuildNovelty = () => {
                   onPointerCancel={advancedProductPreview ? stopSurfaceDrag : stopDrawing}
                   className={`w-full max-w-[640px] h-[380px] sm:h-[440px] touch-none object-contain ${advancedProductPreview ? "cursor-grab active:cursor-grabbing" : selectedProductId === "sequence-pillows" && sequinDesign.swipeEnabled ? "cursor-crosshair" : tool === "select" ? "cursor-move" : "cursor-crosshair"}`}
                 />
+                {renderHatViewControls()}
 
                 {/* Bottom Color Palette Bar with Edit RGB Spectrum Button */}
-                <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-30 flex flex-col items-center">
+                {selectedProductId !== "trucker-hats" && <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-30 flex flex-col items-center">
                   {showColorPicker && (
                     <div className="mb-3">
                       <RGBSpectrumPicker
@@ -2766,13 +2898,13 @@ const BuildNovelty = () => {
                       />
                     ))}
                   </div>
-                </div>
+                </div>}
               </div>
 
               {renderObjectControls("compact")}
 
-              {/* Bottom Preset Assets / Templates Strip */}
-              <div className="mt-4 flex items-center gap-2 overflow-x-auto pb-1 custom-scrollbar">
+              {/* Preset asset strip is hidden for headwear customizers. */}
+              {!['trucker-hats', 'hats-beanies'].includes(selectedProductId) && <div className="mt-4 flex items-center gap-2 overflow-x-auto pb-1 custom-scrollbar">
                 <span className="text-[10px] font-bold uppercase tracking-wider text-white/50 shrink-0 pr-1">
                   Assets:
                 </span>
@@ -2786,7 +2918,7 @@ const BuildNovelty = () => {
                     <span>{tmpl.name}</span>
                   </button>
                 ))}
-              </div>
+              </div>}
             </div>
 
             {/* ================= 4. RESTORED UPLOAD SECTION ("OR UPLOAD YOUR PHOTO") ================= */}
@@ -3168,10 +3300,11 @@ const BuildNovelty = () => {
                   onPointerCancel={advancedProductPreview ? undefined : stopDrawing}
                   className={`w-[800px] h-[540px] touch-none object-contain max-w-full max-h-[70vh] ${advancedProductPreview ? "cursor-default" : selectedProductId === "sequence-pillows" && sequinDesign.swipeEnabled ? "cursor-crosshair" : tool === "select" ? "cursor-move" : "cursor-crosshair"}`}
                 />
+                {renderHatViewControls()}
               </div>
 
-              {/* Bottom Sticker / Asset Carousel Strip */}
-              <div className="mt-4 flex items-center gap-3 overflow-x-auto max-w-full px-4 py-2 rounded-full border border-white/10 bg-[#061222]/90 backdrop-blur-md custom-scrollbar">
+              {/* Sticker strip is hidden for headwear customizers. */}
+              {!['trucker-hats', 'hats-beanies'].includes(selectedProductId) && <div className="mt-4 flex items-center gap-3 overflow-x-auto max-w-full px-4 py-2 rounded-full border border-white/10 bg-[#061222]/90 backdrop-blur-md custom-scrollbar">
                 <span className="text-[10px] font-bold uppercase tracking-widest text-white/50 shrink-0">
                   STICKERS:
                 </span>
@@ -3185,7 +3318,7 @@ const BuildNovelty = () => {
                     <span>{tmpl.name}</span>
                   </button>
                 ))}
-              </div>
+              </div>}
             </div>
 
             {/* RIGHT SIDEBAR (Matching media_1791298023510.png & media_1791297977842.png) */}
@@ -3193,6 +3326,7 @@ const BuildNovelty = () => {
 
               {renderDollBodySizeControls()}
               {renderHatColorControls()}
+              {renderTruckerHatBuilder()}
               {renderBeanieColorControls()}
               {renderSockControls()}
               {selectedProductId === "custom-bracelets" && <BraceletControls design={braceletDesign} setDesign={setBraceletDesign} selectedIndex={selectedBeadIndex} setSelectedIndex={setSelectedBeadIndex} applyAll={applyAllBeads} setApplyAll={setApplyAllBeads} />}
@@ -3203,8 +3337,8 @@ const BuildNovelty = () => {
               {selectedProductId === "plush-bags" && <PlushBagControls design={plushBagDesign} setDesign={setPlushBagDesign} onUpload={uploadPlushArt} />}
               {selectedProductId === "license-plate" && <LicensePlateControls design={plateDesign} setDesign={setPlateDesign} bounds={productTemplateImg?{x:0,y:0,width:1000,height:500}:null} />}
               
-              {/* 1. TOP CARD: Product View Switcher Box (Matching user reference photo 4 & 5) */}
-              <div className="rounded-2xl border border-white/10 bg-[#040c18] p-3.5 shadow-lg">
+              {/* Keep the legacy Product View card for non-hat products. */}
+              {!['trucker-hats'].includes(selectedProductId) && <div className="rounded-2xl border border-white/10 bg-[#040c18] p-3.5 shadow-lg">
                 <div className="text-[10px] font-bold uppercase tracking-widest text-white/40 mb-2.5">
                   PRODUCT VIEW
                 </div>
@@ -3294,7 +3428,7 @@ const BuildNovelty = () => {
                     <span className="text-[10px] font-bold">Side</span>
                   </button>
                 </div>
-              </div>
+              </div>}
 
               {/* 2. MIDDLE CARD: Color Palette */}
               <div className="rounded-2xl border border-white/10 bg-[#040c18] p-3.5 shadow-lg">
