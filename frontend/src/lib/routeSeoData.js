@@ -1937,7 +1937,7 @@ const ROUTE_SEO = {
       { "@type": "State", name: "Florida" },
     ],
     keywords:
-      "tampa event rentals, tampa party rentals, central florida event rentals, i-4 corridor event production, lakeland fl party rentals, daytona beach event rentals, sim racing rental tampa fl, sim racing rental daytona beach, sim racing event staffing florida, esports rental tampa fl, esports venue av equipment florida, mobile led screen rental tampa fl, outdoor movie screen rental tampa, 360 photo booth rental tampa fl, virtual reality rental tampa fl, st petersburg event rentals, clearwater corporate event rentals, clermont fl party rentals, gainesville campus event rentals, space coast melbourne fl event rentals",
+      "tampa event rentals, tampa party rentals, central florida event rentals, i-4 corridor event production, lakeland fl party rentals, daytona beach event rentals, sim racing rental tampa fl, sim racing rental daytona beach, sim racing event staffing florida, esports rental tampa fl, esports venue av equipment florida, video gaming trade show production, mobile led screen rental tampa fl, outdoor movie screen rental tampa, 360 photo booth rental tampa fl, virtual reality rental tampa fl, st petersburg event rentals, clearwater corporate event rentals, clermont fl party rentals, gainesville campus event rentals, space coast melbourne fl event rentals",
     image: `${SITE_URL}/movie-nights-led.jpg`,
     heroImageLocal: "/movie-nights-led.jpg",
     canonicalPath: "/tampa-central-florida-event-rentals",
