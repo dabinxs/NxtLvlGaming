@@ -108,6 +108,69 @@ const Footer = ({ showQuoteCTA = true }) => {
           </div>
         </div>
 
+        {/* Sister Brand / Event AV Partner */}
+        <div className="mt-10 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-white/10 pt-5 text-[12px] text-white/60">
+          <span className="font-display text-[10.5px] font-semibold uppercase tracking-[0.18em] text-[#4d9bff]">
+            Sister Brand · Event AV &amp; Sound:
+          </span>
+          <a
+            href="https://www.beantownaudiorentals.com/"
+            target="_blank"
+            rel="noopener"
+            className="font-medium text-white/85 transition-colors hover:text-[#7DDDFF]"
+          >
+            Beantown Audio Rentals (Boston &amp; New England AV)
+          </a>
+          <a
+            href="https://www.beantownaudiorentals.com/services/speaker-rentals"
+            target="_blank"
+            rel="noopener"
+            className="transition-colors hover:text-[#7DDDFF]"
+          >
+            Speaker &amp; PA Rentals
+          </a>
+          <a
+            href="https://www.beantownaudiorentals.com/microphone-rentals"
+            target="_blank"
+            rel="noopener"
+            className="transition-colors hover:text-[#7DDDFF]"
+          >
+            Wireless &amp; Conference Mics
+          </a>
+          <a
+            href="https://www.beantownaudiorentals.com/services/rhode-island-av-rentals"
+            target="_blank"
+            rel="noopener"
+            className="transition-colors hover:text-[#7DDDFF]"
+          >
+            Rhode Island AV &amp; Movie Nights
+          </a>
+          <a
+            href="https://www.beantownaudiorentals.com/services/corporate-events"
+            target="_blank"
+            rel="noopener"
+            className="transition-colors hover:text-[#7DDDFF]"
+          >
+            Corporate AV Production
+          </a>
+          <a
+            href="https://www.beantownaudiorentals.com/services/wedding-av-rentals"
+            target="_blank"
+            rel="noopener"
+            className="transition-colors hover:text-[#7DDDFF]"
+          >
+            Wedding AV &amp; Lighting
+          </a>
+          <a
+            href="https://www.beantownaudiorentals.com/services/av-rental-pricing"
+            target="_blank"
+            rel="noopener"
+            className="transition-colors hover:text-[#7DDDFF]"
+          >
+            AV Rental Pricing
+          </a>
+        </div>
+
         {/* Giant wordmark */}
         <div className="relative mt-16 select-none">
           <InteractiveWordmark

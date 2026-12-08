@@ -397,6 +397,15 @@ function buildRouteHtml(baseHtml, routeKey, seo) {
       );
     }
 
+    if (routeKey === "/movie-nights" || routeKey === "/new-hampshire-massachusetts-event-rentals" || routeKey === "/college-school-corporate-events") {
+      detailsParts.push(
+        `<section style="max-width:1180px;margin:0 auto;padding:16px 20px;color:#cbd5e1;font-size:14px;line-height:1.7;">` +
+          `<h2 style="margin:0 0 8px;font-size:18px;color:#ffffff;">Need Standalone Sound Systems, Microphones, or Boston &amp; Rhode Island AV Production?</h2>` +
+          `<p style="margin:0;">For dedicated <a href="https://www.beantownaudiorentals.com/audio" style="color:#7DDDFF;text-decoration:none;font-weight:600;">commercial audio equipment rentals in MA</a>, <a href="https://www.beantownaudiorentals.com/microphone-rentals" style="color:#7DDDFF;text-decoration:none;font-weight:600;">Shure wireless &amp; conference delegate microphone rentals</a>, <a href="https://www.beantownaudiorentals.com/services/outdoor-movies" style="color:#7DDDFF;text-decoration:none;font-weight:600;">backyard movie night packages in Rhode Island &amp; Massachusetts</a>, or full <a href="https://www.beantownaudiorentals.com/services/rhode-island-av-rentals" style="color:#7DDDFF;text-decoration:none;font-weight:600;">Rhode Island &amp; Boston event AV production</a>, visit our sister company <a href="https://www.beantownaudiorentals.com/" style="color:#7DDDFF;text-decoration:none;font-weight:700;">Beantown Audio Rentals</a>.</p>` +
+        `</section>`
+      );
+    }
+
     const customMainHtml = `<main style="min-height:100vh;background-color:#05070f;color:#ffffff;">
       <header style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;max-width:1240px;margin:0 auto;padding:18px 20px;border-bottom:1px solid rgba(255,255,255,0.08);">
         <a href="/" style="color:#ffffff;text-decoration:none;font-weight:800;font-size:15px;letter-spacing:0.08em;text-transform:uppercase;">Next Level Gaming &amp; Novelties</a>
@@ -423,6 +432,7 @@ function buildRouteHtml(baseHtml, routeKey, seo) {
       ${detailsParts.join("\n")}
       <footer style="max-width:1180px;margin:24px auto 0;padding:24px 20px 48px;border-top:1px solid rgba(255,255,255,0.08);font-size:12px;line-height:1.8;color:#94a3b8;">
         <p style="margin:0 0 8px;">${allFooterLinks}</p>
+        <p style="margin:0 0 8px;">Sister Event AV Brand: <a href="https://www.beantownaudiorentals.com/" style="color:#7DDDFF;text-decoration:none;font-weight:600;">Beantown Audio Rentals — Boston &amp; New England Audio Visual Rentals</a> &middot; <a href="https://www.beantownaudiorentals.com/services/speaker-rentals" style="color:#94a3b8;text-decoration:none;">Boston Speaker &amp; PA Rentals</a> &middot; <a href="https://www.beantownaudiorentals.com/microphone-rentals" style="color:#94a3b8;text-decoration:none;">Wireless &amp; Conference Mic Rentals</a> &middot; <a href="https://www.beantownaudiorentals.com/services/rhode-island-av-rentals" style="color:#94a3b8;text-decoration:none;">Rhode Island Audio &amp; Movie Night Rentals</a> &middot; <a href="https://www.beantownaudiorentals.com/services/corporate-events" style="color:#94a3b8;text-decoration:none;">Corporate Event AV</a> &middot; <a href="https://www.beantownaudiorentals.com/services/av-rental-pricing" style="color:#94a3b8;text-decoration:none;">AV Rental Pricing</a></p>
         <p style="margin:0;"><a href="/about" style="color:#cbd5e1;">About</a> · <a href="/contact" style="color:#cbd5e1;">Contact</a> · <a href="/novelty-order" style="color:#cbd5e1;">Order Custom Novelties</a> · Hudson, NH 03051 · <a href="tel:9786015473" style="color:#7DDDFF;">978-601-5473</a></p>
       </footer>
     </main>`;
