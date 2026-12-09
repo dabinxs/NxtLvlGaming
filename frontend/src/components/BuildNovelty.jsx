@@ -836,6 +836,8 @@ const BuildNovelty = () => {
   const [selectedBeadIndex, setSelectedBeadIndex] = useState(0);
   const [applyAllBeads, setApplyAllBeads] = useState(false);
   const sequinSwipeRef = useRef(null);
+  const sequinTextDragRef = useRef(null);
+  const [sequinTextPlacementMode, setSequinTextPlacementMode] = useState(false);
   const surfaceDragRef = useRef(null);
 
   const selectedProduct =
@@ -960,6 +962,7 @@ const BuildNovelty = () => {
     setSockStyle("Crew");
     setBraceletDesign(createDefaultBracelet());
     setSequinDesign(createDefaultSequinPillow());
+    setSequinTextPlacementMode(false);
     setIntentionDesign(createDefaultIntentionBracelet());
     setKeychainDesign(createDefaultKeychain());
     setRingDesign(createDefaultRing());
@@ -990,6 +993,27 @@ const BuildNovelty = () => {
     }
   };
   const getNextDesignZIndex = () => getOrderedDesignObjects(uploadedImages, layers).length;
+
+  const openSequinTextStudio = () => {
+    const defaultStyle = createDefaultSequinPillow().hiddenTextStyle;
+    setEditingTextLayer({
+      ...defaultStyle,
+      ...(sequinDesign.hiddenTextStyle || {}),
+      text: sequinDesign.hiddenText || "",
+      isSequinHiddenText: true,
+    });
+    setTool("select");
+    setShowRichTextModal(true);
+  };
+  const toggleSequinTextPlacement = () => {
+    const nextMode = !sequinTextPlacementMode;
+    setSequinTextPlacementMode(nextMode);
+    setSequinDesign((current) => ({ ...current, previewHiddenText: nextMode, ...(nextMode ? { revealMode: "revealed" } : {}) }));
+  };
+  const resetSequinDesign = () => {
+    setSequinTextPlacementMode(false);
+    setSequinDesign(createDefaultSequinPillow());
+  };
 
   useEffect(() => {
     const productParam = searchParams.get("product");
@@ -1514,6 +1538,16 @@ const BuildNovelty = () => {
   const startDrawing = (e, canvasRefTarget) => {
     const canvas = canvasRefTarget.current;
     if (!canvas) return;
+    if (selectedProductId === "sequence-pillows" && sequinTextPlacementMode && !advancedProductPreview) {
+      const point = getCanvasPoint(e, canvas);
+      const bounds = getSequinPillowBounds(canvas.width, canvas.height, productTemplateImg, sequinDesign);
+      if (!productTemplateImg || !isInsideSequinPillow(point, bounds, sequinDesign.shape)) return;
+      if (e.cancelable) e.preventDefault();
+      canvas.setPointerCapture?.(e.pointerId);
+      sequinTextDragRef.current = e.pointerId;
+      setSequinDesign((current) => ({ ...current, hiddenTextStyle: { ...createDefaultSequinPillow().hiddenTextStyle, ...current.hiddenTextStyle, x: (point.x - bounds.x) / bounds.width, y: (point.y - bounds.y) / bounds.height } }));
+      return;
+    }
     if (selectedProductId === "sequence-pillows" && sequinDesign.swipeEnabled && !advancedProductPreview) {
       const point = getCanvasPoint(e, canvas);
       const bounds = getSequinPillowBounds(canvas.width, canvas.height, productTemplateImg, sequinDesign);
@@ -1619,6 +1653,14 @@ const BuildNovelty = () => {
   const draw = (e, canvasRefTarget) => {
     const canvas = canvasRefTarget.current;
     if (!canvas) return;
+    if (sequinTextDragRef.current === e.pointerId) {
+      const point = getCanvasPoint(e, canvas);
+      const bounds = getSequinPillowBounds(canvas.width, canvas.height, productTemplateImg, sequinDesign);
+      const normalized = { x: Math.max(0.04, Math.min(0.96, (point.x - bounds.x) / bounds.width)), y: Math.max(0.04, Math.min(0.96, (point.y - bounds.y) / bounds.height)) };
+      setSequinDesign((current) => ({ ...current, hiddenTextStyle: { ...createDefaultSequinPillow().hiddenTextStyle, ...current.hiddenTextStyle, ...normalized } }));
+      if (e.cancelable) e.preventDefault();
+      return;
+    }
     if (sequinSwipeRef.current === e.pointerId) {
       const point = getCanvasPoint(e, canvas);
       const bounds = getSequinPillowBounds(canvas.width, canvas.height, productTemplateImg, sequinDesign);
@@ -1702,6 +1744,13 @@ const BuildNovelty = () => {
   };
 
   const stopDrawing = () => {
+    if (sequinTextDragRef.current !== null) {
+      sequinTextDragRef.current = null;
+      setSequinTextPlacementMode(false);
+      setSequinDesign((current) => ({ ...current, previewHiddenText: false }));
+      setTimeout(() => saveCanvasStateRef.current?.(), 60);
+      return;
+    }
     if (sequinSwipeRef.current !== null) {
       sequinSwipeRef.current = null;
       setTimeout(() => saveCanvasStateRef.current?.(), 60);
@@ -1801,6 +1850,17 @@ const BuildNovelty = () => {
 
   // Add or update a 41-font Rich Text layer
   const handleSaveRichTextLayer = (textConfig) => {
+    if (editingTextLayer?.isSequinHiddenText) {
+      const defaultStyle = createDefaultSequinPillow().hiddenTextStyle;
+      setSequinDesign((current) => ({
+        ...current,
+        hiddenText: textConfig.text,
+        hiddenTextStyle: { ...defaultStyle, ...current.hiddenTextStyle, ...textConfig },
+      }));
+      setEditingTextLayer(null);
+      setTool("select");
+      return;
+    }
     if (editingTextLayer) {
       updateSelectedObject({
         ...textConfig,
@@ -1820,7 +1880,7 @@ const BuildNovelty = () => {
       ...textConfig,
       x: cx,
       y: cy,
-      fontSize: 34,
+      fontSize: textConfig.fontSize || 34,
       rotation: 0,
       opacity: 1,
       flipX: false,
@@ -2514,6 +2574,7 @@ const BuildNovelty = () => {
           hiddenPhotoName: sequinDesign.hiddenPhoto?.name || null,
           hiddenGraphicName: sequinDesign.hiddenGraphic?.name || null,
           hiddenText: sequinDesign.hiddenText,
+          hiddenTextStyle: sequinDesign.hiddenTextStyle,
           graphic: sequinDesign.graphic,
           revealMode: sequinDesign.revealMode,
           strokes: sequinDesign.strokes,
@@ -2707,7 +2768,7 @@ const BuildNovelty = () => {
             {renderBeanieColorControls()}
             {renderSockControls()}
             {selectedProductId === "custom-bracelets" && <BraceletControls design={braceletDesign} setDesign={setBraceletDesign} selectedIndex={selectedBeadIndex} setSelectedIndex={setSelectedBeadIndex} applyAll={applyAllBeads} setApplyAll={setApplyAllBeads} />}
-            {selectedProductId === "sequence-pillows" && <SequinPillowControls design={sequinDesign} setDesign={setSequinDesign} onUpload={handleSequinArtworkUpload} />}
+            {selectedProductId === "sequence-pillows" && <SequinPillowControls design={sequinDesign} setDesign={setSequinDesign} onUpload={handleSequinArtworkUpload} onEditHiddenText={openSequinTextStudio} placingHiddenText={sequinTextPlacementMode} onToggleTextPlacement={toggleSequinTextPlacement} onResetDesign={resetSequinDesign} />}
             {selectedProductId === "intention-bracelets" && <IntentionBraceletControls design={intentionDesign} setDesign={setIntentionDesign} />}
             {selectedProductId === "laser-keychains" && <KeychainControls design={keychainDesign} setDesign={setKeychainDesign} onPhoto={handleKeychainPhoto} />}
             {selectedProductId === "stamped-rings" && <RingControls design={ringDesign} setDesign={setRingDesign} />}
@@ -3340,7 +3401,7 @@ const BuildNovelty = () => {
               {renderBeanieColorControls()}
               {renderSockControls()}
               {selectedProductId === "custom-bracelets" && <BraceletControls design={braceletDesign} setDesign={setBraceletDesign} selectedIndex={selectedBeadIndex} setSelectedIndex={setSelectedBeadIndex} applyAll={applyAllBeads} setApplyAll={setApplyAllBeads} />}
-              {selectedProductId === "sequence-pillows" && <SequinPillowControls design={sequinDesign} setDesign={setSequinDesign} onUpload={handleSequinArtworkUpload} />}
+              {selectedProductId === "sequence-pillows" && <SequinPillowControls design={sequinDesign} setDesign={setSequinDesign} onUpload={handleSequinArtworkUpload} onEditHiddenText={openSequinTextStudio} placingHiddenText={sequinTextPlacementMode} onToggleTextPlacement={toggleSequinTextPlacement} onResetDesign={resetSequinDesign} />}
               {selectedProductId === "intention-bracelets" && <IntentionBraceletControls design={intentionDesign} setDesign={setIntentionDesign} />}
               {selectedProductId === "laser-keychains" && <KeychainControls design={keychainDesign} setDesign={setKeychainDesign} onPhoto={handleKeychainPhoto} />}
               {selectedProductId === "stamped-rings" && <RingControls design={ringDesign} setDesign={setRingDesign} />}

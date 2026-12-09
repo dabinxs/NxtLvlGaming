@@ -1,3 +1,5 @@
+import { drawStudioRichTextLayer } from "./NoveltyPhase1Tools";
+
 // Illustrative preview choices. Replace these lists when supplier options are confirmed.
 export const SEQUIN_PILLOW_OPTIONS = {
   sequinColors: [
@@ -27,6 +29,11 @@ export const createDefaultSequinPillow = () => ({
   hiddenPhoto: null,
   hiddenGraphic: null,
   hiddenText: "",
+  hiddenTextStyle: {
+    fontFamily: "Anton", fontSize: 68, fillMode: "solid", color: "#ffffff",
+    secondaryColor: "#ff8a00", outline: false, outlineColor: "#000000",
+    shadow: false, curveAngle: 0, x: 0.5, y: 0.68,
+  },
   graphic: "None",
   swipeEnabled: true,
   revealMode: "hidden",
@@ -117,7 +124,8 @@ export function drawSequinPillow(ctx, templateImage, bounds, design) {
   const side = 1024;
   const texture = getPillowTexture(templateImage);
   const cache = layerCache.get(templateImage) || {};
-  const hiddenKey = [design.shape, design.backFabricColor, design.hiddenPhoto?.id, design.hiddenGraphic?.id, design.graphic, design.hiddenText].join("|");
+  const hiddenTextStyle = design.hiddenTextStyle || createDefaultSequinPillow().hiddenTextStyle;
+  const hiddenKey = [design.shape, design.backFabricColor, design.hiddenPhoto?.id, design.hiddenGraphic?.id, design.graphic, design.hiddenText, JSON.stringify(hiddenTextStyle)].join("|");
   if (cache.hiddenKey !== hiddenKey) {
     const hidden = document.createElement("canvas");
     hidden.width = hidden.height = side;
@@ -136,14 +144,10 @@ export function drawSequinPillow(ctx, templateImage, bounds, design) {
     drawPresetGraphic(back, design.graphic);
     if (design.hiddenText.trim()) {
       back.save();
-      back.textAlign = "center";
-      back.textBaseline = "middle";
-      back.font = "bold 68px Arial, sans-serif";
-      back.lineWidth = 8;
-      back.strokeStyle = "rgba(0,0,0,.7)";
-      back.fillStyle = "#ffffff";
-      back.strokeText(design.hiddenText.slice(0, 40), 512, 690, 720);
-      back.fillText(design.hiddenText.slice(0, 40), 512, 690, 720);
+      back.translate((hiddenTextStyle.x ?? 0.5) * side, (hiddenTextStyle.y ?? 0.68) * side);
+      const text = { ...hiddenTextStyle, text: design.hiddenText.slice(0, 40), fontSize: hiddenTextStyle.fontSize || 68 };
+      back.scale(Math.min(1, 720 / Math.max(1, text.fontSize * text.text.length * 0.65)), 1);
+      drawStudioRichTextLayer(back, text);
       back.restore();
     }
     // Keep highlights and shadows visible through the revealed artwork.
@@ -223,5 +227,12 @@ export function drawSequinPillow(ctx, templateImage, bounds, design) {
   ctx.drawImage(cache.hiddenCanvas, 0, 0);
   ctx.shadowColor = "transparent";
   if (design.revealMode !== "revealed") ctx.drawImage(revealedSequins, 0, 0);
+  if (design.previewHiddenText && design.hiddenText?.trim()) {
+    ctx.save();
+    ctx.globalAlpha = 0.92;
+    ctx.translate((hiddenTextStyle.x ?? 0.5) * side, (hiddenTextStyle.y ?? 0.68) * side);
+    drawStudioRichTextLayer(ctx, { ...hiddenTextStyle, text: design.hiddenText.slice(0, 40), fontSize: hiddenTextStyle.fontSize || 68 });
+    ctx.restore();
+  }
   ctx.restore();
 }

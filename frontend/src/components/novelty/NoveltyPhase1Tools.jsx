@@ -1382,6 +1382,7 @@ export const RichTextStudioModal = ({
 
   const [text, setText] = useState("NEXT LEVEL");
   const [fontFamily, setFontFamily] = useState("Anton");
+  const [fontSize, setFontSize] = useState(34);
   const [fillMode, setFillMode] = useState("solid"); // "solid" | "two-tone" | "rainbow"
   const [color, setColor] = useState(defaultColor);
   const [secondaryColor, setSecondaryColor] = useState("#ff8a00");
@@ -1396,6 +1397,7 @@ export const RichTextStudioModal = ({
       if (initialTextLayer) {
         setText(initialTextLayer.text || "NEXT LEVEL");
         setFontFamily(initialTextLayer.fontFamily || "Anton");
+        setFontSize(initialTextLayer.fontSize || 34);
         setFillMode(initialTextLayer.fillMode || "solid");
         setColor(initialTextLayer.color || defaultColor);
         setSecondaryColor(initialTextLayer.secondaryColor || "#ff8a00");
@@ -1406,6 +1408,7 @@ export const RichTextStudioModal = ({
       } else {
         setText("NEXT LEVEL");
         setFontFamily(isEngravingProduct ? "Cinzel" : "Anton");
+        setFontSize(34);
         setFillMode("solid");
         setColor(defaultColor);
         setOutline(false);
@@ -1449,7 +1452,7 @@ export const RichTextStudioModal = ({
             <span
               style={{
                 fontFamily: `"${fontFamily}", sans-serif`,
-                fontSize: "34px",
+                fontSize: `${fontSize}px`,
                 backgroundImage:
                   fillMode === "rainbow"
                     ? "linear-gradient(90deg,#ef4444,#f59e0b,#eab308,#22c55e,#0099ff,#a855f7)"
@@ -1466,6 +1469,11 @@ export const RichTextStudioModal = ({
               {text || "PREVIEW"}
             </span>
           </div>
+
+          <label className="grid gap-1 text-xs font-semibold text-white/80">
+            <div className="flex justify-between"><span>Text Size</span><span className="text-[#38adff]">{fontSize}px</span></div>
+            <input type="range" min="12" max="180" step="1" value={fontSize} onChange={(event) => setFontSize(Number(event.target.value))} className="w-full accent-[#0099FF]" />
+          </label>
 
           {/* Fill Mode: Solid / 2-Tone / Rainbow */}
           <div>
@@ -1630,6 +1638,7 @@ export const RichTextStudioModal = ({
                 onSaveTextLayer({
                   text: text.trim(),
                   fontFamily,
+                  fontSize,
                   fillMode,
                   color,
                   secondaryColor,

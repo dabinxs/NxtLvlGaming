@@ -1,7 +1,7 @@
 import React, { useRef } from "react";
-import { createDefaultSequinPillow, SEQUIN_PILLOW_OPTIONS } from "./sequinPillowCustomizer";
+import { SEQUIN_PILLOW_OPTIONS } from "./sequinPillowCustomizer";
 
-export default function SequinPillowControls({ design, setDesign, onUpload }) {
+export default function SequinPillowControls({ design, setDesign, onUpload, onEditHiddenText, placingHiddenText, onToggleTextPlacement, onResetDesign }) {
   const photoInput = useRef(null);
   const graphicInput = useRef(null);
   const update = (key, value) => setDesign((current) => ({ ...current, [key]: value }));
@@ -30,15 +30,21 @@ export default function SequinPillowControls({ design, setDesign, onUpload }) {
       {fileButton("Upload hidden photo", "hiddenPhoto", photoInput)}
       {fileButton("Upload logo or graphic", "hiddenGraphic", graphicInput)}
       {select("Graphic", "graphic", SEQUIN_PILLOW_OPTIONS.graphics)}
-      <label className="grid gap-1 text-xs text-white/80">Hidden text<input type="text" maxLength={40} value={design.hiddenText} onChange={(event) => update("hiddenText", event.target.value)} placeholder="Add a message" className="w-full rounded-lg border border-white/15 bg-[#040c18] px-3 py-2 text-xs text-white placeholder-white/35 focus:border-[#0099FF] focus:outline-none" /></label>
+      <button type="button" onClick={onEditHiddenText} className="rounded-lg border border-[#0099FF]/45 bg-[#0099FF]/15 px-3 py-2.5 text-left text-xs font-semibold text-white hover:bg-[#0099FF]/25">
+        <span className="block text-[10px] font-bold uppercase tracking-wide text-[#62baff]">{design.hiddenText ? "Edit Hidden Text in Text Studio" : "Create Hidden Text in Text Studio"}</span>
+        <span className="mt-1 block truncate text-white/75">{design.hiddenText || "Choose font, color, size, outline, and shadow"}</span>
+      </button>
     </div>
     <div className="mt-4 border-t border-white/10 pt-4">
       <label className="flex items-center gap-2 text-xs text-white/80"><input type="checkbox" checked={design.swipeEnabled} onChange={(event) => update("swipeEnabled", event.target.checked)} className="accent-[#0099FF]" />Swipe preview with mouse or touch</label>
       <p className="mt-2 text-[11px] text-white/55">Drag across the pillow to reveal the artwork. Turn off swipe preview to use the sketch tools.</p>
+      {design.hiddenText && <button type="button" onClick={onToggleTextPlacement} aria-pressed={placingHiddenText} className={`mt-3 w-full rounded-lg border px-3 py-2 text-xs font-semibold transition-colors ${placingHiddenText ? "border-[#0099FF] bg-[#0099FF]/25 text-white" : "border-white/15 bg-white/5 text-white/75 hover:bg-white/10"}`}>
+        {placingHiddenText ? "Drag text on pillow, then select this button to finish" : "Position Hidden Text on Pillow"}
+      </button>}
       <div className="mt-3 flex flex-wrap gap-2">
         <button type="button" onClick={() => setDesign((current) => ({ ...current, revealMode: "hidden", strokes: [] }))} className="rounded-lg border border-white/15 bg-white/5 px-3 py-2 text-[11px] font-semibold text-white hover:bg-white/10">Hide Artwork</button>
         <button type="button" onClick={() => update("revealMode", "revealed")} className="rounded-lg border border-[#0099FF]/40 bg-[#0099FF]/15 px-3 py-2 text-[11px] font-semibold text-white hover:bg-[#0099FF]/25">Reveal Artwork</button>
-        <button type="button" onClick={() => setDesign(createDefaultSequinPillow())} className="rounded-lg border border-white/15 bg-white/5 px-3 py-2 text-[11px] font-semibold text-white hover:bg-white/10">Reset</button>
+        <button type="button" onClick={onResetDesign} className="rounded-lg border border-white/15 bg-white/5 px-3 py-2 text-[11px] font-semibold text-white hover:bg-white/10">Reset</button>
       </div>
     </div>
     <p className="mt-4 text-[11px] text-white/45">Illustrative preview options. Supplier availability and dimensions are not yet confirmed.</p>
