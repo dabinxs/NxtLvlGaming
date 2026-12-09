@@ -8,6 +8,7 @@ import {
   REGIONAL_LINKS,
   ROUTE_SEO,
   SITE_URL,
+  SPECIALTY_LINKS,
 } from "../lib/routeSeoData";
 import { LOCAL_PAGE_CONFIG } from "../lib/localLandingConfig";
 
@@ -222,6 +223,54 @@ function upsertRouteJsonLd(seo, canonicalUrl, routeKey) {
     }
 
     graph.push(serviceNode);
+  }
+
+  if (Array.isArray(seo.faqs) && seo.faqs.length > 0) {
+    graph.push({
+      "@type": "FAQPage",
+      "@id": `${canonicalUrl}#faq`,
+      url: canonicalUrl,
+      inLanguage: "en-US",
+      mainEntity: seo.faqs.map((f) => ({
+        "@type": "Question",
+        name: f.q,
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: f.a,
+        },
+      })),
+    });
+  }
+
+  if (localCfg && Array.isArray(localCfg.featuredPackages) && localCfg.featuredPackages.length > 0) {
+    graph.push({
+      "@type": "ItemList",
+      "@id": `${canonicalUrl}#featured-packages`,
+      name: localCfg.carouselTitle || seo.serviceName || seo.title,
+      itemListElement: localCfg.featuredPackages.map((pkg, idx) => ({
+        "@type": "ListItem",
+        position: idx + 1,
+        name: pkg.title,
+        url: toCanonicalHref(pkg.href) || canonicalUrl,
+      })),
+    });
+  } else if (routeKey === "/" || routeKey === "/explore-experiences") {
+    const topExperiences = SPECIALTY_LINKS.filter((item) =>
+      ["/gaming-events", "/movie-nights", "/photo-booth", "/virtual-reality", "/sim-racing", "/glow-park", "/silent-disco", "/trivia-nights", "/just-dance", "/novelties"].includes(item.href)
+    );
+    if (topExperiences.length > 0) {
+      graph.push({
+        "@type": "ItemList",
+        "@id": `${canonicalUrl}#experiences`,
+        name: "Turnkey Interactive Event & Party Rentals",
+        itemListElement: topExperiences.map((item, idx) => ({
+          "@type": "ListItem",
+          position: idx + 1,
+          name: item.label,
+          url: toCanonicalHref(item.href) || canonicalUrl,
+        })),
+      });
+    }
   }
 
   let script = existing;

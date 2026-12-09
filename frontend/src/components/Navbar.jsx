@@ -113,6 +113,8 @@ const Navbar = ({ topOnly = false }) => {
               <img
                 src="/logo-3d.png"
                 alt="Next Level Gaming and Novelties"
+                width="420"
+                height="203"
                 fetchPriority="high"
                 decoding="sync"
                 className="h-14 sm:h-16 md:h-20 w-auto object-contain transition-transform duration-300 group-hover:scale-105"

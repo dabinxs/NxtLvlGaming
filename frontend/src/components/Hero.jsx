@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { ChevronRight } from "lucide-react";
 import TextScatter from "./TextScatter";
 import ExploreDestinationsCTA from "./ExploreDestinationsCTA";
+import { IMAGE_DIMENSIONS, SITE_URL } from "../lib/routeSeoData";
 import "./Hero.css";
 
 const Hero = ({ seo = null, primaryCta = null, homepage = false }) => {
@@ -11,6 +12,7 @@ const Hero = ({ seo = null, primaryCta = null, homepage = false }) => {
     seo?.heroSubtitleOverride ||
     "Gaming, entertainment, and interactive experiences for unforgettable events.";
   const heroBgImage = seo?.heroImageLocal || "/hero-bg.jpg";
+  const heroDims = IMAGE_DIMENSIONS[`${SITE_URL}${heroBgImage}`] || { width: 1280, height: 720 };
   const ctaLabel = primaryCta?.label || "Explore Experiences";
   const ctaTo = primaryCta?.to || "/explore-experiences";
 
@@ -26,6 +28,8 @@ const Hero = ({ seo = null, primaryCta = null, homepage = false }) => {
           <img
             src="/hero-starfield-bg.png"
             alt=""
+            width="1024"
+            height="748"
             fetchPriority="high"
             decoding="async"
             className="absolute inset-0 h-full w-full object-cover object-center pointer-events-none select-none"
@@ -115,6 +119,8 @@ const Hero = ({ seo = null, primaryCta = null, homepage = false }) => {
       <img
         src={heroBgImage}
         alt={seo?.heading || "Next Level Gaming and Novelties Event Rentals Setup"}
+        width={heroDims.width}
+        height={heroDims.height}
         fetchPriority="high"
         decoding="sync"
         className="absolute inset-0 h-full w-full object-cover object-center"
