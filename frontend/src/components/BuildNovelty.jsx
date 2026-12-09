@@ -853,7 +853,7 @@ const BuildNovelty = () => {
   const [activePills, setActivePills] = useState([]);
 
   // Active Tool: "select", "brush", "eraser", "text", "shape", "sticker"
-  const [tool, setTool] = useState("brush");
+  const [tool, setTool] = useState("select");
   const [brushColor, setBrushColor] = useState("#0099FF");
   const [brushSize, setBrushSize] = useState(6);
   const [isDrawing, setIsDrawing] = useState(false);
@@ -861,6 +861,12 @@ const BuildNovelty = () => {
   // RGB Spectrum Color Picker Popover States
   const [showColorPicker, setShowColorPicker] = useState(false);
   const [showFullColorPicker, setShowFullColorPicker] = useState(false);
+  useEffect(() => {
+    if (tool !== "brush") {
+      setShowColorPicker(false);
+      setShowFullColorPicker(false);
+    }
+  }, [tool]);
 
   // Active Canvas Layers
   const [layers, setLayers] = useState([]);
@@ -2834,7 +2840,7 @@ const BuildNovelty = () => {
                 {advancedProductPreview && <div className="absolute left-1/2 top-3 z-20 -translate-x-1/2 rounded-full border border-[#43b5ff]/35 bg-[#061426]/90 px-3 py-1.5 text-[9px] font-bold uppercase tracking-wider text-[#9ed6ff]">Wrapped on {selectedProduct.title} · drag to position</div>}
                 
                 {/* Vertical Brush Size Slider on Left */}
-                <div className="absolute left-4 top-1/2 -translate-y-1/2 z-20 flex flex-col items-center gap-2 rounded-full bg-[#050f1c]/90 p-2.5 border border-white/10 backdrop-blur-md">
+                {tool === "brush" && <div className="absolute left-4 top-1/2 -translate-y-1/2 z-20 flex flex-col items-center gap-2 rounded-full bg-[#050f1c]/90 p-2.5 border border-white/10 backdrop-blur-md">
                   <span className="text-[9px] font-bold text-white/50">SIZE</span>
                   <input
                     type="range"
@@ -2846,7 +2852,7 @@ const BuildNovelty = () => {
                     style={{ writingMode: "vertical-lr", direction: "rtl" }}
                   />
                   <span className="text-[10px] font-bold text-[#0099FF]">{brushSize}</span>
-                </div>
+                </div>}
 
                 {/* Actual Interactive Compact Canvas */}
                 <canvas
@@ -2862,7 +2868,7 @@ const BuildNovelty = () => {
                 {renderProductViewControls()}
 
                 {/* Bottom Color Palette Bar with Edit RGB Spectrum Button */}
-                {selectedProductId !== "trucker-hats" && <div className="absolute bottom-16 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center">
+                {tool === "brush" && <div className="absolute bottom-16 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center">
                   {showColorPicker && (
                     <div className="mb-3">
                       <RGBSpectrumPicker
@@ -3184,7 +3190,7 @@ const BuildNovelty = () => {
               </div>
 
               {/* Brush Size Controls */}
-              <div className="flex flex-col gap-2">
+              {tool === "brush" && <div className="flex flex-col gap-2">
                 <div className="flex justify-between items-center text-xs font-bold text-white/70">
                   <span>BRUSH SIZE</span>
                   <span className="text-[#0099FF]">{brushSize}px</span>
@@ -3197,10 +3203,10 @@ const BuildNovelty = () => {
                   onChange={(e) => setBrushSize(Number(e.target.value))}
                   className="w-full accent-[#0099FF] cursor-pointer"
                 />
-              </div>
+              </div>}
 
               {/* Color Palette */}
-              <div>
+              {tool === "brush" && <div>
                 <div className="flex items-center justify-between mb-2">
                   <span className="text-[10px] font-bold uppercase tracking-widest text-white/50">
                     COLOR PALETTE
@@ -3240,7 +3246,7 @@ const BuildNovelty = () => {
                     />
                   ))}
                 </div>
-              </div>
+              </div>}
 
               {/* Quick Image & Studio Tools in Sidebar */}
               <div className="border-t border-white/10 pt-4 flex flex-col gap-2">
@@ -3341,49 +3347,6 @@ const BuildNovelty = () => {
               {selectedProductId === "plush-bags" && <PlushBagControls design={plushBagDesign} setDesign={setPlushBagDesign} onUpload={uploadPlushArt} />}
               {selectedProductId === "license-plate" && <LicensePlateControls design={plateDesign} setDesign={setPlateDesign} bounds={productTemplateImg?{x:0,y:0,width:1000,height:500}:null} />}
               
-              {/* 2. MIDDLE CARD: Color Palette */}
-              <div className="rounded-2xl border border-white/10 bg-[#040c18] p-3.5 shadow-lg">
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-[10px] font-bold uppercase tracking-widest text-white/50">
-                    Color Palette
-                  </span>
-                  <button
-                    onClick={() => setShowFullColorPicker(!showFullColorPicker)}
-                    className={`flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full border transition-all ${
-                      showFullColorPicker
-                        ? "bg-[#0099FF] text-white border-[#0099FF]"
-                        : "bg-[#0099FF]/10 text-[#0099FF] border-[#0099FF]/30 hover:bg-[#0099FF]/20"
-                    }`}
-                  >
-                    <Palette className="h-3 w-3" />
-                    <span>Edit RGB</span>
-                  </button>
-                </div>
-
-                {showFullColorPicker && (
-                  <div className="mb-3">
-                    <RGBSpectrumPicker
-                      activeColor={brushColor}
-                      onChangeColor={setBrushColor}
-                      onClose={() => setShowFullColorPicker(false)}
-                    />
-                  </div>
-                )}
-
-                <div className="grid grid-cols-4 gap-2">
-                  {PRESET_COLORS.map((hex) => (
-                    <button
-                      key={hex}
-                      onClick={() => setBrushColor(hex)}
-                      style={{ backgroundColor: hex }}
-                      className={`h-7 w-full rounded-lg border border-white/20 transition-transform ${
-                        brushColor === hex ? "ring-2 ring-white scale-110" : "hover:scale-105"
-                      }`}
-                    />
-                  ))}
-                </div>
-              </div>
-
               {renderLayersPanel()}
               {renderObjectControls("full")}
 
