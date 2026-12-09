@@ -26,7 +26,6 @@ import {
   Copy,
   FlipHorizontal,
   FlipVertical,
-  Box,
   Flame,
   Star,
   Heart,
@@ -844,7 +843,7 @@ const BuildNovelty = () => {
     NOVELTY_PRODUCTS[0];
   const showHeadCutout = !HEAD_CUTOUT_EXCLUDED_PRODUCTS.has(selectedProductId);
 
-  // Product View Mode (for hats: front, side, back)
+  // Product view mode shared by the novelty customizers.
   const [activeView, setActiveView] = useState("front");
 
   // Full Sketch Mode Toggle
@@ -2127,9 +2126,14 @@ const BuildNovelty = () => {
     }
   };
 
-  const renderHatViewControls = () => selectedProductId === "trucker-hats" && <div className="absolute bottom-3 left-1/2 z-30 flex -translate-x-1/2 items-center gap-1 rounded-full border border-[#168fff]/35 bg-[#061426]/95 p-1.5 shadow-[0_8px_24px_rgba(0,0,0,0.45)] backdrop-blur-md" role="group" aria-label="Hat view">
-    {[ ["front", "Front"], ["right", "Right"], ["back", "Back"], ["left", "Left"] ].map(([view, label]) => <button key={view} type="button" onClick={() => setActiveView(view)} aria-pressed={activeView === view} className={`rounded-full px-3.5 py-1.5 text-[10px] font-bold uppercase tracking-wide transition-colors ${activeView === view ? "bg-[#087fc4] text-white shadow-[0_0_12px_rgba(0,153,255,0.25)]" : "text-white/65 hover:bg-white/10 hover:text-white"}`}>{label}</button>)}
+  const renderProductViewControls = () => {
+    const views = selectedProductId === "trucker-hats"
+      ? [["front", "Front"], ["right", "Right"], ["back", "Back"], ["left", "Left"]]
+      : [["front", "Front"], ["side", "Side"], ["back", "Back"]];
+    return <div className="absolute bottom-3 left-1/2 z-30 flex -translate-x-1/2 items-center gap-1 rounded-full border border-[#168fff]/35 bg-[#061426]/95 p-1.5 shadow-[0_8px_24px_rgba(0,0,0,0.45)] backdrop-blur-md" role="group" aria-label={`${selectedProduct.title} view`}>
+      {views.map(([view, label]) => <button key={view} type="button" onClick={() => setActiveView(view)} aria-pressed={activeView === view} className={`rounded-full px-3.5 py-1.5 text-[10px] font-bold uppercase tracking-wide transition-colors ${activeView === view ? "bg-[#087fc4] text-white shadow-[0_0_12px_rgba(0,153,255,0.25)]" : "text-white/65 hover:bg-white/10 hover:text-white"}`}>{label}</button>)}
   </div>;
+  };
 
   const renderTruckerHatBuilder = () => {
     if (selectedProductId !== "trucker-hats") return null;
@@ -2855,10 +2859,10 @@ const BuildNovelty = () => {
                   onPointerCancel={advancedProductPreview ? stopSurfaceDrag : stopDrawing}
                   className={`w-full max-w-[640px] h-[380px] sm:h-[440px] touch-none object-contain ${advancedProductPreview ? "cursor-grab active:cursor-grabbing" : selectedProductId === "sequence-pillows" && sequinDesign.swipeEnabled ? "cursor-crosshair" : tool === "select" ? "cursor-move" : "cursor-crosshair"}`}
                 />
-                {renderHatViewControls()}
+                {renderProductViewControls()}
 
                 {/* Bottom Color Palette Bar with Edit RGB Spectrum Button */}
-                {selectedProductId !== "trucker-hats" && <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-30 flex flex-col items-center">
+                {selectedProductId !== "trucker-hats" && <div className="absolute bottom-16 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center">
                   {showColorPicker && (
                     <div className="mb-3">
                       <RGBSpectrumPicker
@@ -3300,7 +3304,7 @@ const BuildNovelty = () => {
                   onPointerCancel={advancedProductPreview ? undefined : stopDrawing}
                   className={`w-[800px] h-[540px] touch-none object-contain max-w-full max-h-[70vh] ${advancedProductPreview ? "cursor-default" : selectedProductId === "sequence-pillows" && sequinDesign.swipeEnabled ? "cursor-crosshair" : tool === "select" ? "cursor-move" : "cursor-crosshair"}`}
                 />
-                {renderHatViewControls()}
+                {renderProductViewControls()}
               </div>
 
               {/* Sticker strip is hidden for headwear customizers. */}
@@ -3337,99 +3341,6 @@ const BuildNovelty = () => {
               {selectedProductId === "plush-bags" && <PlushBagControls design={plushBagDesign} setDesign={setPlushBagDesign} onUpload={uploadPlushArt} />}
               {selectedProductId === "license-plate" && <LicensePlateControls design={plateDesign} setDesign={setPlateDesign} bounds={productTemplateImg?{x:0,y:0,width:1000,height:500}:null} />}
               
-              {/* Keep the legacy Product View card for non-hat products. */}
-              {!['trucker-hats'].includes(selectedProductId) && <div className="rounded-2xl border border-white/10 bg-[#040c18] p-3.5 shadow-lg">
-                <div className="text-[10px] font-bold uppercase tracking-widest text-white/40 mb-2.5">
-                  PRODUCT VIEW
-                </div>
-                <div className="grid grid-cols-4 gap-1.5 text-center">
-                  {/* Preview Button */}
-                  <button
-                    onClick={() => setActiveView("front")}
-                    className={`flex flex-col items-center justify-center p-2 rounded-xl border transition-all ${
-                      activeView === "front" || activeView === "preview"
-                        ? "border-[#0099FF] bg-[#0099FF]/20 text-[#0099FF] shadow-[0_0_12px_rgba(0,153,255,0.3)]"
-                        : "border-white/5 bg-white/5 text-white/60 hover:bg-white/10 hover:text-white"
-                    }`}
-                  >
-                    <Box className="h-5 w-5 mb-1" />
-                    <span className="text-[10px] font-bold">Preview</span>
-                  </button>
-
-                  {/* Front Button */}
-                  <button
-                    onClick={() => setActiveView("front")}
-                    className={`flex flex-col items-center justify-center p-2 rounded-xl border transition-all ${
-                      activeView === "front"
-                        ? "border-[#0099FF] bg-[#0099FF]/20 text-[#0099FF] shadow-[0_0_12px_rgba(0,153,255,0.3)]"
-                        : "border-white/5 bg-white/5 text-white/60 hover:bg-white/10 hover:text-white"
-                    }`}
-                  >
-                    <img
-                      src="/icons/cap-front-icon.png"
-                      alt="Front"
-                      style={{
-                        filter:
-                          activeView === "front"
-                            ? "brightness(0) saturate(100%) invert(48%) sepia(98%) saturate(1800%) hue-rotate(182deg)"
-                            : "brightness(0) invert(1)",
-                        opacity: activeView === "front" ? 1 : 0.85,
-                      }}
-                      className="h-5 w-5 object-contain mb-1 transition-all"
-                    />
-                    <span className="text-[10px] font-bold">Front</span>
-                  </button>
-
-                  {/* Back Button */}
-                  <button
-                    onClick={() => setActiveView("back")}
-                    className={`flex flex-col items-center justify-center p-2 rounded-xl border transition-all ${
-                      activeView === "back"
-                        ? "border-[#0099FF] bg-[#0099FF]/20 text-[#0099FF] shadow-[0_0_12px_rgba(0,153,255,0.3)]"
-                        : "border-white/5 bg-white/5 text-white/60 hover:bg-white/10 hover:text-white"
-                    }`}
-                  >
-                    <img
-                      src="/icons/cap-back-icon.png"
-                      alt="Back"
-                      style={{
-                        filter:
-                          activeView === "back"
-                            ? "brightness(0) saturate(100%) invert(48%) sepia(98%) saturate(1800%) hue-rotate(182deg)"
-                            : "brightness(0) invert(1)",
-                        opacity: activeView === "back" ? 1 : 0.85,
-                      }}
-                      className="h-5 w-5 object-contain mb-1 transition-all"
-                    />
-                    <span className="text-[10px] font-bold">Back</span>
-                  </button>
-
-                  {/* Side Button */}
-                  <button
-                    onClick={() => setActiveView("side")}
-                    className={`flex flex-col items-center justify-center p-2 rounded-xl border transition-all ${
-                      activeView === "side"
-                        ? "border-[#0099FF] bg-[#0099FF]/20 text-[#0099FF] shadow-[0_0_12px_rgba(0,153,255,0.3)]"
-                        : "border-white/5 bg-white/5 text-white/60 hover:bg-white/10 hover:text-white"
-                    }`}
-                  >
-                    <img
-                      src="/icons/cap-side-icon.png"
-                      alt="Side"
-                      style={{
-                        filter:
-                          activeView === "side"
-                            ? "brightness(0) saturate(100%) invert(48%) sepia(98%) saturate(1800%) hue-rotate(182deg)"
-                            : "brightness(0) invert(1)",
-                        opacity: activeView === "side" ? 1 : 0.85,
-                      }}
-                      className="h-5 w-5 object-contain mb-1 transition-all"
-                    />
-                    <span className="text-[10px] font-bold">Side</span>
-                  </button>
-                </div>
-              </div>}
-
               {/* 2. MIDDLE CARD: Color Palette */}
               <div className="rounded-2xl border border-white/10 bg-[#040c18] p-3.5 shadow-lg">
                 <div className="flex items-center justify-between mb-2">
