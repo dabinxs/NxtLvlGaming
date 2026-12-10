@@ -445,11 +445,67 @@ function buildRouteHtml(baseHtml, routeKey, seo) {
       );
     }
 
-    if (routeKey === "/movie-nights" || routeKey === "/new-hampshire-massachusetts-event-rentals" || routeKey === "/college-school-corporate-events") {
+    const beantownPartnerHtml = (() => {
+      const a = (href, text, bold = false) =>
+        `<a href="${href}" style="color:#7DDDFF;text-decoration:none;font-weight:${bold ? 700 : 600};">${text}</a>`;
+      if (routeKey === "/boston-ma-event-rentals") {
+        return {
+          heading: "Boston Event Audio, Speakers, Microphones & Corporate AV (Sister Brand)",
+          body: `Hosting an event in Greater Boston, Cambridge, or Somerville and need standalone sound, staging, or conference AV alongside our interactive attractions? Our Boston sister company, ${a("https://www.beantownaudiorentals.com/", "Beantown Audio Rentals", true)}, delivers shop-tested ${a("https://www.beantownaudiorentals.com/services/speaker-rentals", "Boston powered PA & line array speaker rentals")}, ${a("https://www.beantownaudiorentals.com/microphone-rentals", "Shure wireless & delegate conference microphones")}, ${a("https://www.beantownaudiorentals.com/services/corporate-events", "corporate event AV production")}, ${a("https://www.beantownaudiorentals.com/services/cambridge-somerville-av-rentals", "Cambridge & Somerville campus AV")}, and ${a("https://www.beantownaudiorentals.com/services/av-rental-pricing", "transparent daily AV rental pricing")}.`,
+        };
+      }
+      if (routeKey === "/led-video-wall-rental") {
+        return {
+          heading: "Indoor 2.67mm LED Video Walls & Boston Stage Displays",
+          body: `Need indoor fine-pitch LED screens, ballroom projectors, or concert sound in Massachusetts or Rhode Island? Explore our sister AV company ${a("https://www.beantownaudiorentals.com/", "Beantown Audio Rentals", true)} for ${a("https://www.beantownaudiorentals.com/services/indoorledwall", "Boston 2.67mm indoor LED video wall rentals")}, ${a("https://www.beantownaudiorentals.com/services/ledtrailers", "outdoor mobile LED wall trailers in MA")}, and ${a("https://www.beantownaudiorentals.com/services/projector-rentals", "commercial HD laser projector rentals")}.`,
+        };
+      }
+      if (routeKey === "/movie-nights" || routeKey === "/inflatable-movie-screen-rental") {
+        return {
+          heading: "Boston & Rhode Island Backyard Movie Night Packages & Outdoor Sound",
+          body: `Planning a screening in Greater Boston, Cape Cod, or Rhode Island? Our sister company ${a("https://www.beantownaudiorentals.com/", "Beantown Audio Rentals", true)} offers all-in-one ${a("https://www.beantownaudiorentals.com/services/outdoor-movies", "backyard movie night packages (12ft–40ft screens with projector & speakers)")}, ${a("https://www.beantownaudiorentals.com/services/rhode-island-av-rentals", "Rhode Island audio equipment & movie rentals")}, and ${a("https://www.beantownaudiorentals.com/audio", "commercial outdoor PA sound systems")}.`,
+        };
+      }
+      if (routeKey === "/silent-disco") {
+        return {
+          heading: "Boston Silent Disco, DJ Gear & Curfew-Safe Event Sound",
+          body: `Pairing Silent Disco with a DJ rig, ceremony sound, or wireless uplighting in Boston, Massachusetts, or Rhode Island? Visit our sister company ${a("https://www.beantownaudiorentals.com/", "Beantown Audio Rentals", true)} for ${a("https://www.beantownaudiorentals.com/services/silent-disco", "Boston & Cape Cod silent disco rentals")}, ${a("https://www.beantownaudiorentals.com/services/dj-equipment-rentals", "Pioneer CDJ-3000 & DJ equipment rentals")}, and ${a("https://www.beantownaudiorentals.com/services/speaker-rentals", "powered PA speaker packages")}.`,
+        };
+      }
+      if (routeKey === "/photo-booth" || routeKey === "/360-video-booth" || routeKey === "/mirror-photo-booth-rental") {
+        return {
+          heading: "Wedding Sound Systems, Uplighting, Cold Sparklers & Dry Ice Cloud FX",
+          body: `Coordinating a Boston, Cape Cod, or Newport wedding or gala? Bundle your photo booth with our sister AV team at ${a("https://www.beantownaudiorentals.com/", "Beantown Audio Rentals", true)} for ${a("https://www.beantownaudiorentals.com/services/wedding-av-rentals", "wedding sound equipment & wireless ceremony mics")}, ${a("https://www.beantownaudiorentals.com/services/photo-booth", "Boston 360 & Magic Mirror photo booths")}, ${a("https://www.beantownaudiorentals.com/services/cold-sparklers", "indoor-safe cold sparkler machines")}, and ${a("https://www.beantownaudiorentals.com/services/dry-ice-machine", "Dancing on a Cloud dry ice fog rentals")}.`,
+        };
+      }
+      if (routeKey === "/gaming-events" || routeKey === "/just-dance" || routeKey === "/trivia-nights") {
+        return {
+          heading: "Commercial Sound Systems, Wireless Mics, 4K TVs & Live Streaming AV",
+          body: `Need extra concert speakers, host microphones, rolling 4K displays, or multi-camera broadcast kits for your Boston or New England show? Our sister company ${a("https://www.beantownaudiorentals.com/", "Beantown Audio Rentals", true)} supplies ${a("https://www.beantownaudiorentals.com/audio", "commercial PA sound systems")}, ${a("https://www.beantownaudiorentals.com/microphone-rentals", "Shure QLX-D wireless & delegate microphones")}, ${a("https://www.beantownaudiorentals.com/services/tv-rentals", "65-inch & 75-inch 4K TV monitor rentals")}, and ${a("https://www.beantownaudiorentals.com/services/live-streaming", "4K hybrid live streaming production kits")}.`,
+        };
+      }
+      if (
+        routeKey === "/new-hampshire-massachusetts-event-rentals" ||
+        routeKey === "/college-school-corporate-events" ||
+        routeKey === "/hudson-nh-party-rentals" ||
+        routeKey === "/manchester-nh-event-rentals" ||
+        routeKey === "/nashua-nh-event-rentals" ||
+        routeKey === "/portsmouth-nh-photo-booth-party-rentals" ||
+        routeKey === "/concord-salem-derry-nh-party-rentals"
+      ) {
+        return {
+          heading: "Standalone Sound Systems, Microphones & New England AV Production",
+          body: `For dedicated ${a("https://www.beantownaudiorentals.com/services/massachusetts-av-rentals", "Massachusetts & Southern NH commercial sound equipment")}, ${a("https://www.beantownaudiorentals.com/microphone-rentals", "Shure wireless & conference delegate microphone rentals")}, ${a("https://www.beantownaudiorentals.com/services/worcester-metrowest-av-rentals", "Worcester & MetroWest campus AV")}, ${a("https://www.beantownaudiorentals.com/services/rhode-island-av-rentals", "Rhode Island event AV & movie nights")}, and ${a("https://www.beantownaudiorentals.com/services/av-rental-pricing", "published daily AV rental pricing")}, visit our sister company ${a("https://www.beantownaudiorentals.com/", "Beantown Audio Rentals", true)}.`,
+        };
+      }
+      return null;
+    })();
+
+    if (beantownPartnerHtml) {
       detailsParts.push(
         `<section style="max-width:1180px;margin:0 auto;padding:16px 20px;color:#cbd5e1;font-size:14px;line-height:1.7;">` +
-          `<h2 style="margin:0 0 8px;font-size:18px;color:#ffffff;">Need Standalone Sound Systems, Microphones, or Boston &amp; Rhode Island AV Production?</h2>` +
-          `<p style="margin:0;">For dedicated <a href="https://www.beantownaudiorentals.com/audio" style="color:#7DDDFF;text-decoration:none;font-weight:600;">commercial audio equipment rentals in MA</a>, <a href="https://www.beantownaudiorentals.com/microphone-rentals" style="color:#7DDDFF;text-decoration:none;font-weight:600;">Shure wireless &amp; conference delegate microphone rentals</a>, <a href="https://www.beantownaudiorentals.com/services/outdoor-movies" style="color:#7DDDFF;text-decoration:none;font-weight:600;">backyard movie night packages in Rhode Island &amp; Massachusetts</a>, or full <a href="https://www.beantownaudiorentals.com/services/rhode-island-av-rentals" style="color:#7DDDFF;text-decoration:none;font-weight:600;">Rhode Island &amp; Boston event AV production</a>, visit our sister company <a href="https://www.beantownaudiorentals.com/" style="color:#7DDDFF;text-decoration:none;font-weight:700;">Beantown Audio Rentals</a>.</p>` +
+          `<h2 style="margin:0 0 8px;font-size:18px;color:#ffffff;">${beantownPartnerHtml.heading}</h2>` +
+          `<p style="margin:0;">${beantownPartnerHtml.body}</p>` +
         `</section>`
       );
     }

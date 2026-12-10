@@ -138,8 +138,11 @@ const SilentDisco = () => {
                     <img
                       src={img.src}
                       alt={img.alt || img.title}
+                      width="800"
+                      height="600"
                       className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
                       loading="lazy"
+                      decoding="async"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-[#05070f] via-transparent to-transparent opacity-80" />
                   </div>

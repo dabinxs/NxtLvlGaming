@@ -18,7 +18,9 @@ const FL_CITY_LINKS = [
 
 const REGIONAL_LINKS = [
   { label: "NH, MA, CT & New England Event Rentals", href: "/new-hampshire-massachusetts-event-rentals", tag: "New England" },
+  { label: "Boston, Cambridge & Greater MA Event Rentals", href: "/boston-ma-event-rentals", tag: "Boston MA" },
   { label: "North Carolina Branch (Charlotte, Raleigh, Durham & Eastern NC)", href: "/north-carolina-event-rentals", tag: "NC Branch" },
+  { label: "Raleigh, Durham & Research Triangle NC Event & VR Rentals", href: "/raleigh-durham-nc-event-rentals", tag: "Raleigh NC" },
   ...FL_CITY_LINKS,
   { label: "College, High School Post-Prom & Corporate Events", href: "/college-school-corporate-events", tag: "Campus & Corp" },
 ];
@@ -1984,6 +1986,145 @@ const ROUTE_SEO = {
       {
         q: "Can your mobile LED video walls run outdoors during bright Florida afternoons?",
         a: "Yes! Our 14 ft, 16 ft, and 20 ft high-nit mobile LED video wall trailers are engineered for crisp, vivid visibility in direct daytime Florida sun for tailgates, festivals, and campus events.",
+      },
+    ],
+  },
+  "/boston-ma-event-rentals": {
+    title: "Boston MA Event & Party Rentals | Gaming, Photo Booth & VR",
+    description:
+      "Turnkey Boston & Cambridge MA event rentals 45 min from our NH HQ: live gaming & esports production, 360 photo booths, sim racing, VR, movie screens & novelties.",
+    areaServed: [
+      { "@type": "City", name: "Boston, MA" },
+      { "@type": "City", name: "Cambridge, MA" },
+      { "@type": "City", name: "Somerville, MA" },
+      { "@type": "City", name: "Brookline, MA" },
+      { "@type": "City", name: "Newton, MA" },
+      { "@type": "City", name: "Waltham, MA" },
+      { "@type": "City", name: "Lowell, MA" },
+      { "@type": "City", name: "Worcester, MA" },
+      { "@type": "State", name: "Massachusetts" },
+    ],
+    keywords:
+      "boston event rentals, boston party rentals, boston photo booth rental, 360 photo booth rental boston ma, mirror photo booth rental boston, boston gaming events, video gaming tournament production boston, bulk esports rental boston ma, boston sim racing rental, boston virtual reality rental, boston silent disco rental, boston outdoor movie screen rental, mobile led screen rental boston ma, cambridge ma event rentals, bcec trade show gaming booth boston, college campus event rentals boston",
+    image: `${SITE_URL}/gaming-events-experience-2.jpg`,
+    heroImageLocal: "/gaming-events-experience-2.jpg",
+    canonicalPath: "/boston-ma-event-rentals",
+    heroEyebrow: "BOSTON · CAMBRIDGE · SEAPORT (BCEC) · WALTHAM · GREATER MA",
+    heroDisplayTitle: "Boston & Cambridge\nEvent & Party Rentals",
+    heroSubtitleOverride:
+      "45-minute commercial dispatch from our Hudson NH HQ into Boston, Cambridge, Seaport & Greater MA: live gaming & esports production, 360 & Mirror photo booths, sim racing staffing, VR arcades, silent disco & 11 novelty bars.",
+    serviceName: "Boston, Cambridge & Greater Massachusetts Event Rentals and Gaming Production",
+    heading: "Boston, MA & Cambridge Event Rentals — Gaming, Photo Booths, VR & Sim Racing",
+    summary:
+      "Dispatched 45 minutes down I-93 and Route 3 from our Hudson, NH headquarters, Next Level Gaming Events & Novelties delivers insured, fully staffed Boston event rentals across Boston, Cambridge, Somerville, Brookline, Newton, Waltham, Lowell, Andover, and Worcester, MA. Trusted by Harvard, Boston University, Babson, Emmanuel, Fisher, and Bridgewater State, we supply video gaming tournament production, bulk esports rentals, esports venue AV equipment, force-feedback sim racing with staffing for BCEC and Hynes trade shows, 360 and Magic Mirror photo booths, mobile VR escape rooms, 3-channel Silent Disco headphones, outdoor movie screens, Glow Park LED swings, and 11 custom novelty stations.",
+    subhead: "Serving Boston Universities, BCEC Seaport Trade Shows, Kendall Square & Waterfront Ballrooms",
+    details:
+      "Every Boston and Massachusetts event includes full commercial general liability insurance (COI ready for universities, municipal parks, hotel ballrooms, and convention centers), turnkey freight, technical setup, live staffing, and post-event teardown.",
+    highlights: [
+      "45-minute direct truck dispatch from Hudson, NH HQ to Boston, Cambridge & Seaport",
+      "Proven partner at Harvard, Boston University, Babson, Emmanuel, Fisher & Bridgewater State",
+      "BCEC & Hynes trade show ready: sim racing staffing, esports AV & branded 360 photo booths",
+      "Full lineup: live gaming arenas, VR escape rooms, Silent Disco, movie screens & 11 novelty bars",
+    ],
+    relatedLinks: [
+      { label: "Video Game Event Production & Bulk Esports Rental", href: "/gaming-events" },
+      { label: "Sim Racing Cockpits & Trade Show Staffing", href: "/sim-racing" },
+      { label: "360 Video Booth & Magic Mirror Photo Booths", href: "/photo-booth" },
+      { label: "VR Gaming Arcade & 4-Player Mobile VR Escape Rooms", href: "/virtual-reality" },
+      { label: "NH, MA, CT & New England Event Rentals", href: "/new-hampshire-massachusetts-event-rentals" },
+      { label: "Request a Boston Event Quote", href: "/quote" },
+    ],
+    offers: [
+      {
+        name: "Boston Live Gaming, Bulk Esports Rental & Video Gaming Tournament Production",
+        description: "4 to 8 multiplayer 12 ft HD console stations plus 21–40 ft giant tournament screens, esports venue AV equipment, live brackets, and crew across Boston & Cambridge MA.",
+      },
+      {
+        name: "Boston & Seaport 360 Video Booth, Magic Mirror Photo Booth & Trade Show Sim Racing",
+        description: "Branded slow-motion 360 booths, full-length Magic Mirror photo booths, and force-feedback racing simulators with fastest-lap staffing for BCEC, hotels, and weddings.",
+      },
+      {
+        name: "Greater Boston Campus Silent Disco, Mobile VR, Glow Park & 11 Custom Novelties",
+        description: "Zero-noise-curfew 3-channel Silent Disco (50–5,000+ headphones), 4-player VR escape rooms, 8 LED glow swings, and make-and-take novelty bars producing 50–200 items/hr.",
+      },
+    ],
+    faqs: [
+      {
+        q: "How fast can you deliver event rentals to Boston, Cambridge, and Seaport venues?",
+        a: "Our New England headquarters in Hudson, NH is just 45 minutes up Route 3 / I-93 from Downtown Boston and Cambridge, enabling early-morning load-ins for BCEC trade shows, university quads, and hotel ballrooms.",
+      },
+      {
+        q: "Are you insured for Boston universities, public parks, and BCEC convention halls?",
+        a: "Yes! We carry comprehensive commercial general liability insurance and issue venue-specific COIs for universities (Harvard, BU, Babson, etc.), Boston hotels, and convention centers.",
+      },
+    ],
+  },
+  "/raleigh-durham-nc-event-rentals": {
+    title: "Raleigh & Durham NC Event Rentals | VR, LED Screens & Gaming",
+    description:
+      "Turnkey Raleigh, Durham, Chapel Hill & RTP NC event rentals: Raleigh virtual reality rental, 4-player VR escape rooms, mobile LED walls, gaming & 360 photo booths.",
+    areaServed: [
+      { "@type": "City", name: "Raleigh, NC" },
+      { "@type": "City", name: "Durham, NC" },
+      { "@type": "City", name: "Chapel Hill, NC" },
+      { "@type": "City", name: "Cary, NC" },
+      { "@type": "City", name: "Apex, NC" },
+      { "@type": "City", name: "Morrisville, NC" },
+      { "@type": "City", name: "Wake Forest, NC" },
+      { "@type": "State", name: "North Carolina" },
+    ],
+    keywords:
+      "raleigh virtual reality rental, virtual reality rental raleigh nc, durham virtual reality rental, raleigh event rentals, raleigh party rentals, durham nc event rentals, chapel hill event rentals, cary nc party rentals, research triangle park corporate event rentals, mobile led screen rental raleigh nc, outdoor movie screen rental raleigh nc, 360 photo booth rental raleigh nc, mirror photo booth rental durham nc, gaming event rental raleigh nc, video gaming tournament production nc, sim racing rental raleigh nc, custom trucker hat bar raleigh nc",
+    image: `${SITE_URL}/experience-virtual-reality.jpg`,
+    heroImageLocal: "/experience-virtual-reality.jpg",
+    canonicalPath: "/raleigh-durham-nc-event-rentals",
+    heroEyebrow: "RALEIGH · DURHAM · CHAPEL HILL · CARY · RESEARCH TRIANGLE PARK",
+    heroDisplayTitle: "Raleigh & Durham NC\nVR & Event Rentals",
+    heroSubtitleOverride:
+      "Turnkey Research Triangle event production from our NC crew: Raleigh virtual reality rentals, 4-player VR escape rooms, daylight mobile LED walls, live gaming & esports arenas, 360 photo booths & 11 custom novelty stations.",
+    serviceName: "Raleigh, Durham, Chapel Hill & RTP Virtual Reality and Event Rentals",
+    heading: "Raleigh & Durham, NC Event Rentals — Virtual Reality, Mobile LED Screens & Gaming",
+    summary:
+      "Next Level Gaming Events & Novelties delivers insured, fully staffed Raleigh virtual reality rentals, Durham virtual reality rentals, and turnkey event entertainment across Raleigh, Durham, Chapel Hill, Cary, Apex, Morrisville, Wake Forest, and Research Triangle Park (RTP), North Carolina. Book room-scale VR gaming arcades and 4-player mobile VR escape rooms, 14–20 ft daylight mobile LED video wall trailers, 16–40 ft inflatable movie screens, video gaming tournament production and bulk esports arenas, force-feedback sim racing with staffing, 360 and Magic Mirror photo booths, Glow Park LED swings, Silent Disco, live Trivia Nights, and 11 custom DIY novelty workshops.",
+    subhead: "Serving Research Triangle Park (RTP) Tech Teams, NC State / Duke / UNC & Raleigh Venues",
+    details:
+      "Staffed by our regional North Carolina crew with full COI commercial liability insurance for RTP corporate campuses, Raleigh Convention Center trade shows, university student centers, and Cary or Wake Forest community parks.",
+    highlights: [
+      "Raleigh virtual reality rental & Durham 4-player cooperative mobile VR escape rooms",
+      "14–20 ft daylight mobile LED video wall trailers & 16–40 ft outdoor inflatable movie screens",
+      "Bulk esports rentals, video gaming tournament production & trade show sim racing staffing",
+      "360 & Magic Mirror photo booths, Silent Disco, Glow Park swings & 11 DIY novelty stations",
+    ],
+    relatedLinks: [
+      { label: "VR Gaming Arcade & 4-Player Mobile VR Escape Rooms", href: "/virtual-reality" },
+      { label: "North Carolina Event Rentals (Charlotte, Raleigh & Eastern NC)", href: "/north-carolina-event-rentals" },
+      { label: "Outdoor Movie Screens & Daylight Mobile LED Walls", href: "/movie-nights" },
+      { label: "Video Game Event Production & Bulk Esports Rental", href: "/gaming-events" },
+      { label: "360 Video Booth & Magic Mirror Photo Booths", href: "/photo-booth" },
+      { label: "Request a Raleigh / Durham Event Quote", href: "/quote" },
+    ],
+    offers: [
+      {
+        name: "Raleigh Virtual Reality Rental & Durham 4-Player Mobile VR Escape Rooms",
+        description: "Motion-tracked room-scale VR gaming stations (Beat Saber, SUPERHOT VR, Pistol Whip) and 4-player cooperative VR escape rooms with spectator screens and sanitary covers across Raleigh, Durham, Cary & RTP.",
+      },
+      {
+        name: "Research Triangle Mobile LED Video Walls, Outdoor Cinema & Live Esports Production",
+        description: "14–20 ft daylight LED trailers, 16–40 ft inflatable movie screens, multiplayer console zones, and video gaming tournament production for NC State, Duke, UNC, and RTP events.",
+      },
+      {
+        name: "Raleigh & Durham 360 Photo Booths, Sim Racing Staffing & Custom Novelty Bars",
+        description: "Branded 360 slow-motion booths, Magic Mirror photo booths, force-feedback racing simulators, and 11 on-site DIY novelty workshops (Patched City hats, pillow dolls, custom socks).",
+      },
+    ],
+    faqs: [
+      {
+        q: "Where can I book a Raleigh virtual reality rental or Durham mobile VR escape room for a corporate or campus event?",
+        a: "Next Level Gaming Events & Novelties delivers commercial VR gaming arcades and 4-player cooperative VR escape rooms directly to offices, hotels, and universities across Raleigh, Durham, Chapel Hill, Cary, and Research Triangle Park (RTP) with full on-site staff.",
+      },
+      {
+        q: "Do you rent daylight mobile LED screens and 360 photo booths in Raleigh, Cary, and Durham, NC?",
+        a: "Yes! Our North Carolina crew supplies 14–20 ft sunlight-visible mobile LED video wall trailers, 16–40 ft outdoor movie screens, 360 slow-motion video booths, Magic Mirror photo booths, and 11 custom novelty stations throughout the Triangle.",
       },
     ],
   },

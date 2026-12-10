@@ -89,6 +89,8 @@ const ChooseExperience = ({
                     <img
                       src={exp.image}
                       alt={`${exp.title} ${exp.highlight} rental by Next Level Gaming`}
+                      width="1280"
+                      height="720"
                       className="absolute inset-0 h-full w-full object-cover transition-transform duration-700"
                       loading="lazy"
                       decoding="async"
