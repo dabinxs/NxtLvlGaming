@@ -8,8 +8,10 @@ const ReadyCTA = ({ productsFirst = false }) => {
     <section className="relative overflow-hidden">
       <div className="relative flex min-h-[520px] items-center justify-center">
         <img
-          src="https://images.unsplash.com/photo-1581502446078-63d6464ba4fc?auto=format&fit=crop&w=1600&q=80"
+          src="https://images.unsplash.com/photo-1581502446078-63d6464ba4fc?auto=format&fit=crop&fm=webp&w=1600&q=80"
           alt="Event venue lighting and interactive production atmosphere"
+          width="1600"
+          height="900"
           loading="lazy"
           decoding="async"
           className="absolute inset-0 h-full w-full object-cover"

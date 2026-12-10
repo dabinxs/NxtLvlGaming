@@ -7,7 +7,10 @@ const LogoItem = ({ name, logo }) => (
       src={logo}
       alt={name}
       className="h-12 max-w-[170px] w-auto object-contain grayscale opacity-60 transition-all duration-300 hover:grayscale-0 hover:opacity-100 hover:scale-110"
+      width="140"
+      height="48"
       loading="lazy"
+      decoding="async"
     />
   </div>
 );

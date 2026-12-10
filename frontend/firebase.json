@@ -336,6 +336,41 @@
         "source": "/tampa-party-rentals",
         "destination": "/tampa-central-florida-event-rentals",
         "type": 301
+      },
+      {
+        "source": "/boston",
+        "destination": "/boston-ma-event-rentals",
+        "type": 301
+      },
+      {
+        "source": "/boston-event-rentals",
+        "destination": "/boston-ma-event-rentals",
+        "type": 301
+      },
+      {
+        "source": "/boston-party-rentals",
+        "destination": "/boston-ma-event-rentals",
+        "type": 301
+      },
+      {
+        "source": "/raleigh",
+        "destination": "/raleigh-durham-nc-event-rentals",
+        "type": 301
+      },
+      {
+        "source": "/raleigh-event-rentals",
+        "destination": "/raleigh-durham-nc-event-rentals",
+        "type": 301
+      },
+      {
+        "source": "/raleigh-vr-rental",
+        "destination": "/raleigh-durham-nc-event-rentals",
+        "type": 301
+      },
+      {
+        "source": "/durham-event-rentals",
+        "destination": "/raleigh-durham-nc-event-rentals",
+        "type": 301
       }
     ],
     "rewrites": [
