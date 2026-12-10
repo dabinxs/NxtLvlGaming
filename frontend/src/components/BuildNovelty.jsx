@@ -37,6 +37,7 @@ import {
   CheckCircle2,
   Palette,
   Camera,
+  Search,
   Scissors,
   UserCheck,
 } from "lucide-react";
@@ -392,17 +393,26 @@ const PRESET_COLORS = [
 
 // Preset Templates / Assets for Bottom Strip & Full Sketch Studio
 const TEMPLATES_ASSETS = [
-  { id: "blank", name: "Clear", symbol: null },
-  { id: "nextlvl", name: "NEXT LEVEL", text: "NEXT LEVEL" },
-  { id: "controller", name: "Gaming", symbol: "🎮" },
-  { id: "flame", name: "Flame", symbol: "🔥" },
-  { id: "star", name: "Star", symbol: "⭐" },
-  { id: "nl-badge", name: "NL Logo", text: "NXT LVL" },
-  { id: "smiley", name: "Smiley", symbol: "😊" },
-  { id: "heart", name: "Heart", symbol: "❤️" },
-  { id: "trophy", name: "Trophy", symbol: "🏆" },
-  { id: "zap", name: "Lightning", symbol: "⚡" },
-  { id: "crown", name: "Crown", symbol: "👑" },
+  { id: "blank", name: "Clear canvas", symbol: null, category: "Tools" },
+  { id: "nextlvl", name: "NEXT LEVEL", text: "NEXT LEVEL", category: "Gaming" },
+  { id: "controller", name: "Game controller", symbol: "🎮", category: "Gaming" },
+  { id: "flame", name: "Flame", symbol: "🔥", category: "Effects" },
+  { id: "star", name: "Star", symbol: "⭐", category: "Symbols" },
+  { id: "nl-badge", name: "NL badge", text: "NXT LVL", category: "Gaming" },
+  { id: "smiley", name: "Smiley", symbol: "😊", category: "Symbols" },
+  { id: "heart", name: "Heart", symbol: "❤️", category: "Symbols" },
+  { id: "trophy", name: "Trophy", symbol: "🏆", category: "Gaming" },
+  { id: "zap", name: "Lightning", symbol: "⚡", category: "Effects" },
+  { id: "crown", name: "Crown", symbol: "👑", category: "Symbols" },
+  { id: "gg", name: "GG", text: "GG", category: "Gaming" },
+  { id: "level-up", name: "Level up", text: "LEVEL UP", category: "Gaming" },
+  { id: "rocket", name: "Rocket", symbol: "🚀", category: "Gaming" },
+  { id: "bolt", name: "Energy bolt", symbol: "💥", category: "Effects" },
+  { id: "diamond", name: "Diamond", symbol: "💎", category: "Symbols" },
+  { id: "medal", name: "Medal", symbol: "🥇", category: "Gaming" },
+  { id: "sparkle", name: "Sparkles", symbol: "✨", category: "Effects" },
+  { id: "controller-2", name: "Arcade", symbol: "🕹️", category: "Gaming" },
+  { id: "rainbow", name: "Rainbow", symbol: "🌈", category: "Effects" },
 ];
 
 const getDesignObjectBounds = (object, ctx) => {
@@ -779,6 +789,15 @@ const BuildNovelty = () => {
   // Active style pills
   const [activePills, setActivePills] = useState([]);
   const [activeStyleTab, setActiveStyleTab] = useState(NOVELTY_PRODUCTS[0].styles[0]);
+  const [isStickerPanelOpen, setIsStickerPanelOpen] = useState(false);
+  const [stickerSearch, setStickerSearch] = useState("");
+  const [stickerCategory, setStickerCategory] = useState("All");
+  useEffect(() => {
+    if (!isStickerPanelOpen) return undefined;
+    const closeOnEscape = (event) => event.key === "Escape" && setIsStickerPanelOpen(false);
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [isStickerPanelOpen]);
 
   // Active Tool: "select", "brush", "eraser", "text", "shape", "sticker"
   const [tool, setTool] = useState("select");
@@ -2415,6 +2434,60 @@ const BuildNovelty = () => {
     </section>
   );
 
+  const renderStickerStrip = (label) => (
+    <section className="mt-4 overflow-hidden rounded-2xl border border-[#168fff]/20 bg-[linear-gradient(110deg,rgba(8,24,44,.98),rgba(5,13,27,.98))] p-3 shadow-[0_12px_32px_rgba(0,0,0,.22)] sm:p-4" aria-label="Sticker assets">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#0099FF]/25 bg-[#0099FF]/10 text-[#43b5ff]"><Sticker className="h-4 w-4" /></span>
+          <div><p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#53baff]">{label}</p><p className="mt-0.5 text-[11px] text-white/45">Quick-add a graphic to your design</p></div>
+        </div>
+        <button type="button" onClick={() => setIsStickerPanelOpen(true)} className="inline-flex shrink-0 items-center gap-2 rounded-xl border border-[#2a9fff]/35 bg-[#0785ef]/10 px-3.5 py-2 text-xs font-bold text-white transition-all hover:border-[#51b7ff]/70 hover:bg-[#0785ef]/20 hover:shadow-[0_0_18px_rgba(0,153,255,.18)]">
+          See all <ArrowRight className="h-3.5 w-3.5" />
+        </button>
+      </div>
+      <div className="mt-3 flex items-center gap-2 overflow-x-auto pb-1 custom-scrollbar">
+        {TEMPLATES_ASSETS.filter((asset) => asset.id !== "blank").slice(0, 7).map((asset) => (
+          <button key={asset.id} type="button" onClick={() => handleApplyTemplate(asset)} className="group inline-flex shrink-0 items-center gap-2 rounded-xl border border-white/[0.08] bg-white/[0.035] px-3 py-2 text-xs font-semibold text-white/75 transition-all hover:border-[#168fff]/45 hover:bg-[#087fc4]/15 hover:text-white">
+            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[linear-gradient(145deg,rgba(0,153,255,.2),rgba(85,65,255,.16))] text-base shadow-inner group-hover:scale-105">{asset.symbol || <span className="text-[9px] font-black tracking-tight text-[#8bd2ff]">{asset.text}</span>}</span>
+            <span>{asset.name}</span>
+          </button>
+        ))}
+        <button type="button" onClick={() => setIsStickerPanelOpen(true)} className="inline-flex shrink-0 items-center gap-2 rounded-xl border border-dashed border-[#168fff]/35 px-3 py-2 text-xs font-bold text-[#80cbff] transition-colors hover:bg-[#0099FF]/10"><Sparkles className="h-3.5 w-3.5" /> Explore stickers</button>
+      </div>
+    </section>
+  );
+
+  const renderStickerPanel = () => {
+    if (!isStickerPanelOpen) return null;
+    const categories = ["All", ...new Set(TEMPLATES_ASSETS.map((asset) => asset.category).filter((category) => category !== "Tools"))];
+    const visibleAssets = TEMPLATES_ASSETS.filter((asset) => asset.category !== "Tools")
+      .filter((asset) => stickerCategory === "All" || asset.category === stickerCategory)
+      .filter((asset) => `${asset.name} ${asset.category} ${asset.text || ""}`.toLowerCase().includes(stickerSearch.trim().toLowerCase()));
+    return <div className="fixed inset-0 z-[120] flex items-center justify-center bg-[#020712]/80 p-3 backdrop-blur-md sm:p-6" onMouseDown={(event) => { if (event.target === event.currentTarget) setIsStickerPanelOpen(false); }}>
+      <section role="dialog" aria-modal="true" aria-labelledby="sticker-vault-title" className="flex max-h-[min(88vh,820px)] w-full max-w-4xl flex-col overflow-hidden rounded-[28px] border border-[#168fff]/30 bg-[radial-gradient(ellipse_at_top_right,rgba(0,153,255,.14),transparent_40%),linear-gradient(145deg,#0a192b,#050c18_70%)] shadow-[0_32px_100px_rgba(0,0,0,.65)]">
+        <header className="flex items-start justify-between gap-4 border-b border-white/[0.08] px-5 py-5 sm:px-7">
+          <div className="flex items-start gap-3"><span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-[#168fff]/35 bg-[#0099FF]/10 text-[#6bc4ff] shadow-[0_0_24px_rgba(0,153,255,.12)]"><Sticker className="h-5 w-5" /></span><div><p className="text-[10px] font-bold uppercase tracking-[.22em] text-[#53baff]">Design assets</p><h2 id="sticker-vault-title" className="mt-1 text-xl font-bold text-white sm:text-2xl">Sticker Vault</h2><p className="mt-1 text-xs text-white/50">Pick a graphic and it will be added to your canvas as an editable layer.</p></div></div>
+          <button type="button" onClick={() => setIsStickerPanelOpen(false)} aria-label="Close sticker library" className="rounded-full border border-white/10 bg-white/5 p-2.5 text-white/60 transition-colors hover:border-white/25 hover:bg-white/10 hover:text-white"><X className="h-4 w-4" /></button>
+        </header>
+        <div className="flex flex-wrap items-center gap-3 border-b border-white/[0.06] px-5 py-4 sm:px-7">
+          <label className="flex min-w-[220px] flex-1 items-center gap-2 rounded-xl border border-white/10 bg-[#030a14]/75 px-3 py-2.5 text-white/45 focus-within:border-[#168fff]/50"><Search className="h-4 w-4 shrink-0" /><input autoFocus value={stickerSearch} onChange={(event) => setStickerSearch(event.target.value)} placeholder="Search stickers…" className="w-full bg-transparent text-xs text-white outline-none placeholder:text-white/35" /></label>
+          <span className="text-[10px] font-semibold uppercase tracking-wider text-white/35">{visibleAssets.length} designs</span>
+        </div>
+        <nav className="flex gap-2 overflow-x-auto px-5 pt-4 sm:px-7" aria-label="Sticker categories">
+          {categories.map((category) => <button key={category} type="button" onClick={() => setStickerCategory(category)} aria-pressed={stickerCategory === category} className={`shrink-0 rounded-full border px-3.5 py-1.5 text-[11px] font-semibold transition-colors ${stickerCategory === category ? "border-[#168fff]/50 bg-[#0785ef]/20 text-white" : "border-white/10 bg-white/[0.03] text-white/55 hover:text-white"}`}>{category}</button>)}
+        </nav>
+        <div className="custom-scrollbar min-h-0 flex-1 overflow-y-auto px-5 py-4 sm:px-7 sm:py-5">
+          {visibleAssets.length ? <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">{visibleAssets.map((asset) => <button key={asset.id} type="button" onClick={() => { handleApplyTemplate(asset); setIsStickerPanelOpen(false); }} className="group relative flex min-h-36 flex-col items-center justify-center overflow-hidden rounded-2xl border border-white/[0.08] bg-[linear-gradient(145deg,rgba(12,31,53,.94),rgba(5,12,24,.96))] p-4 text-center transition-all hover:-translate-y-0.5 hover:border-[#168fff]/55 hover:shadow-[0_14px_35px_rgba(0,110,220,.18)]">
+            <span className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-[#64c5ff]/50 to-transparent opacity-0 transition-opacity group-hover:opacity-100" />
+            <span className="mb-3 flex h-16 w-16 items-center justify-center rounded-[20px] border border-[#168fff]/15 bg-[radial-gradient(circle_at_30%_20%,rgba(0,153,255,.24),rgba(82,53,180,.15)_55%,rgba(8,16,32,.7))] text-4xl shadow-[inset_0_1px_0_rgba(255,255,255,.08),0_8px_22px_rgba(0,0,0,.2)] transition-transform group-hover:scale-105">{asset.symbol || <span className="text-base font-black tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-[#53baff] to-[#9b8cff]">{asset.text}</span>}</span>
+            <span className="text-xs font-bold text-white">{asset.name}</span><span className="mt-1 text-[10px] text-white/40">{asset.category}</span>
+          </button>)}</div> : <div className="grid min-h-48 place-items-center text-center"><div><Sparkles className="mx-auto h-7 w-7 text-[#53baff]/70" /><p className="mt-3 text-sm font-semibold text-white/75">No stickers found</p><p className="mt-1 text-xs text-white/40">Try another search or category.</p></div></div>}
+        </div>
+        <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.08] px-5 py-4 sm:px-7"><p className="text-[11px] text-white/40">Added stickers stay editable and can be moved, resized, or deleted.</p><button type="button" onClick={() => { handleApplyTemplate({ id: "blank" }); setIsStickerPanelOpen(false); }} className="rounded-lg border border-white/10 px-3 py-2 text-[11px] font-semibold text-white/55 transition-colors hover:border-red-400/30 hover:bg-red-400/5 hover:text-red-200">Clear canvas</button></footer>
+      </section>
+    </div>;
+  };
+
   const renderStyleTabPanel = () => {
     const tab = activeStyleTab;
     let content = null;
@@ -2962,22 +3035,7 @@ const BuildNovelty = () => {
                 </div>}
               </div>
 
-              {/* Preset asset strip is hidden for headwear customizers. */}
-              {!['trucker-hats', 'hats-beanies'].includes(selectedProductId) && <div className="mt-4 flex items-center gap-2 overflow-x-auto pb-1 custom-scrollbar">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-white/50 shrink-0 pr-1">
-                  Assets:
-                </span>
-                {TEMPLATES_ASSETS.map((tmpl) => (
-                  <button
-                    key={tmpl.id}
-                    onClick={() => handleApplyTemplate(tmpl)}
-                    className="flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-semibold text-white/80 shrink-0 hover:bg-[#0099FF] hover:border-[#0099FF] hover:text-white transition-all"
-                  >
-                    <span>{tmpl.symbol || "✨"}</span>
-                    <span>{tmpl.name}</span>
-                  </button>
-                ))}
-              </div>}
+              {renderStickerStrip("Assets & stickers")}
             </div>
 
             {/* ================= 4. RESTORED UPLOAD SECTION ("OR UPLOAD YOUR PHOTO") ================= */}
@@ -3362,22 +3420,7 @@ const BuildNovelty = () => {
                 {renderProductViewControls()}
               </div>
 
-              {/* Sticker strip is hidden for headwear customizers. */}
-              {!['trucker-hats', 'hats-beanies'].includes(selectedProductId) && <div className="mt-4 flex items-center gap-3 overflow-x-auto max-w-full px-4 py-2 rounded-full border border-white/10 bg-[#061222]/90 backdrop-blur-md custom-scrollbar">
-                <span className="text-[10px] font-bold uppercase tracking-widest text-white/50 shrink-0">
-                  STICKERS:
-                </span>
-                {TEMPLATES_ASSETS.map((tmpl) => (
-                  <button
-                    key={tmpl.id}
-                    onClick={() => handleApplyTemplate(tmpl)}
-                    className="flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-1.5 text-xs font-semibold text-white/90 hover:bg-[#0099FF] hover:border-[#0099FF] hover:text-white transition-all shrink-0"
-                  >
-                    <span>{tmpl.symbol || "✨"}</span>
-                    <span>{tmpl.name}</span>
-                  </button>
-                ))}
-              </div>}
+              {renderStickerStrip("Sticker collection")}
             </div>
 
             {/* RIGHT SIDEBAR (Matching media_1791298023510.png & media_1791297977842.png) */}
@@ -3545,6 +3588,8 @@ const BuildNovelty = () => {
           </div>
         </div>
       )}
+
+      {renderStickerPanel()}
 
       {/* ================= PHASE 1 STUDIO MODALS ================= */}
       <CameraCaptureModal
