@@ -271,16 +271,7 @@ export const NOVELTY_PRODUCTS = [
     backImage: "/novelty-templates/hat-back.jpg",
     mockupType: "hat",
     printableLabel: "PRINTABLE PATCH AREA",
-    styles: [
-      "Front Patch",
-      "Hat Color",
-      "Patch Shape",
-      "Text",
-      "Graphics",
-      "Position",
-      "Size",
-      "Others",
-    ],
+    styles: ["Front Patch", "Hat Color", "Patch Shape", "Text", "Graphics", "Position", "Size", "Accessories", "Review"],
   },
   {
     id: "hats-beanies",
@@ -290,14 +281,7 @@ export const NOVELTY_PRODUCTS = [
     image: "/novelty-templates/beanie.jpg",
     mockupType: "beanie",
     printableLabel: "EMBROIDERY / PATCH REGION",
-    styles: [
-      "Cuff Patch",
-      "Beanie Color",
-      "Knit Pattern",
-      "Text",
-      "Emblem",
-      "Others",
-    ],
+    styles: ["Beanie Color", "Cuff Patch", "Text", "Emblem", "Placement"],
   },
   {
     id: "custom-socks",
@@ -307,15 +291,7 @@ export const NOVELTY_PRODUCTS = [
     image: "/novelty-templates/socks.jpg",
     mockupType: "socks",
     printableLabel: "PRINTABLE SOCK REGION",
-    styles: [
-      "Base Color",
-      "Pattern",
-      "Text",
-      "Graphics",
-      "Logo",
-      "Placement",
-      "Others",
-    ],
+    styles: ["Sock Color", "Pattern", "Text", "Graphics", "Logo", "Placement"],
   },
   {
     id: "custom-bracelets",
@@ -325,14 +301,7 @@ export const NOVELTY_PRODUCTS = [
     image: "/novelty-templates/bead-bracelet.jpg",
     mockupType: "bracelet",
     printableLabel: "CHARM & LETTER BEAD AREA",
-    styles: [
-      "Bracelet Color",
-      "Bead Style",
-      "Text",
-      "Charm",
-      "Pattern",
-      "Others",
-    ],
+    styles: ["Bead Color", "Bead Style", "Pattern", "Charm", "Cord Color", "Nameplate", "Placement"],
   },
   {
     id: "pillow-dolls",
@@ -342,14 +311,7 @@ export const NOVELTY_PRODUCTS = [
     image: "/novelty-templates/pillow-doll.jpg",
     mockupType: "pillow",
     printableLabel: "FRONT PRINTABLE AREA",
-    styles: [
-      "Pillow Color",
-      "Artwork",
-      "Text",
-      "Image",
-      "Shape",
-      "Others",
-    ],
+    styles: ["Body Size", "Artwork", "Text", "Placement"],
   },
   {
     id: "sequence-pillows",
@@ -359,13 +321,7 @@ export const NOVELTY_PRODUCTS = [
     image: "/novelty-templates/sequin-pillow.jpg",
     mockupType: "pillow",
     printableLabel: "SEQUIN REVEAL AREA",
-    styles: [
-      "Sequin Color",
-      "Hidden Artwork",
-      "Text",
-      "Size",
-      "Others",
-    ],
+    styles: ["Sequin Color", "Hidden Artwork", "Text", "Pillow Shape & Size", "Back Fabric", "Reveal Options"],
   },
   {
     id: "intention-bracelets",
@@ -375,13 +331,7 @@ export const NOVELTY_PRODUCTS = [
     image: "/novelty-templates/intention-bracelet.jpg",
     mockupType: "bracelet",
     printableLabel: "STAMPED PLATE REGION",
-    styles: [
-      "Cord Color",
-      "Plate Material",
-      "Stamped Word",
-      "Finish",
-      "Others",
-    ],
+    styles: ["Cord Color", "Plate Shape", "Metal Finish", "Stamped Text", "Charms", "Bracelet Size"],
   },
   {
     id: "laser-keychains",
@@ -391,13 +341,7 @@ export const NOVELTY_PRODUCTS = [
     image: "/novelty-templates/keychain.png",
     mockupType: "keychain",
     printableLabel: "LASER ENGRAVING AREA",
-    styles: [
-      "Material",
-      "Fob Shape",
-      "Engraved Text",
-      "Logo",
-      "Others",
-    ],
+    styles: ["Material", "Shape & Size", "Front Design", "Back Design", "Engraving"],
   },
   {
     id: "stamped-rings",
@@ -407,13 +351,7 @@ export const NOVELTY_PRODUCTS = [
     image: "/novelty-templates/ring.png",
     mockupType: "ring",
     printableLabel: "RING STAMPING SURFACE",
-    styles: [
-      "Metal Finish",
-      "Stamped Message",
-      "Band Width",
-      "Font Style",
-      "Others",
-    ],
+    styles: ["Metal Finish", "Ring Size", "Band Width", "Outer Text", "Inner Text", "Font & Symbols"],
   },
   {
     id: "plush-bags",
@@ -423,13 +361,7 @@ export const NOVELTY_PRODUCTS = [
     image: "/novelty-templates/plush-bag.png",
     mockupType: "bag",
     printableLabel: "CUSTOM FRONT PANEL",
-    styles: [
-      "Plush Color",
-      "Bag Style",
-      "Name Patch",
-      "Character Type",
-      "Others",
-    ],
+    styles: ["Bag Style", "Dimensions", "Plush Color", "Character Parts", "Patch & Embroidery", "Straps & Hardware", "Accessories"],
   },
   {
     id: "license-plate",
@@ -439,14 +371,7 @@ export const NOVELTY_PRODUCTS = [
     image: "/novelty-templates/license-plate.png",
     mockupType: "plate",
     printableLabel: "LICENSE PLATE PRINTABLE AREA",
-    styles: [
-      "Plate Color",
-      "Custom Text",
-      "Background",
-      "Graphics",
-      "Border Style",
-      "Others",
-    ],
+    styles: ["Plate Format", "Material & Finish", "Text", "Mounting", "Border & Frame", "Templates"],
   },
 ];
 
@@ -853,6 +778,7 @@ const BuildNovelty = () => {
 
   // Active style pills
   const [activePills, setActivePills] = useState([]);
+  const [activeStyleTab, setActiveStyleTab] = useState(NOVELTY_PRODUCTS[0].styles[0]);
 
   // Active Tool: "select", "brush", "eraser", "text", "shape", "sticker"
   const [tool, setTool] = useState("select");
@@ -1048,7 +974,10 @@ const BuildNovelty = () => {
   // Set default style selections when product changes
   useEffect(() => {
     if (selectedProduct && selectedProduct.styles) {
-      setActivePills(selectedProduct.styles.slice(0, 2));
+      const firstTab = selectedProduct.styles[0];
+      setActiveStyleTab(firstTab);
+      setActivePills([firstTab]);
+      if (selectedProduct.id === "trucker-hats") setHatBuilderStep("patches");
     }
   }, [selectedProduct]);
 
@@ -1087,11 +1016,17 @@ const BuildNovelty = () => {
   }, [selectedProduct, activeView, sockStyle, hatModelId]);
 
   const togglePill = (pillName) => {
-    setActivePills((prev) =>
-      prev.includes(pillName)
-        ? prev.filter((p) => p !== pillName)
-        : [...prev, pillName]
-    );
+    setActiveStyleTab(pillName);
+    setActivePills([pillName]);
+    if (selectedProductId === "trucker-hats") {
+      if (["Front Patch", "Patch Shape"].includes(pillName)) setHatBuilderStep("patches");
+      else if (pillName === "Accessories") setHatBuilderStep("accessories");
+      else if (pillName === "Review") setHatBuilderStep("review");
+      else setHatBuilderStep("hat");
+    }
+    if (selectedProductId === "laser-keychains" && ["Front Design", "Back Design"].includes(pillName)) {
+      setKeychainDesign((current) => ({ ...current, activeSide: pillName === "Front Design" ? "Front" : "Back" }));
+    }
   };
 
   const duplicateSelectedLayer = () => {
@@ -2201,25 +2136,26 @@ const BuildNovelty = () => {
   </div>;
   };
 
-  const renderTruckerHatBuilder = () => {
+  const renderTruckerHatBuilder = (forcedStep = null) => {
     if (selectedProductId !== "trucker-hats") return null;
+    const builderStep = forcedStep || hatBuilderStep;
     const groups = ["patches", "chains", "charms", "pins", "bows", "accents"];
-    const items = hatBuilderStep === "patches" ? CUSTOM_TRUCKER_HAT_CATALOG.patches : groups.slice(1).flatMap((key) => CUSTOM_TRUCKER_HAT_CATALOG.accessories[key] || []);
+    const items = builderStep === "patches" ? CUSTOM_TRUCKER_HAT_CATALOG.patches : groups.slice(1).flatMap((key) => CUSTOM_TRUCKER_HAT_CATALOG.accessories[key] || []);
     const visibleItems = items.filter((item) => (hatCatalogFilter === "all" || item.category === hatCatalogFilter) && `${item.name} ${item.category || ""}`.toLowerCase().includes(hatCatalogSearch.toLowerCase()));
     const model = CUSTOM_TRUCKER_HAT_CATALOG.models.find((entry) => entry.id === hatModelId) || {};
     const selectedItems = uploadedImages.filter((entry) => entry.catalogId);
     const total = getTruckerHatPrice(model, selectedItems, []);
     return <section className="rounded-2xl border border-[#168fff]/25 bg-[#061426] p-4" aria-label="Trucker hat builder">
-      <div className="flex flex-wrap gap-2" role="tablist" aria-label="Hat builder steps">
-        {[ ["hat", "Hat"], ["patches", "Patches"], ["accessories", "Accessories"], ["review", "Review"] ].map(([id, label]) => <button key={id} type="button" role="tab" aria-selected={hatBuilderStep === id} onClick={() => setHatBuilderStep(id)} className={`rounded-full border px-3 py-1.5 text-xs font-bold ${hatBuilderStep === id ? "border-[#0099FF] bg-[#0099FF]/20 text-white" : "border-white/10 bg-white/5 text-white/65 hover:text-white"}`}>{label}</button>)}
-      </div>
-      {hatBuilderStep === "hat" && <div className="mt-3 space-y-2 text-xs text-white/65"><p>Choose the hat model and part colors above. Switch views to design each side.</p><p className="text-white/40">Current template and palette are illustrative until supplier assets and combinations are confirmed.</p></div>}
-      {(hatBuilderStep === "patches" || hatBuilderStep === "accessories") && <div className="mt-3 space-y-3">
-        <div className="flex gap-2"><input value={hatCatalogSearch} onChange={(event) => setHatCatalogSearch(event.target.value)} placeholder={`Search ${hatBuilderStep}…`} className="min-w-0 flex-1 rounded-lg border border-white/10 bg-[#040c18] px-3 py-2 text-xs text-white placeholder:text-white/35"/><select value={hatCatalogFilter} onChange={(event) => setHatCatalogFilter(event.target.value)} className="max-w-32 rounded-lg border border-white/10 bg-[#040c18] px-2 py-2 text-xs text-white"><option value="all">All categories</option>{[...new Set(items.map((item) => item.category).filter(Boolean))].map((category) => <option key={category} value={category}>{category}</option>)}</select></div>
-        {visibleItems.length ? <div className="grid grid-cols-2 gap-2">{visibleItems.map((item) => <button key={item.id} type="button" onClick={() => addHatCatalogItem(item)} className="rounded-xl border border-white/10 bg-[#040c18] p-2 text-left hover:border-[#0099FF]/60"><img src={item.image} alt="" className="mb-2 h-20 w-full object-contain"/><span className="block text-xs font-semibold text-white">{item.name}</span><span className="text-[10px] text-white/45">{item.price == null ? "Price pending" : `${CUSTOM_TRUCKER_HAT_CATALOG.currency} ${Number(item.price).toFixed(2)}`}</span></button>)}</div> : <div className="rounded-xl border border-dashed border-white/15 px-3 py-4 text-center"><p className="text-xs font-semibold text-white/75">{hatBuilderStep === "patches" ? "Patch catalog is ready for supplier artwork." : "Accessory catalog is ready for supplier artwork."}</p><p className="mt-1 text-[11px] text-white/45">Add product entries with IDs, transparent images, prices, dimensions, and compatibility in customTruckerHatCatalog.js.</p></div>}
+      {!forcedStep && <div className="flex flex-wrap gap-2" role="tablist" aria-label="Hat builder steps">
+        {[ ["hat", "Hat"], ["patches", "Patches"], ["accessories", "Accessories"], ["review", "Review"] ].map(([id, label]) => <button key={id} type="button" role="tab" aria-selected={builderStep === id} onClick={() => setHatBuilderStep(id)} className={`rounded-full border px-3 py-1.5 text-xs font-bold ${builderStep === id ? "border-[#0099FF] bg-[#0099FF]/20 text-white" : "border-white/10 bg-white/5 text-white/65 hover:text-white"}`}>{label}</button>)}
+      </div>}
+      {builderStep === "hat" && <div className="mt-3 space-y-2 text-xs text-white/65"><p>Choose the hat model and part colors above. Switch views to design each side.</p><p className="text-white/40">Current template and palette are illustrative until supplier assets and combinations are confirmed.</p></div>}
+      {(builderStep === "patches" || builderStep === "accessories") && <div className="mt-3 space-y-3">
+        <div className="flex gap-2"><input value={hatCatalogSearch} onChange={(event) => setHatCatalogSearch(event.target.value)} placeholder={`Search ${builderStep}…`} className="min-w-0 flex-1 rounded-lg border border-white/10 bg-[#040c18] px-3 py-2 text-xs text-white placeholder:text-white/35"/><select value={hatCatalogFilter} onChange={(event) => setHatCatalogFilter(event.target.value)} className="max-w-32 rounded-lg border border-white/10 bg-[#040c18] px-2 py-2 text-xs text-white"><option value="all">All categories</option>{[...new Set(items.map((item) => item.category).filter(Boolean))].map((category) => <option key={category} value={category}>{category}</option>)}</select></div>
+        {visibleItems.length ? <div className="grid grid-cols-2 gap-2">{visibleItems.map((item) => <button key={item.id} type="button" onClick={() => addHatCatalogItem(item)} className="rounded-xl border border-white/10 bg-[#040c18] p-2 text-left hover:border-[#0099FF]/60"><img src={item.image} alt="" className="mb-2 h-20 w-full object-contain"/><span className="block text-xs font-semibold text-white">{item.name}</span><span className="text-[10px] text-white/45">{item.price == null ? "Price pending" : `${CUSTOM_TRUCKER_HAT_CATALOG.currency} ${Number(item.price).toFixed(2)}`}</span></button>)}</div> : <div className="rounded-xl border border-dashed border-white/15 px-3 py-4 text-center"><p className="text-xs font-semibold text-white/75">{builderStep === "patches" ? "Patch catalog is ready for supplier artwork." : "Accessory catalog is ready for supplier artwork."}</p><p className="mt-1 text-[11px] text-white/45">Add product entries with IDs, transparent images, prices, dimensions, and compatibility in customTruckerHatCatalog.js.</p></div>}
         {CUSTOM_TRUCKER_HAT_CATALOG.customLogoUploads && <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-[#0099FF]/40 bg-[#0099FF]/10 px-3 py-2 text-xs font-semibold text-white hover:bg-[#0099FF]/20"><Upload className="h-4 w-4 text-[#38adff]"/> Upload custom logo<input type="file" accept="image/*" className="hidden" onChange={(event) => { handlePhotoUpload(event); }} /></label>}
       </div>}
-      {hatBuilderStep === "review" && <div className="mt-3 space-y-2 text-xs text-white/75"><p>Model: {model.name || "Select a hat model"} {model.sku ? `(${model.sku})` : ""}</p><p>Colors: {HAT_PARTS.map((part) => `${part.label}: ${hatColors[part.id]}`).join(" · ")}</p><div><p className="mb-1">Items: {uploadedImages.filter((entry) => entry.catalogId).length}</p>{uploadedImages.filter((entry) => entry.catalogId).map((entry) => <div key={entry.id} className="flex items-center justify-between gap-2 py-1"><span>{entry.name} · {entry.hatView}</span><span>{entry.price == null ? "Pending" : `${CUSTOM_TRUCKER_HAT_CATALOG.currency} ${Number(entry.price).toFixed(2)}`}</span></div>)}</div><p className="rounded-lg border border-white/10 bg-[#040c18] p-3 font-bold text-white">{total == null ? "Price pending supplier configuration" : `Total: ${CUSTOM_TRUCKER_HAT_CATALOG.currency} ${total.toFixed(2)}`}</p><div className="flex flex-wrap gap-2"><button type="button" onClick={saveTruckerHatDraft} className="rounded-lg border border-[#0099FF]/40 bg-[#0099FF]/10 px-3 py-2 font-semibold text-white">Save design</button><button type="button" onClick={loadTruckerHatDraft} className="rounded-lg border border-white/15 bg-white/5 px-3 py-2 font-semibold text-white">Load saved design</button><button type="button" onClick={() => { setUploadedImages((current) => current.filter((item) => !item.hatView && !item.catalogId)); setSelectedLayerId(null); }} className="rounded-lg border border-red-400/25 bg-red-400/10 px-3 py-2 font-semibold text-red-100">Remove hat items</button></div><p className="text-white/40">Price is only shown when supplier prices are configured. Quote submissions carry the individual design layers and placement data.</p></div>}
+      {builderStep === "review" && <div className="mt-3 space-y-2 text-xs text-white/75"><p>Model: {model.name || "Select a hat model"} {model.sku ? `(${model.sku})` : ""}</p><p>Colors: {HAT_PARTS.map((part) => `${part.label}: ${hatColors[part.id]}`).join(" · ")}</p><div><p className="mb-1">Items: {uploadedImages.filter((entry) => entry.catalogId).length}</p>{uploadedImages.filter((entry) => entry.catalogId).map((entry) => <div key={entry.id} className="flex items-center justify-between gap-2 py-1"><span>{entry.name} · {entry.hatView}</span><span>{entry.price == null ? "Pending" : `${CUSTOM_TRUCKER_HAT_CATALOG.currency} ${Number(entry.price).toFixed(2)}`}</span></div>)}</div><p className="rounded-lg border border-white/10 bg-[#040c18] p-3 font-bold text-white">{total == null ? "Price pending supplier configuration" : `Total: ${CUSTOM_TRUCKER_HAT_CATALOG.currency} ${total.toFixed(2)}`}</p><div className="flex flex-wrap gap-2"><button type="button" onClick={saveTruckerHatDraft} className="rounded-lg border border-[#0099FF]/40 bg-[#0099FF]/10 px-3 py-2 font-semibold text-white">Save design</button><button type="button" onClick={loadTruckerHatDraft} className="rounded-lg border border-white/15 bg-white/5 px-3 py-2 font-semibold text-white">Load saved design</button><button type="button" onClick={() => { setUploadedImages((current) => current.filter((item) => !item.hatView && !item.catalogId)); setSelectedLayerId(null); }} className="rounded-lg border border-red-400/25 bg-red-400/10 px-3 py-2 font-semibold text-red-100">Remove hat items</button></div><p className="text-white/40">Price is only shown when supplier prices are configured. Quote submissions carry the individual design layers and placement data.</p></div>}
       {designError && <p role="status" className="mt-2 text-[11px] text-[#7fc6ff]">{designError}</p>}
     </section>;
   };
@@ -2278,7 +2214,9 @@ const BuildNovelty = () => {
     };
     reader.readAsDataURL(file);
   };
-  const renderSockControls = () => selectedProductId === "custom-socks" && (() => {
+  const renderSockControls = (activeSection = null) => selectedProductId === "custom-socks" && (() => {
+    const showColors = !activeSection || activeSection === "Sock Color";
+    const showPattern = !activeSection || activeSection === "Pattern";
     const sides = sockTarget === "both" ? ["left", "right"] : [sockTarget];
     const pattern = sockPatterns[sides[0]];
     const mixedPatterns = sides.length === 2 && sockPatterns.left.source?.name !== sockPatterns.right.source?.name;
@@ -2293,7 +2231,7 @@ const BuildNovelty = () => {
         <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Customize which sock">
           {[["both", "Both socks"], ["left", "Left sock"], ["right", "Right sock"]].map(([value, label]) => <button key={value} type="button" onClick={() => setSockTarget(value)} aria-pressed={sockTarget === value} className={`rounded-full border px-3 py-1.5 text-xs font-semibold ${sockTarget === value ? "border-[#0099FF] bg-[#0099FF]/20 text-white" : "border-white/15 text-white/65 hover:bg-white/10"}`}>{label}</button>)}
         </div>
-        {SOCK_PARTS.map((part) => {
+        {showColors && SOCK_PARTS.map((part) => {
           const selected = sockColors[sides[0]][part];
           const mixed = sides.length === 2 && selected !== sockColors.right[part];
           const permitted = SOCK_COLOR_AVAILABILITY.byPart[part];
@@ -2309,7 +2247,7 @@ const BuildNovelty = () => {
           </label>;
         })}
       </div>
-      <div className="mt-4 border-t border-white/10 pt-4">
+      {showPattern && <div className="mt-4 border-t border-white/10 pt-4">
         <div className="flex items-center justify-between gap-3"><h4 className="text-xs font-bold uppercase tracking-wide">Repeat pattern</h4><button type="button" onClick={() => updateSockPattern({ enabled: false })} className="text-xs text-[#62baff] hover:text-white">Remove</button></div>
         <button type="button" onClick={() => sockPatternInputRef.current?.click()} className="mt-3 w-full rounded-lg border border-[#0099FF]/40 bg-[#0099FF]/10 px-3 py-2 text-xs font-semibold text-white hover:bg-[#0099FF]/20">Upload photo, logo or graphic</button>
         <p className="mt-2 truncate text-[11px] text-white/55">{mixedPatterns ? "Different images on each sock" : pattern.source?.name || "No pattern uploaded"}</p>
@@ -2317,7 +2255,7 @@ const BuildNovelty = () => {
           <label className="flex items-center gap-2 text-xs text-white/75"><input type="checkbox" checked={sides.every((side) => sockPatterns[side].enabled)} onChange={(event) => updateSockPattern({ enabled: event.target.checked })} className="accent-[#0099FF]" /> Repeat on {sockTarget === "both" ? "both socks" : `${sockTarget} sock`}</label>
           {[["size", "Pattern size", 24, 180, "px"], ["spacing", "Spacing", 0, 100, "px"], ["rotation", "Rotation", -180, 180, "°"]].map(([key, label, min, max, unit]) => <label key={key} className="grid gap-1 text-xs text-white/70"><span className="flex justify-between"><span>{label}</span><span>{pattern[key]}{unit}</span></span><input type="range" min={min} max={max} value={pattern[key]} onChange={(event) => updateSockPattern({ [key]: Number(event.target.value) })} className="w-full accent-[#0099FF]" /></label>)}
         </div>}
-      </div>
+      </div>}
       <p className="mt-3 text-[11px] text-white/45">Colors are a temporary preview palette pending supplier confirmation.</p>
     </section>;
   })();
@@ -2460,6 +2398,66 @@ const BuildNovelty = () => {
         </div>
       </section>
     );
+  };
+
+  const openStyleTextStudio = () => {
+    setEditingTextLayer(null);
+    setPendingTextCoords(null);
+    setTool("text");
+    setShowRichTextModal(true);
+  };
+
+  const renderStyleAction = (title, description, actionLabel, onClick) => (
+    <section className="rounded-2xl border border-[#168fff]/25 bg-[#061426] p-4 text-white">
+      <h3 className="text-sm font-bold uppercase tracking-wide">{title}</h3>
+      <p className="mt-2 text-xs leading-relaxed text-white/60">{description}</p>
+      <button type="button" onClick={onClick} className="mt-4 w-full rounded-lg border border-[#0099FF]/45 bg-[#0099FF]/15 px-3 py-2.5 text-xs font-bold text-white transition-colors hover:bg-[#0099FF]/25">{actionLabel}</button>
+    </section>
+  );
+
+  const renderStyleTabPanel = () => {
+    const tab = activeStyleTab;
+    let content = null;
+    if (selectedProductId === "trucker-hats") {
+      if (tab === "Hat Color") content = renderHatColorControls();
+      else if (tab === "Front Patch" || tab === "Patch Shape") content = renderTruckerHatBuilder("patches");
+      else if (tab === "Accessories") content = renderTruckerHatBuilder("accessories");
+      else if (tab === "Review") content = renderTruckerHatBuilder("review");
+      else if (tab === "Text") content = renderStyleAction("Hat text", "Add a text layer, then drag, resize, rotate, or open the text studio to adjust its font and effects.", "Open Text Studio", openStyleTextStudio);
+      else if (tab === "Graphics") content = renderStyleAction("Hat graphics", "Upload a logo or graphic to place on the selected hat view.", "Upload graphic", () => fileInputRef.current?.click());
+      else if (["Position", "Size"].includes(tab)) content = renderObjectControls("compact") || renderStyleAction(tab, "Select a patch, text layer, or uploaded graphic on the canvas to adjust it.", "Select canvas object", () => setTool("select"));
+    } else if (selectedProductId === "hats-beanies") {
+      if (tab === "Beanie Color") content = renderBeanieColorControls();
+      else if (tab === "Text") content = renderStyleAction("Beanie text", "Add an embroidered name or message and customize it in the text studio.", "Open Text Studio", openStyleTextStudio);
+      else if (tab === "Placement") content = renderObjectControls("compact") || renderStyleAction("Emblem placement", "Select an emblem or uploaded graphic on the canvas to change its position and size.", "Select canvas object", () => setTool("select"));
+      else content = renderStyleAction(tab, "Upload an emblem or patch graphic, then position it on the beanie preview.", "Upload emblem", () => fileInputRef.current?.click());
+    } else if (selectedProductId === "custom-socks") {
+      if (["Sock Color", "Pattern"].includes(tab)) content = renderSockControls(tab);
+      else if (tab === "Text") content = renderStyleAction("Sock text", "Add a name or message to the sock design and style it in the text studio.", "Open Text Studio", openStyleTextStudio);
+      else if (tab === "Placement") content = renderObjectControls("compact") || renderStyleAction("Artwork placement", "Select a graphic or text layer on the canvas to adjust its placement.", "Select canvas object", () => setTool("select"));
+      else content = renderStyleAction(tab, "Upload a photo, logo, or graphic for the sock design.", "Upload artwork", () => fileInputRef.current?.click());
+    } else if (selectedProductId === "custom-bracelets") {
+      content = <BraceletControls design={braceletDesign} setDesign={setBraceletDesign} selectedIndex={selectedBeadIndex} setSelectedIndex={setSelectedBeadIndex} applyAll={applyAllBeads} setApplyAll={setApplyAllBeads} activeSection={tab} />;
+    } else if (selectedProductId === "pillow-dolls") {
+      if (tab === "Body Size") content = renderDollBodySizeControls();
+      else if (tab === "Text") content = renderStyleAction("Doll text", "Add personalized text to the design. Drag it into position on the doll preview.", "Open Text Studio", openStyleTextStudio);
+      else if (tab === "Placement") content = renderObjectControls("compact") || renderStyleAction("Artwork placement", "Select an artwork layer on the canvas to change its position and size.", "Select canvas object", () => setTool("select"));
+      else content = renderStyleAction("Doll artwork", "Upload a photo, logo, or character graphic for the pillow doll.", "Upload artwork", () => fileInputRef.current?.click());
+    } else if (selectedProductId === "sequence-pillows") {
+      content = <SequinPillowControls design={sequinDesign} setDesign={setSequinDesign} onUpload={handleSequinArtworkUpload} onEditHiddenText={openSequinTextStudio} placingHiddenText={sequinTextPlacementMode} onToggleTextPlacement={toggleSequinTextPlacement} onResetDesign={resetSequinDesign} activeSection={tab} />;
+    } else if (selectedProductId === "intention-bracelets") {
+      content = <IntentionBraceletControls design={intentionDesign} setDesign={setIntentionDesign} activeSection={tab} />;
+    } else if (selectedProductId === "laser-keychains") {
+      content = <KeychainControls design={keychainDesign} setDesign={setKeychainDesign} onPhoto={handleKeychainPhoto} activeSection={tab} />;
+    } else if (selectedProductId === "stamped-rings") {
+      content = <RingControls design={ringDesign} setDesign={setRingDesign} activeSection={tab} />;
+    } else if (selectedProductId === "plush-bags") {
+      content = <PlushBagControls design={plushBagDesign} setDesign={setPlushBagDesign} onUpload={uploadPlushArt} activeSection={tab} />;
+    } else if (selectedProductId === "license-plate") {
+      content = <LicensePlateControls design={plateDesign} setDesign={setPlateDesign} bounds={productTemplateImg ? { x: 0, y: 0, width: 1000, height: 500 } : null} activeSection={tab} />;
+    }
+    if (!content) return null;
+    return <div className="min-w-0" key={`${selectedProductId}-${tab}`} aria-live="polite">{content}</div>;
   };
 
   const renderLayersPanel = () => {
@@ -2742,12 +2740,15 @@ const BuildNovelty = () => {
                 STYLE
               </h3>
 
-              <div className="flex flex-wrap items-center gap-3">
+              <div className="flex flex-wrap items-center gap-3" role="tablist" aria-label={`${selectedProduct.title} style options`}>
                 {selectedProduct.styles.map((stylePill) => {
-                  const isSelected = activePills.includes(stylePill);
+                  const isSelected = activeStyleTab === stylePill;
                   return (
                     <button
                       key={stylePill}
+                      type="button"
+                      role="tab"
+                      aria-selected={isSelected}
                       onClick={() => togglePill(stylePill)}
                       className={`h-11 px-7 sm:px-8 rounded-full text-xs sm:text-sm font-semibold tracking-wide transition-all duration-200 border-none select-none ${
                         isSelected
@@ -2762,18 +2763,7 @@ const BuildNovelty = () => {
               </div>
             </div>
 
-            {renderDollBodySizeControls()}
-            {renderHatColorControls()}
-            {renderTruckerHatBuilder()}
-            {renderBeanieColorControls()}
-            {renderSockControls()}
-            {selectedProductId === "custom-bracelets" && <BraceletControls design={braceletDesign} setDesign={setBraceletDesign} selectedIndex={selectedBeadIndex} setSelectedIndex={setSelectedBeadIndex} applyAll={applyAllBeads} setApplyAll={setApplyAllBeads} />}
-            {selectedProductId === "sequence-pillows" && <SequinPillowControls design={sequinDesign} setDesign={setSequinDesign} onUpload={handleSequinArtworkUpload} onEditHiddenText={openSequinTextStudio} placingHiddenText={sequinTextPlacementMode} onToggleTextPlacement={toggleSequinTextPlacement} onResetDesign={resetSequinDesign} />}
-            {selectedProductId === "intention-bracelets" && <IntentionBraceletControls design={intentionDesign} setDesign={setIntentionDesign} />}
-            {selectedProductId === "laser-keychains" && <KeychainControls design={keychainDesign} setDesign={setKeychainDesign} onPhoto={handleKeychainPhoto} />}
-            {selectedProductId === "stamped-rings" && <RingControls design={ringDesign} setDesign={setRingDesign} />}
-            {selectedProductId === "plush-bags" && <PlushBagControls design={plushBagDesign} setDesign={setPlushBagDesign} onUpload={uploadPlushArt} />}
-            {selectedProductId === "license-plate" && <LicensePlateControls design={plateDesign} setDesign={setPlateDesign} bounds={productTemplateImg?{x:0,y:0,width:1000,height:500}:null} />}
+            {renderStyleTabPanel()}
 
             {/* 3. SKETCH PAD / DESIGN CANVAS STUDIO BOX */}
             <div className="relative rounded-[24px] border border-white/15 bg-[#091424] p-4 sm:p-6 shadow-2xl overflow-hidden">
@@ -2971,8 +2961,6 @@ const BuildNovelty = () => {
                   </div>
                 </div>}
               </div>
-
-              {renderObjectControls("compact")}
 
               {/* Preset asset strip is hidden for headwear customizers. */}
               {!['trucker-hats', 'hats-beanies'].includes(selectedProductId) && <div className="mt-4 flex items-center gap-2 overflow-x-auto pb-1 custom-scrollbar">
@@ -3394,19 +3382,13 @@ const BuildNovelty = () => {
 
             {/* RIGHT SIDEBAR (Matching media_1791298023510.png & media_1791297977842.png) */}
             <div className="custom-scrollbar flex min-h-0 w-72 shrink-0 flex-col gap-5 overflow-y-auto overscroll-contain border-l border-white/10 bg-[#061222] p-4">
-
-              {renderDollBodySizeControls()}
-              {renderHatColorControls()}
-              {renderTruckerHatBuilder()}
-              {renderBeanieColorControls()}
-              {renderSockControls()}
-              {selectedProductId === "custom-bracelets" && <BraceletControls design={braceletDesign} setDesign={setBraceletDesign} selectedIndex={selectedBeadIndex} setSelectedIndex={setSelectedBeadIndex} applyAll={applyAllBeads} setApplyAll={setApplyAllBeads} />}
-              {selectedProductId === "sequence-pillows" && <SequinPillowControls design={sequinDesign} setDesign={setSequinDesign} onUpload={handleSequinArtworkUpload} onEditHiddenText={openSequinTextStudio} placingHiddenText={sequinTextPlacementMode} onToggleTextPlacement={toggleSequinTextPlacement} onResetDesign={resetSequinDesign} />}
-              {selectedProductId === "intention-bracelets" && <IntentionBraceletControls design={intentionDesign} setDesign={setIntentionDesign} />}
-              {selectedProductId === "laser-keychains" && <KeychainControls design={keychainDesign} setDesign={setKeychainDesign} onPhoto={handleKeychainPhoto} />}
-              {selectedProductId === "stamped-rings" && <RingControls design={ringDesign} setDesign={setRingDesign} />}
-              {selectedProductId === "plush-bags" && <PlushBagControls design={plushBagDesign} setDesign={setPlushBagDesign} onUpload={uploadPlushArt} />}
-              {selectedProductId === "license-plate" && <LicensePlateControls design={plateDesign} setDesign={setPlateDesign} bounds={productTemplateImg?{x:0,y:0,width:1000,height:500}:null} />}
+              <section className="rounded-2xl border border-[#168fff]/25 bg-[#061426] p-3" aria-label={`${selectedProduct.title} style options`}>
+                <h3 className="mb-3 text-[10px] font-bold uppercase tracking-widest text-[#38adff]">{selectedProduct.title} options</h3>
+                <div className="flex flex-wrap gap-1.5" role="tablist" aria-label={`${selectedProduct.title} style options`}>
+                  {selectedProduct.styles.map((stylePill) => <button key={stylePill} type="button" role="tab" aria-selected={activeStyleTab === stylePill} onClick={() => togglePill(stylePill)} className={`rounded-full border px-2.5 py-1.5 text-[10px] font-semibold transition-colors ${activeStyleTab === stylePill ? "border-[#0099FF] bg-[#0099FF]/20 text-white" : "border-white/10 bg-white/5 text-white/65 hover:text-white"}`}>{stylePill}</button>)}
+                </div>
+              </section>
+              {renderStyleTabPanel()}
               
               {renderLayersPanel()}
               {renderObjectControls("full")}
