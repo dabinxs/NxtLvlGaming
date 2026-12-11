@@ -19,7 +19,9 @@ const FL_CITY_LINKS = [
 const REGIONAL_LINKS = [
   { label: "NH, MA, CT & New England Event Rentals", href: "/new-hampshire-massachusetts-event-rentals", tag: "New England" },
   { label: "Boston, Cambridge & Greater MA Event Rentals", href: "/boston-ma-event-rentals", tag: "Boston MA" },
+  { label: "Connecticut Event Rentals (Hartford, New Haven & Stamford CT)", href: "/connecticut-event-rentals", tag: "CT Events" },
   { label: "North Carolina Branch (Charlotte, Raleigh, Durham & Eastern NC)", href: "/north-carolina-event-rentals", tag: "NC Branch" },
+  { label: "Charlotte & Concord NC VR, Sim Racing & Event Rentals", href: "/charlotte-nc-event-rentals", tag: "Charlotte NC" },
   { label: "Raleigh, Durham & Research Triangle NC Event & VR Rentals", href: "/raleigh-durham-nc-event-rentals", tag: "Raleigh NC" },
   ...FL_CITY_LINKS,
   { label: "College, High School Post-Prom & Corporate Events", href: "/college-school-corporate-events", tag: "Campus & Corp" },
@@ -2125,6 +2127,138 @@ const ROUTE_SEO = {
       {
         q: "Do you rent daylight mobile LED screens and 360 photo booths in Raleigh, Cary, and Durham, NC?",
         a: "Yes! Our North Carolina crew supplies 14–20 ft sunlight-visible mobile LED video wall trailers, 16–40 ft outdoor movie screens, 360 slow-motion video booths, Magic Mirror photo booths, and 11 custom novelty stations throughout the Triangle.",
+      },
+    ],
+  },
+  "/charlotte-nc-event-rentals": {
+    title: "Charlotte NC Event & Party Rentals | VR, Sim Racing & Booths",
+    description:
+      "Turnkey Charlotte, Concord & Lake Norman NC event rentals: VR party rental Charlotte, sim racing cockpits, 360 photo booths, live gaming, LED walls & novelties.",
+    areaServed: [
+      { "@type": "City", name: "Charlotte, NC" },
+      { "@type": "City", name: "Concord, NC" },
+      { "@type": "City", name: "Matthews, NC" },
+      { "@type": "City", name: "Mooresville, NC" },
+      { "@type": "City", name: "Huntersville, NC" },
+      { "@type": "City", name: "Gastonia, NC" },
+      { "@type": "State", name: "North Carolina" },
+    ],
+    keywords:
+      "charlotte event rentals, party rentals charlotte nc, vr party rental charlotte, vr party rental charlotte nc, virtual reality rental charlotte nc, sim racing rental charlotte nc, sim racing simulator rental charlotte nc, 360 photo booth rental charlotte nc, mirror photo booth rental charlotte nc, charlotte photo booth rental, gaming event rentals charlotte nc, outdoor movie screen rental charlotte nc, mobile led screen rental charlotte nc, silent disco rental charlotte nc, glow swings rental charlotte nc, concord nc party rentals, lake norman event rentals",
+    image: `${SITE_URL}/experience-sim-racing.jpg`,
+    heroImageLocal: "/experience-sim-racing.jpg",
+    canonicalPath: "/charlotte-nc-event-rentals",
+    heroEyebrow: "CHARLOTTE · CONCORD · LAKE NORMAN · MATTHEWS · MOORESVILLE NC",
+    heroDisplayTitle: "Charlotte & Concord NC\nEvent & Party Rentals",
+    heroSubtitleOverride:
+      "Turnkey Queen City event production from our NC crew: VR party rental Charlotte, force-feedback sim racing with staffing, 360 & Mirror photo booths, live gaming & esports arenas, daylight LED walls & 11 novelty stations.",
+    serviceName: "Charlotte, Concord & Lake Norman NC Event Rentals, VR Parties and Sim Racing",
+    heading: "Charlotte, NC Event & Party Rentals — VR Parties, Sim Racing & 360 Photo Booths",
+    summary:
+      "Next Level Gaming Events & Novelties delivers insured, fully staffed Charlotte event rentals and VR party rental Charlotte packages across Uptown Charlotte, South End, Ballantyne, University City, Concord, Mooresville, Lake Norman, Huntersville, Matthews, and Gastonia, North Carolina. Book commercial force-feedback sim racing cockpits with sim racing event staffing, room-scale VR gaming arcades and 4-player mobile VR escape rooms, 360 slow-motion and Magic Mirror photo booths, video gaming tournament production and bulk esports arenas, 14–20 ft daylight mobile LED video walls, 16–40 ft inflatable movie screens, Glow Park LED swings, Silent Disco, Trivia Nights, and 11 custom DIY novelty stations.",
+    subhead: "Serving Charlotte Convention Center, Concord Motor Corridor, UNC Charlotte & Corporate Teams",
+    details:
+      "Every Charlotte and Lake Norman booking includes COI commercial general liability insurance for convention centers, hotel ballrooms, universities, and HOA venues—complete with freight, technical setup, live crew operation, and teardown.",
+    highlights: [
+      "VR party rental Charlotte & 4-player cooperative mobile VR escape rooms with live casting",
+      "Multi-cockpit force-feedback sim racing & staffing for Charlotte trade shows and Concord suites",
+      "360 slow-motion video booths, Magic Mirror photo booths & 14–20 ft daylight mobile LED walls",
+      "Bulk esports arenas, Glow Park LED swings, 3-channel Silent Disco & 11 custom novelty bars",
+    ],
+    relatedLinks: [
+      { label: "Rent Racing Simulators & Sim Racing Cockpits", href: "/sim-racing" },
+      { label: "VR Gaming Arcade & Mobile VR Escape Rooms", href: "/virtual-reality" },
+      { label: "360 Video Booth & Magic Mirror Photo Booths", href: "/photo-booth" },
+      { label: "Raleigh & Durham NC VR & Event Rentals", href: "/raleigh-durham-nc-event-rentals" },
+      { label: "North Carolina Statewide Event Rentals", href: "/north-carolina-event-rentals" },
+      { label: "Request a Charlotte Event Quote", href: "/quote" },
+    ],
+    offers: [
+      {
+        name: "VR Party Rental Charlotte & 4-Player Mobile VR Escape Rooms",
+        description: "Motion-tracked commercial VR stations (Beat Saber, SUPERHOT VR, Walkabout Mini Golf) and 4-player cooperative VR escape rooms delivered across Charlotte, Concord, and Lake Norman.",
+      },
+      {
+        name: "Charlotte & Concord Force-Feedback Sim Racing Cockpits & Event Staffing",
+        description: "Side-by-side racing simulators with bucket seats, force-feedback wheels, live fastest-lap leaderboards, and dedicated race crew for trade shows and hospitality suites.",
+      },
+      {
+        name: "Charlotte 360 Photo Booths, Live Gaming Arenas, LED Walls & 11 DIY Novelties",
+        description: "Branded 360 video booths, Magic Mirror photo booths, multiplayer console tournaments, daylight mobile LED trailers, and make-and-take novelty bars.",
+      },
+    ],
+    faqs: [
+      {
+        q: "Where can I book a VR party rental or racing simulator rental in Charlotte and Concord, NC?",
+        a: "Next Level Gaming Events & Novelties delivers commercial VR gaming arcades, 4-player VR escape rooms, and force-feedback sim racing cockpits with full on-site staffing throughout Charlotte, Concord, Mooresville, Lake Norman, Matthews, and Gastonia, NC.",
+      },
+      {
+        q: "Do you provide 360 photo booths and esports production for Charlotte Convention Center events?",
+        a: "Yes! We carry full commercial general liability insurance (COI ready) and staff Charlotte Convention Center trade show booths, Uptown hotel galas, and UNC Charlotte campus weekends.",
+      },
+    ],
+  },
+  "/connecticut-event-rentals": {
+    title: "Connecticut Event & Party Rentals | Hartford, New Haven & CT",
+    description:
+      "Turnkey Connecticut event rentals in Hartford, New Haven, Stamford, Hamden & Danbury CT: live gaming, sim racing, VR, 360 photo booths, silent disco & novelties.",
+    areaServed: [
+      { "@type": "City", name: "Hartford, CT" },
+      { "@type": "City", name: "New Haven, CT" },
+      { "@type": "City", name: "Stamford, CT" },
+      { "@type": "City", name: "Hamden, CT" },
+      { "@type": "City", name: "Danbury, CT" },
+      { "@type": "City", name: "New London, CT" },
+      { "@type": "State", name: "Connecticut" },
+    ],
+    keywords:
+      "next level gaming ct, connecticut event rentals, connecticut gaming events, racing simulator rental connecticut ct, sim racing rental connecticut, hartford ct event rentals, new haven event rentals, stamford ct corporate event rentals, hamden ct party rentals, connecticut photo booth rental, 360 photo booth rental ct, virtual reality rental connecticut, silent disco rental connecticut, outdoor movie screen rental ct, college campus event rentals connecticut, post prom entertainment connecticut",
+    image: `${SITE_URL}/gaming-events-experience-1.jpg`,
+    heroImageLocal: "/gaming-events-experience-1.jpg",
+    canonicalPath: "/connecticut-event-rentals",
+    heroEyebrow: "HARTFORD · NEW HAVEN · STAMFORD · HAMDEN · NEW LONDON CT",
+    heroDisplayTitle: "Connecticut\nEvent & Party Rentals",
+    heroSubtitleOverride:
+      "Proven at Quinnipiac & Connecticut College: turnkey CT live gaming & bulk esports, force-feedback sim racing, 4-player VR escape rooms, 360 & Mirror photo booths, Silent Disco, Glow Park & 11 novelty bars.",
+    serviceName: "Connecticut Event Rentals — Hartford, New Haven, Stamford & Statewide CT",
+    heading: "Connecticut Event & Party Rentals — Hartford, New Haven, Stamford & Hamden CT",
+    summary:
+      "Next Level Gaming Events & Novelties (Next Level Gaming CT) delivers insured, fully staffed Connecticut event rentals across Hartford, West Hartford, New Haven, Hamden (Quinnipiac University), Stamford, Greenwich, Danbury, New London (Connecticut College), Mystic, and Storrs (UConn). Book video gaming tournament production and bulk esports rentals, force-feedback racing simulator rentals with staffing, room-scale VR arcades and 4-player VR escape rooms, 360 and Magic Mirror photo booths, 3-channel Silent Disco headphones, Glow Park LED swings, 16–40 ft outdoor movie screens, daylight mobile LED walls, live Trivia Nights, and 11 custom DIY novelty workshops.",
+    subhead: "Trusted by Quinnipiac University, Connecticut College, High Schools & CT Corporate Teams",
+    details:
+      "Dispatched by our New England crew with full COI commercial liability insurance satisfying Connecticut university, public school district, hotel ballroom, and convention center requirements.",
+    highlights: [
+      "Proven Connecticut university partner (Quinnipiac University, Connecticut College & more)",
+      "Statewide CT delivery: Hartford, New Haven, Stamford, Greenwich, Hamden, Danbury & New London",
+      "Bulk esports arenas, sim racing cockpits, mobile VR escape rooms & 360/Mirror photo booths",
+      "Post-prom & welcome week bundles: Glow Park LED swings, Silent Disco & 11 custom novelty bars",
+    ],
+    relatedLinks: [
+      { label: "Video Game Event Production & Bulk Esports Rental", href: "/gaming-events" },
+      { label: "Rent Racing Simulators & Sim Racing Cockpits", href: "/sim-racing" },
+      { label: "VR Gaming Arcade & Mobile VR Escape Rooms", href: "/virtual-reality" },
+      { label: "Boston & Cambridge MA Event Rentals", href: "/boston-ma-event-rentals" },
+      { label: "NH, MA, CT & New England Event Rentals", href: "/new-hampshire-massachusetts-event-rentals" },
+      { label: "Request a Connecticut Event Quote", href: "/quote" },
+    ],
+    offers: [
+      {
+        name: "Connecticut Live Gaming Events, Bulk Esports & Sim Racing Rentals",
+        description: "Multiplayer console stations, 21–40 ft tournament screens, esports venue AV, and commercial force-feedback racing simulators delivered across Hartford, New Haven, and Stamford CT.",
+      },
+      {
+        name: "CT Campus & Post-Prom Silent Disco, Glow Park, VR & 11 Custom Novelty Bars",
+        description: "3-channel LED Silent Disco (50–5,000+ guests), 8 truss-mounted Glow Park LED swings, 4-player VR escape rooms, 360 photo booths, and on-site DIY novelty workshops.",
+      },
+    ],
+    faqs: [
+      {
+        q: "Does Next Level Gaming deliver event and gaming rentals throughout Connecticut?",
+        a: "Yes! Our New England crew regularly delivers, sets up, and staffs events across Hartford, New Haven, Hamden (Quinnipiac), New London (Connecticut College), Stamford, Greenwich, Danbury, and Storrs, CT.",
+      },
+      {
+        q: "Are you insured for Connecticut universities, high school post-proms, and convention centers?",
+        a: "Yes! We carry full commercial general liability insurance and supply certificates of insurance (COI) tailored to Connecticut colleges, school districts, hotels, and municipal venues.",
       },
     ],
   },

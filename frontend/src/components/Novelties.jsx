@@ -221,13 +221,20 @@ const Novelties = () => {
 
                     {/* Inside Photo Image Container */}
                     <div className="relative aspect-[1/1] w-full overflow-hidden bg-black rounded-[2px]">
-                      <img
-                        src={item.image}
-                        alt={`${item.title} — custom event novelty workshop rental in NH, MA and NC`}
-                        className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-108"
-                        loading="lazy"
-                        decoding="async"
-                      />
+                      <picture className="contents">
+                        {item.image && item.image.startsWith("/novelty-cards/") && item.image.endsWith(".jpg") && (
+                          <source srcSet={item.image.replace(/\.jpg$/, ".webp")} type="image/webp" />
+                        )}
+                        <img
+                          src={item.image}
+                          alt={`${item.title} — custom event novelty workshop rental in NH, MA and NC`}
+                          width="600"
+                          height="600"
+                          className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-108"
+                          loading="lazy"
+                          decoding="async"
+                        />
+                      </picture>
                       {/* Dark gradient overlay over photo */}
                       <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/35 to-transparent" />
 

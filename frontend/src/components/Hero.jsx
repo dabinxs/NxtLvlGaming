@@ -116,15 +116,20 @@ const Hero = ({ seo = null, primaryCta = null, homepage = false }) => {
       className="relative flex min-h-screen w-full flex-col items-center justify-center overflow-hidden bg-[#05070f]"
     >
       {/* Background Image */}
-      <img
-        src={heroBgImage}
-        alt={seo?.heading || "Next Level Gaming and Novelties Event Rentals Setup"}
-        width={heroDims.width}
-        height={heroDims.height}
-        fetchPriority="high"
-        decoding="sync"
-        className="absolute inset-0 h-full w-full object-cover object-center"
-      />
+      <picture className="contents">
+        {heroBgImage.endsWith(".jpg") && heroBgImage !== "/hero-bg.jpg" && (
+          <source srcSet={heroBgImage.replace(/\.jpg$/, ".webp")} type="image/webp" />
+        )}
+        <img
+          src={heroBgImage}
+          alt={seo?.heading || "Next Level Gaming and Novelties Event Rentals Setup"}
+          width={heroDims.width}
+          height={heroDims.height}
+          fetchPriority="high"
+          decoding="sync"
+          className="absolute inset-0 h-full w-full object-cover object-center"
+        />
+      </picture>
 
       {/* Dark overlay for contrast and seamless transition */}
       <div className="absolute inset-0 bg-gradient-to-t from-[#05070f] via-[#05070f]/55 to-[#05070f]/75" />

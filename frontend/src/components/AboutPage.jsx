@@ -243,7 +243,7 @@ function AboutPage() {
               </div>
               {offerings.map((offering, index) => (
                 <article className="about-work__card" key={offering.title}>
-                  <div className="about-work__image" role="img" aria-label={offering.alt}><img src={offering.image} alt={offering.alt} loading="lazy" decoding="async" style={offering.objectPosition ? { objectPosition: offering.objectPosition } : undefined} /></div>
+                  <div className="about-work__image" role="img" aria-label={offering.alt}><picture className="contents">{offering.image.endsWith(".jpg") && <source srcSet={offering.image.replace(/\.jpg$/, ".webp")} type="image/webp" />}<img src={offering.image} alt={offering.alt} width="960" height="640" loading="lazy" decoding="async" style={offering.objectPosition ? { objectPosition: offering.objectPosition } : undefined} /></picture></div>
                   <div className="about-work__text">
                     <span className="about-work__number">0{index + 1} <i>/ 0{offerings.length}</i></span>
                     <div><h3>{offering.title}</h3><p>{offering.copy}</p></div>

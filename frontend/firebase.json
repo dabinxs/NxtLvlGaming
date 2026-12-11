@@ -371,6 +371,41 @@
         "source": "/durham-event-rentals",
         "destination": "/raleigh-durham-nc-event-rentals",
         "type": 301
+      },
+      {
+        "source": "/charlotte",
+        "destination": "/charlotte-nc-event-rentals",
+        "type": 301
+      },
+      {
+        "source": "/charlotte-event-rentals",
+        "destination": "/charlotte-nc-event-rentals",
+        "type": 301
+      },
+      {
+        "source": "/charlotte-party-rentals",
+        "destination": "/charlotte-nc-event-rentals",
+        "type": 301
+      },
+      {
+        "source": "/connecticut",
+        "destination": "/connecticut-event-rentals",
+        "type": 301
+      },
+      {
+        "source": "/ct-event-rentals",
+        "destination": "/connecticut-event-rentals",
+        "type": 301
+      },
+      {
+        "source": "/hartford-event-rentals",
+        "destination": "/connecticut-event-rentals",
+        "type": 301
+      },
+      {
+        "source": "/new-haven-event-rentals",
+        "destination": "/connecticut-event-rentals",
+        "type": 301
       }
     ],
     "rewrites": [
