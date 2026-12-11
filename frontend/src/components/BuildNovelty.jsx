@@ -413,6 +413,46 @@ const TEMPLATES_ASSETS = [
   { id: "sparkle", name: "Sparkles", symbol: "✨", category: "Effects" },
   { id: "controller-2", name: "Arcade", symbol: "🕹️", category: "Gaming" },
   { id: "rainbow", name: "Rainbow", symbol: "🌈", category: "Effects" },
+  { id: "premium-the-boys", name: "The Boys", image: "/novelty-premium-patches/the-boys.png", category: "Premium", productOnly: "trucker-hats" },
+  { id: "premium-rick", name: "Rick Character", image: "/novelty-premium-patches/rick-character.png", category: "Premium", productOnly: "trucker-hats" },
+  { id: "premium-flaming-skeleton", name: "Flaming Skeleton", image: "/novelty-premium-patches/flaming-skeleton.png", category: "Premium", productOnly: "trucker-hats" },
+  { id: "premium-lips-eyeball", name: "Lips & Eyeball", image: "/novelty-premium-patches/lips-eyeball.png", category: "Premium", productOnly: "trucker-hats" },
+  { id: "premium-game-over", name: "Game Over", image: "/novelty-premium-patches/game-over.png", category: "Premium", productOnly: "trucker-hats" },
+  { id: "premium-melting-eight-ball", name: "Melting 8 Ball", image: "/novelty-premium-patches/melting-eight-ball.png", category: "Premium", productOnly: "trucker-hats" },
+  { id: "premium-flaming-eight-ball", name: "Flaming 8 Ball", image: "/novelty-premium-patches/flaming-eight-ball.png", category: "Premium", productOnly: "trucker-hats" },
+  { id: "premium-flaming-dice", name: "Flaming Dice", image: "/novelty-premium-patches/flaming-dice.png", category: "Premium", productOnly: "trucker-hats" },
+  { id: "premium-smiley", name: "Smiley Face", image: "/novelty-premium-patches/smiley-face.png", category: "Premium", productOnly: "trucker-hats" },
+  { id: "basketball-clippers", name: "LA Clippers", image: "/novelty-basketball-patches/clippers.png", category: "Basketball", productOnly: "trucker-hats" },
+  { id: "basketball-rockets", name: "Houston Rockets", image: "/novelty-basketball-patches/rockets.png", category: "Basketball", productOnly: "trucker-hats" },
+  { id: "basketball-dodgers", name: "Los Angeles Dodgers", image: "/novelty-basketball-patches/dodgers.png", category: "Basketball", productOnly: "trucker-hats" },
+  { id: "basketball-yankees", name: "New York Yankees", image: "/novelty-basketball-patches/yankees.png", category: "Basketball", productOnly: "trucker-hats" },
+  { id: "basketball-warriors", name: "Golden State Warriors", image: "/novelty-basketball-patches/warriors.png", category: "Basketball", productOnly: "trucker-hats" },
+  { id: "basketball-celtics", name: "Boston Celtics", image: "/novelty-basketball-patches/celtics.png", category: "Basketball", productOnly: "trucker-hats" },
+  { id: "basketball-lakers", name: "LA Lakers", image: "/novelty-basketball-patches/lakers.png", category: "Basketball", productOnly: "trucker-hats" },
+  { id: "basketball-bulls", name: "Chicago Bulls", image: "/novelty-basketball-patches/bulls.png", category: "Basketball", productOnly: "trucker-hats" },
+  { id: "basketball-heat", name: "Miami Heat", image: "/novelty-basketball-patches/heat.png", category: "Basketball", productOnly: "trucker-hats" },
+  { id: "letter-a", name: "Letter A", image: "/novelty-letter-patches/letter-a.png", category: "Letters", productOnly: "trucker-hats" },
+  { id: "letter-b", name: "Letter B", image: "/novelty-letter-patches/letter-b.png", category: "Letters", productOnly: "trucker-hats" },
+  { id: "letter-c", name: "Letter C", image: "/novelty-letter-patches/letter-c.png", category: "Letters", productOnly: "trucker-hats" },
+  { id: "letter-d", name: "Letter D", image: "/novelty-letter-patches/letter-d.png", category: "Letters", productOnly: "trucker-hats" },
+  { id: "letter-e", name: "Letter E", image: "/novelty-letter-patches/letter-e.png", category: "Letters", productOnly: "trucker-hats" },
+  { id: "letter-f", name: "Letter F", image: "/novelty-letter-patches/letter-f.png", category: "Letters", productOnly: "trucker-hats" },
+  { id: "letter-i", name: "Letter I", image: "/novelty-letter-patches/letter-i.png", category: "Letters", productOnly: "trucker-hats" },
+  { id: "letter-l", name: "Letter L", image: "/novelty-letter-patches/letter-l.png", category: "Letters", productOnly: "trucker-hats" },
+  { id: "letter-m", name: "Letter M", image: "/novelty-letter-patches/letter-m.png", category: "Letters", productOnly: "trucker-hats" },
+  { id: "letter-n", name: "Letter N", image: "/novelty-letter-patches/letter-n.png", category: "Letters", productOnly: "trucker-hats" },
+  { id: "letter-o", name: "Letter O", image: "/novelty-letter-patches/letter-o.png", category: "Letters", productOnly: "trucker-hats" },
+  { id: "letter-p", name: "Letter P", image: "/novelty-letter-patches/letter-p.png", category: "Letters", productOnly: "trucker-hats" },
+  { id: "letter-q", name: "Letter Q", image: "/novelty-letter-patches/letter-q.png", category: "Letters", productOnly: "trucker-hats" },
+  { id: "letter-r", name: "Letter R", image: "/novelty-letter-patches/letter-r.png", category: "Letters", productOnly: "trucker-hats" },
+  { id: "letter-s", name: "Letter S", image: "/novelty-letter-patches/letter-s.png", category: "Letters", productOnly: "trucker-hats" },
+  { id: "letter-t", name: "Letter T", image: "/novelty-letter-patches/letter-t.png", category: "Letters", productOnly: "trucker-hats" },
+  { id: "letter-t-z", name: "Letters T + Z", image: "/novelty-letter-patches/letter-t-z.png", category: "Letters", productOnly: "trucker-hats" },
+  { id: "letter-u", name: "Letter U", image: "/novelty-letter-patches/letter-u.png", category: "Letters", productOnly: "trucker-hats" },
+  { id: "letter-v", name: "Letter V", image: "/novelty-letter-patches/letter-v.png", category: "Letters", productOnly: "trucker-hats" },
+  { id: "letter-x", name: "Letter X", image: "/novelty-letter-patches/letter-x.png", category: "Letters", productOnly: "trucker-hats" },
+  { id: "letter-y", name: "Letter Y", image: "/novelty-letter-patches/letter-y.png", category: "Letters", productOnly: "trucker-hats" },
+  { id: "letter-z", name: "Letter Z", image: "/novelty-letter-patches/letter-z.png", category: "Letters", productOnly: "trucker-hats" },
 ];
 
 const getDesignObjectBounds = (object, ctx) => {
@@ -1937,6 +1977,47 @@ const BuildNovelty = () => {
     const cx = canvas ? canvas.width / 2 : 320;
     const cy = canvas ? canvas.height / 2 : 220;
 
+    if (tmpl.image) {
+      if (tmpl.productOnly && tmpl.productOnly !== selectedProductId) return;
+      const image = new Image();
+      image.onload = () => {
+        const maxStickerSize = 68;
+        const aspect = image.naturalWidth / image.naturalHeight || 1;
+        const width = aspect >= 1 ? maxStickerSize : maxStickerSize * aspect;
+        const height = aspect >= 1 ? maxStickerSize / aspect : maxStickerSize;
+        const model = CUSTOM_TRUCKER_HAT_CATALOG.models.find((entry) => entry.id === hatModelId);
+        const entry = {
+          id: `premium-patch-${tmpl.id}-${Date.now()}`,
+          name: tmpl.name,
+          category: "premium-patch",
+          source: tmpl.image,
+          imgObj: image,
+          x: cx - width / 2,
+          y: cy - height / 2,
+          width,
+          height,
+          rotation: 0,
+          opacity: 1,
+          flipX: false,
+          flipY: false,
+          cropZoom: 1,
+          cropOffsetX: 0.5,
+          cropOffsetY: 0.5,
+          visible: true,
+          zIndex: getNextDesignZIndex(),
+          hatView: selectedProductId === "trucker-hats" ? activeView : undefined,
+          hatSafeArea: selectedProductId === "trucker-hats" ? model?.designAreas?.[activeView] || null : undefined,
+        };
+        setUploadedImages((current) => [...current, entry]);
+        setSelectedLayerId(entry.id);
+        setTool("select");
+        setDesignError("");
+      };
+      image.onerror = () => setDesignError(`Could not load ${tmpl.name}. Try refreshing the page.`);
+      image.src = tmpl.image;
+      return;
+    }
+
     if (tmpl.symbol || tmpl.text) {
       const layer = tmpl.symbol ? {
           id: `layer-${Date.now()}-${Math.random().toString(16).slice(2)}`,
@@ -2441,7 +2522,7 @@ const BuildNovelty = () => {
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#0099FF]/25 bg-[#0099FF]/10 text-[#43b5ff]"><Sticker className="h-4 w-4" /></span>
           <div><p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#53baff]">{label}</p><p className="mt-0.5 text-[11px] text-white/45">Quick-add a graphic to your design</p></div>
         </div>
-        <button type="button" onClick={() => setIsStickerPanelOpen(true)} className="inline-flex shrink-0 items-center gap-2 rounded-xl border border-[#2a9fff]/35 bg-[#0785ef]/10 px-3.5 py-2 text-xs font-bold text-white transition-all hover:border-[#51b7ff]/70 hover:bg-[#0785ef]/20 hover:shadow-[0_0_18px_rgba(0,153,255,.18)]">
+        <button type="button" onClick={() => { setStickerCategory("All"); setIsStickerPanelOpen(true); }} className="inline-flex shrink-0 items-center gap-2 rounded-xl border border-[#2a9fff]/35 bg-[#0785ef]/10 px-3.5 py-2 text-xs font-bold text-white transition-all hover:border-[#51b7ff]/70 hover:bg-[#0785ef]/20 hover:shadow-[0_0_18px_rgba(0,153,255,.18)]">
           See all <ArrowRight className="h-3.5 w-3.5" />
         </button>
       </div>
@@ -2452,34 +2533,35 @@ const BuildNovelty = () => {
             <span>{asset.name}</span>
           </button>
         ))}
-        <button type="button" onClick={() => setIsStickerPanelOpen(true)} className="inline-flex shrink-0 items-center gap-2 rounded-xl border border-dashed border-[#168fff]/35 px-3 py-2 text-xs font-bold text-[#80cbff] transition-colors hover:bg-[#0099FF]/10"><Sparkles className="h-3.5 w-3.5" /> Explore stickers</button>
+        <button type="button" onClick={() => { setStickerCategory("All"); setIsStickerPanelOpen(true); }} className="inline-flex shrink-0 items-center gap-2 rounded-xl border border-dashed border-[#168fff]/35 px-3 py-2 text-xs font-bold text-[#80cbff] transition-colors hover:bg-[#0099FF]/10"><Sparkles className="h-3.5 w-3.5" /> Explore stickers</button>
       </div>
     </section>
   );
 
   const renderStickerPanel = () => {
     if (!isStickerPanelOpen) return null;
-    const categories = ["All", ...new Set(TEMPLATES_ASSETS.map((asset) => asset.category).filter((category) => category !== "Tools"))];
-    const visibleAssets = TEMPLATES_ASSETS.filter((asset) => asset.category !== "Tools")
+    const availableAssets = TEMPLATES_ASSETS.filter((asset) => !asset.productOnly || asset.productOnly === selectedProductId);
+    const categories = ["All", ...new Set(availableAssets.map((asset) => asset.category).filter((category) => category !== "Tools"))];
+    const visibleAssets = availableAssets.filter((asset) => asset.category !== "Tools")
       .filter((asset) => stickerCategory === "All" || asset.category === stickerCategory)
       .filter((asset) => `${asset.name} ${asset.category} ${asset.text || ""}`.toLowerCase().includes(stickerSearch.trim().toLowerCase()));
     return <div className="fixed inset-0 z-[120] flex items-center justify-center bg-[#020712]/80 p-3 backdrop-blur-md sm:p-6" onMouseDown={(event) => { if (event.target === event.currentTarget) setIsStickerPanelOpen(false); }}>
       <section role="dialog" aria-modal="true" aria-labelledby="sticker-vault-title" className="flex max-h-[min(88vh,820px)] w-full max-w-4xl flex-col overflow-hidden rounded-[28px] border border-[#168fff]/30 bg-[radial-gradient(ellipse_at_top_right,rgba(0,153,255,.14),transparent_40%),linear-gradient(145deg,#0a192b,#050c18_70%)] shadow-[0_32px_100px_rgba(0,0,0,.65)]">
         <header className="flex items-start justify-between gap-4 border-b border-white/[0.08] px-5 py-5 sm:px-7">
-          <div className="flex items-start gap-3"><span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-[#168fff]/35 bg-[#0099FF]/10 text-[#6bc4ff] shadow-[0_0_24px_rgba(0,153,255,.12)]"><Sticker className="h-5 w-5" /></span><div><p className="text-[10px] font-bold uppercase tracking-[.22em] text-[#53baff]">Design assets</p><h2 id="sticker-vault-title" className="mt-1 text-xl font-bold text-white sm:text-2xl">Sticker Vault</h2><p className="mt-1 text-xs text-white/50">Pick a graphic and it will be added to your canvas as an editable layer.</p></div></div>
+          <div className="flex items-start gap-3"><span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-[#168fff]/35 bg-[#0099FF]/10 text-[#6bc4ff] shadow-[0_0_24px_rgba(0,153,255,.12)]"><Sticker className="h-5 w-5" /></span><div><p className="text-[10px] font-bold uppercase tracking-[.22em] text-[#53baff]">Design assets</p><h2 id="sticker-vault-title" className="mt-1 text-xl font-bold text-white sm:text-2xl">Sticker Vault</h2><p className="mt-1 text-xs text-white/50">Pick a graphic and it will be added to your canvas as an editable layer.</p>{selectedProductId === "trucker-hats" && <p className="mt-1 text-[10px] font-semibold text-[#73c7ff]/75">Includes a Premium collection of cap patches.</p>}</div></div>
           <button type="button" onClick={() => setIsStickerPanelOpen(false)} aria-label="Close sticker library" className="rounded-full border border-white/10 bg-white/5 p-2.5 text-white/60 transition-colors hover:border-white/25 hover:bg-white/10 hover:text-white"><X className="h-4 w-4" /></button>
         </header>
         <div className="flex flex-wrap items-center gap-3 border-b border-white/[0.06] px-5 py-4 sm:px-7">
           <label className="flex min-w-[220px] flex-1 items-center gap-2 rounded-xl border border-white/10 bg-[#030a14]/75 px-3 py-2.5 text-white/45 focus-within:border-[#168fff]/50"><Search className="h-4 w-4 shrink-0" /><input autoFocus value={stickerSearch} onChange={(event) => setStickerSearch(event.target.value)} placeholder="Search stickers…" className="w-full bg-transparent text-xs text-white outline-none placeholder:text-white/35" /></label>
           <span className="text-[10px] font-semibold uppercase tracking-wider text-white/35">{visibleAssets.length} designs</span>
         </div>
-        <nav className="flex gap-2 overflow-x-auto px-5 pt-4 sm:px-7" aria-label="Sticker categories">
+        <nav className="flex min-h-[58px] shrink-0 items-center gap-2 overflow-x-auto overflow-y-hidden border-b border-white/[0.06] px-5 py-3 sm:px-7" aria-label="Sticker categories">
           {categories.map((category) => <button key={category} type="button" onClick={() => setStickerCategory(category)} aria-pressed={stickerCategory === category} className={`shrink-0 rounded-full border px-3.5 py-1.5 text-[11px] font-semibold transition-colors ${stickerCategory === category ? "border-[#168fff]/50 bg-[#0785ef]/20 text-white" : "border-white/10 bg-white/[0.03] text-white/55 hover:text-white"}`}>{category}</button>)}
         </nav>
         <div className="custom-scrollbar min-h-0 flex-1 overflow-y-auto px-5 py-4 sm:px-7 sm:py-5">
           {visibleAssets.length ? <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">{visibleAssets.map((asset) => <button key={asset.id} type="button" onClick={() => { handleApplyTemplate(asset); setIsStickerPanelOpen(false); }} className="group relative flex min-h-36 flex-col items-center justify-center overflow-hidden rounded-2xl border border-white/[0.08] bg-[linear-gradient(145deg,rgba(12,31,53,.94),rgba(5,12,24,.96))] p-4 text-center transition-all hover:-translate-y-0.5 hover:border-[#168fff]/55 hover:shadow-[0_14px_35px_rgba(0,110,220,.18)]">
             <span className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-[#64c5ff]/50 to-transparent opacity-0 transition-opacity group-hover:opacity-100" />
-            <span className="mb-3 flex h-16 w-16 items-center justify-center rounded-[20px] border border-[#168fff]/15 bg-[radial-gradient(circle_at_30%_20%,rgba(0,153,255,.24),rgba(82,53,180,.15)_55%,rgba(8,16,32,.7))] text-4xl shadow-[inset_0_1px_0_rgba(255,255,255,.08),0_8px_22px_rgba(0,0,0,.2)] transition-transform group-hover:scale-105">{asset.symbol || <span className="text-base font-black tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-[#53baff] to-[#9b8cff]">{asset.text}</span>}</span>
+            <span className="mb-3 flex h-16 w-16 items-center justify-center overflow-hidden rounded-[20px] border border-[#168fff]/15 bg-[radial-gradient(circle_at_30%_20%,rgba(0,153,255,.24),rgba(82,53,180,.15)_55%,rgba(8,16,32,.7))] text-4xl shadow-[inset_0_1px_0_rgba(255,255,255,.08),0_8px_22px_rgba(0,0,0,.2)] transition-transform group-hover:scale-105">{asset.image ? <img src={asset.image} alt="" className="h-full w-full object-contain p-1" /> : asset.symbol || <span className="text-base font-black tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-[#53baff] to-[#9b8cff]">{asset.text}</span>}</span>
             <span className="text-xs font-bold text-white">{asset.name}</span><span className="mt-1 text-[10px] text-white/40">{asset.category}</span>
           </button>)}</div> : <div className="grid min-h-48 place-items-center text-center"><div><Sparkles className="mx-auto h-7 w-7 text-[#53baff]/70" /><p className="mt-3 text-sm font-semibold text-white/75">No stickers found</p><p className="mt-1 text-xs text-white/40">Try another search or category.</p></div></div>}
         </div>
