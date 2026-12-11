@@ -413,64 +413,67 @@ const TEMPLATES_ASSETS = [
   { id: "sparkle", name: "Sparkles", symbol: "✨", category: "Effects" },
   { id: "controller-2", name: "Arcade", symbol: "🕹️", category: "Gaming" },
   { id: "rainbow", name: "Rainbow", symbol: "🌈", category: "Effects" },
-  { id: "premium-the-boys", name: "The Boys", image: "/novelty-premium-patches/the-boys.png", category: "Premium", productOnly: "trucker-hats" },
-  { id: "premium-rick", name: "Rick Character", image: "/novelty-premium-patches/rick-character.png", category: "Premium", productOnly: "trucker-hats" },
-  { id: "premium-flaming-skeleton", name: "Flaming Skeleton", image: "/novelty-premium-patches/flaming-skeleton.png", category: "Premium", productOnly: "trucker-hats" },
-  { id: "premium-lips-eyeball", name: "Lips & Eyeball", image: "/novelty-premium-patches/lips-eyeball.png", category: "Premium", productOnly: "trucker-hats" },
-  { id: "premium-game-over", name: "Game Over", image: "/novelty-premium-patches/game-over.png", category: "Premium", productOnly: "trucker-hats" },
-  { id: "premium-melting-eight-ball", name: "Melting 8 Ball", image: "/novelty-premium-patches/melting-eight-ball.png", category: "Premium", productOnly: "trucker-hats" },
-  { id: "premium-flaming-eight-ball", name: "Flaming 8 Ball", image: "/novelty-premium-patches/flaming-eight-ball.png", category: "Premium", productOnly: "trucker-hats" },
-  { id: "premium-flaming-dice", name: "Flaming Dice", image: "/novelty-premium-patches/flaming-dice.png", category: "Premium", productOnly: "trucker-hats" },
-  { id: "premium-smiley", name: "Smiley Face", image: "/novelty-premium-patches/smiley-face.png", category: "Premium", productOnly: "trucker-hats" },
-  { id: "premium-red-spider", name: "Red Spider", image: "/novelty-premium-patches/red-spider.png", category: "Premium", productOnly: "trucker-hats" },
-  { id: "premium-spider-mask", name: "Spider Mask", image: "/novelty-premium-patches/spider-mask.png", category: "Premium", productOnly: "trucker-hats" },
-  { id: "premium-star-shield", name: "Star Shield", image: "/novelty-premium-patches/star-shield.png", category: "Premium", productOnly: "trucker-hats" },
-  { id: "premium-i-want-to-leave", name: "I Want to Leave", image: "/novelty-premium-patches/i-want-to-leave.png", category: "Premium", productOnly: "trucker-hats" },
-  { id: "premium-out-of-luck", name: "Out of Luck", image: "/novelty-premium-patches/out-of-luck.png", category: "Premium", productOnly: "trucker-hats" },
-  { id: "premium-dont-follow-me-im-lost", name: "Don't Follow Me, I'm Lost", image: "/novelty-premium-patches/dont-follow-me-im-lost.png", category: "Premium", productOnly: "trucker-hats" },
-  { id: "premium-trust-no-one", name: "Trust No One", image: "/novelty-premium-patches/trust-no-one.png", category: "Premium", productOnly: "trucker-hats" },
-  { id: "premium-custom-patch", name: "Custom Patch", image: "/novelty-premium-patches/custom-patch.png", category: "Premium", productOnly: "trucker-hats" },
-  { id: "premium-all-in", name: "All In", image: "/novelty-premium-patches/all-in.png", category: "Premium", productOnly: "trucker-hats" },
-  { id: "premium-no-risk-no-story", name: "No Risk No Story", image: "/novelty-premium-patches/no-risk-no-story.png", category: "Premium", productOnly: "trucker-hats" },
-  { id: "premium-eight-ball-denim", name: "8 Ball Denim", image: "/novelty-premium-patches/eight-ball-denim.png", category: "Premium", productOnly: "trucker-hats" },
-  { id: "premium-eight-ball-black", name: "8 Ball Black", image: "/novelty-premium-patches/eight-ball-black.png", category: "Premium", productOnly: "trucker-hats" },
-  { id: "premium-iconic-by-mistake-blue", name: "Iconic by Mistake (Blue)", image: "/novelty-premium-patches/iconic-by-mistake-blue.png", category: "Premium", productOnly: "trucker-hats" },
-  { id: "premium-iconic-by-mistake-red", name: "Iconic by Mistake (Red)", image: "/novelty-premium-patches/iconic-by-mistake-red.png", category: "Premium", productOnly: "trucker-hats" },
-  { id: "premium-all-blues-no-clues", name: "All Blues, No Clues", image: "/novelty-premium-patches/all-blues-no-clues.png", category: "Premium", productOnly: "trucker-hats" },
-  { id: "premium-zombie", name: "Zombie", image: "/novelty-premium-patches/zombie.png", category: "Premium", productOnly: "trucker-hats" },
-  { id: "premium-monster", name: "Monster", image: "/novelty-premium-patches/monster.png", category: "Premium", productOnly: "trucker-hats" },
-  { id: "basketball-clippers", name: "LA Clippers", image: "/novelty-basketball-patches/clippers.png", category: "Basketball", productOnly: "trucker-hats" },
-  { id: "basketball-rockets", name: "Houston Rockets", image: "/novelty-basketball-patches/rockets.png", category: "Basketball", productOnly: "trucker-hats" },
-  { id: "basketball-dodgers", name: "Los Angeles Dodgers", image: "/novelty-basketball-patches/dodgers.png", category: "Basketball", productOnly: "trucker-hats" },
-  { id: "basketball-yankees", name: "New York Yankees", image: "/novelty-basketball-patches/yankees.png", category: "Basketball", productOnly: "trucker-hats" },
-  { id: "basketball-warriors", name: "Golden State Warriors", image: "/novelty-basketball-patches/warriors.png", category: "Basketball", productOnly: "trucker-hats" },
-  { id: "basketball-celtics", name: "Boston Celtics", image: "/novelty-basketball-patches/celtics.png", category: "Basketball", productOnly: "trucker-hats" },
-  { id: "basketball-lakers", name: "LA Lakers", image: "/novelty-basketball-patches/lakers.png", category: "Basketball", productOnly: "trucker-hats" },
-  { id: "basketball-bulls", name: "Chicago Bulls", image: "/novelty-basketball-patches/bulls.png", category: "Basketball", productOnly: "trucker-hats" },
-  { id: "basketball-heat", name: "Miami Heat", image: "/novelty-basketball-patches/heat.png", category: "Basketball", productOnly: "trucker-hats" },
-  { id: "letter-a", name: "Letter A", image: "/novelty-letter-patches/letter-a.png", category: "Letters", productOnly: "trucker-hats" },
-  { id: "letter-b", name: "Letter B", image: "/novelty-letter-patches/letter-b.png", category: "Letters", productOnly: "trucker-hats" },
-  { id: "letter-c", name: "Letter C", image: "/novelty-letter-patches/letter-c.png", category: "Letters", productOnly: "trucker-hats" },
-  { id: "letter-d", name: "Letter D", image: "/novelty-letter-patches/letter-d.png", category: "Letters", productOnly: "trucker-hats" },
-  { id: "letter-e", name: "Letter E", image: "/novelty-letter-patches/letter-e.png", category: "Letters", productOnly: "trucker-hats" },
-  { id: "letter-f", name: "Letter F", image: "/novelty-letter-patches/letter-f.png", category: "Letters", productOnly: "trucker-hats" },
-  { id: "letter-i", name: "Letter I", image: "/novelty-letter-patches/letter-i.png", category: "Letters", productOnly: "trucker-hats" },
-  { id: "letter-l", name: "Letter L", image: "/novelty-letter-patches/letter-l.png", category: "Letters", productOnly: "trucker-hats" },
-  { id: "letter-m", name: "Letter M", image: "/novelty-letter-patches/letter-m.png", category: "Letters", productOnly: "trucker-hats" },
-  { id: "letter-n", name: "Letter N", image: "/novelty-letter-patches/letter-n.png", category: "Letters", productOnly: "trucker-hats" },
-  { id: "letter-o", name: "Letter O", image: "/novelty-letter-patches/letter-o.png", category: "Letters", productOnly: "trucker-hats" },
-  { id: "letter-p", name: "Letter P", image: "/novelty-letter-patches/letter-p.png", category: "Letters", productOnly: "trucker-hats" },
-  { id: "letter-q", name: "Letter Q", image: "/novelty-letter-patches/letter-q.png", category: "Letters", productOnly: "trucker-hats" },
-  { id: "letter-r", name: "Letter R", image: "/novelty-letter-patches/letter-r.png", category: "Letters", productOnly: "trucker-hats" },
-  { id: "letter-s", name: "Letter S", image: "/novelty-letter-patches/letter-s.png", category: "Letters", productOnly: "trucker-hats" },
-  { id: "letter-t", name: "Letter T", image: "/novelty-letter-patches/letter-t.png", category: "Letters", productOnly: "trucker-hats" },
-  { id: "letter-t-z", name: "Letters T + Z", image: "/novelty-letter-patches/letter-t-z.png", category: "Letters", productOnly: "trucker-hats" },
-  { id: "letter-u", name: "Letter U", image: "/novelty-letter-patches/letter-u.png", category: "Letters", productOnly: "trucker-hats" },
-  { id: "letter-v", name: "Letter V", image: "/novelty-letter-patches/letter-v.png", category: "Letters", productOnly: "trucker-hats" },
-  { id: "letter-x", name: "Letter X", image: "/novelty-letter-patches/letter-x.png", category: "Letters", productOnly: "trucker-hats" },
-  { id: "letter-y", name: "Letter Y", image: "/novelty-letter-patches/letter-y.png", category: "Letters", productOnly: "trucker-hats" },
-  { id: "letter-z", name: "Letter Z", image: "/novelty-letter-patches/letter-z.png", category: "Letters", productOnly: "trucker-hats" },
+  { id: "premium-the-boys", name: "The Boys", image: "/novelty-premium-patches/the-boys.png", category: "Premium", productOnly: ["trucker-hats", "hats-beanies"] },
+  { id: "premium-rick", name: "Rick Character", image: "/novelty-premium-patches/rick-character.png", category: "Premium", productOnly: ["trucker-hats", "hats-beanies"] },
+  { id: "premium-flaming-skeleton", name: "Flaming Skeleton", image: "/novelty-premium-patches/flaming-skeleton.png", category: "Premium", productOnly: ["trucker-hats", "hats-beanies"] },
+  { id: "premium-lips-eyeball", name: "Lips & Eyeball", image: "/novelty-premium-patches/lips-eyeball.png", category: "Premium", productOnly: ["trucker-hats", "hats-beanies"] },
+  { id: "premium-game-over", name: "Game Over", image: "/novelty-premium-patches/game-over.png", category: "Premium", productOnly: ["trucker-hats", "hats-beanies"] },
+  { id: "premium-melting-eight-ball", name: "Melting 8 Ball", image: "/novelty-premium-patches/melting-eight-ball.png", category: "Premium", productOnly: ["trucker-hats", "hats-beanies"] },
+  { id: "premium-flaming-eight-ball", name: "Flaming 8 Ball", image: "/novelty-premium-patches/flaming-eight-ball.png", category: "Premium", productOnly: ["trucker-hats", "hats-beanies"] },
+  { id: "premium-flaming-dice", name: "Flaming Dice", image: "/novelty-premium-patches/flaming-dice.png", category: "Premium", productOnly: ["trucker-hats", "hats-beanies"] },
+  { id: "premium-smiley", name: "Smiley Face", image: "/novelty-premium-patches/smiley-face.png", category: "Premium", productOnly: ["trucker-hats", "hats-beanies"] },
+  { id: "premium-red-spider", name: "Red Spider", image: "/novelty-premium-patches/red-spider.png", category: "Premium", productOnly: ["trucker-hats", "hats-beanies"] },
+  { id: "premium-spider-mask", name: "Spider Mask", image: "/novelty-premium-patches/spider-mask.png", category: "Premium", productOnly: ["trucker-hats", "hats-beanies"] },
+  { id: "premium-star-shield", name: "Star Shield", image: "/novelty-premium-patches/star-shield.png", category: "Premium", productOnly: ["trucker-hats", "hats-beanies"] },
+  { id: "premium-i-want-to-leave", name: "I Want to Leave", image: "/novelty-premium-patches/i-want-to-leave.png", category: "Premium", productOnly: ["trucker-hats", "hats-beanies"] },
+  { id: "premium-out-of-luck", name: "Out of Luck", image: "/novelty-premium-patches/out-of-luck.png", category: "Premium", productOnly: ["trucker-hats", "hats-beanies"] },
+  { id: "premium-dont-follow-me-im-lost", name: "Don't Follow Me, I'm Lost", image: "/novelty-premium-patches/dont-follow-me-im-lost.png", category: "Premium", productOnly: ["trucker-hats", "hats-beanies"] },
+  { id: "premium-trust-no-one", name: "Trust No One", image: "/novelty-premium-patches/trust-no-one.png", category: "Premium", productOnly: ["trucker-hats", "hats-beanies"] },
+  { id: "premium-custom-patch", name: "Custom Patch", image: "/novelty-premium-patches/custom-patch.png", category: "Premium", productOnly: ["trucker-hats", "hats-beanies"] },
+  { id: "premium-all-in", name: "All In", image: "/novelty-premium-patches/all-in.png", category: "Premium", productOnly: ["trucker-hats", "hats-beanies"] },
+  { id: "premium-no-risk-no-story", name: "No Risk No Story", image: "/novelty-premium-patches/no-risk-no-story.png", category: "Premium", productOnly: ["trucker-hats", "hats-beanies"] },
+  { id: "premium-eight-ball-denim", name: "8 Ball Denim", image: "/novelty-premium-patches/eight-ball-denim.png", category: "Premium", productOnly: ["trucker-hats", "hats-beanies"] },
+  { id: "premium-eight-ball-black", name: "8 Ball Black", image: "/novelty-premium-patches/eight-ball-black.png", category: "Premium", productOnly: ["trucker-hats", "hats-beanies"] },
+  { id: "premium-iconic-by-mistake-blue", name: "Iconic by Mistake (Blue)", image: "/novelty-premium-patches/iconic-by-mistake-blue.png", category: "Premium", productOnly: ["trucker-hats", "hats-beanies"] },
+  { id: "premium-iconic-by-mistake-red", name: "Iconic by Mistake (Red)", image: "/novelty-premium-patches/iconic-by-mistake-red.png", category: "Premium", productOnly: ["trucker-hats", "hats-beanies"] },
+  { id: "premium-all-blues-no-clues", name: "All Blues, No Clues", image: "/novelty-premium-patches/all-blues-no-clues.png", category: "Premium", productOnly: ["trucker-hats", "hats-beanies"] },
+  { id: "premium-zombie", name: "Zombie", image: "/novelty-premium-patches/zombie.png", category: "Premium", productOnly: ["trucker-hats", "hats-beanies"] },
+  { id: "premium-monster", name: "Monster", image: "/novelty-premium-patches/monster.png", category: "Premium", productOnly: ["trucker-hats", "hats-beanies"] },
+  { id: "basketball-clippers", name: "LA Clippers", image: "/novelty-basketball-patches/clippers.png", category: "Basketball", productOnly: ["trucker-hats", "hats-beanies"] },
+  { id: "basketball-rockets", name: "Houston Rockets", image: "/novelty-basketball-patches/rockets.png", category: "Basketball", productOnly: ["trucker-hats", "hats-beanies"] },
+  { id: "basketball-dodgers", name: "Los Angeles Dodgers", image: "/novelty-basketball-patches/dodgers.png", category: "Basketball", productOnly: ["trucker-hats", "hats-beanies"] },
+  { id: "basketball-yankees", name: "New York Yankees", image: "/novelty-basketball-patches/yankees.png", category: "Basketball", productOnly: ["trucker-hats", "hats-beanies"] },
+  { id: "basketball-warriors", name: "Golden State Warriors", image: "/novelty-basketball-patches/warriors.png", category: "Basketball", productOnly: ["trucker-hats", "hats-beanies"] },
+  { id: "basketball-celtics", name: "Boston Celtics", image: "/novelty-basketball-patches/celtics.png", category: "Basketball", productOnly: ["trucker-hats", "hats-beanies"] },
+  { id: "basketball-lakers", name: "LA Lakers", image: "/novelty-basketball-patches/lakers.png", category: "Basketball", productOnly: ["trucker-hats", "hats-beanies"] },
+  { id: "basketball-bulls", name: "Chicago Bulls", image: "/novelty-basketball-patches/bulls.png", category: "Basketball", productOnly: ["trucker-hats", "hats-beanies"] },
+  { id: "basketball-heat", name: "Miami Heat", image: "/novelty-basketball-patches/heat.png", category: "Basketball", productOnly: ["trucker-hats", "hats-beanies"] },
+  { id: "letter-a", name: "Letter A", image: "/novelty-letter-patches/letter-a.png", category: "Letters", productOnly: ["trucker-hats", "hats-beanies"] },
+  { id: "letter-b", name: "Letter B", image: "/novelty-letter-patches/letter-b.png", category: "Letters", productOnly: ["trucker-hats", "hats-beanies"] },
+  { id: "letter-c", name: "Letter C", image: "/novelty-letter-patches/letter-c.png", category: "Letters", productOnly: ["trucker-hats", "hats-beanies"] },
+  { id: "letter-d", name: "Letter D", image: "/novelty-letter-patches/letter-d.png", category: "Letters", productOnly: ["trucker-hats", "hats-beanies"] },
+  { id: "letter-e", name: "Letter E", image: "/novelty-letter-patches/letter-e.png", category: "Letters", productOnly: ["trucker-hats", "hats-beanies"] },
+  { id: "letter-f", name: "Letter F", image: "/novelty-letter-patches/letter-f.png", category: "Letters", productOnly: ["trucker-hats", "hats-beanies"] },
+  { id: "letter-i", name: "Letter I", image: "/novelty-letter-patches/letter-i.png", category: "Letters", productOnly: ["trucker-hats", "hats-beanies"] },
+  { id: "letter-l", name: "Letter L", image: "/novelty-letter-patches/letter-l.png", category: "Letters", productOnly: ["trucker-hats", "hats-beanies"] },
+  { id: "letter-m", name: "Letter M", image: "/novelty-letter-patches/letter-m.png", category: "Letters", productOnly: ["trucker-hats", "hats-beanies"] },
+  { id: "letter-n", name: "Letter N", image: "/novelty-letter-patches/letter-n.png", category: "Letters", productOnly: ["trucker-hats", "hats-beanies"] },
+  { id: "letter-o", name: "Letter O", image: "/novelty-letter-patches/letter-o.png", category: "Letters", productOnly: ["trucker-hats", "hats-beanies"] },
+  { id: "letter-p", name: "Letter P", image: "/novelty-letter-patches/letter-p.png", category: "Letters", productOnly: ["trucker-hats", "hats-beanies"] },
+  { id: "letter-q", name: "Letter Q", image: "/novelty-letter-patches/letter-q.png", category: "Letters", productOnly: ["trucker-hats", "hats-beanies"] },
+  { id: "letter-r", name: "Letter R", image: "/novelty-letter-patches/letter-r.png", category: "Letters", productOnly: ["trucker-hats", "hats-beanies"] },
+  { id: "letter-s", name: "Letter S", image: "/novelty-letter-patches/letter-s.png", category: "Letters", productOnly: ["trucker-hats", "hats-beanies"] },
+  { id: "letter-t", name: "Letter T", image: "/novelty-letter-patches/letter-t.png", category: "Letters", productOnly: ["trucker-hats", "hats-beanies"] },
+  { id: "letter-t-z", name: "Letters T + Z", image: "/novelty-letter-patches/letter-t-z.png", category: "Letters", productOnly: ["trucker-hats", "hats-beanies"] },
+  { id: "letter-u", name: "Letter U", image: "/novelty-letter-patches/letter-u.png", category: "Letters", productOnly: ["trucker-hats", "hats-beanies"] },
+  { id: "letter-v", name: "Letter V", image: "/novelty-letter-patches/letter-v.png", category: "Letters", productOnly: ["trucker-hats", "hats-beanies"] },
+  { id: "letter-x", name: "Letter X", image: "/novelty-letter-patches/letter-x.png", category: "Letters", productOnly: ["trucker-hats", "hats-beanies"] },
+  { id: "letter-y", name: "Letter Y", image: "/novelty-letter-patches/letter-y.png", category: "Letters", productOnly: ["trucker-hats", "hats-beanies"] },
+  { id: "letter-z", name: "Letter Z", image: "/novelty-letter-patches/letter-z.png", category: "Letters", productOnly: ["trucker-hats", "hats-beanies"] },
 ];
+
+const isStickerAvailableForProduct = (asset, productId) =>
+  !asset.productOnly || (Array.isArray(asset.productOnly) ? asset.productOnly.includes(productId) : asset.productOnly === productId);
 
 const getDesignObjectBounds = (object, ctx) => {
   if (!object) return null;
@@ -1995,7 +1998,7 @@ const BuildNovelty = () => {
     const cy = canvas ? canvas.height / 2 : 220;
 
     if (tmpl.image) {
-      if (tmpl.productOnly && tmpl.productOnly !== selectedProductId) return;
+      if (!isStickerAvailableForProduct(tmpl, selectedProductId)) return;
       const image = new Image();
       image.onload = () => {
         const maxStickerSize = 68;
@@ -2557,7 +2560,7 @@ const BuildNovelty = () => {
 
   const renderStickerPanel = () => {
     if (!isStickerPanelOpen) return null;
-    const availableAssets = TEMPLATES_ASSETS.filter((asset) => !asset.productOnly || asset.productOnly === selectedProductId);
+    const availableAssets = TEMPLATES_ASSETS.filter((asset) => isStickerAvailableForProduct(asset, selectedProductId));
     const categories = ["All", ...new Set(availableAssets.map((asset) => asset.category).filter((category) => category !== "Tools"))];
     const visibleAssets = availableAssets.filter((asset) => asset.category !== "Tools")
       .filter((asset) => stickerCategory === "All" || asset.category === stickerCategory)
@@ -2565,7 +2568,7 @@ const BuildNovelty = () => {
     return <div className="fixed inset-0 z-[120] flex items-center justify-center bg-[#020712]/80 p-3 backdrop-blur-md sm:p-6" onMouseDown={(event) => { if (event.target === event.currentTarget) setIsStickerPanelOpen(false); }}>
       <section role="dialog" aria-modal="true" aria-labelledby="sticker-vault-title" className="flex max-h-[min(88vh,820px)] w-full max-w-4xl flex-col overflow-hidden rounded-[28px] border border-[#168fff]/30 bg-[radial-gradient(ellipse_at_top_right,rgba(0,153,255,.14),transparent_40%),linear-gradient(145deg,#0a192b,#050c18_70%)] shadow-[0_32px_100px_rgba(0,0,0,.65)]">
         <header className="flex items-start justify-between gap-4 border-b border-white/[0.08] px-5 py-5 sm:px-7">
-          <div className="flex items-start gap-3"><span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-[#168fff]/35 bg-[#0099FF]/10 text-[#6bc4ff] shadow-[0_0_24px_rgba(0,153,255,.12)]"><Sticker className="h-5 w-5" /></span><div><p className="text-[10px] font-bold uppercase tracking-[.22em] text-[#53baff]">Design assets</p><h2 id="sticker-vault-title" className="mt-1 text-xl font-bold text-white sm:text-2xl">Sticker Vault</h2><p className="mt-1 text-xs text-white/50">Pick a graphic and it will be added to your canvas as an editable layer.</p>{selectedProductId === "trucker-hats" && <p className="mt-1 text-[10px] font-semibold text-[#73c7ff]/75">Includes a Premium collection of cap patches.</p>}</div></div>
+          <div className="flex items-start gap-3"><span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-[#168fff]/35 bg-[#0099FF]/10 text-[#6bc4ff] shadow-[0_0_24px_rgba(0,153,255,.12)]"><Sticker className="h-5 w-5" /></span><div><p className="text-[10px] font-bold uppercase tracking-[.22em] text-[#53baff]">Design assets</p><h2 id="sticker-vault-title" className="mt-1 text-xl font-bold text-white sm:text-2xl">Sticker Vault</h2><p className="mt-1 text-xs text-white/50">Pick a graphic and it will be added to your canvas as an editable layer.</p>{["trucker-hats", "hats-beanies"].includes(selectedProductId) && <p className="mt-1 text-[10px] font-semibold text-[#73c7ff]/75">Includes a Premium collection of hat and beanie patches.</p>}</div></div>
           <button type="button" onClick={() => setIsStickerPanelOpen(false)} aria-label="Close sticker library" className="rounded-full border border-white/10 bg-white/5 p-2.5 text-white/60 transition-colors hover:border-white/25 hover:bg-white/10 hover:text-white"><X className="h-4 w-4" /></button>
         </header>
         <div className="flex flex-wrap items-center gap-3 border-b border-white/[0.06] px-5 py-4 sm:px-7">
