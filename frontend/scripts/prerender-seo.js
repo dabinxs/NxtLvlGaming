@@ -46,10 +46,17 @@ function buildRouteHtml(baseHtml, routeKey, seo) {
   const imageAlt = seo.heading || seo.title;
   const buildDateIso = new Date().toISOString().slice(0, 10);
   const localCfg = LOCAL_PAGE_CONFIG[routeKey] || null;
-  const preloadHref =
+  let preloadHref =
     seo.preloadImage === null
       ? null
       : seo.preloadImage || localCfg?.heroImage || seo.heroImageLocal || toRootRelative(imageUrl);
+  if (localCfg && preloadHref && preloadHref.endsWith(".jpg") && preloadHref !== "/hero-bg.jpg") {
+    const webpCandidate = preloadHref.replace(/\.jpg$/, ".webp");
+    const publicWebpPath = path.resolve(__dirname, "..", "public", webpCandidate.replace(/^\/+/, ""));
+    if (fs.existsSync(publicWebpPath)) {
+      preloadHref = webpCandidate;
+    }
+  }
   const robots = seo.noindex
     ? "noindex, nofollow"
     : "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1";
