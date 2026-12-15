@@ -110,7 +110,7 @@ const GamingEvents = () => {
         {/* ================= HERO SECTION ================= */}
         <section className="relative overflow-hidden pt-36 pb-20 md:pt-44 md:pb-28">
           {/* Background image from gaming events carousel */}
-          <img
+          <picture className="contents">{typeof cmsPage.heroImage === "string" && cmsPage.heroImage.startsWith("/") && cmsPage.heroImage.endsWith(".jpg") && <source srcSet={cmsPage.heroImage.replace(/\.jpg$/, ".webp")} type="image/webp" />}<img
             src={cmsPage.heroImage}
             alt="Video game event production, live gaming events, video gaming tournament event production, and event planning equipment for gamers in NH, MA and NC"
             width="1280"
@@ -118,7 +118,7 @@ const GamingEvents = () => {
             fetchPriority="high"
             decoding="sync"
             className="absolute inset-0 h-full w-full object-cover object-center"
-          />
+          /></picture>
           {/* Subtle directional gradient overlay so the photo is vibrant and visible */}
           <div className="absolute inset-0 bg-gradient-to-r from-[#05070f]/90 via-[#05070f]/50 to-transparent" />
           <div className="absolute inset-0 bg-gradient-to-t from-[#05070f] via-transparent to-[#05070f]/60" />
@@ -198,7 +198,7 @@ const GamingEvents = () => {
                   className="group relative overflow-hidden rounded-2xl border border-white/10 bg-[#0c1830] transition-all duration-500 hover:border-[#0066FD]/60 hover:shadow-[0_16px_40px_rgba(0,102,253,0.22)]"
                 >
                   <div className="relative aspect-[4/3] w-full overflow-hidden">
-                    <img
+                    <picture className="contents">{typeof img.src === "string" && img.src.startsWith("/") && img.src.endsWith(".jpg") && <source srcSet={img.src.replace(/\.jpg$/, ".webp")} type="image/webp" />}<img
                       src={img.src}
                       alt={img.alt || img.title}
                       width="800"
@@ -206,7 +206,7 @@ const GamingEvents = () => {
                       className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
                       loading="lazy"
                       decoding="async"
-                    />
+                    /></picture>
                     <div className="absolute inset-0 bg-gradient-to-t from-[#05070f] via-transparent to-transparent opacity-80" />
                   </div>
 
@@ -258,12 +258,16 @@ const GamingEvents = () => {
                 >
                   {/* Package Image */}
                   <div className="relative aspect-[16/10] w-full overflow-hidden">
-                    <img
+                    <picture className="contents">{typeof pkg.image === "string" && pkg.image.startsWith("/") && pkg.image.endsWith(".jpg") && <source srcSet={pkg.image.replace(/\.jpg$/, ".webp")} type="image/webp" />}<img
                       src={pkg.image}
                       alt={pkg.alt || pkg.name}
+                      width="800"
+                      height="600"
+                      loading="lazy"
+                      decoding="async"
                       className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
                       loading="lazy"
-                    />
+                    /></picture>
                     <div className="absolute inset-0 bg-gradient-to-t from-[#070b16] via-[#070b16]/40 to-transparent" />
 
                     {/* Badge */}

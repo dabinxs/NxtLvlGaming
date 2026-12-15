@@ -50,7 +50,7 @@ function buildRouteHtml(baseHtml, routeKey, seo) {
     seo.preloadImage === null
       ? null
       : seo.preloadImage || localCfg?.heroImage || seo.heroImageLocal || toRootRelative(imageUrl);
-  if (localCfg && preloadHref && preloadHref.endsWith(".jpg") && preloadHref !== "/hero-bg.jpg") {
+  if (preloadHref && preloadHref.endsWith(".jpg") && preloadHref !== "/hero-bg.jpg") {
     const webpCandidate = preloadHref.replace(/\.jpg$/, ".webp");
     const publicWebpPath = path.resolve(__dirname, "..", "public", webpCandidate.replace(/^\/+/, ""));
     if (fs.existsSync(publicWebpPath)) {

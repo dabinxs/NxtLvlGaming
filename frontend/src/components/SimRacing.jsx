@@ -46,7 +46,7 @@ const SimRacing = () => {
         {/* ================= HERO SECTION ================= */}
         <section className="relative overflow-hidden pt-36 pb-20 md:pt-44 md:pb-28">
           {/* Background image from Sim Racing carousel */}
-          <img
+          <picture className="contents">{typeof cmsPage.heroImage === "string" && cmsPage.heroImage.startsWith("/") && cmsPage.heroImage.endsWith(".jpg") && <source srcSet={cmsPage.heroImage.replace(/\.jpg$/, ".webp")} type="image/webp" />}<img
             src={cmsPage.heroImage}
             alt="Commercial force-feedback sim racing cockpit and race car simulator rental with live leaderboard screens in NH, MA and NC"
             width="1280"
@@ -54,7 +54,7 @@ const SimRacing = () => {
             fetchPriority="high"
             decoding="sync"
             className="absolute inset-0 h-full w-full object-cover object-center"
-          />
+          /></picture>
           {/* Directional gradient overlay for visibility & text contrast */}
           <div className="absolute inset-0 bg-gradient-to-r from-[#05070f]/90 via-[#05070f]/50 to-transparent" />
           <div className="absolute inset-0 bg-gradient-to-t from-[#05070f] via-transparent to-[#05070f]/60" />
@@ -134,7 +134,7 @@ const SimRacing = () => {
                   className="group relative overflow-hidden rounded-2xl border border-white/10 bg-[#0c1830] transition-all duration-500 hover:border-[#0066FD]/60 hover:shadow-[0_16px_40px_rgba(0,102,253,0.22)]"
                 >
                   <div className="relative aspect-[4/3] w-full overflow-hidden">
-                    <img
+                    <picture className="contents">{typeof img.src === "string" && img.src.startsWith("/") && img.src.endsWith(".jpg") && <source srcSet={img.src.replace(/\.jpg$/, ".webp")} type="image/webp" />}<img
                       src={img.src}
                       alt={img.alt || img.title}
                       width="800"
@@ -142,7 +142,7 @@ const SimRacing = () => {
                       className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
                       loading="lazy"
                       decoding="async"
-                    />
+                    /></picture>
                     <div className="absolute inset-0 bg-gradient-to-t from-[#05070f] via-transparent to-transparent opacity-80" />
                   </div>
 

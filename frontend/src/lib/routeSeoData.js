@@ -1622,9 +1622,9 @@ const ROUTE_SEO = {
     ],
   },
   "/new-hampshire-massachusetts-event-rentals": {
-    title: "NH, MA & New England Event Rentals | Next Level Gaming",
+    title: "New Hampshire & MA Event Rentals | Photo Booths, Screens & VR",
     description:
-      "Full-service event & party rentals across NH, MA & CT: Portsmouth, Manchester, Nashua, Hudson & Boston photo booths, outdoor movie screens, gaming & VR.",
+      "Book turnkey NH, MA & CT event rentals from our Hudson NH HQ: 360 & Magic Mirror photo booths, 16–40 ft movie screens, live gaming, VR & novelties. Free quote!",
     keywords:
       "NH event rentals, nh party rentals, nh photo booth rental, nh movie screen rental, Massachusetts event rentals, party rentals Manchester NH, party rentals Nashua NH, party rentals Hudson NH, Portsmouth NH photo booth rental, Portsmouth NH event rentals, Seacoast NH party rentals, Boston MA event rentals, Connecticut event rentals, next level gaming ct, new england gaming, corporate event rentals Boston, college event rentals New England, outdoor movie screen rental NH, 360 photo booth rental Boston",
     image: `${SITE_URL}/movie-nights-led.jpg`,
@@ -2394,9 +2394,9 @@ const ROUTE_SEO = {
     ],
   },
   "/manchester-nh-event-rentals": {
-    title: "Manchester NH Party Rentals, Photo Booths, Screens & VR",
+    title: "Manchester NH Party & Photo Booth Rentals | 360, Screens & VR",
     description:
-      "Turnkey Manchester NH party & event rentals: 360 photo booths, mirror photo booths, giant outdoor movie screens, LED video walls, VR, glow park & novelties.",
+      "Book Manchester NH party rentals 20 min from our Hudson HQ: 360 & Magic Mirror photo booths, outdoor movie screens, VR, live gaming & novelties. Insured crew!",
     areaServed: [
       { "@type": "City", name: "Manchester, NH" },
       { "@type": "City", name: "Bedford, NH" },
@@ -2456,9 +2456,9 @@ const ROUTE_SEO = {
     ],
   },
   "/nashua-nh-event-rentals": {
-    title: "Nashua NH Party Rentals — Photo Booths, Screens & Novelties",
+    title: "Nashua NH Party & Photo Booth Rentals | Screens, VR & Gaming",
     description:
-      "Nashua NH party & event equipment rentals: 360 photo booths, mirror booths, outdoor movie screens, LED walls, VR, glow park & custom novelties.",
+      "Local Nashua NH party rentals across the bridge from Hudson: 360 & Magic Mirror photo booths, 16–40 ft movie screens, LED walls, VR & novelties. Free quote!",
     areaServed: [
       { "@type": "City", name: "Nashua, NH" },
       { "@type": "City", name: "Hudson, NH" },
@@ -2585,9 +2585,9 @@ const ROUTE_SEO = {
     ],
   },
   "/concord-salem-derry-nh-party-rentals": {
-    title: "Concord, Salem & Derry NH Party Rentals | Next Level",
+    title: "Concord, Salem & Derry NH Party & Photo Booth Rentals | NH",
     description:
-      "Turnkey party & event equipment rentals in Concord, Salem, Derry, Londonderry & Keene NH: 360 photo booths, movie screens, LED walls, VR, glow park & novelties.",
+      "Book Concord, Salem, Derry & Londonderry NH party rentals: 360 & Magic Mirror photo booths, outdoor movie screens, Glow Park swings, VR & novelties. Insured!",
     keywords:
       "concord nh party rentals, salem nh party rentals, derry nh party rentals, londonderry nh party rentals, windham nh party rentals, keene nh event rentals, hanover nh event rentals, laconia nh party rentals, nh party rentals, nh event rentals",
     image: `${SITE_URL}/experience-glow-park.jpg`,

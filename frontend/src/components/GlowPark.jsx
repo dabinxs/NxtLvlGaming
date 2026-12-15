@@ -147,7 +147,7 @@ const GlowPark = () => {
                   className="group relative overflow-hidden rounded-2xl border border-white/10 bg-[#0c1830] transition-all duration-500 hover:border-[#0066FD]/60 hover:shadow-[0_16px_40px_rgba(0,102,253,0.22)]"
                 >
                   <div className="relative aspect-[4/3] w-full overflow-hidden">
-                    <img
+                    <picture className="contents">{typeof img.src === "string" && img.src.startsWith("/") && img.src.endsWith(".jpg") && <source srcSet={img.src.replace(/\.jpg$/, ".webp")} type="image/webp" />}<img
                       src={img.src}
                       alt={img.alt || img.title}
                       width="800"
@@ -155,7 +155,7 @@ const GlowPark = () => {
                       className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
                       loading="lazy"
                       decoding="async"
-                    />
+                    /></picture>
                     <div className="absolute inset-0 bg-gradient-to-t from-[#05070f] via-transparent to-transparent opacity-80" />
                   </div>
 

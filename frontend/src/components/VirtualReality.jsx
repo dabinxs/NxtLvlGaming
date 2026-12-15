@@ -31,7 +31,7 @@ const VirtualReality = () => {
         {/* ================= HERO SECTION ================= */}
         <section className="relative overflow-hidden pt-36 pb-24 md:pt-48 md:pb-36">
           {/* Visible VR Hero Background Image */}
-          <img
+          <picture className="contents">{typeof cmsPage.heroImage === "string" && cmsPage.heroImage.startsWith("/") && cmsPage.heroImage.endsWith(".jpg") && <source srcSet={cmsPage.heroImage.replace(/\.jpg$/, ".webp")} type="image/webp" />}<img
             src={cmsPage.heroImage}
             alt="Virtual reality games for events, VR event games and mobile VR gaming arcade rental stations in NH, MA and Durham NC"
             width="1440"
@@ -39,7 +39,7 @@ const VirtualReality = () => {
             fetchPriority="high"
             decoding="sync"
             className="absolute inset-0 h-full w-full object-cover object-center scale-105"
-          />
+          /></picture>
           {/* Dark gradient overlay tuned for readability while keeping the photo visible */}
           <div className="absolute inset-0 bg-gradient-to-r from-[#05070f]/90 via-[#05070f]/60 to-transparent" />
           <div className="absolute inset-0 bg-gradient-to-t from-[#05070f] via-transparent to-[#05070f]/50" />
