@@ -26,6 +26,13 @@ import {
   Copy,
   FlipHorizontal,
   FlipVertical,
+  Box,
+  Printer,
+  Grid,
+  Lock,
+  Unlock,
+  QrCode,
+  SlidersHorizontal,
   Flame,
   Star,
   Heart,
@@ -68,6 +75,18 @@ import PlushBagControls from "./novelty/PlushBagControls";
 import { createDefaultPlushBag, drawPlushBag } from "./novelty/plushBagCustomizer";
 import LicensePlateControls from "./novelty/LicensePlateControls";
 import { createDefaultPlate, drawLicensePlate, getPlateRatio, plateHolePoints, plateHoleOverlap } from "./novelty/licensePlateCustomizer";
+import PillowDollControls from "./novelty/PillowDollControls";
+import { createDefaultPillowDoll, drawPillowDollCustomization } from "./novelty/pillowDollCustomizer";
+import {
+  PostDesignEditorModal,
+  PrintSheetComposerModal,
+  PrintStationModal,
+  GuestTicketModal,
+  QRDesignerModal,
+  enqueueNoveltyPrintJob,
+  loadLocalPrintQueue,
+  triggerZeroMarginHardwarePrint,
+} from "./novelty/NoveltyPrintEngine";
 import { supabase, CMS_MEDIA_BUCKET } from "../lib/supabase";
 import { CUSTOM_TRUCKER_HAT_CATALOG, getTruckerHatPrice } from "../data/customTruckerHatCatalog";
 
@@ -292,7 +311,7 @@ export const NOVELTY_PRODUCTS = [
     image: "/novelty-templates/socks.jpg",
     mockupType: "socks",
     printableLabel: "PRINTABLE SOCK REGION",
-    styles: ["Sock Color", "Pattern", "Text", "Graphics", "Logo", "Placement"],
+    styles: ["Sock Color", "Pattern", "8.5×14 Print Sheet", "Text", "Graphics", "Logo", "Placement"],
   },
   {
     id: "custom-bracelets",
@@ -312,7 +331,7 @@ export const NOVELTY_PRODUCTS = [
     image: "/novelty-templates/pillow-doll.jpg",
     mockupType: "pillow",
     printableLabel: "FRONT PRINTABLE AREA",
-    styles: ["Body Size", "Artwork", "Text", "Placement"],
+    styles: ["Body Size", "Wardrobe & Outfits", "Skin & Voodoo", "Artwork", "Text", "Placement"],
   },
   {
     id: "sequence-pillows",
@@ -579,7 +598,7 @@ const getDefaultSurfaceTransform = (productId) => ({
 });
 
 const DEFAULT_DOLL_BODY_SIZE = { width: 18.9, height: 20.3 };
-const HEAD_CUTOUT_EXCLUDED_PRODUCTS = new Set(["custom-bracelets", "intention-bracelets", "stamped-rings", "laser-keychains"]);
+const HEAD_CUTOUT_EXCLUDED_PRODUCTS = new Set(["custom-bracelets", "intention-bracelets", "stamped-rings"]);
 
 const HAT_COLOR_OPTIONS = CUSTOM_TRUCKER_HAT_CATALOG.colors.map(({ name, hex }) => ({ name, hex }));
 const DEFAULT_HAT_COLORS = { panel: "White", mesh: "Black", brim: "Black", stitching: "White", strap: "Black" };
@@ -678,7 +697,101 @@ const drawBeanieColors = (ctx, bounds, colors) => {
 const SOCK_PARTS = ["body", "cuff", "heel", "toe"];
 const SOCK_STYLES = ["Crew", "Mid-calf", "Ankle"];
 const DEFAULT_SOCK_COLORS = { body: "White", cuff: "White", heel: "White", toe: "White" };
-const DEFAULT_SOCK_PATTERN = { enabled: false, source: null, size: 72, spacing: 20, rotation: 0 };
+const DEFAULT_SOCK_PATTERN = { enabled: false, source: null, size: 72, spacing: 20, rotation: 0, brickOffset: true };
+
+// Carbon-copy 8.5" x 14" Legal Sublimation Pattern Sheet Renderer (matches nextleveltattoos.org /socks)
+const drawSockLegalPatternSheet = (ctx, w, h, colors, patterns, sheetConfig) => {
+  const sheetAspect = 8.5 / 14;
+  const drawH = h * 0.9;
+  const drawW = Math.min(w * 0.86, drawH * sheetAspect);
+  const sx = (w - drawW) / 2;
+  const sy = (h - drawH) / 2;
+
+  ctx.save();
+  if (sheetConfig?.mirrorMode) {
+    ctx.translate(w, 0);
+    ctx.scale(-1, 1);
+  }
+
+  // Legal 8.5x14 white sublimation sheet
+  ctx.fillStyle = HAT_COLOR_OPTIONS.find((o) => o.name === colors.left.body)?.hex || "#ffffff";
+  ctx.shadowColor = "rgba(0,0,0,0.55)";
+  ctx.shadowBlur = 18;
+  ctx.fillRect(sx, sy, drawW, drawH);
+  ctx.shadowColor = "transparent";
+
+  // Left & Right Sock Halves on 8.5" x 14" Legal Sheet
+  const halfW = drawW / 2;
+  ["left", "right"].forEach((side, idx) => {
+    const actualSide = sheetConfig?.flipMirrorSide ? (side === "left" ? "right" : "left") : side;
+    const zoneX = sx + idx * halfW;
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(zoneX, sy, halfW, drawH);
+    ctx.clip();
+
+    ctx.fillStyle = HAT_COLOR_OPTIONS.find((o) => o.name === colors[actualSide].body)?.hex || "#ffffff";
+    ctx.fillRect(zoneX, sy, halfW, drawH);
+
+    // Cuff top band
+    const cuffHex = HAT_COLOR_OPTIONS.find((o) => o.name === colors[actualSide].cuff)?.hex;
+    if (cuffHex && colors[actualSide].cuff !== colors[actualSide].body) {
+      ctx.fillStyle = cuffHex;
+      ctx.fillRect(zoneX, sy, halfW, drawH * 0.11);
+    }
+
+    const pat = patterns[actualSide];
+    if (pat?.enabled && pat.source?.imgObj) {
+      const src = pat.source.imgObj;
+      const scaleRatio = drawW / 420;
+      const tileW = Math.max(16, pat.size * scaleRatio);
+      const tileH = tileW * ((src.naturalHeight || src.height || 1) / (src.naturalWidth || src.width || 1));
+      const stepX = tileW + pat.spacing * scaleRatio;
+      const stepY = tileH + pat.spacing * scaleRatio;
+      let rowIdx = 0;
+      for (let py = sy - tileH; py < sy + drawH + tileH; py += Math.max(12, stepY)) {
+        const stagger = pat.brickOffset !== false && rowIdx % 2 === 1 ? stepX / 2 : 0;
+        for (let px = zoneX - tileW; px < zoneX + halfW + tileW; px += Math.max(12, stepX)) {
+          ctx.save();
+          ctx.translate(px + stagger + tileW / 2, py + tileH / 2);
+          if (sheetConfig?.flipMirrorSide && idx === 1) ctx.scale(-1, 1);
+          ctx.rotate(((pat.rotation || 0) * Math.PI) / 180);
+          ctx.drawImage(src, -tileW / 2, -tileH / 2, tileW, tileH);
+          ctx.restore();
+        }
+        rowIdx++;
+      }
+    }
+    ctx.restore();
+  });
+
+  // Centerline & Legal 8.5" x 14" Ruler Guides
+  ctx.strokeStyle = "rgba(15,23,42,0.45)";
+  ctx.lineWidth = 1.5;
+  ctx.strokeRect(sx, sy, drawW, drawH);
+  ctx.setLineDash([6, 4]);
+  ctx.strokeStyle = "rgba(0,153,255,0.75)";
+  ctx.beginPath();
+  ctx.moveTo(sx + halfW, sy);
+  ctx.lineTo(sx + halfW, sy + drawH);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Top & Side Inch Ruler Ticks (8.5" W x 14" H)
+  ctx.fillStyle = "#63baff";
+  ctx.font = "bold 9px monospace";
+  ctx.textAlign = "center";
+  ctx.fillText('8.5" × 14" LEGAL SUBLIMATION SHEET' + (sheetConfig?.mirrorMode ? " · MIRRORED" : ""), sx + halfW, sy - 7);
+  for (let inch = 0; inch <= 14; inch += 2) {
+    const ty = sy + (inch / 14) * drawH;
+    ctx.fillStyle = "rgba(148,163,184,0.85)";
+    ctx.fillRect(sx - 6, ty, 6, 1);
+    ctx.textAlign = "right";
+    ctx.fillText(inch + '"', sx - 8, ty + 3);
+  }
+  ctx.restore();
+  return { x: sx, y: sy, width: drawW, height: drawH };
+};
 const SOCK_COLOR_AVAILABILITY = { byPart: { body: null, cuff: null, heel: null, toe: null } };
 const SOCK_MASKS = {
   left: {
@@ -787,6 +900,23 @@ const BuildNovelty = () => {
   const [advancedProductPreview, setAdvancedProductPreview] = useState(false);
   const [surfaceTransform, setSurfaceTransform] = useState(() => getDefaultSurfaceTransform(selectedIdFromUrl || "trucker-hats"));
   const [dollBodySize, setDollBodySize] = useState(DEFAULT_DOLL_BODY_SIZE);
+  const [pillowDollDesign, setPillowDollDesign] = useState(createDefaultPillowDoll);
+  const [sockSheetConfig, setSockSheetConfig] = useState({ sheetMode: false, mirrorMode: false, flipMirrorSide: false });
+  const [headCutoutPreset, setHeadCutoutPreset] = useState("large-doll");
+
+  // Kiosk & Carbon-Copy Printing System States (matching nextleveltattoos.org)
+  const [sectionLocked, setSectionLocked] = useState(() => localStorage.getItem("nxtlvl-section-lock") === "1");
+  const [kioskLimitMode, setKioskLimitMode] = useState(() => localStorage.getItem("nxtlvl-kiosk-limit-mode") || "unlimited"); // "unlimited" | "limited"
+  const [showPostEditorModal, setShowPostEditorModal] = useState(false);
+  const [showPrintSheetModal, setShowPrintSheetModal] = useState(false);
+  const [printSheetInitUrl, setPrintSheetInitUrl] = useState("");
+  const [printSheetBatchItems, setPrintSheetBatchItems] = useState(null);
+  const [showPrintStationModal, setShowPrintStationModal] = useState(false);
+  const [showQRModal, setShowQRModal] = useState(false);
+  const [queuedTicketJob, setQueuedTicketJob] = useState(null);
+  const [showGuestTicketModal, setShowGuestTicketModal] = useState(false);
+  const [isSendingToPrinter, setIsSendingToPrinter] = useState(false);
+  const [waitingQueueCount, setWaitingQueueCount] = useState(() => loadLocalPrintQueue().filter((j) => j.status !== "printed").length);
   const [hatColors, setHatColors] = useState(DEFAULT_HAT_COLORS);
   const [hatBuilderStep, setHatBuilderStep] = useState("hat");
   const [hatModelId, setHatModelId] = useState(CUSTOM_TRUCKER_HAT_CATALOG.models[0]?.id || "");
@@ -868,12 +998,19 @@ const BuildNovelty = () => {
   // RGB Spectrum Color Picker Popover States
   const [showColorPicker, setShowColorPicker] = useState(false);
   const [showFullColorPicker, setShowFullColorPicker] = useState(false);
-  useEffect(() => {
-    if (tool !== "brush") {
-      setShowColorPicker(false);
-      setShowFullColorPicker(false);
+  // Helper to apply color to both brush AND currently selected text layer!
+  const handleSelectStudioColor = useCallback((hex) => {
+    setBrushColor(hex);
+    if (selectedLayerId) {
+      setLayers((current) =>
+        current.map((layer) =>
+          layer.id === selectedLayerId && layer.type === "text"
+            ? { ...layer, color: hex }
+            : layer
+        )
+      );
     }
-  }, [tool]);
+  }, [selectedLayerId]);
 
   // Active Canvas Layers
   const [layers, setLayers] = useState([]);
@@ -955,7 +1092,13 @@ const BuildNovelty = () => {
   }, [resetCanvasHistory]);
 
   const handleSelectProduct = (id) => {
+    if (sectionLocked) {
+      setDesignError("Section Lock is ON for this kiosk table. Unlock Section Lock in the top bar to switch novelties.");
+      return;
+    }
     if (id === selectedProductId) return;
+    setPillowDollDesign(createDefaultPillowDoll());
+    setSockSheetConfig({ sheetMode: false, mirrorMode: false, flipMirrorSide: false });
     resetProductDesign();
     setSurfaceTransform(getDefaultSurfaceTransform(id));
     setDollBodySize(DEFAULT_DOLL_BODY_SIZE);
@@ -1029,6 +1172,8 @@ const BuildNovelty = () => {
       resetProductDesign();
       setSurfaceTransform(getDefaultSurfaceTransform(nextProductId));
       setDollBodySize(DEFAULT_DOLL_BODY_SIZE);
+      setPillowDollDesign(createDefaultPillowDoll());
+      setSockSheetConfig({ sheetMode: false, mirrorMode: false, flipMirrorSide: false });
       setHatColors(DEFAULT_HAT_COLORS);
       setBeanieColors(DEFAULT_BEANIE_COLORS);
       setSockColors({ left: { ...DEFAULT_SOCK_COLORS }, right: { ...DEFAULT_SOCK_COLORS } });
@@ -1096,7 +1241,12 @@ const BuildNovelty = () => {
 
   const togglePill = (pillName) => {
     setActiveStyleTab(pillName);
-    setActivePills([pillName]);
+    setActivePills((prev) => (prev.includes(pillName) ? prev : [...prev, pillName]));
+    if (selectedProductId === "custom-socks") {
+      if (pillName === "8.5×14 Print Sheet") {
+        setSockSheetConfig((curr) => ({ ...curr, sheetMode: true }));
+      }
+    }
     if (selectedProductId === "trucker-hats") {
       if (["Front Patch", "Patch Shape"].includes(pillName)) setHatBuilderStep("patches");
       else if (pillName === "Accessories") setHatBuilderStep("accessories");
@@ -1177,6 +1327,8 @@ const BuildNovelty = () => {
         bgImage,
         surfaceTransform,
         dollBodySize,
+        pillowDollDesign,
+        sockSheetConfig,
         hatColors,
         hatModelId,
         beanieColors,
@@ -1202,6 +1354,8 @@ const BuildNovelty = () => {
         previous?.bgImage === snapshot.bgImage &&
         JSON.stringify(previous?.surfaceTransform) === JSON.stringify(snapshot.surfaceTransform)
         && JSON.stringify(previous?.dollBodySize) === JSON.stringify(snapshot.dollBodySize)
+        && JSON.stringify(previous?.pillowDollDesign) === JSON.stringify(snapshot.pillowDollDesign)
+        && JSON.stringify(previous?.sockSheetConfig) === JSON.stringify(snapshot.sockSheetConfig)
         && JSON.stringify(previous?.hatColors) === JSON.stringify(snapshot.hatColors)
         && previous?.hatModelId === snapshot.hatModelId
         && JSON.stringify(previous?.beanieColors) === JSON.stringify(snapshot.beanieColors)
@@ -1224,7 +1378,7 @@ const BuildNovelty = () => {
     } catch (error) {
       console.error("Unable to save novelty design history", error);
     }
-  }, [bgImage, dollBodySize, hatColors, hatModelId, beanieColors, sockColors, sockPatterns, sockStyle, braceletDesign, sequinDesign, intentionDesign, keychainDesign, ringDesign, plushBagDesign, plateDesign, getActiveCanvas, getDrawingLayerCanvas, layers, uploadedImages, surfaceTransform]);
+  }, [bgImage, dollBodySize, pillowDollDesign, sockSheetConfig, hatColors, hatModelId, beanieColors, sockColors, sockPatterns, sockStyle, braceletDesign, sequinDesign, intentionDesign, keychainDesign, ringDesign, plushBagDesign, plateDesign, getActiveCanvas, getDrawingLayerCanvas, layers, uploadedImages, surfaceTransform]);
 
   useEffect(() => {
     saveCanvasStateRef.current = saveCanvasState;
@@ -1232,7 +1386,7 @@ const BuildNovelty = () => {
 
   // Redraw Canvas (called whenever layers, tool, or view changes)
   const redrawCanvasOnTarget = useCallback(
-    (canvas, includeSelection = true) => {
+    (canvas, includeSelection = true, forPrintProduction = false) => {
       if (!canvas) return;
       let ctx = canvas.getContext("2d");
       const w = canvas.width;
@@ -1300,16 +1454,21 @@ const BuildNovelty = () => {
         drawY = (h - drawH) / 2;
         productBounds = { x: drawX, y: drawY, width: drawW, height: drawH };
 
-        if (selectedProductId === "sequence-pillows") drawSequinPillow(ctx, productTemplateImg, productBounds, sequinDesign);
-        else if (selectedProductId === "intention-bracelets") drawIntentionBracelet(ctx, productTemplateImg, productBounds, intentionDesign);
-        else if (selectedProductId === "laser-keychains") drawKeychain(ctx, productTemplateImg, productBounds, keychainDesign, keychainPhotoImages[keychainDesign.activeSide.toLowerCase()]);
-        else if (selectedProductId === "stamped-rings") drawRing(ctx, productTemplateImg, productBounds, ringDesign);
-        else if (selectedProductId === "plush-bags") drawPlushBag(ctx, productTemplateImg, productBounds, plushBagDesign, plushArtImage);
-        else if (selectedProductId === "license-plate") drawLicensePlate(ctx, productTemplateImg, productBounds, plateDesign);
-        else ctx.drawImage(displayTemplate, drawX, drawY, drawW, drawH);
-        if (selectedProductId === "trucker-hats") drawHatColors(ctx, productTemplateImg, productBounds, activeView === "right" || activeView === "left" ? "side" : activeView, hatColors);
-        if (selectedProductId === "hats-beanies") drawBeanieColors(ctx, productBounds, beanieColors);
-        if (selectedProductId === "custom-socks") drawSockCustomization(ctx, displayTemplate, productBounds, sockColors, sockPatterns, sockStyle);
+        if (selectedProductId === "custom-socks" && sockSheetConfig.sheetMode) {
+          productBounds = drawSockLegalPatternSheet(ctx, w, h, sockColors, sockPatterns, sockSheetConfig);
+        } else {
+          if (selectedProductId === "sequence-pillows") drawSequinPillow(ctx, productTemplateImg, productBounds, forPrintProduction ? { ...sequinDesign, revealMode: "revealed" } : sequinDesign);
+          else if (selectedProductId === "pillow-dolls") drawPillowDollCustomization(ctx, productTemplateImg, productBounds, forPrintProduction ? { ...pillowDollDesign, showCutStitchGuide: false } : pillowDollDesign);
+          else if (selectedProductId === "intention-bracelets") drawIntentionBracelet(ctx, productTemplateImg, productBounds, intentionDesign);
+          else if (selectedProductId === "laser-keychains") drawKeychain(ctx, productTemplateImg, productBounds, keychainDesign, keychainPhotoImages[keychainDesign.activeSide.toLowerCase()]);
+          else if (selectedProductId === "stamped-rings") drawRing(ctx, productTemplateImg, productBounds, forPrintProduction ? { ...ringDesign, magnifyPreview: false } : ringDesign);
+          else if (selectedProductId === "plush-bags") drawPlushBag(ctx, productTemplateImg, productBounds, plushBagDesign, plushArtImage);
+          else if (selectedProductId === "license-plate") drawLicensePlate(ctx, productTemplateImg, productBounds, plateDesign);
+          else ctx.drawImage(displayTemplate, drawX, drawY, drawW, drawH);
+          if (selectedProductId === "trucker-hats") drawHatColors(ctx, productTemplateImg, productBounds, activeView === "right" || activeView === "left" ? "side" : activeView, hatColors);
+          if (selectedProductId === "hats-beanies") drawBeanieColors(ctx, productBounds, beanieColors);
+          if (selectedProductId === "custom-socks") drawSockCustomization(ctx, displayTemplate, productBounds, sockColors, sockPatterns, sockStyle);
+        }
         if (selectedProductId === "custom-bracelets") drawBraceletCustomization(ctx, productBounds, braceletDesign);
         ctx.restore();
       }
@@ -1504,7 +1663,7 @@ const BuildNovelty = () => {
 
 
     },
-    [getDrawingLayerCanvas, productTemplateImg, bgImage, uploadedImages, layers, selectedDesignObject, tool, advancedProductPreview, selectedProductId, surfaceTransform, dollBodySize, activeView, hatColors, beanieColors, sockColors, sockPatterns, sockStyle, braceletDesign, sequinDesign, intentionDesign, keychainDesign, keychainPhotoImages, ringDesign, plushBagDesign, plushArtImage, plateDesign]
+    [getDrawingLayerCanvas, productTemplateImg, bgImage, uploadedImages, layers, selectedDesignObject, tool, advancedProductPreview, selectedProductId, surfaceTransform, dollBodySize, pillowDollDesign, sockSheetConfig, activeView, hatColors, beanieColors, sockColors, sockPatterns, sockStyle, braceletDesign, sequinDesign, intentionDesign, keychainDesign, keychainPhotoImages, ringDesign, plushBagDesign, plushArtImage, plateDesign]
   );
 
   const redrawCanvas = useCallback(() => {
@@ -1822,8 +1981,10 @@ const BuildNovelty = () => {
       const cw = canvas ? canvas.width : 640;
       const ch = canvas ? canvas.height : 440;
       const aspect = (img.naturalWidth || img.width) / (img.naturalHeight || img.height || 1);
-      const targetW = Math.min(220, cw * 0.45);
+      const isDollHeadCutout = selectedProductId === "pillow-dolls" && String(label).includes("Doll Head");
+      const targetW = isDollHeadCutout ? Math.min(138, cw * 0.24) : Math.min(220, cw * 0.45);
       const targetH = targetW / aspect;
+      const placeY = isDollHeadCutout && pillowDollDesign.mode !== "template" ? ch * 0.22 - targetH / 2 : ch / 2 - targetH / 2;
       const id = `image-${Date.now()}-${Math.random().toString(16).slice(2)}`;
       setUploadedImages((prev) => [
         ...prev,
@@ -1832,7 +1993,7 @@ const BuildNovelty = () => {
           name: label,
           imgObj: img,
           x: cw / 2 - targetW / 2,
-          y: ch / 2 - targetH / 2,
+          y: placeY,
           width: targetW,
           height: targetH,
           rotation: 0,
@@ -2082,6 +2243,8 @@ const BuildNovelty = () => {
     setBgImage(snapshot.bgImage);
     if (snapshot.surfaceTransform) setSurfaceTransform(snapshot.surfaceTransform);
     if (snapshot.dollBodySize) setDollBodySize(snapshot.dollBodySize);
+    if (snapshot.pillowDollDesign) setPillowDollDesign(snapshot.pillowDollDesign);
+    if (snapshot.sockSheetConfig) setSockSheetConfig(snapshot.sockSheetConfig);
     if (snapshot.hatColors) setHatColors(snapshot.hatColors);
     if (snapshot.hatModelId) setHatModelId(snapshot.hatModelId);
     if (snapshot.beanieColors) setBeanieColors(snapshot.beanieColors);
@@ -2120,15 +2283,86 @@ const BuildNovelty = () => {
     if (nextIndex < historyRef.current.length) restoreHistorySnapshot(nextIndex);
   };
 
-  // Generate / Submit
-  const handleGenerate = () => {
+  // Export clean canvas image without selection handles or safe-zone guides
+  const exportCleanDesignDataUrl = useCallback((forPrintProduction = true) => {
     const canvas = getActiveCanvas() || compactCanvasRef.current;
-    if (!canvas) return;
+    if (!canvas) return "";
     const exportCanvas = document.createElement("canvas");
     exportCanvas.width = canvas.width;
     exportCanvas.height = canvas.height;
-    redrawCanvasOnTarget(exportCanvas, false);
-    setPreviewDataUrl(exportCanvas.toDataURL("image/png"));
+    redrawCanvasOnTarget(exportCanvas, false, forPrintProduction);
+    return exportCanvas.toDataURL("image/png");
+  }, [getActiveCanvas, redrawCanvasOnTarget]);
+
+  // Open Post-Design Production Editor (/editor/:id equivalent)
+  const handleOpenPostDesignEditor = () => {
+    const url = exportCleanDesignDataUrl();
+    if (!url) return;
+    setPreviewDataUrl(url);
+    setShowPostEditorModal(true);
+  };
+
+  // Open Multi-Up Print Sheet Composer (/print & /batch-print equivalent)
+  const handleOpenPrintSheetComposer = (overrideUrl = null, batchList = null) => {
+    const url = overrideUrl || exportCleanDesignDataUrl();
+    setPrintSheetInitUrl(url);
+    setPrintSheetBatchItems(batchList);
+    setShowPrintSheetModal(true);
+  };
+
+  // 1-Click Send to Printer Queue (/print-station & /thank-you Ticket # workflow)
+  const handleSendToPrinterQueue = async () => {
+    if (kioskLimitMode === "limited") {
+      const epoch = localStorage.getItem("nxtlvl-novelty-creation-epoch-v1") || "default";
+      if (localStorage.getItem("nxtlvl-guest-created-in-epoch") === epoch) {
+        setDesignError("Limited Event Mode: 1 creation per guest. Ask the Print Station operator to unlock another creation.");
+        return;
+      }
+      localStorage.setItem("nxtlvl-guest-created-in-epoch", epoch);
+    }
+    const url = exportCleanDesignDataUrl();
+    if (!url) return;
+    setIsSendingToPrinter(true);
+    try {
+      const job = await enqueueNoveltyPrintJob({
+        imageDataUrl: url,
+        productId: selectedProduct.id,
+        productTitle: selectedProduct.title,
+        mirror: selectedProductId === "custom-socks" ? sockSheetConfig.mirrorMode : false,
+        notes: description,
+      });
+      setWaitingQueueCount(loadLocalPrintQueue().filter((j) => j.status !== "printed").length);
+      setQueuedTicketJob(job);
+      setShowGuestTicketModal(true);
+    } finally {
+      setIsSendingToPrinter(false);
+    }
+  };
+
+  // Toggle Kiosk Section Lock
+  const handleToggleSectionLock = () => {
+    setSectionLocked((curr) => {
+      const next = !curr;
+      localStorage.setItem("nxtlvl-section-lock", next ? "1" : "0");
+      return next;
+    });
+    setDesignError("");
+  };
+
+  // Toggle Limited (1/Guest) vs Unlimited Event Mode
+  const handleToggleKioskLimitMode = () => {
+    setKioskLimitMode((curr) => {
+      const next = curr === "unlimited" ? "limited" : "unlimited";
+      localStorage.setItem("nxtlvl-kiosk-limit-mode", next);
+      return next;
+    });
+  };
+
+  // Generate / Submit
+  const handleGenerate = () => {
+    const url = exportCleanDesignDataUrl();
+    if (!url) return;
+    setPreviewDataUrl(url);
     setShowModal(true);
     setIsSubmitted(false);
   };
@@ -2336,7 +2570,8 @@ const BuildNovelty = () => {
   };
   const renderSockControls = (activeSection = null) => selectedProductId === "custom-socks" && (() => {
     const showColors = !activeSection || activeSection === "Sock Color";
-    const showPattern = !activeSection || activeSection === "Pattern";
+    const showPattern = !activeSection || activeSection === "Pattern" || activeSection === "8.5×14 Print Sheet";
+    const showLegalSheet = !activeSection || activeSection === "8.5×14 Print Sheet" || activeSection === "Pattern";
     const sides = sockTarget === "both" ? ["left", "right"] : [sockTarget];
     const pattern = sockPatterns[sides[0]];
     const mixedPatterns = sides.length === 2 && sockPatterns.left.source?.name !== sockPatterns.right.source?.name;
@@ -2369,12 +2604,52 @@ const BuildNovelty = () => {
       </div>
       {showPattern && <div className="mt-4 border-t border-white/10 pt-4">
         <div className="flex items-center justify-between gap-3"><h4 className="text-xs font-bold uppercase tracking-wide">Repeat pattern</h4><button type="button" onClick={() => updateSockPattern({ enabled: false })} className="text-xs text-[#62baff] hover:text-white">Remove</button></div>
-        <button type="button" onClick={() => sockPatternInputRef.current?.click()} className="mt-3 w-full rounded-lg border border-[#0099FF]/40 bg-[#0099FF]/10 px-3 py-2 text-xs font-semibold text-white hover:bg-[#0099FF]/20">Upload photo, logo or graphic</button>
+        <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <button type="button" onClick={() => sockPatternInputRef.current?.click()} className="rounded-lg border border-[#0099FF]/40 bg-[#0099FF]/15 px-3 py-2 text-xs font-semibold text-white hover:bg-[#0099FF]/25">Upload Tile Photo / Logo</button>
+          <button
+            type="button"
+            disabled={!uploadedImages.length}
+            onClick={() => {
+              const chosen = selectedImage || uploadedImages[uploadedImages.length - 1];
+              if (chosen?.imgObj) {
+                updateSockPattern({ enabled: true, source: { name: chosen.name || "Canvas Cutout", imgObj: chosen.imgObj } });
+              }
+            }}
+            className="rounded-lg border border-white/15 bg-white/5 px-3 py-2 text-xs font-semibold text-white hover:bg-white/10 disabled:opacity-35"
+          >
+            Tile Selected Head Cutout
+          </button>
+        </div>
         <p className="mt-2 truncate text-[11px] text-white/55">{mixedPatterns ? "Different images on each sock" : pattern.source?.name || "No pattern uploaded"}</p>
         {pattern.source && <div className="mt-3 grid gap-3">
-          <label className="flex items-center gap-2 text-xs text-white/75"><input type="checkbox" checked={sides.every((side) => sockPatterns[side].enabled)} onChange={(event) => updateSockPattern({ enabled: event.target.checked })} className="accent-[#0099FF]" /> Repeat on {sockTarget === "both" ? "both socks" : `${sockTarget} sock`}</label>
-          {[["size", "Pattern size", 24, 180, "px"], ["spacing", "Spacing", 0, 100, "px"], ["rotation", "Rotation", -180, 180, "°"]].map(([key, label, min, max, unit]) => <label key={key} className="grid gap-1 text-xs text-white/70"><span className="flex justify-between"><span>{label}</span><span>{pattern[key]}{unit}</span></span><input type="range" min={min} max={max} value={pattern[key]} onChange={(event) => updateSockPattern({ [key]: Number(event.target.value) })} className="w-full accent-[#0099FF]" /></label>)}
+          <div className="flex flex-wrap gap-4">
+            <label className="flex items-center gap-2 text-xs text-white/75"><input type="checkbox" checked={sides.every((side) => sockPatterns[side].enabled)} onChange={(event) => updateSockPattern({ enabled: event.target.checked })} className="accent-[#0099FF]" /> Repeat on {sockTarget === "both" ? "both socks" : `${sockTarget} sock`}</label>
+            <label className="flex items-center gap-2 text-xs text-white/75"><input type="checkbox" checked={pattern.brickOffset !== false} onChange={(event) => updateSockPattern({ brickOffset: event.target.checked })} className="accent-[#0099FF]" /> Stagger / Brick Tile Grid</label>
+          </div>
+          {[["size", "Slide-to-Multiply Tile Size", 20, 180, "px"], ["spacing", "Tile Spacing", 0, 100, "px"], ["rotation", "Tile Rotation", -180, 180, "°"]].map(([key, label, min, max, unit]) => <label key={key} className="grid gap-1 text-xs text-white/70"><span className="flex justify-between"><span>{label}</span><span>{pattern[key]}{unit}</span></span><input type="range" min={min} max={max} value={pattern[key]} onChange={(event) => updateSockPattern({ [key]: Number(event.target.value) })} className="w-full accent-[#0099FF]" /></label>)}
         </div>}
+      </div>}
+      {showLegalSheet && <div className="mt-4 border-t border-white/10 pt-4 space-y-2.5">
+        <div className="flex items-center justify-between gap-2">
+          <h4 className="text-xs font-bold uppercase tracking-wide text-[#63baff]">8.5&quot; × 14&quot; Legal Sublimation Sheet</h4>
+          <button
+            type="button"
+            onClick={() => setSockSheetConfig((c) => ({ ...c, sheetMode: !c.sheetMode }))}
+            className={`rounded-full border px-3 py-1 text-[11px] font-bold ${sockSheetConfig.sheetMode ? "border-emerald-400 bg-emerald-500/20 text-emerald-200" : "border-white/15 bg-white/5 text-white/75"}`}
+          >
+            {sockSheetConfig.sheetMode ? "✓ 8.5×14 Sheet Active" : "Switch to 8.5×14 Print Sheet"}
+          </button>
+        </div>
+        <div className="flex flex-wrap gap-3 text-xs">
+          <label className="flex items-center gap-2 text-amber-200 font-semibold cursor-pointer">
+            <input type="checkbox" checked={sockSheetConfig.mirrorMode} onChange={(e) => setSockSheetConfig((c) => ({ ...c, mirrorMode: e.target.checked, sheetMode: true }))} className="accent-amber-500" />
+            Mirror Mode (Heat Press): {sockSheetConfig.mirrorMode ? "ON" : "OFF"}
+          </label>
+          <label className="flex items-center gap-2 text-white/80 font-semibold cursor-pointer">
+            <input type="checkbox" checked={sockSheetConfig.flipMirrorSide} onChange={(e) => setSockSheetConfig((c) => ({ ...c, flipMirrorSide: e.target.checked, sheetMode: true }))} className="accent-[#0099FF]" />
+            Flip Mirror Side: {sockSheetConfig.flipMirrorSide ? "ON" : "OFF"}
+          </label>
+        </div>
       </div>}
       <p className="mt-3 text-[11px] text-white/45">Colors are a temporary preview palette pending supplier confirmation.</p>
     </section>;
@@ -2396,7 +2671,14 @@ const BuildNovelty = () => {
             <p className="text-[10px] font-bold uppercase tracking-widest text-[#38adff]">Selected {isImage ? "image" : selectedDesignObject.type}</p>
             <p className="mt-1 max-w-56 truncate text-xs font-semibold text-white" title={selectedDesignName}>{selectedDesignName}</p>
           </div>
-          <span className="text-[10px] text-white/45">Drag to move · corners to resize · top handle to rotate</span>
+          <div className="flex flex-wrap items-center gap-1.5">
+            <button type="button" onClick={duplicateSelectedLayer} className="inline-flex items-center gap-1 rounded-lg border border-white/15 bg-white/5 px-2.5 py-1 text-[10px] font-bold text-white/85 hover:bg-white/10"><Copy className="h-3 w-3 text-[#38adff]" /> Duplicate</button>
+            <button type="button" onClick={() => flipSelectedLayer("flipX")} className="inline-flex items-center gap-1 rounded-lg border border-white/15 bg-white/5 px-2.5 py-1 text-[10px] font-bold text-white/85 hover:bg-white/10"><FlipHorizontal className="h-3 w-3 text-[#38adff]" /> Flip H</button>
+            <button type="button" onClick={() => flipSelectedLayer("flipY")} className="inline-flex items-center gap-1 rounded-lg border border-white/15 bg-white/5 px-2.5 py-1 text-[10px] font-bold text-white/85 hover:bg-white/10"><FlipVertical className="h-3 w-3 text-[#38adff]" /> Flip V</button>
+            <button type="button" onClick={() => moveSelectedLayer(1)} className="rounded-lg border border-white/15 bg-white/5 px-2 py-1 text-[10px] font-bold text-white/85 hover:bg-white/10">↑ Front</button>
+            <button type="button" onClick={() => moveSelectedLayer(-1)} className="rounded-lg border border-white/15 bg-white/5 px-2 py-1 text-[10px] font-bold text-white/85 hover:bg-white/10">↓ Back</button>
+            <button type="button" onClick={deleteSelectedLayer} className="inline-flex items-center gap-1 rounded-lg border border-red-400/30 bg-red-500/15 px-2.5 py-1 text-[10px] font-bold text-red-300 hover:bg-red-500/25"><Trash2 className="h-3 w-3" /> Delete</button>
+          </div>
         </div>
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
           <label className="grid gap-1.5 text-[10px] font-bold uppercase tracking-wider text-white/55">
@@ -2607,17 +2889,31 @@ const BuildNovelty = () => {
       else if (tab === "Placement") content = renderObjectControls("compact") || renderStyleAction("Emblem placement", "Select an emblem or uploaded graphic on the canvas to change its position and size.", "Select canvas object", () => setTool("select"));
       else content = renderStyleAction(tab, "Upload an emblem or patch graphic, then position it on the beanie preview.", "Upload emblem", () => fileInputRef.current?.click());
     } else if (selectedProductId === "custom-socks") {
-      if (["Sock Color", "Pattern"].includes(tab)) content = renderSockControls(tab);
+      if (["Sock Color", "Pattern", "8.5×14 Print Sheet"].includes(tab)) content = renderSockControls(tab);
       else if (tab === "Text") content = renderStyleAction("Sock text", "Add a name or message to the sock design and style it in the text studio.", "Open Text Studio", openStyleTextStudio);
       else if (tab === "Placement") content = renderObjectControls("compact") || renderStyleAction("Artwork placement", "Select a graphic or text layer on the canvas to adjust its placement.", "Select canvas object", () => setTool("select"));
       else content = renderStyleAction(tab, "Upload a photo, logo, or graphic for the sock design.", "Upload artwork", () => fileInputRef.current?.click());
     } else if (selectedProductId === "custom-bracelets") {
       content = <BraceletControls design={braceletDesign} setDesign={setBraceletDesign} selectedIndex={selectedBeadIndex} setSelectedIndex={setSelectedBeadIndex} applyAll={applyAllBeads} setApplyAll={setApplyAllBeads} activeSection={tab} />;
     } else if (selectedProductId === "pillow-dolls") {
-      if (tab === "Body Size") content = renderDollBodySizeControls();
-      else if (tab === "Text") content = renderStyleAction("Doll text", "Add personalized text to the design. Drag it into position on the doll preview.", "Open Text Studio", openStyleTextStudio);
+      if (["Body Size", "Wardrobe & Outfits", "Skin & Voodoo", "Artwork"].includes(tab)) {
+        content = (
+          <PillowDollControls
+            dollDesign={pillowDollDesign}
+            setDollDesign={setPillowDollDesign}
+            dollBodySize={dollBodySize}
+            setDollBodySize={setDollBodySize}
+            defaultBodySize={DEFAULT_DOLL_BODY_SIZE}
+            onOpenHeadCutout={(preset) => {
+              setHeadCutoutPreset(preset || "large-doll");
+              setShowHeadCutoutModal(true);
+            }}
+            onUploadArtwork={() => fileInputRef.current?.click()}
+            activeSection={tab}
+          />
+        );
+      } else if (tab === "Text") content = renderStyleAction("Doll text", "Add personalized text to the design. Drag it into position on the doll preview.", "Open Text Studio", openStyleTextStudio);
       else if (tab === "Placement") content = renderObjectControls("compact") || renderStyleAction("Artwork placement", "Select an artwork layer on the canvas to change its position and size.", "Select canvas object", () => setTool("select"));
-      else content = renderStyleAction("Doll artwork", "Upload a photo, logo, or character graphic for the pillow doll.", "Upload artwork", () => fileInputRef.current?.click());
     } else if (selectedProductId === "sequence-pillows") {
       content = <SequinPillowControls design={sequinDesign} setDesign={setSequinDesign} onUpload={handleSequinArtworkUpload} onEditHiddenText={openSequinTextStudio} placingHiddenText={sequinTextPlacementMode} onToggleTextPlacement={toggleSequinTextPlacement} onResetDesign={resetSequinDesign} activeSection={tab} />;
     } else if (selectedProductId === "intention-bracelets") {
@@ -2683,7 +2979,7 @@ const BuildNovelty = () => {
       const quickUsername = sessionStorage.getItem("nxtlvl-novelty-quick-username");
       const submitterIdentity = authData.user?.email || (quickUsername ? `Quick access: ${quickUsername}` : null);
       const submissionDescription = selectedProductId === "pillow-dolls"
-        ? `${description.trim()}${description.trim() ? "\n" : ""}Doll body size: ${dollBodySize.width.toFixed(1)}\" W × ${dollBodySize.height.toFixed(1)}\" H`
+        ? `${description.trim()}${description.trim() ? "\n" : ""}Doll body size: ${dollBodySize.width.toFixed(1)}\" W × ${dollBodySize.height.toFixed(1)}\" H · Mode: ${pillowDollDesign.mode}${pillowDollDesign.mode === "wardrobe" ? ` (Skin: ${pillowDollDesign.skinTone}, Top: ${pillowDollDesign.top}, Bottom: ${pillowDollDesign.bottom}, Shoes: ${pillowDollDesign.shoe})` : pillowDollDesign.mode === "voodoo" ? ` (${pillowDollDesign.voodooStyle})` : ""}`
         : selectedProductId === "trucker-hats"
           ? `${description.trim()}${description.trim() ? "\n" : ""}Hat colors: ${HAT_PARTS.map((part) => `${part.label} ${hatColors[part.id]}`).join(", ")}`
         : selectedProductId === "hats-beanies"
@@ -2822,12 +3118,66 @@ const BuildNovelty = () => {
             </h1>
           </div>
 
-          <a
-            href="/novelties"
-            className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-white/60 hover:text-white transition-colors"
-          >
-            ← Back to Novelties
-          </a>
+          <div className="flex flex-wrap items-center gap-2">
+            {/* Section Lock Toggle (Carbon copy of nextleveltattoos.org Kiosk Header) */}
+            <button
+              type="button"
+              onClick={handleToggleSectionLock}
+              title="Lock kiosk iPad to the currently active novelty station"
+              className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-bold transition-all ${
+                sectionLocked
+                  ? "border-amber-400 bg-amber-500/20 text-amber-200"
+                  : "border-white/15 bg-white/5 text-white/75 hover:bg-white/10"
+              }`}
+            >
+              {sectionLocked ? <Lock className="h-3.5 w-3.5" /> : <Unlock className="h-3.5 w-3.5" />}
+              <span>{sectionLocked ? "Section Locked" : "Lock Station"}</span>
+            </button>
+
+            {/* Limited (1/Guest) vs Unlimited Toggle */}
+            <button
+              type="button"
+              onClick={handleToggleKioskLimitMode}
+              title="Switch between Unlimited Creations and 1 Creation Per Guest Event Mode"
+              className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-bold transition-all ${
+                kioskLimitMode === "unlimited"
+                  ? "border-emerald-400/40 bg-emerald-500/15 text-emerald-200"
+                  : "border-amber-400/40 bg-amber-500/15 text-amber-200"
+              }`}
+            >
+              <span>{kioskLimitMode === "unlimited" ? "Unlimited Mode" : "Limited (1/Guest)"}</span>
+            </button>
+
+            {/* Designer 2x2 QR Decal & Station QR Poster */}
+            <button
+              type="button"
+              onClick={() => setShowQRModal(true)}
+              className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3.5 py-2 text-xs font-bold text-white/85 hover:border-[#0099FF] hover:bg-[#0099FF]/15"
+            >
+              <QrCode className="h-3.5 w-3.5 text-[#38adff]" />
+              <span>QR Decal &amp; Poster</span>
+            </button>
+
+            {/* Multi-Up Print Sheet Composer */}
+            <button
+              type="button"
+              onClick={() => handleOpenPrintSheetComposer()}
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#0099FF]/45 bg-[#0099FF]/15 px-3.5 py-2 text-xs font-bold text-white hover:bg-[#0099FF]/25"
+            >
+              <Grid className="h-3.5 w-3.5 text-[#63baff]" />
+              <span>Print Sheet</span>
+            </button>
+
+            {/* Live Operator Print Station & Multi-Queue Dashboard */}
+            <button
+              type="button"
+              onClick={() => setShowPrintStationModal(true)}
+              className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-amber-500 to-orange-600 px-4 py-2 text-xs font-bold uppercase tracking-wider text-white shadow-[0_0_20px_rgba(245,158,11,0.35)] hover:brightness-110"
+            >
+              <Printer className="h-3.5 w-3.5" />
+              <span>Print Station ({waitingQueueCount})</span>
+            </button>
+          </div>
         </div>
 
         {/* ================= MAIN 2-COLUMN WORKSPACE (WITH RESTORED NOVELTIES SIDEBAR) ================= */}
@@ -3065,8 +3415,8 @@ const BuildNovelty = () => {
               <div className="relative flex items-center justify-center rounded-[18px] bg-[#040b15] border border-white/10 overflow-hidden min-h-[380px] sm:min-h-[440px]">
                 {advancedProductPreview && <div className="absolute left-1/2 top-3 z-20 -translate-x-1/2 rounded-full border border-[#43b5ff]/35 bg-[#061426]/90 px-3 py-1.5 text-[9px] font-bold uppercase tracking-wider text-[#9ed6ff]">Wrapped on {selectedProduct.title} · drag to position</div>}
                 
-                {/* Vertical Brush Size Slider on Left */}
-                {tool === "brush" && <div className="absolute left-4 top-1/2 -translate-y-1/2 z-20 flex flex-col items-center gap-2 rounded-full bg-[#050f1c]/90 p-2.5 border border-white/10 backdrop-blur-md">
+                {/* Vertical Brush & Eraser Size Slider on Left */}
+                {(tool === "brush" || tool === "eraser") && <div className="absolute left-4 top-1/2 -translate-y-1/2 z-20 flex flex-col items-center gap-2 rounded-full bg-[#050f1c]/90 p-2.5 border border-white/10 backdrop-blur-md">
                   <span className="text-[9px] font-bold text-white/50">SIZE</span>
                   <input
                     type="range"
@@ -3093,22 +3443,23 @@ const BuildNovelty = () => {
                 />
                 {renderProductViewControls()}
 
-                {/* Bottom Color Palette Bar with Edit RGB Spectrum Button */}
-                {tool === "brush" && <div className="absolute bottom-16 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center">
+                {/* Bottom Color Palette Bar with Edit RGB Spectrum Button (Visible for Brush & Selected Text) */}
+                {(tool === "brush" || selectedDesignObject?.type === "text") && <div className="absolute bottom-14 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center max-w-[94%]">
                   {showColorPicker && (
                     <div className="mb-3">
                       <RGBSpectrumPicker
-                        activeColor={brushColor}
-                        onChangeColor={setBrushColor}
+                        activeColor={selectedDesignObject?.type === "text" ? (selectedDesignObject.color || brushColor) : brushColor}
+                        onChangeColor={handleSelectStudioColor}
                         onClose={() => setShowColorPicker(false)}
                       />
                     </div>
                   )}
 
-                  <div className="flex items-center gap-2 rounded-full bg-[#050f1c]/95 px-4 py-2 border border-white/15 backdrop-blur-md shadow-2xl">
+                  <div className="flex items-center gap-2 rounded-full bg-[#050f1c]/95 px-3.5 py-1.5 border border-white/15 backdrop-blur-md shadow-2xl overflow-x-auto max-w-full">
                     <button
+                      type="button"
                       onClick={() => setShowColorPicker(!showColorPicker)}
-                      className={`flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full transition-all border ${
+                      className={`flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full transition-all border shrink-0 ${
                         showColorPicker
                           ? "bg-[#0099FF] text-white border-[#0099FF] shadow-[0_0_12px_rgba(0,153,255,0.5)]"
                           : "bg-white/5 text-[#0099FF] border-white/10 hover:bg-[#0099FF]/20 hover:text-white"
@@ -3119,15 +3470,16 @@ const BuildNovelty = () => {
                       <span>EDIT RGB</span>
                     </button>
 
-                    <div className="h-4 w-px bg-white/15 mx-1" />
+                    <div className="h-4 w-px bg-white/15 mx-0.5 shrink-0" />
 
                     {PRESET_COLORS.map((hex) => (
                       <button
                         key={hex}
-                        onClick={() => setBrushColor(hex)}
+                        type="button"
+                        onClick={() => handleSelectStudioColor(hex)}
                         style={{ backgroundColor: hex }}
-                        className={`h-5 w-5 rounded-full transition-transform ${
-                          brushColor === hex
+                        className={`h-5 w-5 shrink-0 rounded-full transition-transform ${
+                          (selectedDesignObject?.type === "text" ? selectedDesignObject.color : brushColor) === hex
                             ? "ring-2 ring-white scale-125"
                             : "opacity-80 hover:opacity-100"
                         }`}
@@ -3136,6 +3488,13 @@ const BuildNovelty = () => {
                   </div>
                 </div>}
               </div>
+
+              {/* RESTORED: Selected Object Controls Panel Directly Below Main Canvas! */}
+              {selectedDesignObject && !["Position", "Size", "Placement"].includes(activeStyleTab) && (
+                <div className="mt-4">
+                  {renderObjectControls("compact")}
+                </div>
+              )}
 
               {renderStickerStrip("Assets & stickers")}
             </div>
@@ -3281,13 +3640,48 @@ const BuildNovelty = () => {
               />
             </div>
 
-            {/* ================= 6. RESTORED GENERATE CTA BUTTON ================= */}
-            <div className="flex justify-end pt-2">
+            {/* ================= 6. PRODUCTION PRINT SUITE + GENERATE CTA ================= */}
+            <div className="rounded-[22px] border border-white/15 bg-[#061426] p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center gap-2.5">
+                {/* 1. Send to Event Print Queue (Ticket #) */}
+                <button
+                  type="button"
+                  disabled={isSendingToPrinter}
+                  onClick={handleSendToPrinterQueue}
+                  className="inline-flex h-[50px] items-center justify-center gap-2 rounded-full bg-gradient-to-r from-amber-500 to-orange-600 px-6 text-xs font-extrabold uppercase tracking-wider text-white shadow-[0_0_24px_rgba(245,158,11,0.45)] transition-all hover:brightness-110 disabled:opacity-40"
+                >
+                  <Printer className="h-4 w-4" />
+                  <span>{isSendingToPrinter ? "SENDING TO QUEUE…" : "SEND TO PRINTER (TICKET #)"}</span>
+                </button>
+
+                {/* 2. Edit & Print Production Studio */}
+                <button
+                  type="button"
+                  onClick={handleOpenPostDesignEditor}
+                  className="inline-flex h-[50px] items-center justify-center gap-2 rounded-full border border-emerald-400/45 bg-emerald-600/20 px-5 text-xs font-bold uppercase tracking-wider text-emerald-200 hover:bg-emerald-600/35"
+                >
+                  <SlidersHorizontal className="h-4 w-4" />
+                  <span>EDIT &amp; PRINT NOW</span>
+                </button>
+
+                {/* 3. Multi-Up Print Sheet Composer (1/2/4/6/9) */}
+                <button
+                  type="button"
+                  onClick={() => handleOpenPrintSheetComposer()}
+                  className="inline-flex h-[50px] items-center justify-center gap-2 rounded-full border border-[#0099FF]/45 bg-[#0099FF]/15 px-5 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#0099FF]/25"
+                >
+                  <Grid className="h-4 w-4 text-[#63baff]" />
+                  <span>MULTI-UP PRINT SHEET</span>
+                </button>
+              </div>
+
+              {/* 4. Original Generate / Quote / Dropship CTA */}
               <button
+                type="button"
                 onClick={handleGenerate}
-                className="group inline-flex h-[56px] items-center justify-center gap-3 rounded-full blue-gradient-bg px-10 text-xs font-bold uppercase tracking-[0.15em] text-white shadow-[0_0_30px_rgba(0,153,255,0.4)] transition-all duration-300 hover:brightness-110 hover:shadow-[0_0_50px_rgba(0,153,255,0.75)] hover:scale-105"
+                className="group inline-flex h-[52px] items-center justify-center gap-3 rounded-full blue-gradient-bg px-9 text-xs font-bold uppercase tracking-[0.15em] text-white shadow-[0_0_30px_rgba(0,153,255,0.4)] transition-all duration-300 hover:brightness-110 hover:shadow-[0_0_50px_rgba(0,153,255,0.75)] hover:scale-105"
               >
-                GENERATE →
+                GENERATE / SAVE →
               </button>
             </div>
           </div>
@@ -3352,6 +3746,24 @@ const BuildNovelty = () => {
               </button>
 
               <button
+                type="button"
+                onClick={handleOpenPostDesignEditor}
+                className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/40 bg-emerald-500/15 px-4 py-2 text-xs font-bold uppercase tracking-wider text-emerald-200 hover:bg-emerald-500/25"
+              >
+                <Printer className="h-3.5 w-3.5" />
+                <span>Edit &amp; Print</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={handleSendToPrinterQueue}
+                className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-amber-500 to-orange-600 px-4 py-2 text-xs font-bold uppercase tracking-wider text-white hover:brightness-110"
+              >
+                <Printer className="h-3.5 w-3.5" />
+                <span>Send to Queue</span>
+              </button>
+
+              <button
                 onClick={() => setIsFullSketchMode(false)}
                 className="inline-flex items-center gap-2 rounded-full blue-gradient-bg px-5 py-2 text-xs font-bold uppercase tracking-wider text-white shadow-[0_0_20px_rgba(0,153,255,0.4)] hover:brightness-110"
               >
@@ -3398,10 +3810,10 @@ const BuildNovelty = () => {
                 </div>
               </div>
 
-              {/* Brush Size Controls */}
-              {tool === "brush" && <div className="flex flex-col gap-2">
+              {/* Brush & Eraser Size Controls (RESTORED for Eraser too!) */}
+              {(tool === "brush" || tool === "eraser") && <div className="flex flex-col gap-2">
                 <div className="flex justify-between items-center text-xs font-bold text-white/70">
-                  <span>BRUSH SIZE</span>
+                  <span>{tool === "eraser" ? "ERASER SIZE" : "BRUSH SIZE"}</span>
                   <span className="text-[#0099FF]">{brushSize}px</span>
                 </div>
                 <input
@@ -3414,13 +3826,14 @@ const BuildNovelty = () => {
                 />
               </div>}
 
-              {/* Color Palette */}
-              {tool === "brush" && <div>
+              {/* RESTORED: Always-Accessible Color Palette & RGB Spectrum in Full Sketch Sidebar */}
+              <div>
                 <div className="flex items-center justify-between mb-2">
                   <span className="text-[10px] font-bold uppercase tracking-widest text-white/50">
                     COLOR PALETTE
                   </span>
                   <button
+                    type="button"
                     onClick={() => setShowFullColorPicker(!showFullColorPicker)}
                     className={`flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full border transition-all ${
                       showFullColorPicker
@@ -3436,8 +3849,8 @@ const BuildNovelty = () => {
                 {showFullColorPicker && (
                   <div className="mb-3">
                     <RGBSpectrumPicker
-                      activeColor={brushColor}
-                      onChangeColor={setBrushColor}
+                      activeColor={selectedDesignObject?.type === "text" ? (selectedDesignObject.color || brushColor) : brushColor}
+                      onChangeColor={handleSelectStudioColor}
                       onClose={() => setShowFullColorPicker(false)}
                     />
                   </div>
@@ -3447,15 +3860,18 @@ const BuildNovelty = () => {
                   {PRESET_COLORS.map((hex) => (
                     <button
                       key={hex}
-                      onClick={() => setBrushColor(hex)}
+                      type="button"
+                      onClick={() => handleSelectStudioColor(hex)}
                       style={{ backgroundColor: hex }}
                       className={`h-9 w-full rounded-lg border border-white/20 transition-transform ${
-                        brushColor === hex ? "ring-2 ring-white scale-110" : "hover:scale-105"
+                        (selectedDesignObject?.type === "text" ? selectedDesignObject.color : brushColor) === hex
+                          ? "ring-2 ring-white scale-110"
+                          : "hover:scale-105"
                       }`}
                     />
                   ))}
                 </div>
-              </div>}
+              </div>
 
               {/* Quick Image & Studio Tools in Sidebar */}
               <div className="border-t border-white/10 pt-4 flex flex-col gap-2">
@@ -3525,8 +3941,80 @@ const BuildNovelty = () => {
               {renderStickerStrip("Sticker collection")}
             </div>
 
-            {/* RIGHT SIDEBAR (Matching media_1791298023510.png & media_1791297977842.png) */}
+            {/* RIGHT SIDEBAR (Restored Product View Icon Switcher + Teammate Product Options + Layers + Quick Actions) */}
             <div className="custom-scrollbar flex min-h-0 w-72 shrink-0 flex-col gap-5 overflow-y-auto overscroll-contain border-l border-white/10 bg-[#061222] p-4">
+              {/* RESTORED TOP CARD: Visual Product View Switcher Box */}
+              <div className="rounded-2xl border border-white/10 bg-[#040c18] p-3.5 shadow-lg">
+                <div className="text-[10px] font-bold uppercase tracking-widest text-white/40 mb-2.5">
+                  PRODUCT VIEW
+                </div>
+                <div className="grid grid-cols-4 gap-1.5 text-center">
+                  <button
+                    type="button"
+                    onClick={() => setActiveView("front")}
+                    className={`flex flex-col items-center justify-center p-2 rounded-xl border transition-all ${
+                      activeView === "front"
+                        ? "border-[#0099FF] bg-[#0099FF]/20 text-[#0099FF]"
+                        : "border-white/5 bg-white/5 text-white/60 hover:bg-white/10 hover:text-white"
+                    }`}
+                  >
+                    <Box className="h-4 w-4 mb-1" />
+                    <span className="text-[10px] font-bold">Front</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setActiveView(selectedProductId === "trucker-hats" ? "right" : "side")}
+                    className={`flex flex-col items-center justify-center p-2 rounded-xl border transition-all ${
+                      activeView === "side" || activeView === "right"
+                        ? "border-[#0099FF] bg-[#0099FF]/20 text-[#0099FF]"
+                        : "border-white/5 bg-white/5 text-white/60 hover:bg-white/10 hover:text-white"
+                    }`}
+                  >
+                    <img
+                      src="/icons/cap-side-icon.png"
+                      alt="Side"
+                      style={{ filter: "brightness(0) invert(1)", opacity: 0.85 }}
+                      className="h-4 w-4 object-contain mb-1"
+                    />
+                    <span className="text-[10px] font-bold">{selectedProductId === "trucker-hats" ? "Right" : "Side"}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setActiveView("back")}
+                    className={`flex flex-col items-center justify-center p-2 rounded-xl border transition-all ${
+                      activeView === "back"
+                        ? "border-[#0099FF] bg-[#0099FF]/20 text-[#0099FF]"
+                        : "border-white/5 bg-white/5 text-white/60 hover:bg-white/10 hover:text-white"
+                    }`}
+                  >
+                    <img
+                      src="/icons/cap-back-icon.png"
+                      alt="Back"
+                      style={{ filter: "brightness(0) invert(1)", opacity: 0.85 }}
+                      className="h-4 w-4 object-contain mb-1"
+                    />
+                    <span className="text-[10px] font-bold">Back</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setActiveView(selectedProductId === "trucker-hats" ? "left" : "front")}
+                    className={`flex flex-col items-center justify-center p-2 rounded-xl border transition-all ${
+                      activeView === "left"
+                        ? "border-[#0099FF] bg-[#0099FF]/20 text-[#0099FF]"
+                        : "border-white/5 bg-white/5 text-white/60 hover:bg-white/10 hover:text-white"
+                    }`}
+                  >
+                    <img
+                      src="/icons/cap-front-icon.png"
+                      alt="Left / Preview"
+                      style={{ filter: "brightness(0) invert(1)", opacity: 0.85 }}
+                      className="h-4 w-4 object-contain mb-1"
+                    />
+                    <span className="text-[10px] font-bold">{selectedProductId === "trucker-hats" ? "Left" : "Preview"}</span>
+                  </button>
+                </div>
+              </div>
+
               <section className="rounded-2xl border border-[#168fff]/25 bg-[#061426] p-3" aria-label={`${selectedProduct.title} style options`}>
                 <h3 className="mb-3 text-[10px] font-bold uppercase tracking-widest text-[#38adff]">{selectedProduct.title} options</h3>
                 <div className="flex flex-wrap gap-1.5" role="tablist" aria-label={`${selectedProduct.title} style options`}>
@@ -3715,6 +4203,15 @@ const BuildNovelty = () => {
         isOpen={showHeadCutoutModal && showHeadCutout}
         onClose={() => setShowHeadCutoutModal(false)}
         initialImageObj={selectedImage || selectedBackgroundImage}
+        defaultPresetId={
+          selectedProductId === "laser-keychains"
+            ? "oval-portrait"
+            : selectedProductId === "pillow-dolls"
+            ? headCutoutPreset
+            : ["trucker-hats", "hats-beanies"].includes(selectedProductId)
+            ? "circle-patch"
+            : headCutoutPreset
+        }
         onAddCutoutToCanvas={handleAddDataUrlImageToCanvas}
       />
       <ImageFusionModal
@@ -3732,6 +4229,52 @@ const BuildNovelty = () => {
         selectedProductId={selectedProductId}
         initialTextLayer={editingTextLayer}
         onSaveTextLayer={handleSaveRichTextLayer}
+      />
+
+      {/* ================= PHASE 2 & 3 CARBON-COPY PRINTING, SHEET & QUEUE MODALS ================= */}
+      <PostDesignEditorModal
+        isOpen={showPostEditorModal}
+        onClose={() => setShowPostEditorModal(false)}
+        sourceDataUrl={previewDataUrl}
+        productId={selectedProduct.id}
+        productTitle={selectedProduct.title}
+        onOpenPrintSheet={(editedUrl) => handleOpenPrintSheetComposer(editedUrl, null)}
+        onJobQueued={(job) => {
+          setWaitingQueueCount(loadLocalPrintQueue().filter((j) => j.status !== "printed").length);
+          setQueuedTicketJob(job);
+          setShowGuestTicketModal(true);
+        }}
+      />
+      <PrintSheetComposerModal
+        isOpen={showPrintSheetModal}
+        onClose={() => {
+          setShowPrintSheetModal(false);
+          setPrintSheetBatchItems(null);
+        }}
+        initialImageUrl={printSheetInitUrl}
+        productId={selectedProduct.id}
+        productTitle={selectedProduct.title}
+        batchItems={printSheetBatchItems}
+      />
+      <PrintStationModal
+        isOpen={showPrintStationModal}
+        onClose={() => {
+          setShowPrintStationModal(false);
+          setWaitingQueueCount(loadLocalPrintQueue().filter((j) => j.status !== "printed").length);
+        }}
+        products={NOVELTY_PRODUCTS}
+        onOpenBatchInComposer={(batchList) => handleOpenPrintSheetComposer(null, batchList)}
+      />
+      <GuestTicketModal
+        isOpen={showGuestTicketModal}
+        onClose={() => setShowGuestTicketModal(false)}
+        job={queuedTicketJob}
+      />
+      <QRDesignerModal
+        isOpen={showQRModal}
+        onClose={() => setShowQRModal(false)}
+        selectedProduct={selectedProduct}
+        onAddQrToCanvas={handleAddDataUrlImageToCanvas}
       />
 
       <Footer />

@@ -100,7 +100,7 @@ export function useStudioGoogleFonts() {
 }
 
 // Helper: native modal dialog wrapper adhering to modern-web-guidance (`dialog`)
-const StudioModalDialog = ({ isOpen, onClose, titleId, title, subtitle, maxWidth = "max-w-3xl", children }) => {
+export const StudioModalDialog = ({ isOpen, onClose, titleId, title, subtitle, maxWidth = "max-w-3xl", children }) => {
   const dialogRef = useRef(null);
 
   useEffect(() => {
@@ -885,27 +885,30 @@ const CUTOUT_PRESETS = [
   { id: "small-doll", label: "Small Doll Head (3 × 2¾″)", rx: 118, ry: 132 },
   { id: "large-doll", label: "Large Doll Head (6.6 × 7.6″)", rx: 140, ry: 162 },
   { id: "circle-patch", label: "Circle Patch / Medallion", rx: 145, ry: 145 },
-  { id: "oval-portrait", label: "Oval Portrait Cutout", rx: 120, ry: 158 },
+  { id: "oval-portrait", label: "Oval Portrait / Keychain Fob", rx: 120, ry: 158 },
 ];
 
-export const HeadCutoutStudioModal = ({ isOpen, onClose, initialImageObj, onAddCutoutToCanvas }) => {
+export const HeadCutoutStudioModal = ({ isOpen, onClose, initialImageObj, defaultPresetId = "large-doll", onAddCutoutToCanvas }) => {
   const canvasRef = useRef(null);
   const uploadInputRef = useRef(null);
   const [sourceImg, setSourceImg] = useState(null);
-  const [presetId, setPresetId] = useState("large-doll");
+  const [presetId, setPresetId] = useState(defaultPresetId);
   const [zoom, setZoom] = useState(1.2);
   const [offset, setOffset] = useState({ x: 0, y: 0 });
   const [addOutline, setAddOutline] = useState(false);
   const [outlineColor, setOutlineColor] = useState("#ffffff");
+  const [autoStripBg, setAutoStripBg] = useState(false);
   const dragStateRef = useRef(null);
 
   useEffect(() => {
     if (isOpen) {
       setSourceImg(initialImageObj?.imgObj || null);
+      setPresetId(defaultPresetId || "large-doll");
       setZoom(1.2);
       setOffset({ x: 0, y: 0 });
+      setAutoStripBg(false);
     }
-  }, [isOpen, initialImageObj]);
+  }, [isOpen, initialImageObj, defaultPresetId]);
 
   const activePreset = CUTOUT_PRESETS.find((p) => p.id === presetId) || CUTOUT_PRESETS[0];
 
@@ -1009,6 +1012,56 @@ export const HeadCutoutStudioModal = ({ isOpen, onClose, initialImageObj, onAddC
     ctx.clip();
     ctx.drawImage(sourceImg, drawX, drawY, drawW, drawH);
     ctx.restore();
+
+    if (autoStripBg) {
+      const cw = outCanvas.width;
+      const ch = outCanvas.height;
+      const imgData = ctx.getImageData(0, 0, cw, ch);
+      const d = imgData.data;
+      // Sample inner rim pixels just inside the ellipse top/left/right to find background color
+      const cx = Math.floor(cw / 2);
+      const cy = Math.floor(ch / 2);
+      const rimPts = [
+        [cx, Math.max(0, cy - activePreset.ry + 6)],
+        [Math.max(0, cx - activePreset.rx + 6), cy],
+        [Math.min(cw - 1, cx + activePreset.rx - 6), cy],
+      ];
+      let sr = 0, sg = 0, sb = 0, sc = 0;
+      rimPts.forEach(([rx, ry]) => {
+        const idx = (ry * cw + rx) * 4;
+        if (d[idx + 3] > 30) { sr += d[idx]; sg += d[idx + 1]; sb += d[idx + 2]; sc++; }
+      });
+      if (sc > 0) {
+        sr /= sc; sg /= sc; sb /= sc;
+        const tolSq = 36 * 36 * 3;
+        const visited = new Uint8Array(cw * ch);
+        const q = new Int32Array(cw * ch);
+        let qh = 0, qt = 0;
+        const tryPush = (px, py) => {
+          const p = py * cw + px;
+          if (visited[p]) return;
+          const idx = p * 4;
+          if (d[idx + 3] === 0) { visited[p] = 1; q[qt++] = p; return; }
+          const dr = d[idx] - sr, dg = d[idx + 1] - sg, db = d[idx + 2] - sb;
+          if (dr * dr + dg * dg + db * db <= tolSq) {
+            visited[p] = 1;
+            d[idx + 3] = 0;
+            q[qt++] = p;
+          }
+        };
+        for (let x = 0; x < cw; x++) { tryPush(x, 0); tryPush(x, ch - 1); }
+        for (let y = 0; y < ch; y++) { tryPush(0, y); tryPush(cw - 1, y); }
+        while (qh < qt) {
+          const curr = q[qh++];
+          const px = curr % cw, py = (curr - px) / cw;
+          if (px > 0) tryPush(px - 1, py);
+          if (px < cw - 1) tryPush(px + 1, py);
+          if (py > 0) tryPush(px, py - 1);
+          if (py < ch - 1) tryPush(px, py + 1);
+        }
+        ctx.putImageData(imgData, 0, 0);
+      }
+    }
 
     if (addOutline) {
       ctx.save();
@@ -1127,6 +1180,16 @@ export const HeadCutoutStudioModal = ({ isOpen, onClose, initialImageObj, onAddC
               onChange={(e) => setZoom(Number(e.target.value))}
               className="w-full accent-[#0099FF]"
             />
+          </label>
+
+          <label className="flex items-center gap-2 rounded-xl border border-[#0099FF]/30 bg-[#0099FF]/10 px-3 py-2 text-xs font-semibold text-white cursor-pointer">
+            <input
+              type="checkbox"
+              checked={autoStripBg}
+              onChange={(e) => setAutoStripBg(e.target.checked)}
+              className="accent-[#0099FF]"
+            />
+            Auto-Strip Background Around Head
           </label>
 
           <div className="flex items-center justify-between rounded-xl border border-white/10 bg-white/5 px-3 py-2">
