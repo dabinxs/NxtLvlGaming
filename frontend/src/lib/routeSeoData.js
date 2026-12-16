@@ -182,9 +182,9 @@ const ROUTE_SEO = {
     ],
   },
   "/movie-nights": {
-    title: "Outdoor Movie Screen & LED Video Wall Rentals | NH & NC",
+    title: "Outdoor Movie Screen & Mobile LED Wall Rentals | 16–40 ft",
     description:
-      "Rent giant outdoor inflatable movie screens (16–40 ft) & daylight mobile LED video wall trailers in Hudson NH, Manchester, Portsmouth, Boston MA & NC.",
+      "Book giant 16–40 ft inflatable movie screens & 14–20 ft daylight mobile LED walls in NH, MA, NC & Orlando FL. Concert sound, FM drive-in & crew. Free quote!",
     keywords:
       "nh movie screen rental, outdoor movie screen rental, inflatable movie screen rental, mobile LED video wall trailer rental, movie screen rental NH, hudson nh movie screen rental, manchester nh movie screen rental, portsmouth nh movie screen rental, outdoor movie rental Boston MA, inflatable movie screen rental Charlotte NC, movie screen rental Raleigh NC, drive-in movie screen rental, backyard movie night rental, event rentals NH",
     image: `${SITE_URL}/experience-movie-nights.jpg`,
@@ -350,9 +350,9 @@ const ROUTE_SEO = {
     ],
   },
   "/trivia-nights": {
-    title: "Interactive Trivia Night & Trivia Game Rentals | NH, MA & NC",
+    title: "Trivia Game Rental & Live Trivia Night Host | Buzzers & Crew",
     description:
-      "Book live-hosted interactive trivia nights, trivia game rentals & wireless buzzer game shows for colleges, schools & corporate events in NH, MA & NC.",
+      "Book a live-hosted trivia game rental with wireless team buzzers, giant HD scoreboards & custom categories in NH, MA, NC & Orlando FL. Fast free quote!",
     keywords:
       "trivia game rental, nh trivia night rental, interactive trivia night rental NH, game show rental NH MA NC, trivia night rental, corporate trivia host Charlotte NC, college trivia night Raleigh Durham NC, live trivia host New Hampshire Massachusetts, corporate game show rental New England North Carolina, wireless buzzer game show rental",
     image: `${SITE_URL}/experience-trivia-nights.jpg`,
@@ -403,9 +403,9 @@ const ROUTE_SEO = {
   "/virtual-reality": {
     title: "VR Gaming Arcade, VR Event Games & Mobile VR Rentals | NH & NC",
     description:
-      "Virtual reality games for events & mobile VR arcade rentals (Beat Saber, SUPERHOT VR & 4-player VR escape rooms) in Durham, Charlotte, Raleigh NC, NH & Boston.",
+      "Book a mobile VR rental near you: VR gaming arcade (Beat Saber, SUPERHOT VR) & 4-player VR escape rooms with spectator screens & staff in NH, MA, NC & FL.",
     keywords:
-      "virtual reality games for events, vr event games, vr party rental charlotte, vr party rental charlotte nc, vr escape room near me, durham virtual reality rental, vr games near me for adults, vr room near me, virtual reality center near me, vr experience near me, virtual reality near me, vr arcade near me, vr arena near me, vr gaming near me, superhot virtual reality, nh vr rental, virtual reality rental, VR event rental, VR party rental, virtual reality rental NH, virtual reality rental Boston MA, virtual reality rental Durham NC, virtual reality rental Durham NH, mobile VR escape room rental, college VR entertainment, Beat Saber party rental",
+      "vr rental near me, mobile vr rental near me, virtual reality games for events, vr event games, vr party rental charlotte, vr party rental charlotte nc, vr escape room near me, durham virtual reality rental, vr games near me for adults, vr room near me, virtual reality center near me, vr experience near me, virtual reality near me, vr arcade near me, vr arena near me, vr gaming near me, superhot virtual reality, nh vr rental, virtual reality rental, VR event rental, VR party rental, virtual reality rental NH, virtual reality rental Boston MA, virtual reality rental Durham NC, virtual reality rental Durham NH, mobile VR escape room rental, college VR entertainment, Beat Saber party rental",
     image: `${SITE_URL}/experience-virtual-reality.jpg`,
     canonicalPath: "/virtual-reality",
     heroEyebrow: "MOBILE VR ARCADE, VR ARENA & 4-PLAYER VR ESCAPE ROOMS · NH, MA & NC",
@@ -413,7 +413,7 @@ const ROUTE_SEO = {
     serviceName: "Virtual Reality Games for Events, VR Event Games & Mobile VR Escape Room Rentals",
     heading: "Virtual Reality Games for Events, VR Event Games & Mobile VR Escape Rooms in NH, MA & NC",
     summary:
-      "Looking for virtual reality games for events, interactive VR event games, a VR escape room near you, a mobile VR arcade near you, or a Durham virtual reality rental (Durham, NC & UNH Durham, NH)? Next Level Gaming & Novelties delivers motion-tracked VR gaming stations, crowd-pleasing VR games for adults and campuses (SUPERHOT VR, Beat Saber, Pistol Whip, Walkabout Mini Golf, Job Simulator), and 4-player cooperative VR escape rooms across Hudson NH, Manchester, Nashua, Portsmouth, Durham NH, Boston MA, Connecticut, and North Carolina (Durham, Raleigh, Chapel Hill, Charlotte, Greensboro NC).",
+      "Looking for a mobile VR rental near you, virtual reality games for events, interactive VR event games, a VR escape room near you, a mobile VR arcade near you, or a Durham virtual reality rental (Durham, NC & UNH Durham, NH)? Next Level Gaming & Novelties delivers motion-tracked VR gaming stations, crowd-pleasing VR games for adults and campuses (SUPERHOT VR, Beat Saber, Pistol Whip, Walkabout Mini Golf, Job Simulator), and 4-player cooperative VR escape rooms across Hudson NH, Manchester, Nashua, Portsmouth, Durham NH, Boston MA, Connecticut, and North Carolina (Durham, Raleigh, Chapel Hill, Charlotte, Greensboro NC).",
     subhead: "Room-Scale VR Headsets, Live Spectator Screens, VR Event Games & On-Site Attendants",
     details:
       "Every Virtual Reality event rental includes commercial motion-tracked headsets, external HD spectator displays so friends and event attendees can watch every swing and puzzle live, sanitary disposable masks, and trained attendants to guide first-time and experienced players at corporate holiday parties, college events, and conventions.",
@@ -958,9 +958,9 @@ const ROUTE_SEO = {
     ],
   },
   "/novelties": {
-    title: "Custom Event Novelties & Maker Workshops | Next Level",
+    title: "Custom Event Novelties & Hat Bar Rentals | 11 DIY Stations",
     description:
-      "Custom novelty stations in NH, MA & NC: Patched City trucker hats, beanies, socks, photo pillow dolls, sequin pillows, keychains, stamped rings & plush bags.",
+      "Book 11 staffed make-and-take novelty bars in NH, MA, NC & Orlando FL: Patched City trucker hats, custom socks, photo pillow dolls, keychains & rings!",
     keywords:
       "custom event novelties rental, nh custom hat bar rental, party novelty rentals Hudson NH, college novelty event ideas NH MA NC, custom trucker hat bar rental, Patched City trucker hats and beanies, custom event socks, Bead-tastics custom bracelets, custom photo pillow dolls, reversible sequin pillows, intention bracelets, laser engraved wood and metal keychains, stamped custom rings, hammerless ring press, Silly Sacks custom plush bags, custom novelty license plates",
     image: `${SITE_URL}/novelties-bg.jpg`,
@@ -1558,9 +1558,9 @@ const ROUTE_SEO = {
     noindex: true,
   },
   "/north-carolina-event-rentals": {
-    title: "North Carolina Event & Party Rentals | Charlotte & Raleigh",
+    title: "North Carolina Event Rentals | Charlotte, Raleigh & Durham NC",
     description:
-      "Turnkey NC event & party rentals: Raleigh virtual reality rental, Charlotte VR parties, mobile LED screens, 360 photo booths & live gaming in Raleigh & Charlotte.",
+      "Book NC event & party rentals in Charlotte, Raleigh, Durham & Eastern NC: mobile VR arcades, 14–20 ft LED screens, 360 photo booths, live gaming & novelties.",
     keywords:
       "North Carolina event rentals, raleigh virtual reality rental, virtual reality rental raleigh nc, vr party rental charlotte, vr party rental charlotte nc, mobile led screen rental nc, LED video wall rental NC, party rentals Charlotte NC, Raleigh NC event rentals, party rentals Greensboro NC, Durham NC party rentals, durham virtual reality rental, gamer birthday party NC, Eastern NC party rentals, New Bern NC party rentals, 360 photo booth rental Charlotte NC, outdoor movie screen rental Raleigh NC, video game truck alternative NC",
     image: `${SITE_URL}/experience-virtual-reality.jpg`,
