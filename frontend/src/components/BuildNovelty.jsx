@@ -998,6 +998,12 @@ const BuildNovelty = () => {
   // RGB Spectrum Color Picker Popover States
   const [showColorPicker, setShowColorPicker] = useState(false);
   const [showFullColorPicker, setShowFullColorPicker] = useState(false);
+
+  // Active Canvas Layers
+  const [layers, setLayers] = useState([]);
+  const [selectedLayerId, setSelectedLayerId] = useState(null);
+  const dragRef = useRef(null);
+
   // Helper to apply color to both brush AND currently selected text layer!
   const handleSelectStudioColor = useCallback((hex) => {
     setBrushColor(hex);
@@ -1011,11 +1017,6 @@ const BuildNovelty = () => {
       );
     }
   }, [selectedLayerId]);
-
-  // Active Canvas Layers
-  const [layers, setLayers] = useState([]);
-  const [selectedLayerId, setSelectedLayerId] = useState(null);
-  const dragRef = useRef(null);
 
   // Image Upload Layers
   const [uploadedImages, setUploadedImages] = useState([]);
