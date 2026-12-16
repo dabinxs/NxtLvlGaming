@@ -27,7 +27,7 @@ export const DEFAULT_NOVELTY_CONTENT = {
     { id: "09", productId: "stamped-rings", tag: "CUSTOM RINGS", title: "Stamped Custom Rings / Hammerless Ring Press", desc: "Create your own custom stamped ring with our easy hammerless ring press.", image: "/novelty-cards/stamped-rings.jpg", rotation: "sm:-rotate-2" },
     { id: "10", productId: "plush-bags", tag: "PLUSH BAGS", title: "Silly Sacks (Custom Character Plush Bags)", desc: "Bring your imagination to life with custom character plush bags.", image: "/novelty-cards/silly-sacks.jpg", rotation: "sm:rotate-1" },
     { id: "11", productId: "license-plate", tag: "LICENSE PLATES", title: "License Plate", desc: "Design and personalize your own custom novelty license plate with names, graphics, and vibrant backgrounds.", image: "/novelty-cards/license-plates.jpg", rotation: "sm:-rotate-1" },
-    { id: "12", productId: "vr-graffiti", href: "/novelties/vr-graffiti", ctaLabel: "Explore Experience", tag: "INTERACTIVE VR EXPERIENCE", title: "VR Graffiti LAB", desc: "Create original graffiti artwork in virtual reality and turn your masterpiece into a personalized souvenir.", image: "/vr-graffiti/vr-graffiti-poster.jpg", rotation: "sm:rotate-1" },
+    { id: "12", productId: "vr-graffiti", href: "/novelties/vr-graffiti", tag: "INTERACTIVE VR EXPERIENCE", title: "VR Graffiti LAB", desc: "Create original graffiti artwork in virtual reality and turn your masterpiece into a personalized souvenir.", image: "/vr-graffiti/vr-graffiti-poster.jpg", rotation: "sm:rotate-1" },
   ],
 };
 
@@ -67,7 +67,6 @@ export function noveltyContentFromRow(row) {
       ...defaultItem,
       ...storedItem,
       href: defaultItem.href || storedItem.href,
-      ctaLabel: defaultItem.ctaLabel || storedItem.ctaLabel,
       image: isOldAsset ? defaultItem.image : upgradeMediaUrl(storedItem.image || defaultItem.image),
     };
   });

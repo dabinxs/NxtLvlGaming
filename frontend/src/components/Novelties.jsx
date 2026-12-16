@@ -267,12 +267,6 @@ const Novelties = () => {
                       <p className="text-white/70 text-[13px] leading-snug font-sans">
                         {item.desc}
                       </p>
-                      {item.ctaLabel && (
-                        <span className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-[#00d9eb]/50 bg-[#0066fd]/20 px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.12em] text-[#7DDDFF] transition-all duration-300 group-hover:border-[#00e5ff] group-hover:bg-[#0099FF] group-hover:text-white">
-                          <span>{item.ctaLabel}</span>
-                          <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                        </span>
-                      )}
                     </div>
                   </>
                 );
