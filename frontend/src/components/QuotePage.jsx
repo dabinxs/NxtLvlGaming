@@ -55,6 +55,7 @@ const PACKAGES = [
   "Photo booth + branding",
   "Trivia game show",
   "Silent disco",
+  "VR Graffiti LAB",
   "Glow Park full package",
   "Custom mix",
 ];
@@ -180,8 +181,10 @@ function QuotePage() {
 
   useEffect(() => {
     const pkgParam = searchParams.get("package");
+    const souvenirParam = searchParams.get("souvenir");
     if (pkgParam) {
       const normalizedParam = pkgParam.toLowerCase().trim();
+      const isVrGraffiti = normalizedParam.includes("vr graffiti");
       const matched =
         PACKAGES.find(
           (p) =>
@@ -192,7 +195,12 @@ function QuotePage() {
       setDraft((current) => ({
         ...current,
         package: matched,
-        eventType: current.eventType || "Gaming party",
+        eventType: current.eventType || (isVrGraffiti ? "Something else" : "Gaming party"),
+        wantsNovelties: isVrGraffiti ? true : current.wantsNovelties,
+        message:
+          souvenirParam && !current.message
+            ? `Interested in VR Graffiti LAB (${souvenirParam} souvenir option).`
+            : current.message,
       }));
     }
   }, [searchParams]);

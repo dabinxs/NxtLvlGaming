@@ -47,7 +47,7 @@ const LOCAL_PAGE_CONFIG = {
       {
         badge: "Hands-On Maker Bar",
         title: "Patched City Hats & Custom Novelties",
-        specs: "11 DIY Stations · 50–200 Keepsakes Per Hour",
+        specs: "12 DIY Stations · 50–200 Keepsakes Per Hour",
         desc: "Bring custom heat-pressed trucker hats, pillow dolls, custom socks, or laser-engraved keychains right to your event.",
         href: "/novelties",
         quoteParam: "Hudson Custom Novelties",
@@ -432,7 +432,7 @@ const LOCAL_PAGE_CONFIG = {
       {
         badge: "Campus & Resort Crowd-Pleaser",
         title: "Central FL VR Arcade, Glow Park & Custom Novelties",
-        specs: "4-Player VR Escape Rooms + 8 LED Swings + 11 DIY Bars",
+        specs: "4-Player VR Escape Rooms + 8 LED Swings + 12 DIY Bars",
         desc: "High-throughput interactive zones and make-and-take novelty stations (Patched City trucker hats, custom socks, pillow dolls, keychains) for UCF, conventions, and resorts.",
         href: "/novelties",
         quoteParam: "Orlando VR & Novelty Package",
@@ -542,7 +542,7 @@ const LOCAL_PAGE_CONFIG = {
       {
         badge: "All-Ages Interactive Hit",
         title: "Mobile VR Arcade, Live Gaming & Custom Hat Bars",
-        specs: "4-Player VR Escape Rooms + Console Zones + 11 DIY Bars",
+        specs: "4-Player VR Escape Rooms + Console Zones + 12 DIY Bars",
         desc: "Bring room-scale VR, multiplayer gaming stations, and Patched City trucker hat bars directly to your hotel or venue.",
         href: "/explore-experiences",
         quoteParam: "Kissimmee VR & Gaming Package",
@@ -596,7 +596,7 @@ const LOCAL_PAGE_CONFIG = {
       },
       {
         badge: "Campus & Festival Scale",
-        title: "Esports Venue AV, 4-Player VR & 11 DIY Novelties",
+        title: "Esports Venue AV, 4-Player VR & 12 DIY Novelties",
         specs: "16–64+ Players + COI Insured + 50–200 Keepsakes/Hr",
         desc: "Complete on-site gaming event coverage, cooperative VR escape rooms, and staffed custom trucker hat or pillow doll bars.",
         href: "/gaming-events",
@@ -652,7 +652,7 @@ const LOCAL_PAGE_CONFIG = {
       {
         badge: "Noise-Curfew Friendly",
         title: "Boston 3-Channel Silent Disco, VR & Custom Novelties",
-        specs: "50–5,000+ LED Headphones + 4-Player VR + 11 DIY Bars",
+        specs: "50–5,000+ LED Headphones + 4-Player VR + 12 DIY Bars",
         desc: "Zero-noise outdoor campus Silent Discos, cooperative VR escape rooms, and Patched City trucker hat bars producing 50–200 items/hr.",
         href: "/silent-disco",
         quoteParam: "Boston Silent Disco & Novelties",
@@ -706,7 +706,7 @@ const LOCAL_PAGE_CONFIG = {
       },
       {
         badge: "Campus & Corporate Bundle",
-        title: "Raleigh Live Gaming, 360 Photo Booth & 11 DIY Novelties",
+        title: "Raleigh Live Gaming, 360 Photo Booth & 12 DIY Novelties",
         specs: "Console Tournaments + Instant QR Booth + Hat/Pillow Bars",
         desc: "Combine multiplayer console zones, branded 360 slow-motion booths, and custom make-and-take novelty bars under one insured crew.",
         href: "/novelties",
@@ -763,7 +763,7 @@ const LOCAL_PAGE_CONFIG = {
         badge: "Wedding & Gala Favorite",
         title: "Charlotte 360 Video Booth, Mirror Booth & Mobile LED",
         specs: "VIP Red Carpet + Branded Overlays + 14–20 ft LED Walls",
-        desc: "Pair slow-motion 360 booths or Magic Mirror photo booths with daylight LED video walls and 11 DIY novelty workshops.",
+        desc: "Pair slow-motion 360 booths or Magic Mirror photo booths with daylight LED video walls and 12 DIY novelty workshops.",
         href: "/photo-booth",
         quoteParam: "Charlotte Photo Booth & LED Wall",
       },
@@ -794,7 +794,7 @@ const LOCAL_PAGE_CONFIG = {
       { name: "Connecticut Convention Center & Downtown Hartford", setting: "Trade Show Sim Racing Staffing, Esports AV & Branded 360 Booths", href: "/sim-racing" },
       { name: "Stamford, Greenwich & Fairfield County Corporate Hubs", setting: "4-Player VR Escape Rooms, Trivia Game Shows & Mirror Booths", href: "/explore-experiences" },
       { name: "Connecticut College, New London & Mystic Venues", setting: "360 Photo Booths, Glow Park LED Swings & Outdoor Cinema", href: "/photo-booth" },
-      { name: "UConn (Storrs), Danbury & Statewide High Schools", setting: "All-Night Post-Proms, 16–40 ft Movie Screens & 11 DIY Novelties", href: "/college-school-corporate-events" },
+      { name: "UConn (Storrs), Danbury & Statewide High Schools", setting: "All-Night Post-Proms, 16–40 ft Movie Screens & 12 DIY Novelties", href: "/college-school-corporate-events" },
       { name: "Boston, Massachusetts & New Hampshire HQ Hub", setting: "Unified New England Multi-Campus & Multi-State Production", href: "/boston-ma-event-rentals" },
     ],
     featuredPackages: [

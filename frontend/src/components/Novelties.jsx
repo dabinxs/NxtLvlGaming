@@ -1,4 +1,5 @@
 import React, { useEffect } from "react";
+import { Link } from "react-router-dom";
 import { ArrowUpRight } from "lucide-react";
 import Navbar from "./Navbar";
 import Footer from "./Footer";
@@ -205,73 +206,92 @@ const Novelties = () => {
               </a>
             </div>
 
-            {/* 10 Card Editorial Photo Grid (5 per row on desktop) */}
+            {/* 12 Card Editorial Photo Grid (5 per row on desktop) */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-8 lg:gap-6">
-              {content.workshops.map((item, index) => (
-                <a
-                  key={item.id}
-                  href={`/build-novelty?product=${item.productId || "trucker-hats"}`}
-                  rel="nofollow"
-                  className={`group relative flex flex-col transition-all duration-500 hover:z-30 hover:scale-[1.03] ${item.rotation}`}
-                >
-                  {/* Physical Printed Photo Frame */}
-                  <div className="relative rounded-[4px] bg-[#f4f4f6] p-2 shadow-[0_16px_38px_rgba(0,0,0,0.7)] transition-all duration-400 group-hover:shadow-[0_20px_45px_rgba(0,153,255,0.35)]">
-                    {/* Electric Blue Translucent Tape at top (sharp corners, translucent) */}
-                    <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 z-30 h-4.5 w-14 bg-[#0052cc]/55 border border-white/20 shadow-[0_2px_8px_rgba(0,82,204,0.3)] transform -rotate-2 rounded-none backdrop-blur-[0.5px]" />
+              {content.workshops.map((item, index) => {
+                const cardClassName = `group relative flex flex-col transition-all duration-500 hover:z-30 hover:scale-[1.03] ${item.rotation}`;
+                const cardBody = (
+                  <>
+                    {/* Physical Printed Photo Frame */}
+                    <div className="relative rounded-[4px] bg-[#f4f4f6] p-2 shadow-[0_16px_38px_rgba(0,0,0,0.7)] transition-all duration-400 group-hover:shadow-[0_20px_45px_rgba(0,153,255,0.35)]">
+                      {/* Electric Blue Translucent Tape at top (sharp corners, translucent) */}
+                      <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 z-30 h-4.5 w-14 bg-[#0052cc]/55 border border-white/20 shadow-[0_2px_8px_rgba(0,82,204,0.3)] transform -rotate-2 rounded-none backdrop-blur-[0.5px]" />
 
-                    {/* Inside Photo Image Container */}
-                    <div className="relative aspect-[1/1] w-full overflow-hidden bg-black rounded-[2px]">
-                      <picture className="contents">
-                        {item.image && item.image.startsWith("/novelty-cards/") && item.image.endsWith(".jpg") && (
-                          <source srcSet={item.image.replace(/\.jpg$/, ".webp")} type="image/webp" />
-                        )}
-                        <img
-                          src={item.image}
-                          alt={`${item.title} — custom event novelty workshop rental in NH, MA and NC`}
-                          width="600"
-                          height="600"
-                          className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-108"
-                          loading="lazy"
-                          decoding="async"
-                        />
-                      </picture>
-                      {/* Dark gradient overlay over photo */}
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/35 to-transparent" />
+                      {/* Inside Photo Image Container */}
+                      <div className="relative aspect-[1/1] w-full overflow-hidden bg-black rounded-[2px]">
+                        <picture className="contents">
+                          {item.image && item.image.startsWith("/novelty-cards/") && item.image.endsWith(".jpg") && (
+                            <source srcSet={item.image.replace(/\.jpg$/, ".webp")} type="image/webp" />
+                          )}
+                          <img
+                            src={item.image}
+                            alt={`${item.title} — custom event novelty workshop rental in NH, MA and NC`}
+                            width="600"
+                            height="600"
+                            className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-108"
+                            loading="lazy"
+                            decoding="async"
+                          />
+                        </picture>
+                        {/* Dark gradient overlay over photo */}
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/35 to-transparent" />
 
-                      {/* Top Badges over photo */}
-                      <div className="absolute top-3 inset-x-3 flex items-center justify-between z-10">
-                        {/* Number */}
-                        <span className="font-serif text-white font-medium text-sm drop-shadow">
-                          {item.number || String(index + 1).padStart(2, "0")}
-                        </span>
-                        {/* Outlined Category Pill */}
-                        <span className="border border-white/50 bg-black/30 rounded-full px-3 py-0.5 text-[9px] font-bold uppercase tracking-wider text-white backdrop-blur-sm">
-                          {item.tag}
-                        </span>
-                      </div>
+                        {/* Top Badges over photo */}
+                        <div className="absolute top-3 inset-x-3 flex items-center justify-between gap-2 z-10">
+                          {/* Number */}
+                          <span className="font-serif text-white font-medium text-sm drop-shadow shrink-0">
+                            {item.number || String(index + 1).padStart(2, "0")}
+                          </span>
+                          {/* Outlined Category Pill */}
+                          <span className="border border-white/50 bg-black/30 rounded-full px-2.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-white backdrop-blur-sm truncate">
+                            {item.tag}
+                          </span>
+                        </div>
 
-                      {/* Bottom Left Title Overlaid on Photo */}
-                      <div className="absolute bottom-3 left-3 right-12 z-10">
-                        <h3 className="font-serif text-white text-[17px] font-normal leading-tight drop-shadow-md group-hover:text-[#7DDDFF] transition-colors">
-                          {item.title}
-                        </h3>
-                      </div>
+                        {/* Bottom Left Title Overlaid on Photo */}
+                        <div className="absolute bottom-3 left-3 right-12 z-10">
+                          <h3 className="font-serif text-white text-[17px] font-normal leading-tight drop-shadow-md group-hover:text-[#7DDDFF] transition-colors">
+                            {item.title}
+                          </h3>
+                        </div>
 
-                      {/* Bottom Right Arrow Button over photo */}
-                      <div className="absolute bottom-3 right-3 z-10 flex h-7 w-7 items-center justify-center rounded-full border border-white/50 bg-black/40 text-white backdrop-blur-sm transition-all duration-300 group-hover:scale-110 group-hover:bg-[#0099FF] group-hover:border-[#0099FF]">
-                        <ArrowUpRight className="h-3.5 w-3.5" />
+                        {/* Bottom Right Arrow Button over photo */}
+                        <div className="absolute bottom-3 right-3 z-10 flex h-7 w-7 items-center justify-center rounded-full border border-white/50 bg-black/40 text-white backdrop-blur-sm transition-all duration-300 group-hover:scale-110 group-hover:bg-[#0099FF] group-hover:border-[#0099FF]">
+                          <ArrowUpRight className="h-3.5 w-3.5" />
+                        </div>
                       </div>
                     </div>
-                  </div>
 
-                  {/* Description Outside & Underneath the Photo Card */}
-                  <div className="mt-3.5 px-1">
-                    <p className="text-white/70 text-[13px] leading-snug font-sans">
-                      {item.desc}
-                    </p>
-                  </div>
-                </a>
-              ))}
+                    {/* Description Outside & Underneath the Photo Card */}
+                    <div className="mt-3.5 px-1">
+                      <p className="text-white/70 text-[13px] leading-snug font-sans">
+                        {item.desc}
+                      </p>
+                      {item.ctaLabel && (
+                        <span className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-[#00d9eb]/50 bg-[#0066fd]/20 px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.12em] text-[#7DDDFF] transition-all duration-300 group-hover:border-[#00e5ff] group-hover:bg-[#0099FF] group-hover:text-white">
+                          <span>{item.ctaLabel}</span>
+                          <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                        </span>
+                      )}
+                    </div>
+                  </>
+                );
+
+                return item.href ? (
+                  <Link key={item.id} to={item.href} className={cardClassName}>
+                    {cardBody}
+                  </Link>
+                ) : (
+                  <a
+                    key={item.id}
+                    href={`/build-novelty?product=${item.productId || "trucker-hats"}`}
+                    rel="nofollow"
+                    className={cardClassName}
+                  >
+                    {cardBody}
+                  </a>
+                );
+              })}
             </div>
           </div>
         </section>

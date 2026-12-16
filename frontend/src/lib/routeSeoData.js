@@ -40,7 +40,8 @@ const SPECIALTY_LINKS = [
   { label: "3-Channel Silent Disco Headphones", href: "/silent-disco" },
   { label: "Interactive Live Trivia Nights", href: "/trivia-nights" },
   { label: "Just Dance Giant-Screen Parties", href: "/just-dance" },
-  { label: "All 11 Custom Event Novelties", href: "/novelties" },
+  { label: "All 12 Custom Event Novelties", href: "/novelties" },
+  { label: "VR Graffiti LAB — Virtual Reality Graffiti & Custom Souvenirs", href: "/novelties/vr-graffiti" },
   { label: "Custom Trucker Hat Bar & Patched City", href: "/custom-trucker-hat-bar-rental" },
   { label: "Custom Photo Pillow Dolls & Sequin Pillows", href: "/custom-pillow-dolls-rental" },
   { label: "Laser Keychains, Stamped Rings & Plates", href: "/custom-keychains-rings-novelty" },
@@ -64,7 +65,7 @@ const ROUTE_SEO = {
     serviceName: "Turnkey Event & Party Equipment Rentals, Photo Booths, Gaming & Custom Novelties",
     heading: "Event & Party Rentals, Interactive Entertainment & Gaming Events in NH, MA & NC",
     summary:
-      "Next Level Gaming & Novelties is a full-service party equipment rental company headquartered in Hudson, New Hampshire (03051) with a regional branch serving North Carolina. Our insured crew delivers, sets up, and staffs giant outdoor inflatable movie screens, daylight mobile LED video walls, 360 video and interactive mirror photo booths, live gaming events and esports tournament production, room-scale Virtual Reality stations, Silent Disco wireless headphones, Sim Racing simulators, Glow Park LED swings, live Trivia Nights, and 11 custom novelty workshops.",
+      "Next Level Gaming & Novelties is a full-service party equipment rental company headquartered in Hudson, New Hampshire (03051) with a regional branch serving North Carolina. Our insured crew delivers, sets up, and staffs giant outdoor inflatable movie screens, daylight mobile LED video walls, 360 video and interactive mirror photo booths, live gaming events and esports tournament production, room-scale Virtual Reality stations, Silent Disco wireless headphones, Sim Racing simulators, Glow Park LED swings, live Trivia Nights, and 12 custom novelty workshops.",
     subhead: "Serving Hudson, Manchester, Nashua, Portsmouth NH, Greater Boston, CT & North Carolina",
     details:
       "Trusted by 23+ universities and colleges, high school post-proms, municipal festivals, corporate teams, and private celebrations across Hudson, Nashua, Manchester, Portsmouth, Salem, Derry, and Concord NH, Greater Boston and Massachusetts, Connecticut, and North Carolina (Charlotte, Raleigh, Durham, Chapel Hill, Greensboro, and New Bern NC).",
@@ -839,9 +840,9 @@ const ROUTE_SEO = {
     ],
   },
   "/novelties": {
-    title: "Custom Event Novelties & Hat Bar Rentals | 11 DIY Stations",
+    title: "Custom Event Novelties & Hat Bar Rentals | 12 DIY Stations",
     description:
-      "Book 11 staffed make-and-take novelty bars in NH, MA, NC & Orlando FL: Patched City trucker hats, custom socks, photo pillow dolls, keychains & rings!",
+      "Book 12 staffed make-and-take novelty bars in NH, MA, NC & Orlando FL: Patched City trucker hats, custom socks, photo pillow dolls, keychains & rings!",
     keywords:
       "custom event novelties rental, nh custom hat bar rental, party novelty rentals Hudson NH, college novelty event ideas NH MA NC, custom trucker hat bar rental, Patched City trucker hats and beanies, custom event socks, Bead-tastics custom bracelets, custom photo pillow dolls, reversible sequin pillows, intention bracelets, laser engraved wood and metal keychains, stamped custom rings, hammerless ring press, Silly Sacks custom plush bags, custom novelty license plates",
     image: `${SITE_URL}/novelties-bg.jpg`,
@@ -850,17 +851,18 @@ const ROUTE_SEO = {
     serviceName: "Custom Event Novelties & On-Site Maker Workshops",
     heading: "Custom Event Novelties & On-Site DIY Maker Workshops in Hudson NH, MA & NC",
     summary:
-      "Next Level Gaming Events & Novelties brings 11 hands-on custom event novelty products and interactive maker workshops to colleges, universities, high schools, summer camps, corporate events, and private parties across Hudson NH (03051), Nashua, Manchester, Portsmouth, Boston MA, Connecticut, New England, and North Carolina (Charlotte, Raleigh, Durham, Chapel Hill, Greensboro NC).",
-    subhead: "11 Make-and-Take Custom Novelty Products: Hats, Socks, Pillow Dolls, Keychains, Rings & Plush Bags",
+      "Next Level Gaming Events & Novelties brings 12 hands-on custom event novelty products and interactive maker workshops to colleges, universities, high schools, summer camps, corporate events, and private parties across Hudson NH (03051), Nashua, Manchester, Portsmouth, Boston MA, Connecticut, New England, and North Carolina (Charlotte, Raleigh, Durham, Chapel Hill, Greensboro NC).",
+    subhead: "12 Make-and-Take Custom Novelty Products: Hats, Socks, Pillow Dolls, Keychains, Rings & Plush Bags",
     details:
-      "Attendees customize and take home personalized novelty keepsakes made on-site: Patched City trucker hats and beanies, custom trucker hats, custom printed socks, Bead-tastics bracelets, intention bracelets, custom photo pillow dolls, reversible sequin pillows, laser-engraved wood and metal keychains, hammerless stamped custom rings, Silly Sacks plush character bags, and novelty license plates.",
+      "Attendees customize and take home personalized novelty keepsakes made on-site: Patched City trucker hats and beanies, custom trucker hats, custom printed socks, Bead-tastics bracelets, intention bracelets, custom photo pillow dolls, reversible sequin pillows, laser-engraved wood and metal keychains, hammerless stamped custom rings, Silly Sacks plush character bags, novelty license plates, and our interactive VR Graffiti LAB experience.",
     highlights: [
-      "11 commercial DIY maker stations staffed & stocked with all materials",
+      "12 commercial DIY maker stations staffed & stocked with all materials",
       "Patched City Hat Bar, Custom Printed Socks & Photo Pillow Dolls",
       "Quiet Hammerless Ring Press, Laser Keychains & Stamped Intention Bracelets",
       "Produces 50–200+ take-home keepsakes per hour for campuses & corporate events",
     ],
     relatedLinks: [
+      { label: "VR Graffiti LAB — Create It In VR, Take It Home", href: "/novelties/vr-graffiti" },
       { label: "Custom Trucker Hat Bar & Patched City", href: "/custom-trucker-hat-bar-rental" },
       { label: "Custom Photo Pillow Dolls & Sequin Pillows", href: "/custom-pillow-dolls-rental" },
       { label: "Laser Keychains, Stamped Rings & Plates", href: "/custom-keychains-rings-novelty" },
@@ -913,11 +915,15 @@ const ROUTE_SEO = {
         name: "Custom Novelty License Plates Station",
         description: "Personalized aluminum novelty license plates printed on-site with names, states, and custom themes.",
       },
+      {
+        name: "VR Graffiti LAB Interactive Experience",
+        description: "Interactive virtual reality graffiti studio where event guests spray-paint original digital artwork and turn it into personalized physical souvenirs like custom trucker hats, license plates, and tote bags.",
+      },
     ],
     faqs: [
       {
-        q: "What are all 11 custom event novelty products you offer?",
-        a: "We offer 11 turnkey make-and-take novelty stations: (1) Patched City Custom Trucker Hats & Beanies, (2) Custom Trucker Hats, (3) Custom Printed Socks, (4) Bead-tastics Custom Bracelets, (5) Custom Photo Pillow Dolls, (6) Custom Sequin (Sequence) Pillows, (7) Intention Bracelets, (8) Laser-Engraved Wood & Metal Keychains, (9) Stamped Custom Rings with our Hammerless Ring Press, (10) Silly Sacks Custom Character Plush Bags, and (11) Custom Novelty License Plates.",
+        q: "What are all 12 custom event novelty products you offer?",
+        a: "We offer 12 turnkey make-and-take novelty stations: (1) Patched City Custom Trucker Hats & Beanies, (2) Custom Trucker Hats, (3) Custom Printed Socks, (4) Bead-tastics Custom Bracelets, (5) Custom Photo Pillow Dolls, (6) Custom Sequin (Sequence) Pillows, (7) Intention Bracelets, (8) Laser-Engraved Wood & Metal Keychains, (9) Stamped Custom Rings with our Hammerless Ring Press, (10) Silly Sacks Custom Character Plush Bags, (11) Custom Novelty License Plates, and (12) VR Graffiti LAB (interactive virtual reality graffiti turned into personalized souvenirs).",
       },
       {
         q: "Do guests get to take home their novelty creations immediately?",
@@ -930,6 +936,89 @@ const ROUTE_SEO = {
       {
         q: "Where can we rent custom novelty stations in New Hampshire, Massachusetts, and North Carolina?",
         a: "From our headquarters in Hudson, NH (03051) and our North Carolina branch, we deliver staffed novelty workshops across Hudson, Nashua, Manchester, Portsmouth, Boston, Worcester, Hartford, New Haven, Charlotte, Raleigh, Durham, and Greensboro.",
+      },
+    ],
+  },
+  "/novelties/vr-graffiti": {
+    title: "VR Graffiti LAB | Create It In VR, Take It Home For Real",
+    description:
+      "Step into VR Graffiti LAB: paint original graffiti artwork in virtual reality and transform your masterpiece into custom trucker hats, license plates, or tote bags.",
+    keywords:
+      "VR Graffiti LAB, virtual reality graffiti event rental, VR graffiti wall rental, interactive VR art novelty, custom VR graffiti trucker hats, VR graffiti license plates, VR graffiti tote bags, college event VR graffiti, corporate event VR art activation, Next Level Gaming Novelties",
+    image: `${SITE_URL}/vr-graffiti/vr-graffiti-hero.jpg`,
+    heroImageLocal: "/vr-graffiti/vr-graffiti-hero.jpg",
+    canonicalPath: "/novelties/vr-graffiti",
+    heroEyebrow: "INTERACTIVE VR NOVELTY EXPERIENCE · CREATE IT IN VR, TAKE IT HOME FOR REAL",
+    serviceName: "VR Graffiti LAB Interactive Virtual Reality Art & Custom Souvenirs",
+    heading: "VR Graffiti LAB — Create Original Graffiti Artwork in Virtual Reality & Take It Home",
+    summary:
+      "Step into a virtual graffiti world, design your own original artwork, and watch it come to life on a personalized keepsake! From vibrant spray-paint effects to creative lettering and colorful designs, VR Graffiti LAB turns your imagination into something you can actually take home.",
+    subhead: "Virtual Spray Painting + Custom Trucker Hats, License Plates & Tote Bags",
+    details:
+      "VR Graffiti LAB combines immersive virtual reality spray painting with real-life souvenir customization. Guests put on a VR headset, pick virtual spray cans, colors, stencils, and brush effects, save their original creation, and transform it into an available personalized souvenir such as a custom trucker hat, novelty license plate, or tote bag.",
+    highlights: [
+      "Interactive virtual graffiti studio with spray painting, custom colors, stencils & lettering",
+      "No artistic experience required — intuitive and engaging for all event guests",
+      "Available souvenir options include Custom Trucker Hats, License Plates & Tote Bags (subject to event arrangements)",
+      "Ideal for college events, school festivals, corporate activations, team-building & private celebrations",
+    ],
+    relatedLinks: [
+      { label: "Explore All 12 Custom Event Novelties", href: "/novelties" },
+      { label: "Custom Trucker Hat Bar & Patched City", href: "/custom-trucker-hat-bar-rental" },
+      { label: "Laser Keychains, Stamped Rings & Plates", href: "/custom-keychains-rings-novelty" },
+      { label: "Live Gaming Events & Esports", href: "/gaming-events" },
+      { label: "Request a Quote for VR Graffiti LAB", href: "/quote" },
+    ],
+    offers: [
+      {
+        name: "VR Graffiti LAB — Custom Trucker Hats Option",
+        description: "Turn original VR graffiti artwork into bold, wearable custom trucker hats (subject to event arrangements).",
+      },
+      {
+        name: "VR Graffiti LAB — Custom Novelty License Plates Option",
+        description: "Transform original VR graffiti creations into personalized novelty license plates (subject to event arrangements).",
+      },
+      {
+        name: "VR Graffiti LAB — Custom Tote Bags Option",
+        description: "Showcase original VR graffiti designs on custom canvas tote bags (subject to event arrangements).",
+      },
+    ],
+    faqs: [
+      {
+        q: "What is VR Graffiti LAB?",
+        a: "VR Graffiti LAB is an interactive virtual reality art experience where event guests put on a VR headset, step into a virtual graffiti studio, paint their own original artwork using virtual spray-painting tools, and turn their finished creation into a personalized physical souvenir.",
+      },
+      {
+        q: "Do I need artistic experience?",
+        a: "Not at all! VR Graffiti LAB is designed for every skill level—from first-time painters experimenting with colors and stencils to experienced artists creating detailed lettering and layered designs.",
+      },
+      {
+        q: "How does the VR graffiti experience work?",
+        a: "Guests put on a VR headset, pick their colors and virtual spray tools, paint their own custom design inside the studio, save the completed artwork, and select an available keepsake option to have their creation transferred onto a real souvenir.",
+      },
+      {
+        q: "Can I choose my own colors and graffiti style?",
+        a: "Yes. Guests can explore vibrant color palettes, spray effects, stencils, patterns, lettering, and freehand strokes so every finished design reflects their personal style.",
+      },
+      {
+        q: "Can I save my finished artwork?",
+        a: "Yes. Once a guest completes their artwork in the virtual studio, the finished creation is captured and prepared for souvenir customization according to your event setup.",
+      },
+      {
+        q: "What souvenirs can I customize?",
+        a: "Popular souvenir options include Custom Trucker Hats, Custom Novelty License Plates, and Custom Tote Bags. Specific keepsake availability is confirmed with our team when arranging your event package.",
+      },
+      {
+        q: "Can guests take home their own creations?",
+        a: "Yes! The centerpiece of VR Graffiti LAB is turning digital imagination into a tangible personalized keepsake that guests created themselves.",
+      },
+      {
+        q: "Is VR Graffiti suitable for school and corporate events?",
+        a: "Absolutely. VR Graffiti LAB is a clean, mess-free, high-engagement attraction that works well for college and university programs, school festivals, corporate events, team-building sessions, community festivals, camps, and private celebrations.",
+      },
+      {
+        q: "How can I book VR Graffiti LAB for my event?",
+        a: "Click Book VR Graffiti or Request a Quote to share your event date, location, expected guest count, and preferred souvenir options. Our events team will follow up to confirm availability and build a tailored package.",
       },
     ],
   },
@@ -962,7 +1051,7 @@ const ROUTE_SEO = {
       "Ideal for college welcome weeks, corporate activations & Seacoast/NH parties",
     ],
     relatedLinks: [
-      { label: "Explore All 11 Custom Novelties", href: "/novelties" },
+      { label: "Explore All 12 Custom Novelties", href: "/novelties" },
       { label: "Custom Photo Pillow Dolls Station", href: "/custom-pillow-dolls-rental" },
       { label: "Laser Keychains, Stamped Rings & Plates", href: "/custom-keychains-rings-novelty" },
       { label: "Custom Socks, Bracelets & Silly Sacks", href: "/custom-event-socks-bracelets" },
@@ -1018,7 +1107,7 @@ const ROUTE_SEO = {
       "Top dorm-room keepsake hit across NH, MA, CT & North Carolina colleges",
     ],
     relatedLinks: [
-      { label: "Explore All 11 Custom Novelties", href: "/novelties" },
+      { label: "Explore All 12 Custom Novelties", href: "/novelties" },
       { label: "Custom Trucker Hat Bar Rental", href: "/custom-trucker-hat-bar-rental" },
       { label: "Laser Keychains & Stamped Rings", href: "/custom-keychains-rings-novelty" },
       { label: "Custom Socks & Silly Sacks Bags", href: "/custom-event-socks-bracelets" },
@@ -1070,7 +1159,7 @@ const ROUTE_SEO = {
       "Zero loud hammering — campus student-center & hotel ballroom friendly",
     ],
     relatedLinks: [
-      { label: "Explore All 11 Custom Novelties", href: "/novelties" },
+      { label: "Explore All 12 Custom Novelties", href: "/novelties" },
       { label: "Custom Trucker Hat Bar & Beanies", href: "/custom-trucker-hat-bar-rental" },
       { label: "Custom Photo Pillow Dolls Station", href: "/custom-pillow-dolls-rental" },
       { label: "Custom Socks & Intention Bracelets", href: "/custom-event-socks-bracelets" },
@@ -1126,7 +1215,7 @@ const ROUTE_SEO = {
       "Fast guest throughput ideal for welcome weeks, orientations & family days",
     ],
     relatedLinks: [
-      { label: "Explore All 11 Custom Novelties", href: "/novelties" },
+      { label: "Explore All 12 Custom Novelties", href: "/novelties" },
       { label: "Custom Trucker Hat Bar & Beanies", href: "/custom-trucker-hat-bar-rental" },
       { label: "Custom Photo Pillow Dolls Station", href: "/custom-pillow-dolls-rental" },
       { label: "Laser Keychains, Stamped Rings & Plates", href: "/custom-keychains-rings-novelty" },
@@ -1327,13 +1416,13 @@ const ROUTE_SEO = {
     details:
       "Build a multi-product custom novelty cart with exact quantities for college welcome weeks, high school post-proms, corporate swag drops, or private celebrations. Our crew confirms artwork, production timelines, and turnkey on-site staffing or shipping.",
     highlights: [
-      "All 11 signature novelty products available for staffed stations or custom bulk orders",
+      "All 12 signature novelty products available for staffed stations or custom bulk orders",
       "Patched City Trucker Hats & Beanies, Custom Socks, Pillow Dolls & Sequin Pillows",
       "Laser-Engraved Wood & Metal Keychains, Stamped Rings, Bracelets & Silly Sacks",
       "Fast quote confirmation with zero online payment required up front",
     ],
     relatedLinks: [
-      { label: "Explore All 11 Custom Event Novelties", href: "/novelties" },
+      { label: "Explore All 12 Custom Event Novelties", href: "/novelties" },
       { label: "College, School & Corporate Event Rentals", href: "/college-school-corporate-events" },
       { label: "Request Full Event Rental Quote", href: "/quote" },
       { label: "Hudson NH Party Rentals (03051)", href: "/hudson-nh-party-rentals" },
@@ -1356,7 +1445,7 @@ const ROUTE_SEO = {
     faqs: [
       {
         q: "Can we order multiple custom novelty products in a single quote?",
-        a: "Yes! Select quantities across any combination of our 11 novelty items and submit one unified quote request for either staffed on-site maker workshops or shipped custom orders.",
+        a: "Yes! Select quantities across any combination of our 12 novelty items and submit one unified quote request for either staffed on-site maker workshops or shipped custom orders.",
       },
       {
         q: "Do I need finalized artwork before submitting my novelty order quote?",
@@ -1376,7 +1465,7 @@ const ROUTE_SEO = {
     serviceName: "Complete Catalog of Interactive Event & Party Equipment Rentals",
     heading: "Explore What's Next — Interactive Event Rentals in NH, MA, CT & NC",
     summary:
-      "Browse every flagship turnkey experience offered by Next Level Gaming & Novelties across Hudson NH, Manchester, Nashua, Portsmouth, Greater Boston, Connecticut, and North Carolina—including multiplayer video gaming events, inflatable and LED outdoor movie screens, interactive trivia nights, room-scale VR & escape rooms, Just Dance, 3-channel Silent Disco, Sim Racing cockpits, 360 & Mirror photo booths, Glow Park LED swings, and 11 custom novelty stations.",
+      "Browse every flagship turnkey experience offered by Next Level Gaming & Novelties across Hudson NH, Manchester, Nashua, Portsmouth, Greater Boston, Connecticut, and North Carolina—including multiplayer video gaming events, inflatable and LED outdoor movie screens, interactive trivia nights, room-scale VR & escape rooms, Just Dance, 3-channel Silent Disco, Sim Racing cockpits, 360 & Mirror photo booths, Glow Park LED swings, and 12 custom novelty stations.",
     subhead: "FEC-Grade Commercial Attractions Delivered & Staffed at Your Venue",
     details:
       "Combine single attractions or multi-station campus and corporate bundles with unified delivery, setup, staffing, and commercial liability insurance.",
@@ -1410,7 +1499,7 @@ const ROUTE_SEO = {
       },
       {
         name: "Sim Racing Cockpit Simulators, Glow Park LED Swings, Silent Disco, Just Dance, Trivia & Novelties",
-        description: "Force-feedback racing simulators, 8 LED glow swings & mini golf, 3-channel silent disco headphones, Just Dance battles, live trivia game shows, and 11 custom novelty maker bars.",
+        description: "Force-feedback racing simulators, 8 LED glow swings & mini golf, 3-channel silent disco headphones, Just Dance battles, live trivia game shows, and 12 custom novelty maker bars.",
       },
     ],
     faqs: [
@@ -1464,7 +1553,7 @@ const ROUTE_SEO = {
       { label: "Video Game Event Production & Live Gaming Events NC", href: "/gaming-events" },
       { label: "Outdoor Movie Screens & Mobile LED Screen Rental NC", href: "/movie-nights" },
       { label: "360 & Mirror Photo Booth Rentals NC", href: "/photo-booth" },      { label: "Sim Racing & Race Car Simulator Rentals NC", href: "/sim-racing" },
-      { label: "All 11 Custom Event Novelties NC", href: "/novelties" },
+      { label: "All 12 Custom Event Novelties NC", href: "/novelties" },
       ...ALL_NH_LINKS_EXCEPT("/north-carolina-event-rentals"),
     ],
     offers: [
@@ -1478,7 +1567,7 @@ const ROUTE_SEO = {
       },
       {
         name: "Charlotte & Raleigh Live Gaming Events, 360 Photo Booths & Custom Novelties",
-        description: "Full-scale multiplayer gaming lounges, esports tournament production, 360 slow-motion video booths, Magic Mirror photo booths, and 11 make-and-take novelty maker stations across North Carolina.",
+        description: "Full-scale multiplayer gaming lounges, esports tournament production, 360 slow-motion video booths, Magic Mirror photo booths, and 12 make-and-take novelty maker stations across North Carolina.",
       },
     ],
     faqs: [
@@ -1539,7 +1628,7 @@ const ROUTE_SEO = {
       },
       {
         name: "NH Photo Booth Rentals, Glow Park Swings, Silent Disco & Custom Novelties",
-        description: "360 slow-motion video booths, Magic Mirror photo booths, 8 LED glow swings, 3-channel silent disco headphones, and 11 DIY novelty bars with one insured crew.",
+        description: "360 slow-motion video booths, Magic Mirror photo booths, 8 LED glow swings, 3-channel silent disco headphones, and 12 DIY novelty bars with one insured crew.",
       },
     ],
     faqs: [
@@ -1594,7 +1683,7 @@ const ROUTE_SEO = {
     serviceName: "Orlando & Central Florida Event Rentals, Esports AV Production & Party Entertainment",
     heading: "Orlando, FL & Central Florida Event Rentals — Kissimmee, Winter Park, OCCC & Nearby",
     summary:
-      "Next Level Gaming Events & Novelties delivers insured, fully staffed Orlando event rentals and Central Florida interactive entertainment across Orlando, Kissimmee, Winter Park, Lake Buena Vista, Celebration, International Drive (Orange County Convention Center / OCCC), Altamonte Springs, Maitland, Oviedo, Lake Mary, Sanford, Winter Garden, Apopka, Clermont, Windermere, Lake Nona, Lakeland, Daytona Beach, and Tampa Bay. Book video gaming tournament event production, esports venue AV equipment, complete equipment for on-site gaming event coverage, force-feedback sim racing cockpits with sim racing event staffing, 360 slow-motion and Magic Mirror photo booths, room-scale VR arcades and 4-player VR escape rooms, 16–40 ft inflatable movie screens, 14–20 ft daylight mobile LED video walls, 3-channel Silent Disco headphones, Glow Park LED swings, live Trivia Nights, and 11 custom DIY novelty stations.",
+      "Next Level Gaming Events & Novelties delivers insured, fully staffed Orlando event rentals and Central Florida interactive entertainment across Orlando, Kissimmee, Winter Park, Lake Buena Vista, Celebration, International Drive (Orange County Convention Center / OCCC), Altamonte Springs, Maitland, Oviedo, Lake Mary, Sanford, Winter Garden, Apopka, Clermont, Windermere, Lake Nona, Lakeland, Daytona Beach, and Tampa Bay. Book video gaming tournament event production, esports venue AV equipment, complete equipment for on-site gaming event coverage, force-feedback sim racing cockpits with sim racing event staffing, 360 slow-motion and Magic Mirror photo booths, room-scale VR arcades and 4-player VR escape rooms, 16–40 ft inflatable movie screens, 14–20 ft daylight mobile LED video walls, 3-channel Silent Disco headphones, Glow Park LED swings, live Trivia Nights, and 12 custom DIY novelty stations.",
     subhead: "Serving Orange County Convention Center (OCCC), I-Drive Resorts, UCF & Greater Orlando",
     details:
       "Whether activating a trade show booth at the Orange County Convention Center, hosting a corporate reception in Lake Buena Vista or Kissimmee, planning a UCF or Rollins College campus weekend, or throwing a milestone celebration in Winter Park, Lake Nona, or Winter Garden, our crew handles delivery, commercial setup, live technical operation, COI documentation, and teardown.",
@@ -1602,13 +1691,13 @@ const ROUTE_SEO = {
       "Full Orlando & Central FL reach: Orlando, Kissimmee, Winter Park, Lake Buena Vista, Sanford & Tampa corridor",
       "OCCC & I-Drive trade show ready: sim racing event staffing, esports venue AV equipment & branded 360 booths",
       "Complete on-site gaming event coverage, multiplayer console arenas (16–64+ players) & VR escape rooms",
-      "16–40 ft outdoor movie screens, 14–20 ft daylight LED walls, Glow Park LED swings & 11 custom novelty bars",
+      "16–40 ft outdoor movie screens, 14–20 ft daylight LED walls, Glow Park LED swings & 12 custom novelty bars",
     ],
     relatedLinks: [
       { label: "Video Game Event Production & Esports Venue AV", href: "/gaming-events" },
       { label: "Sim Racing Cockpits & Sim Racing Event Staffing", href: "/sim-racing" },
       { label: "360 Video Booth & Magic Mirror Photo Booth Rentals", href: "/photo-booth" },      { label: "Outdoor Movie Screens & Daylight Mobile LED Walls", href: "/movie-nights" },
-      { label: "All 11 Custom Event Novelty Maker Stations", href: "/novelties" },
+      { label: "All 12 Custom Event Novelty Maker Stations", href: "/novelties" },
       ...REGIONAL_LINKS.filter((item) => item.href !== "/orlando-fl-event-rentals"),
       { label: "Request an Orlando Event Quote", href: "/quote" },
     ],
@@ -1623,7 +1712,7 @@ const ROUTE_SEO = {
       },
       {
         name: "Orlando & Winter Park 360 Video Booths, Magic Mirror Photo Booths & Custom Novelties",
-        description: "Staffed 360 slow-motion booths, full-length Magic Mirror photo booths with prints/QR sharing, and 11 make-and-take novelty bars (Patched City trucker hats, pillow dolls, socks, laser keychains) across Orlando, Kissimmee, and Lake Buena Vista.",
+        description: "Staffed 360 slow-motion booths, full-length Magic Mirror photo booths with prints/QR sharing, and 12 make-and-take novelty bars (Patched City trucker hats, pillow dolls, socks, laser keychains) across Orlando, Kissimmee, and Lake Buena Vista.",
       },
       {
         name: "Central Florida Outdoor Movie Screens, Mobile LED Walls, VR & Glow Park Swings",
@@ -1753,7 +1842,7 @@ const ROUTE_SEO = {
     serviceName: "Kissimmee, Winter Park, Lake Buena Vista & Greater Orlando Suburbs Event Rentals",
     heading: "Kissimmee, Winter Park, Lake Buena Vista & Near-Orlando Event Rentals (FL)",
     summary:
-      "Next Level Gaming Events & Novelties delivers commercial, insured, fully staffed party and event rentals to every city surrounding Orlando—including Kissimmee, Lake Buena Vista, Celebration, Winter Park, Maitland, Altamonte Springs, Lake Mary, Sanford, Oviedo, Winter Garden, Apopka, Windermere, and Lake Nona, FL. Book 16–40 ft outdoor inflatable movie screens, 14–20 ft daylight mobile LED video walls, Glow Park LED swings and glowing mini golf, 360 and Magic Mirror photo booths, room-scale VR arcades, multiplayer live gaming arenas, 3-channel Silent Disco, Sim Racing, live Trivia Nights, and 11 custom DIY novelty stations.",
+      "Next Level Gaming Events & Novelties delivers commercial, insured, fully staffed party and event rentals to every city surrounding Orlando—including Kissimmee, Lake Buena Vista, Celebration, Winter Park, Maitland, Altamonte Springs, Lake Mary, Sanford, Oviedo, Winter Garden, Apopka, Windermere, and Lake Nona, FL. Book 16–40 ft outdoor inflatable movie screens, 14–20 ft daylight mobile LED video walls, Glow Park LED swings and glowing mini golf, 360 and Magic Mirror photo booths, room-scale VR arcades, multiplayer live gaming arenas, 3-channel Silent Disco, Sim Racing, live Trivia Nights, and 12 custom DIY novelty stations.",
     subhead: "Resort Pool Decks, Corporate Campuses, Private Estates & Community Parks Around Orlando",
     details:
       "Our crew handles complete freight, commercial setup, COI paperwork for resort and HOA properties, live staffing, and teardown—making it effortless to host unforgettable corporate retreats in Lake Buena Vista, milestone parties in Winter Park or Windermere, or community movie nights in Celebration and Lake Nona.",
@@ -1761,7 +1850,7 @@ const ROUTE_SEO = {
       "Direct coverage across Kissimmee, Celebration, Lake Buena Vista, Winter Park & Maitland",
       "North & West Orlando suburbs: Altamonte Springs, Lake Mary, Sanford, Oviedo, Apopka & Winter Garden",
       "Zero-noise-curfew Silent Disco & Glow Park LED swings ideal for resorts & HOA neighborhoods",
-      "16–40 ft outdoor cinema screens, daylight LED walls, mobile VR, photo booths & 11 novelty bars",
+      "16–40 ft outdoor cinema screens, daylight LED walls, mobile VR, photo booths & 12 novelty bars",
     ],
     relatedLinks: [
       { label: "Orlando & Central FL Event Rentals Hub", href: "/orlando-fl-event-rentals" },
@@ -1823,7 +1912,7 @@ const ROUTE_SEO = {
     serviceName: "Tampa Bay, Lakeland, Daytona Beach & Central Florida I-4 Corridor Event Rentals",
     heading: "Tampa, Lakeland, Daytona Beach & Central Florida I-4 Corridor Event Rentals",
     summary:
-      "Extending our Orlando and Central Florida coverage coast-to-coast along the I-4 corridor, Next Level Gaming Events & Novelties delivers insured, staffed interactive event rentals across Tampa, St. Petersburg, Clearwater, Lakeland, Clermont, Daytona Beach, Melbourne / Space Coast, Cocoa Beach, Ocala, Gainesville, and Sarasota, FL. Book force-feedback sim racing cockpits with sim racing event staffing, esports venue AV equipment and live gaming tournament production, 14–20 ft daylight mobile LED video wall trailers, 16–40 ft outdoor movie screens, 360 and Magic Mirror photo booths, mobile VR escape rooms, Glow Park swings, Silent Disco, and 11 custom DIY novelty stations.",
+      "Extending our Orlando and Central Florida coverage coast-to-coast along the I-4 corridor, Next Level Gaming Events & Novelties delivers insured, staffed interactive event rentals across Tampa, St. Petersburg, Clearwater, Lakeland, Clermont, Daytona Beach, Melbourne / Space Coast, Cocoa Beach, Ocala, Gainesville, and Sarasota, FL. Book force-feedback sim racing cockpits with sim racing event staffing, esports venue AV equipment and live gaming tournament production, 14–20 ft daylight mobile LED video wall trailers, 16–40 ft outdoor movie screens, 360 and Magic Mirror photo booths, mobile VR escape rooms, Glow Park swings, Silent Disco, and 12 custom DIY novelty stations.",
     subhead: "Tampa Convention Center, Daytona Motorsport Activations, Campuses & Gulf/Atlantic Resorts",
     details:
       "Built for enterprise trade shows, motorsport hospitality suites, university student activities (USF, UF, Embry-Riddle, Florida Southern, Tampa-area colleges), and municipal festivals requiring COI insurance and turnkey crew logistics.",
@@ -1831,7 +1920,7 @@ const ROUTE_SEO = {
       "Full I-4 corridor reach: Tampa, St. Petersburg, Clearwater, Lakeland, Clermont & Daytona Beach",
       "Space Coast, Ocala, Gainesville & Sarasota coverage for universities, festivals & trade shows",
       "Daylight-visible 14–20 ft mobile LED video walls built for bright Florida sun",
-      "Sim racing event staffing, esports venue AV equipment, mobile VR, photo booths & 11 novelty bars",
+      "Sim racing event staffing, esports venue AV equipment, mobile VR, photo booths & 12 novelty bars",
     ],
     relatedLinks: [
       { label: "Orlando & Central FL Event Rentals Hub", href: "/orlando-fl-event-rentals" },
@@ -1848,7 +1937,7 @@ const ROUTE_SEO = {
       },
       {
         name: "Central FL Daylight Mobile LED Video Walls, Esports AV & Custom Novelty Bars",
-        description: "14–20 ft sunlight-visible LED trailer walls, turnkey esports venue AV equipment, 4-player VR escape rooms, 360 photo booths, and 11 custom novelty stations across Tampa Bay and Central FL.",
+        description: "14–20 ft sunlight-visible LED trailer walls, turnkey esports venue AV equipment, 4-player VR escape rooms, 360 photo booths, and 12 custom novelty stations across Tampa Bay and Central FL.",
       },
     ],
     faqs: [
@@ -1885,11 +1974,11 @@ const ROUTE_SEO = {
     heroEyebrow: "BOSTON · CAMBRIDGE · SEAPORT (BCEC) · WALTHAM · GREATER MA",
     heroDisplayTitle: "Boston & Cambridge\nEvent & Party Rentals",
     heroSubtitleOverride:
-      "45-minute commercial dispatch from our Hudson NH HQ into Boston, Cambridge, Seaport & Greater MA: live gaming & esports production, 360 & Mirror photo booths, sim racing staffing, VR arcades, silent disco & 11 novelty bars.",
+      "45-minute commercial dispatch from our Hudson NH HQ into Boston, Cambridge, Seaport & Greater MA: live gaming & esports production, 360 & Mirror photo booths, sim racing staffing, VR arcades, silent disco & 12 novelty bars.",
     serviceName: "Boston, Cambridge & Greater Massachusetts Event Rentals and Gaming Production",
     heading: "Boston, MA & Cambridge Event Rentals — Gaming, Photo Booths, VR & Sim Racing",
     summary:
-      "Dispatched 45 minutes down I-93 and Route 3 from our Hudson, NH headquarters, Next Level Gaming Events & Novelties delivers insured, fully staffed Boston event rentals across Boston, Cambridge, Somerville, Brookline, Newton, Waltham, Lowell, Andover, and Worcester, MA. Trusted by Harvard, Boston University, Babson, Emmanuel, Fisher, and Bridgewater State, we supply video gaming tournament production, bulk esports rentals, esports venue AV equipment, force-feedback sim racing with staffing for BCEC and Hynes trade shows, 360 and Magic Mirror photo booths, mobile VR escape rooms, 3-channel Silent Disco headphones, outdoor movie screens, Glow Park LED swings, and 11 custom novelty stations.",
+      "Dispatched 45 minutes down I-93 and Route 3 from our Hudson, NH headquarters, Next Level Gaming Events & Novelties delivers insured, fully staffed Boston event rentals across Boston, Cambridge, Somerville, Brookline, Newton, Waltham, Lowell, Andover, and Worcester, MA. Trusted by Harvard, Boston University, Babson, Emmanuel, Fisher, and Bridgewater State, we supply video gaming tournament production, bulk esports rentals, esports venue AV equipment, force-feedback sim racing with staffing for BCEC and Hynes trade shows, 360 and Magic Mirror photo booths, mobile VR escape rooms, 3-channel Silent Disco headphones, outdoor movie screens, Glow Park LED swings, and 12 custom novelty stations.",
     subhead: "Serving Boston Universities, BCEC Seaport Trade Shows, Kendall Square & Waterfront Ballrooms",
     details:
       "Every Boston and Massachusetts event includes full commercial general liability insurance (COI ready for universities, municipal parks, hotel ballrooms, and convention centers), turnkey freight, technical setup, live staffing, and post-event teardown.",
@@ -1897,7 +1986,7 @@ const ROUTE_SEO = {
       "45-minute direct truck dispatch from Hudson, NH HQ to Boston, Cambridge & Seaport",
       "Proven partner at Harvard, Boston University, Babson, Emmanuel, Fisher & Bridgewater State",
       "BCEC & Hynes trade show ready: sim racing staffing, esports AV & branded 360 photo booths",
-      "Full lineup: live gaming arenas, VR escape rooms, Silent Disco, movie screens & 11 novelty bars",
+      "Full lineup: live gaming arenas, VR escape rooms, Silent Disco, movie screens & 12 novelty bars",
     ],
     relatedLinks: [
       { label: "Video Game Event Production & Bulk Esports Rental", href: "/gaming-events" },
@@ -1915,7 +2004,7 @@ const ROUTE_SEO = {
         description: "Branded slow-motion 360 booths, full-length Magic Mirror photo booths, and force-feedback racing simulators with fastest-lap staffing for BCEC, hotels, and weddings.",
       },
       {
-        name: "Greater Boston Campus Silent Disco, Mobile VR, Glow Park & 11 Custom Novelties",
+        name: "Greater Boston Campus Silent Disco, Mobile VR, Glow Park & 12 Custom Novelties",
         description: "Zero-noise-curfew 3-channel Silent Disco (50–5,000+ headphones), 4-player VR escape rooms, 8 LED glow swings, and make-and-take novelty bars producing 50–200 items/hr.",
       },
     ],
@@ -1952,11 +2041,11 @@ const ROUTE_SEO = {
     heroEyebrow: "RALEIGH · DURHAM · CHAPEL HILL · CARY · RESEARCH TRIANGLE PARK",
     heroDisplayTitle: "Raleigh & Durham NC\nVR & Event Rentals",
     heroSubtitleOverride:
-      "Turnkey Research Triangle event production from our NC crew: Raleigh virtual reality rentals, 4-player VR escape rooms, daylight mobile LED walls, live gaming & esports arenas, 360 photo booths & 11 custom novelty stations.",
+      "Turnkey Research Triangle event production from our NC crew: Raleigh virtual reality rentals, 4-player VR escape rooms, daylight mobile LED walls, live gaming & esports arenas, 360 photo booths & 12 custom novelty stations.",
     serviceName: "Raleigh, Durham, Chapel Hill & RTP Virtual Reality and Event Rentals",
     heading: "Raleigh & Durham, NC Event Rentals — Virtual Reality, Mobile LED Screens & Gaming",
     summary:
-      "Next Level Gaming Events & Novelties delivers insured, fully staffed Raleigh virtual reality rentals, Durham virtual reality rentals, and turnkey event entertainment across Raleigh, Durham, Chapel Hill, Cary, Apex, Morrisville, Wake Forest, and Research Triangle Park (RTP), North Carolina. Book room-scale VR gaming arcades and 4-player mobile VR escape rooms, 14–20 ft daylight mobile LED video wall trailers, 16–40 ft inflatable movie screens, video gaming tournament production and bulk esports arenas, force-feedback sim racing with staffing, 360 and Magic Mirror photo booths, Glow Park LED swings, Silent Disco, live Trivia Nights, and 11 custom DIY novelty workshops.",
+      "Next Level Gaming Events & Novelties delivers insured, fully staffed Raleigh virtual reality rentals, Durham virtual reality rentals, and turnkey event entertainment across Raleigh, Durham, Chapel Hill, Cary, Apex, Morrisville, Wake Forest, and Research Triangle Park (RTP), North Carolina. Book room-scale VR gaming arcades and 4-player mobile VR escape rooms, 14–20 ft daylight mobile LED video wall trailers, 16–40 ft inflatable movie screens, video gaming tournament production and bulk esports arenas, force-feedback sim racing with staffing, 360 and Magic Mirror photo booths, Glow Park LED swings, Silent Disco, live Trivia Nights, and 12 custom DIY novelty workshops.",
     subhead: "Serving Research Triangle Park (RTP) Tech Teams, NC State / Duke / UNC & Raleigh Venues",
     details:
       "Staffed by our regional North Carolina crew with full COI commercial liability insurance for RTP corporate campuses, Raleigh Convention Center trade shows, university student centers, and Cary or Wake Forest community parks.",
@@ -1964,7 +2053,7 @@ const ROUTE_SEO = {
       "Raleigh virtual reality rental & Durham 4-player cooperative mobile VR escape rooms",
       "14–20 ft daylight mobile LED video wall trailers & 16–40 ft outdoor inflatable movie screens",
       "Bulk esports rentals, video gaming tournament production & trade show sim racing staffing",
-      "360 & Magic Mirror photo booths, Silent Disco, Glow Park swings & 11 DIY novelty stations",
+      "360 & Magic Mirror photo booths, Silent Disco, Glow Park swings & 12 DIY novelty stations",
     ],
     relatedLinks: [      { label: "North Carolina Event Rentals (Charlotte, Raleigh & Eastern NC)", href: "/north-carolina-event-rentals" },
       { label: "Outdoor Movie Screens & Daylight Mobile LED Walls", href: "/movie-nights" },
@@ -1993,7 +2082,7 @@ const ROUTE_SEO = {
       },
       {
         q: "Do you rent daylight mobile LED screens and 360 photo booths in Raleigh, Cary, and Durham, NC?",
-        a: "Yes! Our North Carolina crew supplies 14–20 ft sunlight-visible mobile LED video wall trailers, 16–40 ft outdoor movie screens, 360 slow-motion video booths, Magic Mirror photo booths, and 11 custom novelty stations throughout the Triangle.",
+        a: "Yes! Our North Carolina crew supplies 14–20 ft sunlight-visible mobile LED video wall trailers, 16–40 ft outdoor movie screens, 360 slow-motion video booths, Magic Mirror photo booths, and 12 custom novelty stations throughout the Triangle.",
       },
     ],
   },
@@ -2018,11 +2107,11 @@ const ROUTE_SEO = {
     heroEyebrow: "CHARLOTTE · CONCORD · LAKE NORMAN · MATTHEWS · MOORESVILLE NC",
     heroDisplayTitle: "Charlotte & Concord NC\nEvent & Party Rentals",
     heroSubtitleOverride:
-      "Turnkey Queen City event production from our NC crew: VR party rental Charlotte, force-feedback sim racing with staffing, 360 & Mirror photo booths, live gaming & esports arenas, daylight LED walls & 11 novelty stations.",
+      "Turnkey Queen City event production from our NC crew: VR party rental Charlotte, force-feedback sim racing with staffing, 360 & Mirror photo booths, live gaming & esports arenas, daylight LED walls & 12 novelty stations.",
     serviceName: "Charlotte, Concord & Lake Norman NC Event Rentals, VR Parties and Sim Racing",
     heading: "Charlotte, NC Event & Party Rentals — VR Parties, Sim Racing & 360 Photo Booths",
     summary:
-      "Next Level Gaming Events & Novelties delivers insured, fully staffed Charlotte event rentals and VR party rental Charlotte packages across Uptown Charlotte, South End, Ballantyne, University City, Concord, Mooresville, Lake Norman, Huntersville, Matthews, and Gastonia, North Carolina. Book commercial force-feedback sim racing cockpits with sim racing event staffing, room-scale VR gaming arcades and 4-player mobile VR escape rooms, 360 slow-motion and Magic Mirror photo booths, video gaming tournament production and bulk esports arenas, 14–20 ft daylight mobile LED video walls, 16–40 ft inflatable movie screens, Glow Park LED swings, Silent Disco, Trivia Nights, and 11 custom DIY novelty stations.",
+      "Next Level Gaming Events & Novelties delivers insured, fully staffed Charlotte event rentals and VR party rental Charlotte packages across Uptown Charlotte, South End, Ballantyne, University City, Concord, Mooresville, Lake Norman, Huntersville, Matthews, and Gastonia, North Carolina. Book commercial force-feedback sim racing cockpits with sim racing event staffing, room-scale VR gaming arcades and 4-player mobile VR escape rooms, 360 slow-motion and Magic Mirror photo booths, video gaming tournament production and bulk esports arenas, 14–20 ft daylight mobile LED video walls, 16–40 ft inflatable movie screens, Glow Park LED swings, Silent Disco, Trivia Nights, and 12 custom DIY novelty stations.",
     subhead: "Serving Charlotte Convention Center, Concord Motor Corridor, UNC Charlotte & Corporate Teams",
     details:
       "Every Charlotte and Lake Norman booking includes COI commercial general liability insurance for convention centers, hotel ballrooms, universities, and HOA venues—complete with freight, technical setup, live crew operation, and teardown.",
@@ -2030,7 +2119,7 @@ const ROUTE_SEO = {
       "VR party rental Charlotte & 4-player cooperative mobile VR escape rooms with live casting",
       "Multi-cockpit force-feedback sim racing & staffing for Charlotte trade shows and Concord suites",
       "360 slow-motion video booths, Magic Mirror photo booths & 14–20 ft daylight mobile LED walls",
-      "Bulk esports arenas, Glow Park LED swings, 3-channel Silent Disco & 11 custom novelty bars",
+      "Bulk esports arenas, Glow Park LED swings, 3-channel Silent Disco & 12 custom novelty bars",
     ],
     relatedLinks: [
       { label: "Rent Racing Simulators & Sim Racing Cockpits", href: "/sim-racing" },      { label: "360 Video Booth & Magic Mirror Photo Booths", href: "/photo-booth" },
@@ -2048,7 +2137,7 @@ const ROUTE_SEO = {
         description: "Side-by-side racing simulators with bucket seats, force-feedback wheels, live fastest-lap leaderboards, and dedicated race crew for trade shows and hospitality suites.",
       },
       {
-        name: "Charlotte 360 Photo Booths, Live Gaming Arenas, LED Walls & 11 DIY Novelties",
+        name: "Charlotte 360 Photo Booths, Live Gaming Arenas, LED Walls & 12 DIY Novelties",
         description: "Branded 360 video booths, Magic Mirror photo booths, multiplayer console tournaments, daylight mobile LED trailers, and make-and-take novelty bars.",
       },
     ],
@@ -2084,11 +2173,11 @@ const ROUTE_SEO = {
     heroEyebrow: "HARTFORD · NEW HAVEN · STAMFORD · HAMDEN · NEW LONDON CT",
     heroDisplayTitle: "Connecticut\nEvent & Party Rentals",
     heroSubtitleOverride:
-      "Proven at Quinnipiac & Connecticut College: turnkey CT live gaming & bulk esports, force-feedback sim racing, 4-player VR escape rooms, 360 & Mirror photo booths, Silent Disco, Glow Park & 11 novelty bars.",
+      "Proven at Quinnipiac & Connecticut College: turnkey CT live gaming & bulk esports, force-feedback sim racing, 4-player VR escape rooms, 360 & Mirror photo booths, Silent Disco, Glow Park & 12 novelty bars.",
     serviceName: "Connecticut Event Rentals — Hartford, New Haven, Stamford & Statewide CT",
     heading: "Connecticut Event & Party Rentals — Hartford, New Haven, Stamford & Hamden CT",
     summary:
-      "Next Level Gaming Events & Novelties (Next Level Gaming CT) delivers insured, fully staffed Connecticut event rentals across Hartford, West Hartford, New Haven, Hamden (Quinnipiac University), Stamford, Greenwich, Danbury, New London (Connecticut College), Mystic, and Storrs (UConn). Book video gaming tournament production and bulk esports rentals, force-feedback racing simulator rentals with staffing, room-scale VR arcades and 4-player VR escape rooms, 360 and Magic Mirror photo booths, 3-channel Silent Disco headphones, Glow Park LED swings, 16–40 ft outdoor movie screens, daylight mobile LED walls, live Trivia Nights, and 11 custom DIY novelty workshops.",
+      "Next Level Gaming Events & Novelties (Next Level Gaming CT) delivers insured, fully staffed Connecticut event rentals across Hartford, West Hartford, New Haven, Hamden (Quinnipiac University), Stamford, Greenwich, Danbury, New London (Connecticut College), Mystic, and Storrs (UConn). Book video gaming tournament production and bulk esports rentals, force-feedback racing simulator rentals with staffing, room-scale VR arcades and 4-player VR escape rooms, 360 and Magic Mirror photo booths, 3-channel Silent Disco headphones, Glow Park LED swings, 16–40 ft outdoor movie screens, daylight mobile LED walls, live Trivia Nights, and 12 custom DIY novelty workshops.",
     subhead: "Trusted by Quinnipiac University, Connecticut College, High Schools & CT Corporate Teams",
     details:
       "Dispatched by our New England crew with full COI commercial liability insurance satisfying Connecticut university, public school district, hotel ballroom, and convention center requirements.",
@@ -2096,7 +2185,7 @@ const ROUTE_SEO = {
       "Proven Connecticut university partner (Quinnipiac University, Connecticut College & more)",
       "Statewide CT delivery: Hartford, New Haven, Stamford, Greenwich, Hamden, Danbury & New London",
       "Bulk esports arenas, sim racing cockpits, mobile VR escape rooms & 360/Mirror photo booths",
-      "Post-prom & welcome week bundles: Glow Park LED swings, Silent Disco & 11 custom novelty bars",
+      "Post-prom & welcome week bundles: Glow Park LED swings, Silent Disco & 12 custom novelty bars",
     ],
     relatedLinks: [
       { label: "Video Game Event Production & Bulk Esports Rental", href: "/gaming-events" },
@@ -2110,7 +2199,7 @@ const ROUTE_SEO = {
         description: "Multiplayer console stations, 21–40 ft tournament screens, esports venue AV, and commercial force-feedback racing simulators delivered across Hartford, New Haven, and Stamford CT.",
       },
       {
-        name: "CT Campus & Post-Prom Silent Disco, Glow Park, VR & 11 Custom Novelty Bars",
+        name: "CT Campus & Post-Prom Silent Disco, Glow Park, VR & 12 Custom Novelty Bars",
         description: "3-channel LED Silent Disco (50–5,000+ guests), 8 truss-mounted Glow Park LED swings, 4-player VR escape rooms, 360 photo booths, and on-site DIY novelty workshops.",
       },
     ],
@@ -2152,7 +2241,7 @@ const ROUTE_SEO = {
       "Serving universities, schools & companies across NH, MA, CT & North Carolina",
     ],
     relatedLinks: [
-      { label: "All 11 Custom Campus Novelties", href: "/novelties" },
+      { label: "All 12 Custom Campus Novelties", href: "/novelties" },
       { label: "Video Game Event Production & Esports", href: "/gaming-events" },
       { label: "New Hampshire Photo Booth Rental (360 & Mirror)", href: "/photo-booth" },
       { label: "Trivia Game Rental & Live Trivia Nights", href: "/trivia-nights" },
@@ -2220,7 +2309,7 @@ const ROUTE_SEO = {
       "Headquartered locally in Hudson, NH 03051 — 978-601-5473",
       "Serving Hudson, Litchfield, Pelham, Windham, Londonderry & Greater Nashua",
       "Local Hudson Photo Booth NH, Outdoor Movie Screen & Glow Park rentals",
-      "All 11 DIY Custom Novelties (Patched City Trucker Hats, Pillow Dolls & Socks)",
+      "All 12 DIY Custom Novelties (Patched City Trucker Hats, Pillow Dolls & Socks)",
     ],
     relatedLinks: [
       { label: "Photo Booth & 360 Booth Rentals", href: "/photo-booth" },
@@ -2276,7 +2365,7 @@ const ROUTE_SEO = {
     serviceName: "Manchester, NH Party Equipment Rentals, Photo Booths & Event Production",
     heading: "Manchester, NH Event & Party Equipment Rentals — Photo Booths, Movie Screens & Novelties",
     summary:
-      "Next Level Gaming Events & Novelties delivers turnkey party equipment rentals, 360 photo booths, mirror photo booths, outdoor inflatable movie screens, daylight mobile LED video wall trailers, Glow Park LED swings, Virtual Reality escape rooms, Silent Disco headphones, Sim Racing simulators, live gaming tournaments, and 11 custom novelty workshops across Manchester, Bedford, Goffstown, Hooksett, Auburn, and Candia, New Hampshire.",
+      "Next Level Gaming Events & Novelties delivers turnkey party equipment rentals, 360 photo booths, mirror photo booths, outdoor inflatable movie screens, daylight mobile LED video wall trailers, Glow Park LED swings, Virtual Reality escape rooms, Silent Disco headphones, Sim Racing simulators, live gaming tournaments, and 12 custom novelty workshops across Manchester, Bedford, Goffstown, Hooksett, Auburn, and Candia, New Hampshire.",
     subhead: "Serving Manchester NH Campuses, Elm Street Venues, Ballrooms & Neighborhoods",
     details:
       "Only 20 minutes up the Everett Turnpike / I-93 from our headquarters in Hudson, NH, our insured event crew outfits Southern New Hampshire University (SNHU), Saint Anselm College, Manchester high schools, downtown Elm Street venues, and private celebrations.",
@@ -2347,7 +2436,7 @@ const ROUTE_SEO = {
       "Immediate neighbor dispatch across the bridge from Hudson, NH (03051)",
       "Serving all Nashua ZIPs (03060, 03062, 03063, 03064) plus Merrimack, Hollis & Amherst",
       "360 Video Booths, Mirror Photo Booths & 16–40 ft Outdoor Movie Screens",
-      "Live Gaming Events, VR Escape Rooms, Sim Racing & 11 Custom Novelties",
+      "Live Gaming Events, VR Escape Rooms, Sim Racing & 12 Custom Novelties",
     ],
     relatedLinks: [
       { label: "Photo Booth NH & 360 Booths", href: "/photo-booth" },
@@ -2473,7 +2562,7 @@ const ROUTE_SEO = {
       { label: "Photo Booth NH & 360 Booths", href: "/photo-booth" },
       { label: "Outdoor Movie Screens & LED Walls", href: "/movie-nights" },
       { label: "Glow Park LED Swings & Mini Golf", href: "/glow-park" },
-      { label: "All 11 Custom Event Novelties", href: "/novelties" },
+      { label: "All 12 Custom Event Novelties", href: "/novelties" },
       ...ALL_NH_LINKS_EXCEPT("/concord-salem-derry-nh-party-rentals"),
     ],
     offers: [
@@ -2602,6 +2691,8 @@ const IMAGE_DIMENSIONS = {
   [`${SITE_URL}/experience-sim-racing.jpg`]: { width: 1280, height: 960 },
   [`${SITE_URL}/experience-glow-park.jpg`]: { width: 1024, height: 768 },
   [`${SITE_URL}/glow-park-experience-1.jpg`]: { width: 768, height: 1024 },
+  [`${SITE_URL}/vr-graffiti/vr-graffiti-hero.jpg`]: { width: 1344, height: 756 },
+  [`${SITE_URL}/vr-graffiti/vr-graffiti-poster.jpg`]: { width: 1024, height: 640 },
   [`${SITE_URL}/novelties-bg.jpg`]: { width: 1024, height: 420 },
   [`${SITE_URL}/novelty-cards/patch-city.jpg`]: { width: 900, height: 667 },
   [`${SITE_URL}/novelty-cards/pillow-dolls.jpg`]: { width: 900, height: 667 },

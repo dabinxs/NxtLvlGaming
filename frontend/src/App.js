@@ -33,6 +33,7 @@ const BuildNovelty = lazy(() => import("./components/BuildNovelty"));
 const NoveltyAccess = lazy(() => import("./components/NoveltyAccess"));
 const NoveltyOrder = lazy(() => import("./components/NoveltyOrder"));
 const Novelties = lazy(() => import("./components/Novelties"));
+const VrGraffitiLab = lazy(() => import("./components/VrGraffitiLab"));
 const AboutPage = lazy(() => import("./components/AboutPage"));
 const ContactPage = lazy(() => import("./components/ContactPage"));
 
@@ -131,6 +132,7 @@ function App() {
         <Route path="/glow-park" element={<GlowPark />} />
         <Route path="/led-glow-swings-rental" element={<GlowPark />} />
         <Route path="/novelties" element={<Novelties />} />
+        <Route path="/novelties/vr-graffiti" element={<VrGraffitiLab />} />
         <Route path="/custom-trucker-hat-bar-rental" element={<Novelties />} />
         <Route path="/custom-pillow-dolls-rental" element={<Novelties />} />
         <Route path="/custom-keychains-rings-novelty" element={<Novelties />} />
