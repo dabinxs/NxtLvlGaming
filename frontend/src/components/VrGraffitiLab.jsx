@@ -1,14 +1,12 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import {
-  ArrowLeft,
   ArrowRight,
   ArrowUpRight,
   Brush,
   Building2,
   Cake,
   ChevronDown,
-  ChevronRight,
   Droplets,
   Glasses,
   GraduationCap,
@@ -273,31 +271,6 @@ const VrGraffitiLab = () => {
           <div className="pointer-events-none absolute right-1/4 bottom-0 h-[360px] w-[440px] rounded-full bg-[#d946ef]/15 blur-[140px]" />
 
           <div className="relative z-10 mx-auto w-full max-w-[1280px] px-5 md:px-8">
-            {/* Breadcrumb & Back to Novelties Navigation */}
-            <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
-              <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-[12px] font-medium text-white/65">
-                <Link to="/" className="transition-colors hover:text-[#00e5ff]">
-                  Home
-                </Link>
-                <ChevronRight className="h-3.5 w-3.5 text-white/35" aria-hidden="true" />
-                <Link to="/novelties" className="transition-colors hover:text-[#00e5ff]">
-                  Novelties
-                </Link>
-                <ChevronRight className="h-3.5 w-3.5 text-white/35" aria-hidden="true" />
-                <span className="font-semibold text-[#7DDDFF]" aria-current="page">
-                  VR Graffiti LAB
-                </span>
-              </nav>
-
-              <Link
-                to="/novelties"
-                className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.05] px-4 py-1.5 text-[12px] font-bold uppercase tracking-[0.12em] text-white/85 backdrop-blur-md transition-all hover:border-[#00d9eb]/60 hover:bg-[#00d9eb]/15 hover:text-white"
-              >
-                <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Back to Novelties</span>
-              </Link>
-            </div>
-
             <div className="max-w-2xl">
               {/* Category Eyebrow Pill */}
               <div className="inline-flex items-center gap-2.5 rounded-full border border-[#00d9eb]/35 bg-[#07152e]/80 px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.2em] text-[#7DDDFF] backdrop-blur-md">
@@ -822,16 +795,6 @@ const VrGraffitiLab = () => {
                 >
                   <span>Request A Quote</span>
                   <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                </Link>
-              </div>
-
-              <div className="mt-8">
-                <Link
-                  to="/novelties"
-                  className="inline-flex items-center gap-2 text-[12.5px] font-semibold uppercase tracking-[0.14em] text-white/65 transition-colors hover:text-[#7DDDFF]"
-                >
-                  <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Back to All Novelties</span>
                 </Link>
               </div>
             </div>
