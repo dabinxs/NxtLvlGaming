@@ -101,39 +101,6 @@ const triviaEquipment = [
   },
 ];
 
-const vrEquipment = [
-  {
-    title: "VR Headsets",
-    description: "Headsets and motion controllers for immersive play.",
-    image: "/vr-setup-headset.png",
-    alt: "Motion-tracked virtual reality headsets and controllers for mobile VR arcade rentals in NH, MA and Durham NC",
-  },
-  {
-    title: "Game Library",
-    description: "A range of games for every kind of player.",
-    image: "/vr-setup-games.png",
-    alt: "Virtual reality games for events and VR event games library including Beat Saber, SUPERHOT VR and VR escape rooms",
-  },
-  {
-    title: "Spectator Display",
-    description: "Share the action on a large screen.",
-    image: "/vr-setup-display.png",
-    alt: "Live HD spectator screen for mobile virtual reality event rentals and VR games for adults",
-  },
-  {
-    title: "Game Categories",
-    description: "Action, adventure, racing and puzzles.",
-    image: "/vr-setup-categories.png",
-    alt: "Action, adventure, racing and 4-player cooperative VR escape room game categories for events",
-  },
-  {
-    title: "Event Setup",
-    description: "Lighting, displays and full production.",
-    image: "/vr-setup-stage.png",
-    alt: "Turnkey mobile VR arena and Next Level FEC attraction stage setup in NH, Boston MA, Durham, Raleigh and Charlotte NC",
-  },
-];
-
 const danceEquipment = [
   {
     title: "Follow the Coach",
@@ -317,12 +284,6 @@ const setups = {
     description: "Event-ready gear for a seamless and immersive trivia experience.",
     background: "/trivia-setup-background.png",
     equipment: triviaEquipment,
-  },
-  vr: {
-    heading: "Virtual Reality",
-    description: "Event-ready gear for a seamless and immersive VR experience.",
-    background: "/vr-setup-background.png",
-    equipment: vrEquipment,
   },
   dance: {
     heading: "Just Dance",

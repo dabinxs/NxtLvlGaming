@@ -43,7 +43,7 @@ const EVENT_TYPES = [
   { title: "Movie night", icon: Clapperboard },
   { title: "Photo booth", icon: Camera },
   { title: "Trivia night", icon: Sparkles },
-  { title: "Virtual reality", icon: Headphones },
+  { title: "Silent disco", icon: Headphones },
   { title: "Something else", icon: Compass },
 ];
 const GUEST_COUNTS = ["1–25", "26–50", "51–100", "100+"];
@@ -54,7 +54,7 @@ const PACKAGES = [
   "Outdoor cinema",
   "Photo booth + branding",
   "Trivia game show",
-  "VR lounge",
+  "Silent disco",
   "Glow Park full package",
   "Custom mix",
 ];

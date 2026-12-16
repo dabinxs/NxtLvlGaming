@@ -91,8 +91,6 @@ const MobileBottomNav = () => {
     pathname === "/inflatable-movie-screen-rental" ||
     pathname === "/trivia-nights";
   const isExperience =
-    pathname === "/virtual-reality" ||
-    pathname === "/vr-escape-room-rental" ||
     pathname === "/just-dance" ||
     pathname === "/silent-disco" ||
     pathname === "/sim-racing" ||
@@ -233,14 +231,6 @@ const MobileBottomNav = () => {
             </div>
 
             <div className="grid grid-cols-2 gap-2">
-              <Link
-                to="/virtual-reality"
-                onClick={closeDrawer}
-                className="flex flex-col p-2.5 rounded-2xl bg-white/[0.04] hover:bg-white/[0.08] transition-colors"
-              >
-                <div className="text-[12.5px] font-bold text-white">Virtual Reality</div>
-                <div className="text-[10px] text-white/50 mt-0.5">Room-scale VR stations</div>
-              </Link>
               <Link
                 to="/just-dance"
                 onClick={closeDrawer}

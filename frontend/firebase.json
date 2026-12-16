@@ -258,6 +258,16 @@
         "type": 301
       },
       {
+        "source": "/virtual-reality",
+        "destination": "/explore-experiences",
+        "type": 301
+      },
+      {
+        "source": "/vr-escape-room-rental",
+        "destination": "/explore-experiences",
+        "type": 301
+      },
+      {
         "source": "/explore",
         "destination": "/explore-experiences",
         "type": 301

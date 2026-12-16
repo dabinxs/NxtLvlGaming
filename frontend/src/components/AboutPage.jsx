@@ -29,9 +29,9 @@ const offerings = [
   },
   {
     title: "Immersive experiences",
-    copy: "Photo booth, virtual reality, sim racing and dance experiences give guests new ways to step in and take part.",
-    image: "/about-vr-event.jpeg",
-    alt: "Guest playing a mobile VR gaming arcade rhythm game at an interactive event rental in New Hampshire and North Carolina",
+    copy: "Photo booth, silent disco, sim racing and dance experiences give guests new ways to step in and take part.",
+    image: "/experience-sim-racing.jpg",
+    alt: "Guests enjoying interactive event experiences including sim racing, photo booths, and silent disco in New Hampshire and North Carolina",
   },
   {
     title: "Big-screen entertainment",
@@ -49,9 +49,9 @@ const offerings = [
 ];
 
 const values = [
-  { name: "Quality", copy: "At Next Level Gaming, we bring together event-ready gaming systems, large-format screens, virtual reality, and clear, powerful sound. We check each station before guests arrive and tailor the setup to your space, audience, and event plan." },
+  { name: "Quality", copy: "At Next Level Gaming, we bring together event-ready gaming systems, large-format screens, interactive experiences, and clear, powerful sound. We check each station before guests arrive and tailor the setup to your space, audience, and event plan." },
   { name: "Reliability", copy: "From the first planning conversation through setup, live support, and breakdown, the Next Level Gaming team keeps communication clear and takes care of the details. Hosts can stay present with their guests while we manage the experience." },
-  { name: "Innovation", copy: "Next Level Gaming combines multiplayer gaming with virtual reality, sim racing, Just Dance, movie nights, and more. We help you choose a mix that fits your event, giving guests several ways to join in instead of relying on a one-size-fits-all setup." },
+  { name: "Innovation", copy: "Next Level Gaming combines multiplayer gaming with sim racing, silent disco, Just Dance, movie nights, and more. We help you choose a mix that fits your event, giving guests several ways to join in instead of relying on a one-size-fits-all setup." },
   { name: "Experience", copy: "Our team brings more than ten years of event production experience to every plan. We think through the room, schedule, guest flow, and equipment needs early, then adjust the setup as event-day conditions require." },
   { name: "Connection", copy: "Next Level Gaming uses play to make it easier for people to join in. Guests can cheer, compete, explore, and laugh together, while hosts get an experience that gives friends, families, students, and coworkers a natural way to connect." },
 ];

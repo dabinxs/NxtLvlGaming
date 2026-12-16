@@ -34,15 +34,6 @@ const EXPLORE_ITEMS = [
     defaultImage: "/experience-trivia-nights.jpg",
   },
   {
-    id: "virtual-reality",
-    slug: "virtual-reality",
-    category: "Experience",
-    title: "Virtual Reality",
-    desc: "Competitive and social gaming experiences.",
-    href: "/virtual-reality",
-    defaultImage: "/experience-virtual-reality.jpg",
-  },
-  {
     id: "just-dance",
     slug: "just-dance",
     category: "Experience",

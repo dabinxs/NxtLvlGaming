@@ -256,7 +256,7 @@ function upsertRouteJsonLd(seo, canonicalUrl, routeKey) {
     });
   } else if (routeKey === "/" || routeKey === "/explore-experiences") {
     const topExperiences = SPECIALTY_LINKS.filter((item) =>
-      ["/gaming-events", "/movie-nights", "/photo-booth", "/virtual-reality", "/sim-racing", "/glow-park", "/silent-disco", "/trivia-nights", "/just-dance", "/novelties"].includes(item.href)
+      ["/gaming-events", "/movie-nights", "/photo-booth", "/sim-racing", "/glow-park", "/silent-disco", "/trivia-nights", "/just-dance", "/novelties"].includes(item.href)
     );
     if (topExperiences.length > 0) {
       graph.push({

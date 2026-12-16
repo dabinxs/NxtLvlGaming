@@ -17,7 +17,6 @@ const EXPERIENCE_SLUGS = [
   "gaming-events",
   "movie-nights",
   "trivia-nights",
-  "virtual-reality",
   "just-dance",
   "silent-disco",
   "sim-racing",

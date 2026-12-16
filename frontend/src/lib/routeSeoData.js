@@ -34,10 +34,7 @@ const SPECIALTY_LINKS = [
   { label: "14–20 ft Mobile LED Video Walls", href: "/led-video-wall-rental" },
   { label: "NH Photo Booth Rental & Photo Booth Rental New Hampshire (360 & Mirror)", href: "/photo-booth" },
   { label: "360 Slow-Motion Video Booth", href: "/360-video-booth" },
-  { label: "Interactive Mirror Photo Booth", href: "/mirror-photo-booth-rental" },
-  { label: "VR Event Games, Virtual Reality Games for Events & Mobile VR Escape Rooms", href: "/virtual-reality" },
-  { label: "4-Player Mobile VR Escape Rooms", href: "/vr-escape-room-rental" },
-  { label: "Sim Racing & Race Car Simulator Rentals", href: "/sim-racing" },
+  { label: "Interactive Mirror Photo Booth", href: "/mirror-photo-booth-rental" },  { label: "Sim Racing & Race Car Simulator Rentals", href: "/sim-racing" },
   { label: "Glow Park Experience & LED Glow Swings", href: "/glow-park" },
   { label: "LED Glow Swings & Seesaws", href: "/led-glow-swings-rental" },
   { label: "3-Channel Silent Disco Headphones", href: "/silent-disco" },
@@ -83,9 +80,7 @@ const ROUTE_SEO = {
       ...NH_CITY_LINKS,
       { label: "Photo Booth NH & 360 Booths", href: "/photo-booth" },
       { label: "Outdoor Movie Screens & LED Walls", href: "/movie-nights" },
-      { label: "Live Gaming Events & Esports", href: "/gaming-events" },
-      { label: "Virtual Reality & VR Escape Rooms", href: "/virtual-reality" },
-      { label: "Sim Racing Cockpit Simulators", href: "/sim-racing" },
+      { label: "Live Gaming Events & Esports", href: "/gaming-events" },      { label: "Sim Racing Cockpit Simulators", href: "/sim-racing" },
       { label: "Custom Event Novelties (All 11)", href: "/novelties" },
     ],
     faqs: [
@@ -136,9 +131,7 @@ const ROUTE_SEO = {
       "PlayStation 5, Xbox Series X, Nintendo Switch & classic retro NES library",
       "Serving Hudson NH, Manchester, Boston, Connecticut (CT) & North Carolina",
     ],
-    relatedLinks: [
-      { label: "Virtual Reality & VR Arena Stations", href: "/virtual-reality" },
-      { label: "Force-Feedback Sim Racing Cockpits", href: "/sim-racing" },
+    relatedLinks: [      { label: "Force-Feedback Sim Racing Cockpits", href: "/sim-racing" },
       { label: "Just Dance Giant-Screen Parties", href: "/just-dance" },
       { label: "Interactive Trivia Game Shows", href: "/trivia-nights" },
       { label: "NH, MA & CT Event Rentals", href: "/new-hampshire-massachusetts-event-rentals" },
@@ -397,116 +390,6 @@ const ROUTE_SEO = {
       {
         q: "Can trivia questions be customized for our company or university?",
         a: "Yes! We can build custom trivia rounds highlighting your company culture, campus history, industry topics, or pop culture themes.",
-      },
-    ],
-  },
-  "/virtual-reality": {
-    title: "VR Gaming Arcade, VR Event Games & Mobile VR Rentals | NH & NC",
-    description:
-      "Book a mobile VR rental near you: VR gaming arcade (Beat Saber, SUPERHOT VR) & 4-player VR escape rooms with spectator screens & staff in NH, MA, NC & FL.",
-    keywords:
-      "vr rental near me, mobile vr rental near me, virtual reality games for events, vr event games, vr party rental charlotte, vr party rental charlotte nc, vr escape room near me, durham virtual reality rental, vr games near me for adults, vr room near me, virtual reality center near me, vr experience near me, virtual reality near me, vr arcade near me, vr arena near me, vr gaming near me, superhot virtual reality, nh vr rental, virtual reality rental, VR event rental, VR party rental, virtual reality rental NH, virtual reality rental Boston MA, virtual reality rental Durham NC, virtual reality rental Durham NH, mobile VR escape room rental, college VR entertainment, Beat Saber party rental",
-    image: `${SITE_URL}/experience-virtual-reality.jpg`,
-    canonicalPath: "/virtual-reality",
-    heroEyebrow: "MOBILE VR ARCADE, VR ARENA & 4-PLAYER VR ESCAPE ROOMS · NH, MA & NC",
-    heroDisplayTitle: "VR GAMING ARCADE & VR ESCAPE ROOMS",
-    serviceName: "Virtual Reality Games for Events, VR Event Games & Mobile VR Escape Room Rentals",
-    heading: "Virtual Reality Games for Events, VR Event Games & Mobile VR Escape Rooms in NH, MA & NC",
-    summary:
-      "Looking for a mobile VR rental near you, virtual reality games for events, interactive VR event games, a VR escape room near you, a mobile VR arcade near you, or a Durham virtual reality rental (Durham, NC & UNH Durham, NH)? Next Level Gaming & Novelties delivers motion-tracked VR gaming stations, crowd-pleasing VR games for adults and campuses (SUPERHOT VR, Beat Saber, Pistol Whip, Walkabout Mini Golf, Job Simulator), and 4-player cooperative VR escape rooms across Hudson NH, Manchester, Nashua, Portsmouth, Durham NH, Boston MA, Connecticut, and North Carolina (Durham, Raleigh, Chapel Hill, Charlotte, Greensboro NC).",
-    subhead: "Room-Scale VR Headsets, Live Spectator Screens, VR Event Games & On-Site Attendants",
-    details:
-      "Every Virtual Reality event rental includes commercial motion-tracked headsets, external HD spectator displays so friends and event attendees can watch every swing and puzzle live, sanitary disposable masks, and trained attendants to guide first-time and experienced players at corporate holiday parties, college events, and conventions.",
-    highlights: [
-      "Top virtual reality games for events: SUPERHOT VR, Beat Saber, Pistol Whip, Job Simulator & Walkabout Mini Golf",
-      "4-Player Cooperative VR Escape Rooms: Dragon Tower, Depths of Osiris, Manor Escape & Time Travel Paradox",
-      "Live external HD spectator TVs so crowds cheer along with every player",
-      "Sanitary disposable headset covers, cleaning between turns & trained VR staff",
-      "Mobile VR arcade delivered to Durham NC, Raleigh, Charlotte, Hudson NH, Manchester, Portsmouth & Boston",
-    ],
-    relatedLinks: [
-      { label: "4-Player Mobile VR Escape Rooms", href: "/vr-escape-room-rental" },
-      { label: "Force-Feedback Sim Racing Cockpits", href: "/sim-racing" },
-      { label: "Live Gaming Events & Esports", href: "/gaming-events" },
-      { label: "Glow Park LED Swings & Mini Golf", href: "/glow-park" },
-      { label: "Hudson NH Party Rentals (03051)", href: "/hudson-nh-party-rentals" },
-      { label: "Portsmouth NH & Seacoast Rentals", href: "/portsmouth-nh-photo-booth-party-rentals" },
-    ],
-    offers: [
-      {
-        name: "Virtual Reality Games for Events & Mobile VR Arcade Stations",
-        description: "Motion-tracked VR headsets with HD spectator monitors, sanitary face covers, and attendants featuring Beat Saber, SUPERHOT VR, Job Simulator, Walkabout Mini Golf, and Pistol Whip.",
-      },
-      {
-        name: "4-Player Cooperative Mobile VR Escape Room & VR Arena Rental",
-        description: "Team-based multiplayer VR escape room adventures including Dragon Tower, Depths of Osiris, Manor Escape, and Time Travel Paradox.",
-      },
-    ],
-    faqs: [
-      {
-        q: "What virtual reality games for events and VR event games are included with your rental?",
-        a: "We bring top room-scale virtual reality games for events including SUPERHOT Virtual Reality (SUPERHOT VR), Beat Saber, Pistol Whip, Job Simulator, Walkabout Mini Golf, plus 4-player cooperative VR escape rooms like Dragon Tower, Depths of Osiris, Manor Escape, and Time Travel Paradox.",
-      },
-      {
-        q: "Do you provide Durham virtual reality rentals in Durham, NC and Durham, NH?",
-        a: "Yes! Our North Carolina regional crew provides Durham virtual reality rentals across Durham, Raleigh, Chapel Hill, and Research Triangle Park (RTP) NC, while our New Hampshire crew serves UNH Durham and Seacoast NH.",
-      },
-      {
-        q: "Can spectators watch what the player sees inside the VR headset?",
-        a: "Yes! Every station includes a live external HD spectator monitor so guests waiting their turn or cheering from the crowd can watch the gameplay in real time.",
-      },
-      {
-        q: "How does a mobile VR arena or VR arcade rental handle hygiene and beginners?",
-        a: "Every Virtual Reality station comes with disposable sanitary face covers, optical cleaning between sessions, and friendly on-site VR attendants who adjust the headset and teach controls in seconds.",
-      },
-    ],
-  },
-  "/vr-escape-room-rental": {
-    title: "Mobile VR Escape Room & Arcade Rentals | NH, MA & NC",
-    description:
-      "Rent 4-player cooperative mobile VR escape rooms & Beat Saber Virtual Reality gaming stations with HD spectator screens & attendants in NH, MA & NC.",
-    keywords:
-      "mobile VR escape room rental, VR escape room rental, Beat Saber party rental, virtual reality station rental, nh vr rental, vr arena near me, vr arcade near me, vr event games, VR party rental NH MA NC, college VR escape room event, corporate team building VR escape room Boston Charlotte Raleigh",
-    image: `${SITE_URL}/about-vr-event.jpeg`,
-    canonicalPath: "/virtual-reality",
-    heroEyebrow: "4-PLAYER TEAM ESCAPE ROOMS · DRAGON TOWER · MANOR ESCAPE · OSIRIS",
-    heroDisplayTitle: "MOBILE VR ESCAPE ROOM & BEAT SABER RENTALS",
-    heroSubtitleOverride:
-      "Put teams inside shared virtual worlds to solve 4-player cooperative escape rooms (Dragon Tower, Depths of Osiris, Manor Escape) alongside crowd-favorite Beat Saber & SUPERHOT VR stations across NH, MA, CT & NC.",
-    serviceName: "Mobile VR Escape Room & Beat Saber Virtual Reality Event Rentals",
-    heading: "Mobile VR Escape Room & Beat Saber Virtual Reality Rentals in NH, MA, CT & NC",
-    summary:
-      "Challenge your guests with 4-player cooperative mobile VR escape rooms and room-scale Beat Saber VR gaming stations from Next Level Gaming Events & Novelties across Hudson NH, Manchester, Nashua, Portsmouth, Boston MA, Connecticut, and North Carolina (Charlotte, Raleigh, Durham, Greensboro NC).",
-    subhead: "Team-Building Cooperative Puzzles + High-Energy Rhythm & Action VR Stations",
-    details:
-      "Ideal for college student orientations, corporate team building, and post-prom lock-ins: up to 4 players enter the same escape room avatar world together, collaborating in real time while spectators follow along on HD screens.",
-    highlights: [
-      "4 synchronized cooperative VR players in the same virtual puzzle room",
-      "Featured rooms: Dragon Tower, Time Travel Paradox, Depths of Osiris & Manor Escape",
-      "Plus fast-rotation crowd stations: Beat Saber, SUPERHOT VR & Walkabout Mini Golf",
-      "Zero permanent installation needed — runs indoors at campuses, hotels & offices",
-    ],
-    relatedLinks: [
-      { label: "Full Virtual Reality Rentals Lineup", href: "/virtual-reality" },
-      { label: "Sim Racing Cockpit Rentals", href: "/sim-racing" },
-      { label: "Interactive Trivia Game Shows", href: "/trivia-nights" },
-      { label: "College, School & Corporate Events", href: "/college-school-corporate-events" },
-      { label: "NH, MA & CT Event Rentals", href: "/new-hampshire-massachusetts-event-rentals" },
-    ],
-    offers: [
-      {
-        name: "4-Player Cooperative Mobile VR Escape Room Package",
-        description: "Multiplayer VR escape room setup with 4 synchronized headsets, HD spectator TVs, sanitary masks, and VR game master attendants.",
-      },
-    ],
-    faqs: [
-      {
-        q: "How many people can play the mobile VR escape room together?",
-        a: "Up to 4 players can join the same cooperative VR escape room simultaneously, seeing and talking to each other as avatars inside Dragon Tower, Depths of Osiris, Manor Escape, or Time Travel Paradox.",
-      },
-      {
-        q: "Is a mobile VR escape room good for corporate team building and college events?",
-        a: "Yes! Because players must communicate and solve visual puzzles together in 3D space, our mobile VR escape room is one of our highest-rated bookings for college welcome weeks, corporate retreats, and high school project graduations.",
       },
     ],
   },
@@ -819,9 +702,7 @@ const ROUTE_SEO = {
       "Side-by-side multi-car simulator setups with live fastest-lap tournament leaderboards",
       "Delivered for trade shows, corporate parties & colleges across NH, MA, CT & NC",
     ],
-    relatedLinks: [
-      { label: "Virtual Reality & VR Escape Rooms", href: "/virtual-reality" },
-      { label: "Live Gaming Events & Esports", href: "/gaming-events" },
+    relatedLinks: [      { label: "Live Gaming Events & Esports", href: "/gaming-events" },
       { label: "360 Slow-Motion Video Booth", href: "/360-video-booth" },
       { label: "NH, MA & CT Event Rentals", href: "/new-hampshire-massachusetts-event-rentals" },
       { label: "North Carolina Event Rentals", href: "/north-carolina-event-rentals" },
@@ -1297,9 +1178,7 @@ const ROUTE_SEO = {
     relatedLinks: [
       { label: "Video Game Event Production & Esports Rental Near Me", href: "/gaming-events" },
       { label: "New Hampshire Photo Booth Rental (360 & Mirror)", href: "/photo-booth" },
-      { label: "Portsmouth NH Photo Booth Rental & Party Rentals", href: "/portsmouth-nh-photo-booth-party-rentals" },
-      { label: "VR Gaming Arcade & Mobile VR Escape Rooms", href: "/virtual-reality" },
-      { label: "Trivia Game Rental & Live Trivia Nights", href: "/trivia-nights" },
+      { label: "Portsmouth NH Photo Booth Rental & Party Rentals", href: "/portsmouth-nh-photo-booth-party-rentals" },      { label: "Trivia Game Rental & Live Trivia Nights", href: "/trivia-nights" },
       ...NH_CITY_LINKS,
       ...REGIONAL_LINKS,
       { label: "Request Event Quote", href: "/quote" },
@@ -1401,9 +1280,7 @@ const ROUTE_SEO = {
     relatedLinks: [
       { label: "Video Game Event Production & Live Gaming Events", href: "/gaming-events" },
       { label: "New Hampshire Photo Booth Rental (360 & Mirror)", href: "/photo-booth" },
-      { label: "Portsmouth NH Photo Booth Rental & Party Rentals", href: "/portsmouth-nh-photo-booth-party-rentals" },
-      { label: "VR Gaming Arcade & Mobile VR Escape Rooms", href: "/virtual-reality" },
-      { label: "Outdoor Movie Screens & Mobile LED Walls", href: "/movie-nights" },
+      { label: "Portsmouth NH Photo Booth Rental & Party Rentals", href: "/portsmouth-nh-photo-booth-party-rentals" },      { label: "Outdoor Movie Screens & Mobile LED Walls", href: "/movie-nights" },
       { label: "Trivia Game Rental & Live Trivia Nights", href: "/trivia-nights" },
       ...NH_CITY_LINKS,
       ...REGIONAL_LINKS,
@@ -1563,8 +1440,8 @@ const ROUTE_SEO = {
       "Book NC event & party rentals in Charlotte, Raleigh, Durham & Eastern NC: mobile VR arcades, 14–20 ft LED screens, 360 photo booths, live gaming & novelties.",
     keywords:
       "North Carolina event rentals, raleigh virtual reality rental, virtual reality rental raleigh nc, vr party rental charlotte, vr party rental charlotte nc, mobile led screen rental nc, LED video wall rental NC, party rentals Charlotte NC, Raleigh NC event rentals, party rentals Greensboro NC, Durham NC party rentals, durham virtual reality rental, gamer birthday party NC, Eastern NC party rentals, New Bern NC party rentals, 360 photo booth rental Charlotte NC, outdoor movie screen rental Raleigh NC, video game truck alternative NC",
-    image: `${SITE_URL}/experience-virtual-reality.jpg`,
-    heroImageLocal: "/experience-virtual-reality.jpg",
+    image: `${SITE_URL}/gaming-events-experience-1.jpg`,
+    heroImageLocal: "/gaming-events-experience-1.jpg",
     canonicalPath: "/north-carolina-event-rentals",
     heroEyebrow: "CHARLOTTE · RALEIGH · DURHAM · GREENSBORO · NEW BERN & EASTERN NC",
     heroDisplayTitle: "North Carolina\nEvent & Party Rentals",
@@ -1586,9 +1463,7 @@ const ROUTE_SEO = {
     relatedLinks: [
       { label: "Video Game Event Production & Live Gaming Events NC", href: "/gaming-events" },
       { label: "Outdoor Movie Screens & Mobile LED Screen Rental NC", href: "/movie-nights" },
-      { label: "360 & Mirror Photo Booth Rentals NC", href: "/photo-booth" },
-      { label: "Raleigh Virtual Reality Rental & VR Event Games", href: "/virtual-reality" },
-      { label: "Sim Racing & Race Car Simulator Rentals NC", href: "/sim-racing" },
+      { label: "360 & Mirror Photo Booth Rentals NC", href: "/photo-booth" },      { label: "Sim Racing & Race Car Simulator Rentals NC", href: "/sim-racing" },
       { label: "All 11 Custom Event Novelties NC", href: "/novelties" },
       ...ALL_NH_LINKS_EXCEPT("/north-carolina-event-rentals"),
     ],
@@ -1651,9 +1526,7 @@ const ROUTE_SEO = {
       ...NH_CITY_LINKS,
       { label: "NH Photo Booth Rental & Photo Booth Rental New Hampshire", href: "/photo-booth" },
       { label: "NH Movie Screen Rental & Mobile LED Video Walls", href: "/movie-nights" },
-      { label: "Video Game Event Production & Live Gaming Events", href: "/gaming-events" },
-      { label: "VR Gaming Arcade & VR Event Games", href: "/virtual-reality" },
-      { label: "College, School & Corporate Events", href: "/college-school-corporate-events" },
+      { label: "Video Game Event Production & Live Gaming Events", href: "/gaming-events" },      { label: "College, School & Corporate Events", href: "/college-school-corporate-events" },
     ],
     offers: [
       {
@@ -1734,9 +1607,7 @@ const ROUTE_SEO = {
     relatedLinks: [
       { label: "Video Game Event Production & Esports Venue AV", href: "/gaming-events" },
       { label: "Sim Racing Cockpits & Sim Racing Event Staffing", href: "/sim-racing" },
-      { label: "360 Video Booth & Magic Mirror Photo Booth Rentals", href: "/photo-booth" },
-      { label: "VR Gaming Arcade & 4-Player Mobile VR Escape Rooms", href: "/virtual-reality" },
-      { label: "Outdoor Movie Screens & Daylight Mobile LED Walls", href: "/movie-nights" },
+      { label: "360 Video Booth & Magic Mirror Photo Booth Rentals", href: "/photo-booth" },      { label: "Outdoor Movie Screens & Daylight Mobile LED Walls", href: "/movie-nights" },
       { label: "All 11 Custom Event Novelty Maker Stations", href: "/novelties" },
       ...REGIONAL_LINKS.filter((item) => item.href !== "/orlando-fl-event-rentals"),
       { label: "Request an Orlando Event Quote", href: "/quote" },
@@ -2031,9 +1902,7 @@ const ROUTE_SEO = {
     relatedLinks: [
       { label: "Video Game Event Production & Bulk Esports Rental", href: "/gaming-events" },
       { label: "Sim Racing Cockpits & Trade Show Staffing", href: "/sim-racing" },
-      { label: "360 Video Booth & Magic Mirror Photo Booths", href: "/photo-booth" },
-      { label: "VR Gaming Arcade & 4-Player Mobile VR Escape Rooms", href: "/virtual-reality" },
-      { label: "NH, MA, CT & New England Event Rentals", href: "/new-hampshire-massachusetts-event-rentals" },
+      { label: "360 Video Booth & Magic Mirror Photo Booths", href: "/photo-booth" },      { label: "NH, MA, CT & New England Event Rentals", href: "/new-hampshire-massachusetts-event-rentals" },
       { label: "Request a Boston Event Quote", href: "/quote" },
     ],
     offers: [
@@ -2077,8 +1946,8 @@ const ROUTE_SEO = {
     ],
     keywords:
       "raleigh virtual reality rental, virtual reality rental raleigh nc, durham virtual reality rental, raleigh event rentals, raleigh party rentals, durham nc event rentals, chapel hill event rentals, cary nc party rentals, research triangle park corporate event rentals, mobile led screen rental raleigh nc, outdoor movie screen rental raleigh nc, 360 photo booth rental raleigh nc, mirror photo booth rental durham nc, gaming event rental raleigh nc, video gaming tournament production nc, sim racing rental raleigh nc, custom trucker hat bar raleigh nc",
-    image: `${SITE_URL}/experience-virtual-reality.jpg`,
-    heroImageLocal: "/experience-virtual-reality.jpg",
+    image: `${SITE_URL}/gaming-events-experience-1.jpg`,
+    heroImageLocal: "/gaming-events-experience-1.jpg",
     canonicalPath: "/raleigh-durham-nc-event-rentals",
     heroEyebrow: "RALEIGH · DURHAM · CHAPEL HILL · CARY · RESEARCH TRIANGLE PARK",
     heroDisplayTitle: "Raleigh & Durham NC\nVR & Event Rentals",
@@ -2097,9 +1966,7 @@ const ROUTE_SEO = {
       "Bulk esports rentals, video gaming tournament production & trade show sim racing staffing",
       "360 & Magic Mirror photo booths, Silent Disco, Glow Park swings & 11 DIY novelty stations",
     ],
-    relatedLinks: [
-      { label: "VR Gaming Arcade & 4-Player Mobile VR Escape Rooms", href: "/virtual-reality" },
-      { label: "North Carolina Event Rentals (Charlotte, Raleigh & Eastern NC)", href: "/north-carolina-event-rentals" },
+    relatedLinks: [      { label: "North Carolina Event Rentals (Charlotte, Raleigh & Eastern NC)", href: "/north-carolina-event-rentals" },
       { label: "Outdoor Movie Screens & Daylight Mobile LED Walls", href: "/movie-nights" },
       { label: "Video Game Event Production & Bulk Esports Rental", href: "/gaming-events" },
       { label: "360 Video Booth & Magic Mirror Photo Booths", href: "/photo-booth" },
@@ -2166,9 +2033,7 @@ const ROUTE_SEO = {
       "Bulk esports arenas, Glow Park LED swings, 3-channel Silent Disco & 11 custom novelty bars",
     ],
     relatedLinks: [
-      { label: "Rent Racing Simulators & Sim Racing Cockpits", href: "/sim-racing" },
-      { label: "VR Gaming Arcade & Mobile VR Escape Rooms", href: "/virtual-reality" },
-      { label: "360 Video Booth & Magic Mirror Photo Booths", href: "/photo-booth" },
+      { label: "Rent Racing Simulators & Sim Racing Cockpits", href: "/sim-racing" },      { label: "360 Video Booth & Magic Mirror Photo Booths", href: "/photo-booth" },
       { label: "Raleigh & Durham NC VR & Event Rentals", href: "/raleigh-durham-nc-event-rentals" },
       { label: "North Carolina Statewide Event Rentals", href: "/north-carolina-event-rentals" },
       { label: "Request a Charlotte Event Quote", href: "/quote" },
@@ -2235,9 +2100,7 @@ const ROUTE_SEO = {
     ],
     relatedLinks: [
       { label: "Video Game Event Production & Bulk Esports Rental", href: "/gaming-events" },
-      { label: "Rent Racing Simulators & Sim Racing Cockpits", href: "/sim-racing" },
-      { label: "VR Gaming Arcade & Mobile VR Escape Rooms", href: "/virtual-reality" },
-      { label: "Boston & Cambridge MA Event Rentals", href: "/boston-ma-event-rentals" },
+      { label: "Rent Racing Simulators & Sim Racing Cockpits", href: "/sim-racing" },      { label: "Boston & Cambridge MA Event Rentals", href: "/boston-ma-event-rentals" },
       { label: "NH, MA, CT & New England Event Rentals", href: "/new-hampshire-massachusetts-event-rentals" },
       { label: "Request a Connecticut Event Quote", href: "/quote" },
     ],
@@ -2293,9 +2156,7 @@ const ROUTE_SEO = {
       { label: "Video Game Event Production & Esports", href: "/gaming-events" },
       { label: "New Hampshire Photo Booth Rental (360 & Mirror)", href: "/photo-booth" },
       { label: "Trivia Game Rental & Live Trivia Nights", href: "/trivia-nights" },
-      { label: "Glow Park LED Swings & Mini Golf", href: "/glow-park" },
-      { label: "VR Gaming Arcade & Mobile VR Escape Rooms", href: "/virtual-reality" },
-      ...ALL_NH_LINKS_EXCEPT("/college-school-corporate-events"),
+      { label: "Glow Park LED Swings & Mini Golf", href: "/glow-park" },      ...ALL_NH_LINKS_EXCEPT("/college-school-corporate-events"),
     ],
     offers: [
       {
@@ -2363,9 +2224,7 @@ const ROUTE_SEO = {
     ],
     relatedLinks: [
       { label: "Photo Booth & 360 Booth Rentals", href: "/photo-booth" },
-      { label: "Outdoor Movie Screens & LED Walls", href: "/movie-nights" },
-      { label: "Virtual Reality & VR Escape Rooms", href: "/virtual-reality" },
-      { label: "Live Gaming Events & Esports", href: "/gaming-events" },
+      { label: "Outdoor Movie Screens & LED Walls", href: "/movie-nights" },      { label: "Live Gaming Events & Esports", href: "/gaming-events" },
       ...ALL_NH_LINKS_EXCEPT("/hudson-nh-party-rentals"),
     ],
     offers: [
@@ -2734,7 +2593,6 @@ const IMAGE_DIMENSIONS = {
   [`${SITE_URL}/movie-nights-led.jpg`]: { width: 1024, height: 576 },
   [`${SITE_URL}/movie-nights-experience-1.jpg`]: { width: 1280, height: 720 },
   [`${SITE_URL}/experience-trivia-nights.jpg`]: { width: 1280, height: 873 },
-  [`${SITE_URL}/experience-virtual-reality.jpg`]: { width: 1440, height: 810 },
   [`${SITE_URL}/about-vr-event.jpeg`]: { width: 1200, height: 675 },
   [`${SITE_URL}/experience-360-video-booth.jpg`]: { width: 1280, height: 999 },
   [`${SITE_URL}/photo-booth-experience-1.jpg`]: { width: 1440, height: 703 },

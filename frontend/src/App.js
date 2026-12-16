@@ -21,7 +21,6 @@ const LocalLandingPage = lazy(() => import("./components/LocalLandingPage"));
 const GamingEvents = lazy(() => import("./components/GamingEvents"));
 const MovieNights = lazy(() => import("./components/MovieNights"));
 const TriviaNights = lazy(() => import("./components/TriviaNights"));
-const VirtualReality = lazy(() => import("./components/VirtualReality"));
 const VideoBooth360 = lazy(() => import("./components/VideoBooth360"));
 const JustDance = lazy(() => import("./components/JustDance"));
 const SilentDisco = lazy(() => import("./components/SilentDisco"));
@@ -43,7 +42,7 @@ const PageLoader = () => (
   </div>
 );
 
-const EXPERIENCE_SLUGS = ["gaming-events", "movie-nights", "trivia-nights", "virtual-reality", "just-dance", "silent-disco", "sim-racing", "photo-booth", "glow-park"];
+const EXPERIENCE_SLUGS = ["gaming-events", "movie-nights", "trivia-nights", "just-dance", "silent-disco", "sim-racing", "photo-booth", "glow-park"];
 
 const LandingContent = () => {
   const { pathname } = useLocation();
@@ -120,8 +119,8 @@ function App() {
         <Route path="/led-video-wall-rental" element={<MovieNights />} />
         <Route path="/inflatable-movie-screen-rental" element={<MovieNights />} />
         <Route path="/trivia-nights" element={<TriviaNights />} />
-        <Route path="/virtual-reality" element={<VirtualReality />} />
-        <Route path="/vr-escape-room-rental" element={<VirtualReality />} />
+        <Route path="/virtual-reality" element={<Navigate to="/explore-experiences" replace />} />
+        <Route path="/vr-escape-room-rental" element={<Navigate to="/explore-experiences" replace />} />
         <Route path="/photo-booth" element={<VideoBooth360 />} />
         <Route path="/360-video-booth" element={<VideoBooth360 />} />
         <Route path="/360-booth" element={<Navigate to="/360-video-booth" replace />} />

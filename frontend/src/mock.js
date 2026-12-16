@@ -37,12 +37,6 @@ export const megaMenus = {
     label: "EXPERIENCE",
     items: [
       {
-        title: "Virtual Reality",
-        icon: "Glasses",
-        desc: "Immersive VR games for individuals or groups.",
-        href: "/virtual-reality",
-      },
-      {
         title: "Just Dance",
         icon: "Music",
         desc: "Follow the on-screen choreography, earn points, and challenge friends.",
@@ -128,14 +122,6 @@ export const experiences = [
     highlight: "Nights",
     desc: "Interactive trivia for groups and crowds with live hosts and scoring.",
     image: "/experience-trivia-nights.jpg",
-  },
-  {
-    id: 4,
-    slug: "virtual-reality",
-    title: "Virtual",
-    highlight: "Reality",
-    desc: "Room-scale VR stations and immersive experiences that wow every guest.",
-    image: "/experience-virtual-reality.jpg",
   },
   {
     id: 5,
@@ -225,7 +211,7 @@ export const footerColumns = [
   },
   {
     title: "EXPERIENCE",
-    links: ["Photo Booth", "Virtual Reality", "Just Dance", "Silent Disco", "Sim Racing"],
+    links: ["Photo Booth", "Just Dance", "Silent Disco", "Sim Racing"],
   },
   {
     title: "LOCATIONS & INFO",

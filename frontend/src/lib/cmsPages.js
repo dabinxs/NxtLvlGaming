@@ -1,13 +1,3 @@
-export const POPULAR_VR_GAMES = [
-  { id: "vr-beat-saber", title: "Beat Saber", subtitle: "Slash through the beat, dodge obstacles, and move to the music.", image: "https://cdn.akamai.steamstatic.com/steam/apps/620980/header.jpg", cover: true, alt: "Beat Saber rhythm VR event game for virtual reality party rentals in NH, MA and Durham NC" },
-  { id: "vr-job-simulator", title: "Job Simulator", subtitle: "Try delightfully absurd jobs in a playful robot-run world.", image: "https://cdn.akamai.steamstatic.com/steam/apps/448280/header.jpg", cover: true, alt: "Job Simulator interactive virtual reality game for events and college VR arcade rentals" },
-  { id: "vr-superhot", title: "SUPERHOT VR", subtitle: "Time moves when you move in this tactical action game.", image: "https://cdn.akamai.steamstatic.com/steam/apps/617830/header.jpg", cover: true, alt: "SUPERHOT VR action virtual reality game for adult corporate events and VR arena rentals" },
-  { id: "vr-walkabout-mini-golf", title: "Walkabout Mini Golf", subtitle: "Play relaxed mini-golf across imaginative courses.", image: "https://cdn.akamai.steamstatic.com/steam/apps/1408230/header.jpg", cover: true, alt: "Walkabout Mini Golf multiplayer VR event game for corporate team building and parties" },
-  { id: "vr-pistol-whip", title: "Pistol Whip", subtitle: "Dodge, aim, and shoot through rhythm-driven action scenes.", image: "https://cdn.akamai.steamstatic.com/steam/apps/1079800/header.jpg", cover: true, alt: "Pistol Whip arcade action VR game for adults and live virtual reality event rentals" },
-  { id: "vr-overcooked", title: "Overcooked!", subtitle: "Work together in a fast-paced kitchen where teamwork keeps every order moving.", image: "https://cdn.akamai.steamstatic.com/steam/apps/448510/header.jpg", cover: true, alt: "Overcooked cooperative multiplayer event game for campus and corporate gaming events" },
-  { id: "vr-overcooked-2", title: "Overcooked! 2", subtitle: "Team up for even more chaotic co-op cooking challenges.", image: "https://cdn.akamai.steamstatic.com/steam/apps/728880/header.jpg", cover: true, alt: "Overcooked 2 co-op party game for live gaming events and college tournaments" },
-].map((game) => ({ ...game, src: game.image }));
-
 export const CMS_PAGES = [
   {
     slug: "gaming-events",
@@ -45,21 +35,6 @@ export const CMS_PAGES = [
       { id: "trivia-1", title: "Team Trivia Battles", subtitle: "High-energy rounds with live digital buzzers.", image: "https://images.unsplash.com/photo-1543269865-cbf427effbad?auto=format&fit=crop&w=1200&q=80", alt: "Interactive live trivia night and wireless buzzer game show rental for corporate holiday parties and colleges" },
       { id: "trivia-2", title: "Live Leaderboards", subtitle: "Real-time scores and timers on giant displays.", image: "https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=1200&q=80", alt: "Giant-screen live trivia game show leaderboard rental in Hudson NH, Manchester, Boston and North Carolina" },
       { id: "trivia-3", title: "Crowd Engagement", subtitle: "From intimate groups to 500+ seat ballrooms.", image: "https://images.unsplash.com/photo-1528605248644-14dd04022da1?auto=format&fit=crop&w=1200&q=80", alt: "Hosted corporate and college trivia night entertainment across New Hampshire, Massachusetts and NC" },
-    ],
-  },
-  {
-    slug: "virtual-reality",
-    title: "Virtual Reality",
-    kind: "Experience",
-    heroImage: "/experience-virtual-reality.jpg",
-    heroTitle: "VIRTUAL REALITY",
-    heroSubtitle: "Immersive VR stations that pull crowds and drop jaws.",
-    gallery: [
-      { id: "vr-1", title: "Dragon Tower", subtitle: "Step into a fantastical VR adventure.", image: "/vr-games/dragon-tower.png", alt: "Dragon Tower 4-player cooperative mobile VR escape room and virtual reality game for events in NH, MA and Durham NC" },
-      { id: "vr-2", title: "Time Travel Paradox", subtitle: "Journey across time in virtual reality.", image: "/vr-games/time-travel-paradox.png", alt: "Time Travel Paradox multiplayer VR event game for corporate team building and college VR rentals" },
-      { id: "vr-3", title: "Depths of Osiris", subtitle: "Explore an immersive underwater world.", image: "/vr-games/depths-of-osiris.png", alt: "Depths of Osiris underwater VR escape room attraction for mobile virtual reality rentals in Durham, Raleigh, Charlotte and NH" },
-      { id: "vr-4", title: "Manor Escape", subtitle: "Solve puzzles and escape the manor.", image: "/vr-games/manor-escape.png", alt: "Manor Escape cooperative virtual reality game for events, adults, and campus VR arcade rentals" },
-      ...POPULAR_VR_GAMES,
     ],
   },
   {

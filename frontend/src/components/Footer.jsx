@@ -9,7 +9,6 @@ const FOOTER_LINK_PATHS = {
   "Movie Nights": "/movie-nights",
   "Trivia Nights": "/trivia-nights",
   "Photo Booth": "/photo-booth",
-  "Virtual Reality": "/virtual-reality",
   "Just Dance": "/just-dance",
   "Silent Disco": "/silent-disco",
   "Sim Racing": "/sim-racing",

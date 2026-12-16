@@ -173,4 +173,4 @@ export function useCmsContent() {
   return useContext(CmsContentContext);
 }
 
-export const CMS_CONTENT_SLUGS = ["gaming-events", "movie-nights", "trivia-nights", "virtual-reality", "photo-booth", "just-dance", "silent-disco", "sim-racing", "glow-park"];
+export const CMS_CONTENT_SLUGS = ["gaming-events", "movie-nights", "trivia-nights", "photo-booth", "just-dance", "silent-disco", "sim-racing", "glow-park"];

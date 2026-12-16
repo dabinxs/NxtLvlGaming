@@ -15,7 +15,6 @@ const DESTINATION_GROUPS = [
   {
     title: "Experiences",
     items: [
-      { label: "Virtual Reality", to: "/virtual-reality" },
       { label: "360 Video Booth", to: "/photo-booth" },
       { label: "Just Dance", to: "/just-dance" },
       { label: "Silent Disco", to: "/silent-disco" },
