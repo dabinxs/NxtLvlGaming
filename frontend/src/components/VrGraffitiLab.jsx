@@ -246,14 +246,6 @@ const VrGraffitiLab = () => {
     window.scrollTo(0, 0);
   }, []);
 
-  const handleScrollToExperience = (event) => {
-    event.preventDefault();
-    const target = document.getElementById("experience-intro");
-    if (target) {
-      target.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
-  };
-
   return (
     <div className="vrg-page min-h-screen text-foreground font-sans selection:bg-[#00d9eb] selection:text-[#05070f]">
       <Navbar />
@@ -336,26 +328,6 @@ const VrGraffitiLab = () => {
                 one-of-a-kind masterpiece. Then transform your design into a personalized keepsake
                 you can take home.
               </p>
-
-              {/* Hero Action Buttons */}
-              <div className="mt-9 flex flex-wrap items-center gap-4">
-                <a
-                  href="#experience-intro"
-                  onClick={handleScrollToExperience}
-                  className="cta-fill group inline-flex h-[54px] items-center justify-center gap-2.5 rounded-full blue-gradient-bg px-8 text-[12.5px] font-bold uppercase tracking-[0.1em] text-white shadow-[0_10px_32px_rgba(0,164,243,0.4)] transition-all duration-300 hover:brightness-110 hover:shadow-[0_14px_40px_rgba(0,217,235,0.55)]"
-                >
-                  <span>Explore The Experience</span>
-                  <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
-                </a>
-
-                <Link
-                  to={QUOTE_URL}
-                  className="cta-fill cta-fill--blue group inline-flex h-[54px] items-center justify-center gap-2.5 rounded-full border border-white/35 bg-[#081228]/70 px-8 text-[12.5px] font-bold uppercase tracking-[0.1em] text-white backdrop-blur-md transition-all duration-300 hover:border-[#00d9eb]"
-                >
-                  <span>Request A Quote</span>
-                  <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                </Link>
-              </div>
             </div>
           </div>
         </section>
