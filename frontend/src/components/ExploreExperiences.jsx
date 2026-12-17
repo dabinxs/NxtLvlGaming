@@ -165,13 +165,21 @@ const ExploreExperiences = () => {
                 >
                   {/* Card Image */}
                   <div className="relative aspect-[16/11] w-full overflow-hidden rounded-[18px] sm:rounded-[20px] bg-black/40">
-                    <img
-                      src={imageSrc}
-                      alt={`${item.title} — ${item.desc} Next Level Gaming NH, MA & NC`}
-                      className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-108"
-                      loading={index < 4 ? "eager" : "lazy"}
-                      decoding="async"
-                    />
+                    <picture className="contents">
+                      {imageSrc && imageSrc.startsWith("/experience-") && imageSrc.endsWith(".jpg") && (
+                        <source srcSet={imageSrc.replace(/\.jpg$/, ".webp")} type="image/webp" />
+                      )}
+                      <img
+                        src={imageSrc}
+                        alt={`${item.title} — ${item.desc} Next Level Gaming NH, MA & NC`}
+                        width="1280"
+                        height="880"
+                        className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-108"
+                        loading={index < 4 ? "eager" : "lazy"}
+                        fetchPriority={index < 2 ? "high" : undefined}
+                        decoding="async"
+                      />
+                    </picture>
                     <div className="absolute inset-0 bg-gradient-to-t from-[#040814]/80 via-transparent to-transparent opacity-60" />
                   </div>
 

@@ -7,7 +7,7 @@ const photos = [
   { src: "/who-movie-night.webp", alt: "Guests watching an outdoor movie at sunset" },
   { src: "/who-gaming-lounge.webp", alt: "Guests playing games together in an esports lounge" },
   { src: "/who-heat-press.webp", alt: "Guests gathered around a heat press demonstration" },
-  { src: "/who-gaming-event.jpg", alt: "Guests at a large video gaming event" },
+  { src: "/who-gaming-event.webp", alt: "Guests at a large video gaming event" },
 ];
 
 const WhoWeAre = () => (
@@ -16,7 +16,7 @@ const WhoWeAre = () => (
       <div className="who-we-are__gallery">
         <div className="who-we-are__photos">
           {photos.map(({ src, alt }) => (
-            <img key={src} src={src} alt={alt} loading="lazy" decoding="async" />
+            <img key={src} src={src} alt={alt} width="640" height="346" loading="lazy" decoding="async" />
           ))}
         </div>
       </div>
@@ -31,7 +31,7 @@ const WhoWeAre = () => (
           Learn more <ArrowRight aria-hidden="true" size={20} />
         </Link>
       </div>
-      <img className="who-we-are__controller" src="/who-controller.webp" alt="" loading="lazy" decoding="async" />
+      <img className="who-we-are__controller" src="/who-controller.webp" alt="" width="240" height="240" loading="lazy" decoding="async" />
     </div>
   </section>
 );

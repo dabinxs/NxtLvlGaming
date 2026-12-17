@@ -259,12 +259,12 @@
       },
       {
         "source": "/virtual-reality",
-        "destination": "/explore-experiences",
+        "destination": "/novelties/vr-graffiti",
         "type": 301
       },
       {
         "source": "/vr-escape-room-rental",
-        "destination": "/explore-experiences",
+        "destination": "/novelties/vr-graffiti",
         "type": 301
       },
       {
@@ -415,6 +415,46 @@
       {
         "source": "/new-haven-event-rentals",
         "destination": "/connecticut-event-rentals",
+        "type": 301
+      },
+      {
+        "source": "/lowell-event-rentals",
+        "destination": "/lowell-worcester-ma-event-rentals",
+        "type": 301
+      },
+      {
+        "source": "/lowell-party-rentals",
+        "destination": "/lowell-worcester-ma-event-rentals",
+        "type": 301
+      },
+      {
+        "source": "/worcester-event-rentals",
+        "destination": "/lowell-worcester-ma-event-rentals",
+        "type": 301
+      },
+      {
+        "source": "/worcester-party-rentals",
+        "destination": "/lowell-worcester-ma-event-rentals",
+        "type": 301
+      },
+      {
+        "source": "/rhode-island",
+        "destination": "/rhode-island-event-rentals",
+        "type": 301
+      },
+      {
+        "source": "/ri-event-rentals",
+        "destination": "/rhode-island-event-rentals",
+        "type": 301
+      },
+      {
+        "source": "/providence-event-rentals",
+        "destination": "/rhode-island-event-rentals",
+        "type": 301
+      },
+      {
+        "source": "/newport-ri-event-rentals",
+        "destination": "/rhode-island-event-rentals",
         "type": 301
       }
     ],

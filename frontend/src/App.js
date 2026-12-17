@@ -79,6 +79,8 @@ const LANDING_ALIASES = new Set([
   "/charlotte-nc-event-rentals",
   "/connecticut-event-rentals",
   "/boston-ma-event-rentals",
+  "/lowell-worcester-ma-event-rentals",
+  "/rhode-island-event-rentals",
   "/orlando-fl-event-rentals",
   "/orlando-photo-booth-rental",
   "/kissimmee-winter-park-event-rentals",
@@ -120,8 +122,8 @@ function App() {
         <Route path="/led-video-wall-rental" element={<MovieNights />} />
         <Route path="/inflatable-movie-screen-rental" element={<MovieNights />} />
         <Route path="/trivia-nights" element={<TriviaNights />} />
-        <Route path="/virtual-reality" element={<Navigate to="/explore-experiences" replace />} />
-        <Route path="/vr-escape-room-rental" element={<Navigate to="/explore-experiences" replace />} />
+        <Route path="/virtual-reality" element={<Navigate to="/novelties/vr-graffiti" replace />} />
+        <Route path="/vr-escape-room-rental" element={<Navigate to="/novelties/vr-graffiti" replace />} />
         <Route path="/photo-booth" element={<VideoBooth360 />} />
         <Route path="/360-video-booth" element={<VideoBooth360 />} />
         <Route path="/360-booth" element={<Navigate to="/360-video-booth" replace />} />
@@ -142,6 +144,8 @@ function App() {
         <Route path="/charlotte-nc-event-rentals" element={<LocalLandingPage />} />
         <Route path="/connecticut-event-rentals" element={<LocalLandingPage />} />
         <Route path="/boston-ma-event-rentals" element={<LocalLandingPage />} />
+        <Route path="/lowell-worcester-ma-event-rentals" element={<LocalLandingPage />} />
+        <Route path="/rhode-island-event-rentals" element={<LocalLandingPage />} />
         <Route path="/orlando-fl-event-rentals" element={<LocalLandingPage />} />
         <Route path="/orlando-photo-booth-rental" element={<LocalLandingPage />} />
         <Route path="/kissimmee-winter-park-event-rentals" element={<LocalLandingPage />} />

@@ -19,6 +19,8 @@ const FL_CITY_LINKS = [
 const REGIONAL_LINKS = [
   { label: "NH, MA, CT & New England Event Rentals", href: "/new-hampshire-massachusetts-event-rentals", tag: "New England" },
   { label: "Boston, Cambridge & Greater MA Event Rentals", href: "/boston-ma-event-rentals", tag: "Boston MA" },
+  { label: "Lowell, Andover & Worcester MA Event Rentals", href: "/lowell-worcester-ma-event-rentals", tag: "Merrimack & Central MA" },
+  { label: "Rhode Island Event Rentals (Providence & Newport RI)", href: "/rhode-island-event-rentals", tag: "Rhode Island" },
   { label: "Connecticut Event Rentals (Hartford, New Haven & Stamford CT)", href: "/connecticut-event-rentals", tag: "CT Events" },
   { label: "North Carolina Branch (Charlotte, Raleigh, Durham & Eastern NC)", href: "/north-carolina-event-rentals", tag: "NC Branch" },
   { label: "Charlotte & Concord NC VR, Sim Racing & Event Rentals", href: "/charlotte-nc-event-rentals", tag: "Charlotte NC" },
@@ -32,16 +34,17 @@ const SPECIALTY_LINKS = [
   { label: "Outdoor Movie Nights & 16–40 ft Inflatable / LED Screens", href: "/movie-nights" },
   { label: "16–40 ft Inflatable Movie Screens", href: "/inflatable-movie-screen-rental" },
   { label: "14–20 ft Mobile LED Video Walls", href: "/led-video-wall-rental" },
-  { label: "NH Photo Booth Rental & Photo Booth Rental New Hampshire (360 & Mirror)", href: "/photo-booth" },
+  { label: "New Hampshire Photo Booth Rental & NH Photo Booth Rental (360 & Mirror)", href: "/photo-booth" },
   { label: "360 Slow-Motion Video Booth", href: "/360-video-booth" },
-  { label: "Interactive Mirror Photo Booth", href: "/mirror-photo-booth-rental" },  { label: "Sim Racing & Race Car Simulator Rentals", href: "/sim-racing" },
+  { label: "Interactive Mirror Photo Booth", href: "/mirror-photo-booth-rental" },
+  { label: "Sim Racing & Race Car Simulator Rentals", href: "/sim-racing" },
   { label: "Glow Park Experience & LED Glow Swings", href: "/glow-park" },
   { label: "LED Glow Swings & Seesaws", href: "/led-glow-swings-rental" },
   { label: "3-Channel Silent Disco Headphones", href: "/silent-disco" },
-  { label: "Interactive Live Trivia Nights", href: "/trivia-nights" },
+  { label: "Trivia Game Rental & Interactive Live Trivia Nights", href: "/trivia-nights" },
   { label: "Just Dance Giant-Screen Parties", href: "/just-dance" },
   { label: "All 12 Custom Event Novelties", href: "/novelties" },
-  { label: "VR Graffiti LAB — Virtual Reality Graffiti & Custom Souvenirs", href: "/novelties/vr-graffiti" },
+  { label: "VR Graffiti LAB — VR Rentals, Virtual Reality Graffiti & Custom Souvenirs", href: "/novelties/vr-graffiti" },
   { label: "Custom Trucker Hat Bar & Patched City", href: "/custom-trucker-hat-bar-rental" },
   { label: "Custom Photo Pillow Dolls & Sequin Pillows", href: "/custom-pillow-dolls-rental" },
   { label: "Laser Keychains, Stamped Rings & Plates", href: "/custom-keychains-rings-novelty" },
@@ -573,9 +576,9 @@ const ROUTE_SEO = {
     ],
   },
   "/just-dance": {
-    title: "Just Dance Party Rentals & Giant Screen Events | NH, MA & NC",
+    title: "Just Dance Party Rental & Giant-Screen Dance Battles | NH & NC",
     description:
-      "Bring multiplayer Just Dance battles on giant HD screens with concert sound and lighting to your college, school, or event in Hudson NH, MA & North Carolina.",
+      "Book a live Just Dance party rental with giant 12–32 ft HD screens, concert PA speakers, subwoofers & emcee crew in NH, MA, CT, NC & Orlando FL. Free quote!",
     keywords:
       "just dance, just dance party rental, nh just dance rental, Just Dance event rental NH MA NC, giant screen dance party rental, college Just Dance party New England North Carolina, interactive dance game rental Boston MA Charlotte NC",
     image: `${SITE_URL}/experience-just-dance.jpg`,
@@ -625,9 +628,9 @@ const ROUTE_SEO = {
     ],
   },
   "/silent-disco": {
-    title: "Silent Disco Wireless Headphone Party Rentals | NH, MA & NC",
+    title: "Silent Disco Headphone Rental | 3-Channel LED (50–5,000+)",
     description:
-      "Rent tri-color LED wireless Silent Disco headphones with 3 channels for 50 to 5,000+ guests in Hudson NH, Manchester, Boston MA & North Carolina.",
+      "Rent glowing 3-channel LED wireless Silent Disco headphones for 50 to 5,000+ guests in NH, MA, CT, NC & Orlando FL. Zero noise curfews, 3 DJ channels & crew!",
     keywords:
       "nh silent disco rental, silent disco rental, silent disco headphone rental, silent disco party rental, silent disco rental NH, silent disco rental Boston MA, silent disco rental Charlotte NC, silent disco rental Raleigh Durham NC, LED headphone party rental",
     image: `${SITE_URL}/experience-silent-disco.jpg`,
@@ -1454,9 +1457,9 @@ const ROUTE_SEO = {
     ],
   },
   "/explore-experiences": {
-    title: "All Event Rentals & Interactive Experiences | Next Level",
+    title: "All Event & Party Rentals | Photo Booths, VR, Gaming & Screens",
     description:
-      "Explore 10+ turnkey event & party rentals in NH, MA & NC: live gaming, outdoor movie screens, 360 photo booths, VR arcades, silent disco, glow park & more.",
+      "Browse 10+ turnkey event rentals in NH, MA, CT, NC & Orlando FL: 360 & mirror photo booths, VR arcades, sim racing, movie screens, glow park & hat bars!",
     keywords:
       "explore events, event rentals, party equipment rentals, event planning equipment for gamers, new hampshire photo booth rental, portsmouth photo booth rental, video game event production, video gaming convention production, trivia game rental, next level fec attraction, raleigh virtual reality rental, outdoor movies, silent disco, virtual reality, photo booth, sim racing, glow park",
     image: DEFAULT_IMAGE,
@@ -2214,10 +2217,154 @@ const ROUTE_SEO = {
       },
     ],
   },
-  "/college-school-corporate-events": {
-    title: "College, School & Corporate Event Rentals | Next Level",
+  "/lowell-worcester-ma-event-rentals": {
+    title: "Lowell, Andover & Worcester MA Event Rentals | 978 Local Crew",
     description:
-      "Turnkey college welcome week, high school post-prom, grad night, and corporate event rentals in NH, MA, New England & North Carolina.",
+      "Book Lowell, Andover, Chelmsford & Worcester MA party rentals 15 min from our Hudson HQ: 360 & mirror photo booths, VR, gaming, movie screens & hat bars!",
+    areaServed: [
+      { "@type": "City", name: "Lowell, MA" },
+      { "@type": "City", name: "Chelmsford, MA" },
+      { "@type": "City", name: "Andover, MA" },
+      { "@type": "City", name: "North Andover, MA" },
+      { "@type": "City", name: "Tewksbury, MA" },
+      { "@type": "City", name: "Billerica, MA" },
+      { "@type": "City", name: "Lawrence, MA" },
+      { "@type": "City", name: "Haverhill, MA" },
+      { "@type": "City", name: "Worcester, MA" },
+      { "@type": "City", name: "Framingham, MA" },
+      { "@type": "State", name: "Massachusetts" },
+    ],
+    keywords:
+      "lowell ma party rentals, lowell ma event rentals, photo booth rental lowell ma, worcester ma event rentals, worcester ma party rentals, photo booth rental worcester ma, andover ma party rentals, chelmsford ma party rentals, merrimack valley event rentals, tewksbury ma party rentals, billerica ma party rentals, haverhill ma party rentals, framingham ma event rentals, outdoor movie screen rental worcester ma, vr rental worcester ma, sim racing rental lowell ma, UMass Lowell campus event rentals, Holy Cross college event rentals, post prom rentals merrimack valley ma",
+    image: `${SITE_URL}/photo-booth-experience-2.jpg`,
+    heroImageLocal: "/photo-booth-experience-2.jpg",
+    canonicalPath: "/lowell-worcester-ma-event-rentals",
+    heroEyebrow: "LOWELL · ANDOVER · CHELMSFORD · WORCESTER · MERRIMACK VALLEY MA",
+    heroDisplayTitle: "Lowell, Andover &\nWorcester MA Rentals",
+    heroSubtitleOverride:
+      "Just 15 minutes south of our Hudson, NH headquarters (978-601-5473): turnkey 360 & Magic Mirror photo booths, 16–40 ft movie screens, mobile LED walls, VR arcades, sim racing, live gaming & 11 DIY novelty bars across Merrimack Valley & Central MA.",
+    serviceName: "Lowell, Andover, Merrimack Valley & Worcester MA Event & Party Rentals",
+    heading: "Lowell, Andover, Merrimack Valley & Worcester, MA Event & Party Rentals",
+    summary:
+      "Minutes across the border from our Hudson, NH headquarters—serving the 978 Merrimack Valley and Central Massachusetts—Next Level Gaming Events & Novelties delivers insured, fully staffed party and event rentals across Lowell, Chelmsford, Andover, North Andover, Tewksbury, Billerica, Dracut, Lawrence, Haverhill, Worcester, Shrewsbury, Framingham, and Natick, MA. Book 360 slow-motion and Magic Mirror photo booths, 16–40 ft inflatable movie screens, 14–20 ft daylight mobile LED video walls, mobile VR arcades and 4-player VR escape rooms, force-feedback sim racing cockpits, live gaming tournaments, Glow Park LED swings, 3-channel Silent Disco, live Trivia Nights, and 11 custom DIY novelty stations.",
+    subhead: "Fastest 978 Local Dispatch for UMass Lowell, Holy Cross, Post-Proms & Corporate Events",
+    details:
+      "Proven across Holy Cross, Framingham State, Bridgewater State, Merrimack Valley high schools, Lowell Memorial Auditorium, and Andover/Worcester corporate campuses—every event arrives turnkey with COI documentation, commercial setup, live staffing, and teardown.",
+    highlights: [
+      "15-minute crew dispatch from Hudson NH HQ into Lowell, Chelmsford, Andover & Tewksbury",
+      "Full Central MA & I-495/I-290 reach: Worcester, Shrewsbury, Framingham, Haverhill & Billerica",
+      "360 Video Booths, Magic Mirror Photo Booths, 16–40 ft Movie Screens & Daylight LED Walls",
+      "Live Gaming Arenas, Mobile VR Escape Rooms, Sim Racing, Glow Park & 11 DIY Novelty Bars",
+    ],
+    relatedLinks: [
+      { label: "Boston & Cambridge MA Event Rentals", href: "/boston-ma-event-rentals" },
+      { label: "NH, MA, CT & New England Event Rentals", href: "/new-hampshire-massachusetts-event-rentals" },
+      { label: "New Hampshire Photo Booth Rental (360 & Mirror)", href: "/photo-booth" },
+      { label: "VR Graffiti LAB & Custom Souvenir Novelties", href: "/novelties/vr-graffiti" },
+      { label: "Outdoor Movie Screens & Mobile LED Walls", href: "/movie-nights" },
+      { label: "Hudson NH Party Rentals (15 Min North)", href: "/hudson-nh-party-rentals" },
+      { label: "Request a Lowell or Worcester MA Quote", href: "/quote" },
+    ],
+    offers: [
+      {
+        name: "Lowell, Andover & Worcester MA 360 & Magic Mirror Photo Booth Rentals",
+        description: "Turnkey 360 slow-motion video booth platforms and full-length interactive Magic Mirror photo booths with red carpet, custom overlays, studio lighting, prints, and attendant.",
+      },
+      {
+        name: "Merrimack Valley & Central MA Live Gaming, VR Arcade & Sim Racing Packages",
+        description: "Multiplayer console lounges, esports tournament production, room-scale VR escape rooms, and force-feedback racing simulators for UMass Lowell, Holy Cross, post-proms, and corporate teams.",
+      },
+      {
+        name: "Lowell & Worcester Outdoor Movie Screens, Daylight LED Walls & Custom Novelties",
+        description: "16–40 ft inflatable cinema screens, 14–20 ft daylight mobile LED trailers, Glow Park LED swings, Silent Disco, and 11 staffed make-and-take novelty bars.",
+      },
+    ],
+    faqs: [
+      {
+        q: "How close is your event rental crew to Lowell, Andover, and Worcester, MA?",
+        a: "Our New England headquarters in Hudson, NH (03051) is only 15 minutes from Lowell, Dracut, Tyngsborough, and Chelmsford, 25 minutes from Andover and Tewksbury, and under an hour from Worcester and Framingham—giving Merrimack Valley and Central MA rapid local dispatch.",
+      },
+      {
+        q: "Do you carry COI insurance for Massachusetts colleges, high school post-proms, and town parks?",
+        a: "Yes! We carry full commercial general liability insurance and regularly supply Certificates of Insurance (COIs) for Massachusetts universities (including Holy Cross and Framingham State), public school districts, hotels, and municipal parks.",
+      },
+    ],
+  },
+  "/rhode-island-event-rentals": {
+    title: "Rhode Island Event & Party Rentals | Providence & Newport RI",
+    description:
+      "Book Rhode Island event & party rentals in Providence, Newport, Warwick & Cranston RI: 360 & mirror photo booths, VR arcades, sim racing, LED walls & novelties!",
+    areaServed: [
+      { "@type": "City", name: "Providence, RI" },
+      { "@type": "City", name: "Newport, RI" },
+      { "@type": "City", name: "Warwick, RI" },
+      { "@type": "City", name: "Cranston, RI" },
+      { "@type": "City", name: "East Greenwich, RI" },
+      { "@type": "City", name: "Narragansett, RI" },
+      { "@type": "City", name: "Bristol, RI" },
+      { "@type": "City", name: "Kingston, RI" },
+      { "@type": "State", name: "Rhode Island" },
+    ],
+    keywords:
+      "rhode island event rentals, rhode island party rentals, providence ri event rentals, providence ri party rentals, newport ri event rentals, photo booth rental providence ri, 360 photo booth rental rhode island, newport ri photo booth rental, warwick ri party rentals, cranston ri party rentals, outdoor movie screen rental rhode island, vr rental rhode island, sim racing rental rhode island, silent disco rental rhode island, glow swings rental rhode island, Salve Regina event rentals, Brown University event rentals, Providence College event rentals, URI campus event rentals",
+    image: `${SITE_URL}/experience-glow-park.jpg`,
+    heroImageLocal: "/experience-glow-park.jpg",
+    canonicalPath: "/rhode-island-event-rentals",
+    heroEyebrow: "PROVIDENCE · NEWPORT · WARWICK · CRANSTON · SALVE REGINA & URI",
+    heroDisplayTitle: "Rhode Island\nEvent & Party Rentals",
+    heroSubtitleOverride:
+      "Turnkey interactive event production across all of Rhode Island—Providence Convention Center, Newport mansions & waterfront galas, Salve Regina, Brown, PC, URI, Warwick & Cranston: photo booths, VR, sim racing, movie screens, glow park & novelties.",
+    serviceName: "Rhode Island Event Rentals, Providence Photo Booths & Newport Gala Entertainment",
+    heading: "Rhode Island Event & Party Rentals — Providence, Newport, Warwick & Cranston RI",
+    summary:
+      "Next Level Gaming Events & Novelties delivers insured, fully staffed Rhode Island event and party rentals across Providence, Newport, Warwick, Cranston, East Greenwich, Narragansett, Bristol, Pawtucket, and Kingston (URI). Trusted at Salve Regina University and New England campuses, our crew delivers 360 slow-motion and Magic Mirror photo booths, Glow Park LED swings and glowing mini golf, 3-channel Silent Disco wireless headphones, room-scale VR arcades and 4-player VR escape rooms, force-feedback sim racing cockpits, live video gaming tournaments, 16–40 ft outdoor movie screens, 14–20 ft daylight mobile LED video walls, live Trivia Nights, and 11 custom DIY novelty bars.",
+    subhead: "Serving Providence Convention Center, Newport Waterfront Galas & RI Campuses",
+    details:
+      "From Newport wedding receptions and Salve Regina student weekends to Rhode Island Convention Center trade shows, Brown/RISD/PC/URI campus activities, and high school post-proms, our insured New England crew handles complete delivery, commercial setup, live staffing, and teardown.",
+    highlights: [
+      "Statewide Rhode Island coverage: Providence, Newport, Warwick, Cranston, Bristol & Kingston",
+      "Proven campus partner (Salve Regina) + COI-ready for RI Convention Center & Newport venues",
+      "Curfew-safe 3-channel Silent Disco & Glow Park LED swings for coastal & mansion venues",
+      "360 & Magic Mirror Photo Booths, Mobile VR, Sim Racing, Live Gaming & 11 DIY Novelty Bars",
+    ],
+    relatedLinks: [
+      { label: "Boston & Cambridge MA Event Rentals", href: "/boston-ma-event-rentals" },
+      { label: "Connecticut Event Rentals (New London & CT)", href: "/connecticut-event-rentals" },
+      { label: "NH, MA, CT & New England Event Rentals", href: "/new-hampshire-massachusetts-event-rentals" },
+      { label: "360 & Magic Mirror Photo Booth Rentals", href: "/photo-booth" },
+      { label: "Glow Park LED Swings & Mini Golf", href: "/glow-park" },
+      { label: "VR Graffiti LAB & Custom Souvenir Novelties", href: "/novelties/vr-graffiti" },
+      { label: "Request a Rhode Island Event Quote", href: "/quote" },
+    ],
+    offers: [
+      {
+        name: "Providence & Newport RI 360 Video Booth & Magic Mirror Photo Booth Rentals",
+        description: "Red-carpet 360 slow-motion video platforms and full-length interactive Magic Mirror photo booths with custom overlays, studio lighting, prints, and attendant across Rhode Island.",
+      },
+      {
+        name: "Rhode Island Campus, Post-Prom & Trade Show Gaming, VR & Sim Racing",
+        description: "Multiplayer console arenas, esports tournament production, 4-player mobile VR escape rooms, and force-feedback racing simulators for Providence Convention Center, Salve Regina, Brown, PC, and URI.",
+      },
+      {
+        name: "Newport & RI Glow Park LED Swings, Silent Disco, Movie Screens & Novelty Bars",
+        description: "8 illuminated LED glow swings, zero-noise 3-channel Silent Disco headphones, 16–40 ft outdoor cinema screens, daylight LED walls, and 11 staffed make-and-take novelty bars.",
+      },
+    ],
+    faqs: [
+      {
+        q: "Do you deliver event rentals and photo booths across both Providence and Newport, Rhode Island?",
+        a: "Yes! Our New England production crew delivers, sets up, and staffs full turnkey packages across Providence, Newport, Warwick, Cranston, East Greenwich, Narragansett, Bristol, and Kingston, RI.",
+      },
+      {
+        q: "Are your Silent Disco and Glow Park rentals suitable for Newport venues with strict noise rules?",
+        a: "Yes! Our 3-channel wireless LED Silent Disco produces zero amplified speaker noise, and our freestanding truss-mounted Glow Park LED swings require no ceiling rigging—making them ideal for historic Newport properties and coastal estates.",
+      },
+    ],
+  },
+  "/college-school-corporate-events": {
+    title: "College, Post-Prom & Corporate Event Rentals | Insured Crew",
+    description:
+      "Trusted by 23+ universities for welcome week, high school post-prom lock-ins & corporate events in NH, MA, CT, NC & FL. COI insured, 50–5,000+ guests. Quote!",
     keywords:
       "college campus event rentals, university welcome week entertainment, spring weekend rentals, high school post prom entertainment NH MA NC, project graduation party rentals, corporate event entertainment Boston Charlotte Raleigh, video game event production, video gaming convention production, event planning equipment for gamers, trivia game rental, new hampshire photo booth rental",
     image: `${SITE_URL}/gaming-events-experience-3.jpg`,

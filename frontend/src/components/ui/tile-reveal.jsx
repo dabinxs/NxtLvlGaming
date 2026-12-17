@@ -159,12 +159,20 @@ export function TileReveal({
                 href={tile.href || "/novelties"}
                 className="group relative block overflow-hidden rounded-2xl shadow-[0_18px_45px_rgba(0,0,0,0.75)] transition-transform duration-300 hover:scale-105"
               >
-                <img
-                  src={tile.image}
-                  alt={tile.title || tile.label || "Novelty"}
-                  className="block h-auto w-full rounded-2xl object-cover"
-                  loading="lazy"
-                />
+                <picture className="contents">
+                  {tile.image && tile.image.startsWith("/novelty-cards/") && tile.image.endsWith(".jpg") && (
+                    <source srcSet={tile.image.replace(/\.jpg$/, ".webp")} type="image/webp" />
+                  )}
+                  <img
+                    src={tile.image}
+                    alt={tile.title || tile.label || "Novelty"}
+                    width="600"
+                    height="750"
+                    className="block h-auto w-full rounded-2xl object-cover"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </picture>
               </a>
             </div>
           );
