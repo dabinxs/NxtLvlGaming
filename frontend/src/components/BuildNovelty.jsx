@@ -286,9 +286,11 @@ export const NOVELTY_PRODUCTS = [
     title: "Custom Trucker Hats",
     tag: "HATS & BEANIES",
     desc: "Design your own trucker hat with custom patches, logos, colors, and details that match your style or event.",
-    image: "/novelty-templates/hat-front.jpg",
-    sideImage: "/novelty-templates/hat-side.jpg",
-    backImage: "/novelty-templates/hat-back.jpg",
+    image: "/novelty-templates/hat-front.png",
+    leftImage: "/novelty-templates/hat-left.png",
+    sideImage: "/novelty-templates/hat-right.png",
+    rightImage: "/novelty-templates/hat-right.png",
+    backImage: "/novelty-templates/hat-back.png",
     mockupType: "hat",
     printableLabel: "PRINTABLE PATCH AREA",
     styles: ["Front Patch", "Hat Color", "Patch Shape", "Text", "Graphics", "Position", "Size", "Accessories", "Review"],
@@ -298,7 +300,11 @@ export const NOVELTY_PRODUCTS = [
     title: "Hats & Beanies",
     tag: "HEADWEAR",
     desc: "Custom knit beanies and cuff caps with embroidered patches, woven labels, or printed logos.",
-    image: "/novelty-templates/beanie.jpg",
+    image: "/novelty-templates/beanie-front.png",
+    leftImage: "/novelty-templates/beanie-left.png",
+    sideImage: "/novelty-templates/beanie-right.png",
+    rightImage: "/novelty-templates/beanie-right.png",
+    backImage: "/novelty-templates/beanie-back.png",
     mockupType: "beanie",
     printableLabel: "EMBROIDERY / PATCH REGION",
     styles: ["Beanie Color", "Cuff Patch", "Text", "Emblem", "Placement"],
@@ -620,46 +626,167 @@ const getAvailableHatColors = (partId, selected) => HAT_COLOR_OPTIONS.filter((op
   return !combinations || combinations.some((combination) =>
     HAT_PARTS.every((part) => combination[part.id] === (part.id === partId ? option.name : selected[part.id])));
 });
+// Exact 1024x682 seam-calibrated part masks for the transparent trucker hat templates.
+// Outer edges are trimmed strictly to each PNG alpha silhouette via destination-in compositing.
 const HAT_MASKS = {
   front: {
-    mesh: ["M 225 73 Q 161 130 148 439 Q 140 468 178 491 L 222 487 Q 214 308 271 142 Z", "M 777 119 Q 855 149 890 447 Q 903 477 856 498 L 808 482 Q 819 307 777 119 Z"],
-    panel: ["M 504 40 Q 286 45 226 192 Q 206 266 218 486 Q 500 428 810 487 Q 836 271 790 179 Q 712 42 504 40 Z"],
-    brim: ["M 213 480 Q 504 424 816 482 Q 874 499 865 568 Q 855 662 744 640 Q 512 566 271 640 Q 164 673 168 560 Q 162 503 213 480 Z"],
-    stitching: ["M 223 477 Q 507 425 808 479", "M 243 504 Q 509 451 785 507", "M 268 529 Q 509 484 761 531", "M 292 552 Q 514 515 737 555", "M 314 570 Q 512 540 711 570", "M 501 58 L 501 163"],
+    panel: [
+      "M 478 46 Q 370 43 295 82 Q 230 124 202 198 C 187 248 184 345 183 479 Q 512 446 841 479 C 840 345 837 248 822 198 Q 794 124 729 82 Q 654 43 546 46 Q 512 51 478 46 Z",
+    ],
+    brim: [
+      "M 120 489 L 183 479 Q 512 446 841 479 L 904 490 L 904 682 L 120 682 Z",
+    ],
+    mesh: [
+      "M 468 0 L 556 0 L 556 46 L 546 46 Q 512 51 478 46 L 468 46 Z",
+      "M 120 0 L 478 0 L 478 46 Q 370 43 295 82 Q 230 124 202 198 C 187 248 184 345 183 479 L 120 489 Z",
+      "M 546 0 L 904 0 L 904 490 L 841 479 C 840 345 837 248 822 198 Q 794 124 729 82 Q 654 43 546 46 Z",
+    ],
+    stitching: [
+      "M 190 468 Q 512 436 834 468",
+      "M 208 202 C 193 252 190 345 190 468",
+      "M 816 202 C 831 252 834 345 834 468",
+      "M 274 472 C 276 514 298 534 352 536 Q 512 518 672 536 C 726 534 748 514 750 472",
+      "M 258 473 C 260 532 286 552 344 554 Q 512 536 680 554 C 738 552 764 532 766 473",
+      "M 242 475 C 244 550 274 570 336 572 Q 512 554 688 572 C 750 570 780 550 782 475",
+      "M 226 477 C 228 568 262 588 328 590 Q 512 572 696 590 C 762 588 796 568 798 477",
+      "M 208 479 C 210 587 248 608 318 609 Q 512 590 706 609 C 776 608 814 587 816 479",
+    ],
   },
-  side: {
-    mesh: ["M 585 214 Q 750 160 902 235 Q 1072 310 1082 510 L 1020 655 Q 865 689 553 625 Q 507 551 515 435 Z"],
-    panel: ["M 505 203 Q 575 183 677 204 Q 568 303 515 435 L 516 601 Q 441 579 358 514 Q 358 360 432 262 Q 460 219 505 203 Z"],
-    brim: ["M 365 503 Q 462 544 581 609 Q 521 687 311 698 Q 174 701 112 630 Q 102 558 274 521 Z"],
-    strap: ["M 1011 635 Q 1057 629 1074 641 L 1064 685 Q 1048 701 1011 698 Z"],
-    stitching: ["M 516 227 Q 510 398 516 596", "M 142 600 Q 337 629 494 626", "M 185 578 Q 330 596 454 601", "M 539 414 Q 777 424 1007 608"],
+  left: {
+    panel: [
+      "M 265 434 L 265 80 L 612 80 L 612 114 C 576 172 544 252 526 340 C 517 390 512 444 510 498 Q 388 471 265 434 Z",
+    ],
+    brim: [
+      "M 0 434 L 265 434 Q 388 471 510 498 L 538 506 L 538 682 L 0 682 Z",
+    ],
+    mesh: [
+      "M 612 0 L 1024 0 L 1024 440 L 933 440 L 929 485 Q 926 508 916 526 L 916 682 L 538 682 L 538 506 L 510 498 C 512 444 517 390 526 340 C 544 252 576 172 612 114 Z",
+    ],
+    strap: [
+      "M 933 440 L 1024 440 L 1024 682 L 916 682 L 916 526 Q 926 508 929 485 Z",
+    ],
+    stitching: [
+      "M 602 118 C 566 176 534 256 517 342 C 508 392 503 444 502 487",
+      "M 281 428 Q 392 463 502 487",
+      "M 210 463 C 228 504 268 507 325 495 L 392 475",
+      "M 183 471 C 204 522 256 525 322 511 L 418 483",
+      "M 156 479 C 180 540 244 544 318 527 L 444 491",
+      "M 130 487 C 158 558 232 563 314 544 L 468 498",
+      "M 104 496 C 136 577 220 583 312 562 L 494 506",
+    ],
+  },
+  right: {
+    panel: [
+      "M 414 80 L 758 80 L 758 434 Q 638 471 515 499 C 512 444 508 390 499 340 C 482 252 450 172 414 114 Z",
+    ],
+    brim: [
+      "M 488 510 L 515 499 Q 638 471 758 434 L 1024 434 L 1024 682 L 488 682 Z",
+    ],
+    mesh: [
+      "M 0 0 L 414 0 L 414 114 C 450 172 482 252 499 340 C 508 390 512 444 515 499 L 488 510 L 488 682 L 86 682 L 86 528 Q 84 508 83 485 L 80 440 L 0 440 Z",
+    ],
+    strap: [
+      "M 0 440 L 80 440 L 83 485 Q 84 508 86 528 L 86 682 L 0 682 Z",
+    ],
+    stitching: [
+      "M 424 118 C 460 176 492 256 508 342 C 517 392 521 444 522 488",
+      "M 744 428 Q 634 463 522 488",
+      "M 818 463 C 800 504 760 507 703 495 L 636 475",
+      "M 845 471 C 824 522 772 525 706 511 L 610 483",
+      "M 872 479 C 848 540 784 544 710 527 L 584 491",
+      "M 898 487 C 870 558 796 563 714 544 L 560 498",
+      "M 924 496 C 892 577 808 583 716 562 L 534 506",
+    ],
   },
   back: {
-    mesh: ["M 603 143 Q 824 129 947 312 Q 1001 444 957 650 Q 931 714 791 730 L 774 625 Q 757 506 603 503 Q 446 500 424 628 L 420 732 Q 254 713 235 631 Q 202 370 335 232 Q 423 149 603 143 Z"],
-    strap: ["M 421 648 Q 592 655 784 646 L 785 722 Q 606 739 421 727 Z"],
-    stitching: ["M 603 159 L 603 496", "M 428 651 Q 601 667 779 652", "M 446 710 Q 591 719 734 709"],
+    mesh: [
+      "M 0 0 L 1024 0 L 1024 682 L 693 682 L 693 515 L 320 515 L 320 682 L 0 682 Z",
+    ],
+    strap: [
+      "M 320 515 L 693 515 L 693 682 L 320 682 Z",
+    ],
+    stitching: [
+      "M 504 86 L 504 355",
+      "M 520 86 L 520 355",
+      "M 305 628 L 305 500 C 305 398 396 355 512 355 C 626 355 709 398 709 500 L 709 628",
+    ],
   },
 };
+const HAT_PRINT_AREAS = {
+  front: [0.18, 0.07, 0.64, 0.63],
+  left: [0.26, 0.17, 0.34, 0.56],
+  right: [0.40, 0.17, 0.34, 0.56],
+  back: [0.19, 0.12, 0.62, 0.41],
+};
+const HAT_WRAP_CLIP_PATHS = {
+  front: HAT_MASKS.front.panel[0],
+  left: HAT_MASKS.left.panel[0],
+  right: HAT_MASKS.right.panel[0],
+  back: "M 0 0 L 1024 0 L 1024 410 L 705 410 C 660 368 590 355 512 355 C 434 355 364 368 319 410 L 0 410 Z",
+};
+const normalizeHatView = (view) => (view === "side" ? "right" : ["front", "left", "right", "back"].includes(view) ? view : "front");
+const getHatViewPlacementCenter = (canvas, view, isChain = false) => {
+  const w = canvas?.width || 640;
+  const h = canvas?.height || 440;
+  const normalized = normalizeHatView(view);
+  const hatAspect = 1024 / 682;
+  const drawW = hatAspect > w / h ? w * 0.82 : h * 0.82 * hatAspect;
+  const drawH = drawW / hatAspect;
+  const drawX = (w - drawW) / 2;
+  const drawY = (h - drawH) / 2;
+  if (isChain) {
+    const chainNorm = normalized === "left" ? [0.39, 0.69] : normalized === "right" ? [0.61, 0.69] : [0.5, 0.68];
+    return { x: drawX + drawW * chainNorm[0], y: drawY + drawH * chainNorm[1] };
+  }
+  const centerNorm = { front: [0.5, 0.39], left: [0.42, 0.43], right: [0.58, 0.43], back: [0.5, 0.33] }[normalized] || [0.5, 0.39];
+  return { x: drawX + drawW * centerNorm[0], y: drawY + drawH * centerNorm[1] };
+};
+let hatCompositeBuffer = null;
+const getHatCompositeBuffer = (width, height) => {
+  if (!hatCompositeBuffer) hatCompositeBuffer = document.createElement("canvas");
+  if (hatCompositeBuffer.width !== width || hatCompositeBuffer.height !== height) {
+    hatCompositeBuffer.width = width;
+    hatCompositeBuffer.height = height;
+  }
+  return hatCompositeBuffer;
+};
 const drawHatColors = (ctx, image, bounds, view, colors) => {
-  const masks = HAT_MASKS[view] || HAT_MASKS.front;
-  ctx.save();
-  ctx.translate(bounds.x, bounds.y);
-  ctx.scale(bounds.width / image.width, bounds.height / image.height);
+  const normalized = normalizeHatView(view);
+  const masks = HAT_MASKS[normalized] || HAT_MASKS.front;
+  const imgW = image.naturalWidth || image.width || 1024;
+  const imgH = image.naturalHeight || image.height || 682;
+  const off = getHatCompositeBuffer(imgW, imgH);
+  const octx = off.getContext("2d");
+  octx.save();
+  octx.globalCompositeOperation = "source-over";
+  octx.globalAlpha = 1;
+  octx.clearRect(0, 0, imgW, imgH);
+  octx.drawImage(image, 0, 0, imgW, imgH);
+  octx.scale(imgW / 1024, imgH / 682);
   ["mesh", "panel", "brim", "strap"].forEach((part) => {
     const color = HAT_COLOR_OPTIONS.find((option) => option.name === colors[part])?.hex;
     if (!color || !masks[part]) return;
-    const darkPhotoPart = view !== "front" && part !== "panel";
-    ctx.globalCompositeOperation = darkPhotoPart ? "source-over" : "multiply";
-    ctx.globalAlpha = darkPhotoPart ? 0.62 : 0.85;
-    ctx.fillStyle = color;
-    masks[part].forEach((path) => ctx.fill(new Path2D(path)));
+    octx.globalCompositeOperation = "multiply";
+    octx.globalAlpha = 0.92;
+    octx.fillStyle = color;
+    masks[part].forEach((path) => octx.fill(new Path2D(path)));
   });
-  ctx.globalCompositeOperation = "source-over";
-  ctx.globalAlpha = 0.9;
-  ctx.strokeStyle = HAT_COLOR_OPTIONS.find((option) => option.name === colors.stitching)?.hex || "#f5f5f2";
-  ctx.lineWidth = view === "front" ? 2 : 3;
-  (masks.stitching || []).forEach((path) => ctx.stroke(new Path2D(path)));
-  ctx.restore();
+  const stitchColor = HAT_COLOR_OPTIONS.find((option) => option.name === colors.stitching)?.hex || "#f5f5f2";
+  if (masks.stitching?.length) {
+    octx.globalCompositeOperation = "source-over";
+    octx.globalAlpha = 0.85;
+    octx.strokeStyle = stitchColor;
+    octx.lineWidth = 2.2;
+    octx.setLineDash([7, 5]);
+    masks.stitching.forEach((path) => octx.stroke(new Path2D(path)));
+    octx.setLineDash([]);
+  }
+  octx.setTransform(1, 0, 0, 1, 0, 0);
+  octx.globalCompositeOperation = "destination-in";
+  octx.globalAlpha = 1;
+  octx.drawImage(image, 0, 0, imgW, imgH);
+  octx.restore();
+  ctx.drawImage(off, bounds.x, bounds.y, bounds.width, bounds.height);
 };
 
 const DEFAULT_BEANIE_COLORS = { body: "White", cuff: "White" };
@@ -677,21 +804,53 @@ const getAvailableBeanieColors = (partId, selected) => HAT_COLOR_OPTIONS.filter(
   return !combinations || combinations.some((combination) =>
     BEANIE_PARTS.every((part) => combination[part.id] === (part.id === partId ? option.name : selected[part.id])));
 });
-const BEANIE_MASKS = {
-  body: "M 78 563 C 74 300 188 110 403 48 Q 466 25 503 40 Q 548 23 649 49 C 834 100 947 309 949 561 Q 490 430 78 563 Z M 70 858 Q 519 789 947 860 L 924 876 Q 519 891 103 875 Z",
-  cuff: "M 49 562 Q 490 430 971 555 Q 995 567 985 611 L 994 810 Q 1000 848 947 860 Q 519 789 70 858 Q 22 850 30 805 L 38 612 Q 28 581 49 562 Z",
+const BEANIE_VIEW_IMAGES = {
+  front: "/novelty-templates/beanie-front.png",
+  right: "/novelty-templates/beanie-right.png",
+  back: "/novelty-templates/beanie-back.png",
+  left: "/novelty-templates/beanie-left.png",
 };
-const drawBeanieColors = (ctx, bounds, colors) => {
-  ctx.save();
-  ctx.translate(bounds.x, bounds.y);
-  ctx.scale(bounds.width / 1024, bounds.height / 906);
-  ctx.globalCompositeOperation = "multiply";
-  ctx.globalAlpha = 0.92;
+// Exact 1024x935 body/cuff split along the folded cuff crease (y = 573).
+// Outer knit edges are strictly trimmed to each PNG alpha silhouette via destination-in compositing.
+const BEANIE_MASKS = {
+  body: "M 0 0 L 1024 0 L 1024 573 L 0 573 Z",
+  cuff: "M 0 573 L 1024 573 L 1024 935 L 0 935 Z",
+};
+const getBeanieViewPlacementCenter = (canvas) => {
+  const w = canvas?.width || 640;
+  const h = canvas?.height || 440;
+  const beanieAspect = 1024 / 935;
+  const drawW = beanieAspect > w / h ? w * 0.82 : h * 0.82 * beanieAspect;
+  const drawH = drawW / beanieAspect;
+  const drawX = (w - drawW) / 2;
+  const drawY = (h - drawH) / 2;
+  return { x: drawX + drawW * 0.5, y: drawY + drawH * 0.774 };
+};
+const drawBeanieColors = (ctx, image, bounds, colors) => {
+  const imgW = image.naturalWidth || image.width || 1024;
+  const imgH = image.naturalHeight || image.height || 935;
+  const off = getHatCompositeBuffer(imgW, imgH);
+  const octx = off.getContext("2d");
+  octx.save();
+  octx.globalCompositeOperation = "source-over";
+  octx.globalAlpha = 1;
+  octx.clearRect(0, 0, imgW, imgH);
+  octx.drawImage(image, 0, 0, imgW, imgH);
+  octx.scale(imgW / 1024, imgH / 935);
+  octx.globalCompositeOperation = "multiply";
+  octx.globalAlpha = 0.92;
   BEANIE_PARTS.forEach((part) => {
-    ctx.fillStyle = HAT_COLOR_OPTIONS.find((option) => option.name === colors[part.id])?.hex || "#f5f5f2";
-    ctx.fill(new Path2D(BEANIE_MASKS[part.id]));
+    const color = HAT_COLOR_OPTIONS.find((option) => option.name === colors[part.id])?.hex || "#f5f5f2";
+    if (!BEANIE_MASKS[part.id]) return;
+    octx.fillStyle = color;
+    octx.fill(new Path2D(BEANIE_MASKS[part.id]));
   });
-  ctx.restore();
+  octx.setTransform(1, 0, 0, 1, 0, 0);
+  octx.globalCompositeOperation = "destination-in";
+  octx.globalAlpha = 1;
+  octx.drawImage(image, 0, 0, imgW, imgH);
+  octx.restore();
+  ctx.drawImage(off, bounds.x, bounds.y, bounds.width, bounds.height);
 };
 
 const SOCK_PARTS = ["body", "cuff", "heel", "toe"];
@@ -1218,6 +1377,9 @@ const BuildNovelty = () => {
       const viewImage = model?.images?.[imageView] || model?.images?.front;
       if (viewImage) imgUrl = viewImage;
     }
+    if (selectedProduct.id === "hats-beanies") {
+      imgUrl = BEANIE_VIEW_IMAGES[normalizeHatView(activeView)] || BEANIE_VIEW_IMAGES.front;
+    }
     if (selectedProduct.id === "custom-socks") {
       imgUrl = sockStyle === "Ankle" ? "/novelty-templates/sock-ankle.png"
         : sockStyle === "Mid-calf" ? "/novelty-templates/sock-mid-calf.png"
@@ -1225,7 +1387,7 @@ const BuildNovelty = () => {
     }
 
     let isCurrent = true;
-    if (["custom-socks", "trucker-hats"].includes(selectedProduct.id)) setProductTemplateImg(null);
+    if (["custom-socks", "trucker-hats", "hats-beanies"].includes(selectedProduct.id)) setProductTemplateImg(null);
     const img = new Image();
     img.crossOrigin = "anonymous";
     img.onload = () => {
@@ -1465,9 +1627,9 @@ const BuildNovelty = () => {
           else if (selectedProductId === "stamped-rings") drawRing(ctx, productTemplateImg, productBounds, forPrintProduction ? { ...ringDesign, magnifyPreview: false } : ringDesign);
           else if (selectedProductId === "plush-bags") drawPlushBag(ctx, productTemplateImg, productBounds, plushBagDesign, plushArtImage);
           else if (selectedProductId === "license-plate") drawLicensePlate(ctx, productTemplateImg, productBounds, plateDesign);
+          else if (selectedProductId === "trucker-hats") drawHatColors(ctx, productTemplateImg, productBounds, activeView, hatColors);
+          else if (selectedProductId === "hats-beanies") drawBeanieColors(ctx, productTemplateImg, productBounds, beanieColors);
           else ctx.drawImage(displayTemplate, drawX, drawY, drawW, drawH);
-          if (selectedProductId === "trucker-hats") drawHatColors(ctx, productTemplateImg, productBounds, activeView === "right" || activeView === "left" ? "side" : activeView, hatColors);
-          if (selectedProductId === "hats-beanies") drawBeanieColors(ctx, productBounds, beanieColors);
           if (selectedProductId === "custom-socks") drawSockCustomization(ctx, displayTemplate, productBounds, sockColors, sockPatterns, sockStyle);
         }
         if (selectedProductId === "custom-bracelets") drawBraceletCustomization(ctx, productBounds, braceletDesign);
@@ -1482,8 +1644,8 @@ const BuildNovelty = () => {
       if (advancedProductPreview && productBounds) {
         const { x, y, width, height } = productBounds;
         const printAreas = {
-          "trucker-hats": [0.2, 0.16, 0.6, 0.45],
-          "hats-beanies": [0.16, 0.15, 0.68, 0.55],
+          "trucker-hats": HAT_PRINT_AREAS[normalizeHatView(activeView)] || HAT_PRINT_AREAS.front,
+          "hats-beanies": [0.06, 0.08, 0.88, 0.84],
           "custom-socks": [0.23, 0.1, 0.54, 0.76],
           "custom-bracelets": [0.16, 0.37, 0.68, 0.26],
           "pillow-dolls": [0.18, 0.17, 0.64, 0.66],
@@ -1538,7 +1700,7 @@ const BuildNovelty = () => {
 
       // 4. Draw uploaded images, text, and stickers in their layer-stack order.
       getOrderedDesignObjects(uploadedImages, layers).forEach((item) => {
-        if (selectedProductId === "trucker-hats" && item.hatView && item.hatView !== activeView) return;
+        if (["trucker-hats", "hats-beanies"].includes(selectedProductId) && item.hatView && normalizeHatView(item.hatView) !== normalizeHatView(activeView)) return;
         if (item.objectKind === "image" && item.imgObj && item.visible !== false) {
           const centerX = item.x + item.width / 2;
           const centerY = item.y + item.height / 2;
@@ -1597,14 +1759,32 @@ const BuildNovelty = () => {
         const centerY = y + surfaceHeight / 2 + surfaceTransform.y;
         const mappedWidth = surfaceWidth * surfaceTransform.zoom;
         const mappedHeight = surfaceHeight * surfaceTransform.zoom;
+        if (["trucker-hats", "hats-beanies"].includes(selectedProductId) && productTemplateImg) {
+          const hatWrapCanvas = document.createElement("canvas");
+          hatWrapCanvas.width = w;
+          hatWrapCanvas.height = h;
+          const hctx = hatWrapCanvas.getContext("2d");
+          hctx.save();
+          if (selectedProductId === "trucker-hats") {
+            const clipPath = HAT_WRAP_CLIP_PATHS[normalizeHatView(activeView)] || HAT_WRAP_CLIP_PATHS.front;
+            hctx.translate(productBounds.x, productBounds.y);
+            hctx.scale(productBounds.width / 1024, productBounds.height / 682);
+            hctx.clip(new Path2D(clipPath));
+            hctx.setTransform(1, 0, 0, 1, 0, 0);
+          }
+          hctx.translate(centerX, centerY);
+          hctx.rotate((surfaceTransform.rotation * Math.PI) / 180);
+          drawWrappedArtwork(hctx, artworkTexture, -mappedWidth / 2, -mappedHeight / 2, mappedWidth, mappedHeight, surfaceTransform.warp);
+          hctx.restore();
+          hctx.save();
+          hctx.globalCompositeOperation = "destination-in";
+          hctx.drawImage(productTemplateImg, productBounds.x, productBounds.y, productBounds.width, productBounds.height);
+          hctx.restore();
+          ctx.drawImage(hatWrapCanvas, 0, 0);
+        } else {
         ctx.save();
         ctx.beginPath();
-        if (["trucker-hats", "hats-beanies"].includes(selectedProductId)) {
-          ctx.moveTo(x + surfaceWidth * 0.06, y);
-          ctx.quadraticCurveTo(x + surfaceWidth * 0.5, y - surfaceHeight * 0.08, x + surfaceWidth * 0.94, y);
-          ctx.lineTo(x + surfaceWidth, y + surfaceHeight * 0.9);
-          ctx.quadraticCurveTo(x + surfaceWidth * 0.5, y + surfaceHeight, x, y + surfaceHeight * 0.9);
-        } else if (selectedProductId === "custom-socks") {
+        if (selectedProductId === "custom-socks") {
           ctx.moveTo(x + surfaceWidth * 0.28, y); ctx.lineTo(x + surfaceWidth * 0.72, y);
           ctx.lineTo(x + surfaceWidth * 0.7, y + surfaceHeight * 0.7);
           ctx.quadraticCurveTo(x + surfaceWidth * 0.69, y + surfaceHeight, x + surfaceWidth * 0.38, y + surfaceHeight * 0.92);
@@ -1622,6 +1802,7 @@ const BuildNovelty = () => {
         ctx.rotate((surfaceTransform.rotation * Math.PI) / 180);
         drawWrappedArtwork(ctx, artworkTexture, -mappedWidth / 2, -mappedHeight / 2, mappedWidth, mappedHeight, surfaceTransform.warp);
         ctx.restore();
+        }
       }
 
       if (selectedProductId === "laser-keychains" && productBounds && includeSelection) {
@@ -1631,7 +1812,7 @@ const BuildNovelty = () => {
         drawRingGuides(ctx, productBounds, ringDesign);
       }
 
-      if (!advancedProductPreview && includeSelection && tool === "select" && selectedDesignObject && selectedDesignObject.visible !== false) {
+      if (!advancedProductPreview && includeSelection && tool === "select" && selectedDesignObject && selectedDesignObject.visible !== false && (!["trucker-hats", "hats-beanies"].includes(selectedProductId) || !selectedDesignObject.hatView || normalizeHatView(selectedDesignObject.hatView) === normalizeHatView(activeView))) {
         const bounds = getDesignObjectBounds(selectedDesignObject, ctx);
         const centerX = bounds.x + bounds.width / 2;
         const centerY = bounds.y + bounds.height / 2;
@@ -1765,7 +1946,7 @@ const BuildNovelty = () => {
           if (selectedResizeHandle) selectedHandleMode = "resize";
         }
       }
-      const hitDesignObject = getOrderedDesignObjects(uploadedImages, layers).reverse().find((object) => object.visible !== false && (selectedProductId !== "trucker-hats" || !object.hatView || object.hatView === activeView) && pointInsideDesignObject(point, object, getDesignObjectBounds(object, ctx)));
+      const hitDesignObject = getOrderedDesignObjects(uploadedImages, layers).reverse().find((object) => object.visible !== false && (!["trucker-hats", "hats-beanies"].includes(selectedProductId) || !object.hatView || normalizeHatView(object.hatView) === normalizeHatView(activeView)) && pointInsideDesignObject(point, object, getDesignObjectBounds(object, ctx)));
       const hitBackground = bgImage?.imgObj && bgImage.visible !== false && pointInsideDesignObject(point, bgImage, getDesignObjectBounds(bgImage, ctx)) ? bgImage : null;
       const hit = selectedHandleMode ? selectedDesignObject : hitDesignObject || hitBackground || null;
       setSelectedLayerId(hit?.id || null);
@@ -2046,13 +2227,19 @@ const BuildNovelty = () => {
       return;
     }
     const canvas = getActiveCanvas() || compactCanvasRef.current;
-    const cx = pendingTextCoords?.x ?? (canvas ? canvas.width / 2 : 320);
-    const cy = pendingTextCoords?.y ?? (canvas ? canvas.height / 2 : 220);
+    const hatCenter = selectedProductId === "trucker-hats"
+      ? getHatViewPlacementCenter(canvas, activeView)
+      : selectedProductId === "hats-beanies"
+        ? getBeanieViewPlacementCenter(canvas)
+        : null;
+    const cx = pendingTextCoords?.x ?? (hatCenter ? hatCenter.x : canvas ? canvas.width / 2 : 320);
+    const cy = pendingTextCoords?.y ?? (hatCenter ? hatCenter.y : canvas ? canvas.height / 2 : 220);
     const layer = {
       id: `layer-${Date.now()}-${Math.random().toString(16).slice(2)}`,
       name: textConfig.text,
       type: "text",
       visible: true,
+      hatView: ["trucker-hats", "hats-beanies"].includes(selectedProductId) ? normalizeHatView(activeView) : undefined,
       ...textConfig,
       x: cx,
       y: cy,
@@ -2117,11 +2304,11 @@ const BuildNovelty = () => {
               id,
               name: file.name.replace(/\.[^.]+$/, "") || "Uploaded image",
               imgObj: img,
-              hatView: selectedProductId === "trucker-hats" ? activeView : undefined,
+              hatView: ["trucker-hats", "hats-beanies"].includes(selectedProductId) ? normalizeHatView(activeView) : undefined,
               sourceData: event.target.result,
-              hatSafeArea: selectedProductId === "trucker-hats" ? (CUSTOM_TRUCKER_HAT_CATALOG.models.find((model) => model.id === hatModelId)?.designAreas?.[activeView] || null) : undefined,
-              x: canvas.width / 2 - targetW / 2,
-              y: canvas.height / 2 - targetH / 2,
+              hatSafeArea: selectedProductId === "trucker-hats" ? (CUSTOM_TRUCKER_HAT_CATALOG.models.find((model) => model.id === hatModelId)?.designAreas?.[normalizeHatView(activeView)] || null) : undefined,
+              x: (selectedProductId === "trucker-hats" ? getHatViewPlacementCenter(canvas, activeView).x : selectedProductId === "hats-beanies" ? getBeanieViewPlacementCenter(canvas).x : canvas.width / 2) - targetW / 2,
+              y: (selectedProductId === "trucker-hats" ? getHatViewPlacementCenter(canvas, activeView).y : selectedProductId === "hats-beanies" ? getBeanieViewPlacementCenter(canvas).y : canvas.height / 2) - targetH / 2,
               width: targetW,
               height: targetH,
               rotation: 0,
@@ -2156,8 +2343,13 @@ const BuildNovelty = () => {
     }
 
     const canvas = getActiveCanvas() || compactCanvasRef.current;
-    const cx = canvas ? canvas.width / 2 : 320;
-    const cy = canvas ? canvas.height / 2 : 220;
+    const hatCenter = selectedProductId === "trucker-hats"
+      ? getHatViewPlacementCenter(canvas, activeView)
+      : selectedProductId === "hats-beanies"
+        ? getBeanieViewPlacementCenter(canvas)
+        : null;
+    const cx = hatCenter ? hatCenter.x : canvas ? canvas.width / 2 : 320;
+    const cy = hatCenter ? hatCenter.y : canvas ? canvas.height / 2 : 220;
 
     if (tmpl.image) {
       if (!isStickerAvailableForProduct(tmpl, selectedProductId)) return;
@@ -2187,8 +2379,8 @@ const BuildNovelty = () => {
           cropOffsetY: 0.5,
           visible: true,
           zIndex: getNextDesignZIndex(),
-          hatView: selectedProductId === "trucker-hats" ? activeView : undefined,
-          hatSafeArea: selectedProductId === "trucker-hats" ? model?.designAreas?.[activeView] || null : undefined,
+          hatView: ["trucker-hats", "hats-beanies"].includes(selectedProductId) ? normalizeHatView(activeView) : undefined,
+          hatSafeArea: selectedProductId === "trucker-hats" ? model?.designAreas?.[normalizeHatView(activeView)] || null : undefined,
         };
         setUploadedImages((current) => [...current, entry]);
         setSelectedLayerId(entry.id);
@@ -2206,6 +2398,7 @@ const BuildNovelty = () => {
           name: tmpl.name,
           type: "sticker",
           visible: true,
+          hatView: ["trucker-hats", "hats-beanies"].includes(selectedProductId) ? normalizeHatView(activeView) : undefined,
           symbol: tmpl.symbol,
           x: cx,
           y: cy,
@@ -2214,6 +2407,7 @@ const BuildNovelty = () => {
           name: tmpl.name,
           type: "text",
           visible: true,
+          hatView: ["trucker-hats", "hats-beanies"].includes(selectedProductId) ? normalizeHatView(activeView) : undefined,
           text: tmpl.text,
           color: brushColor,
           x: cx,
@@ -2404,7 +2598,7 @@ const BuildNovelty = () => {
             <span>{part.label}</span>
             <span className="flex min-w-0 items-center gap-2">
               <span aria-hidden="true" className="h-5 w-5 shrink-0 rounded-full border border-white/30" style={{ backgroundColor: HAT_COLOR_OPTIONS.find((option) => option.name === hatColors[part.id])?.hex }} />
-              <select value={hatColors[part.id]} onChange={(event) => { setHatColors((current) => ({ ...current, [part.id]: event.target.value })); setActiveView(part.id === "strap" ? "back" : part.id === "mesh" ? "side" : "front"); }} className="min-w-0 rounded-lg border border-white/15 bg-[#040c18] px-2 py-1.5 text-xs text-white focus:border-[#0099FF] focus:outline-none">
+              <select value={hatColors[part.id]} onChange={(event) => { setHatColors((current) => ({ ...current, [part.id]: event.target.value })); setActiveView((currentView) => (part.id === "strap" ? "back" : part.id === "mesh" ? (currentView === "left" || currentView === "right" || currentView === "back" ? currentView : "right") : (currentView === "left" || currentView === "right" ? currentView : "front"))); }} className="min-w-0 rounded-lg border border-white/15 bg-[#040c18] px-2 py-1.5 text-xs text-white focus:border-[#0099FF] focus:outline-none">
                 {getAvailableHatColors(part.id, hatColors).map((option) => <option key={option.name} value={option.name}>{option.name}</option>)}
               </select>
             </span>
@@ -2438,8 +2632,10 @@ const BuildNovelty = () => {
       const ratio = image.naturalWidth / image.naturalHeight || 1;
       const width = ratio >= 1 ? maxSize : maxSize * ratio;
       const height = ratio >= 1 ? maxSize / ratio : maxSize;
-      const view = activeView;
-      const entry = { id: `hat-item-${item.id}-${Date.now()}`, catalogId: item.id, productId: item.productId, name: item.name, category: item.category, price: item.price, imgObj: image, source: item.image, x: (canvas?.width || 640) / 2 - width / 2, y: (canvas?.height || 440) / 2 - height / 2, width, height, rotation: 0, opacity: 1, visible: true, zIndex: getNextDesignZIndex(), hatView: view, hatSafeArea: (CUSTOM_TRUCKER_HAT_CATALOG.models.find((entry) => entry.id === hatModelId)?.designAreas?.[view]) || null };
+      const view = normalizeHatView(activeView);
+      const isChain = String(item.category || "").toLowerCase().includes("chain");
+      const center = getHatViewPlacementCenter(canvas, view, isChain);
+      const entry = { id: `hat-item-${item.id}-${Date.now()}`, catalogId: item.id, productId: item.productId, name: item.name, category: item.category, price: item.price, imgObj: image, source: item.image, x: center.x - width / 2, y: center.y - height / 2, width, height, rotation: 0, opacity: 1, visible: true, zIndex: getNextDesignZIndex(), hatView: view, hatSafeArea: (CUSTOM_TRUCKER_HAT_CATALOG.models.find((entry) => entry.id === hatModelId)?.designAreas?.[view]) || null };
       setUploadedImages((current) => [...current, entry]);
       setSelectedLayerId(entry.id);
       setTool("select");
@@ -2483,7 +2679,7 @@ const BuildNovelty = () => {
   };
 
   const renderProductViewControls = () => {
-    const views = selectedProductId === "trucker-hats"
+    const views = ["trucker-hats", "hats-beanies"].includes(selectedProductId)
       ? [["front", "Front"], ["right", "Right"], ["back", "Back"], ["left", "Left"]]
       : [["front", "Front"], ["side", "Side"], ["back", "Back"]];
     return <div className="absolute bottom-3 left-1/2 z-30 flex -translate-x-1/2 items-center gap-1 rounded-full border border-[#168fff]/35 bg-[#061426]/95 p-1.5 shadow-[0_8px_24px_rgba(0,0,0,0.45)] backdrop-blur-md" role="group" aria-label={`${selectedProduct.title} view`}>
@@ -3964,7 +4160,7 @@ const BuildNovelty = () => {
                   </button>
                   <button
                     type="button"
-                    onClick={() => setActiveView(selectedProductId === "trucker-hats" ? "right" : "side")}
+                    onClick={() => setActiveView(["trucker-hats", "hats-beanies"].includes(selectedProductId) ? "right" : "side")}
                     className={`flex flex-col items-center justify-center p-2 rounded-xl border transition-all ${
                       activeView === "side" || activeView === "right"
                         ? "border-[#0099FF] bg-[#0099FF]/20 text-[#0099FF]"
@@ -3977,7 +4173,7 @@ const BuildNovelty = () => {
                       style={{ filter: "brightness(0) invert(1)", opacity: 0.85 }}
                       className="h-4 w-4 object-contain mb-1"
                     />
-                    <span className="text-[10px] font-bold">{selectedProductId === "trucker-hats" ? "Right" : "Side"}</span>
+                    <span className="text-[10px] font-bold">{["trucker-hats", "hats-beanies"].includes(selectedProductId) ? "Right" : "Side"}</span>
                   </button>
                   <button
                     type="button"
@@ -3998,7 +4194,7 @@ const BuildNovelty = () => {
                   </button>
                   <button
                     type="button"
-                    onClick={() => setActiveView(selectedProductId === "trucker-hats" ? "left" : "front")}
+                    onClick={() => setActiveView(["trucker-hats", "hats-beanies"].includes(selectedProductId) ? "left" : "front")}
                     className={`flex flex-col items-center justify-center p-2 rounded-xl border transition-all ${
                       activeView === "left"
                         ? "border-[#0099FF] bg-[#0099FF]/20 text-[#0099FF]"
@@ -4011,7 +4207,7 @@ const BuildNovelty = () => {
                       style={{ filter: "brightness(0) invert(1)", opacity: 0.85 }}
                       className="h-4 w-4 object-contain mb-1"
                     />
-                    <span className="text-[10px] font-bold">{selectedProductId === "trucker-hats" ? "Left" : "Preview"}</span>
+                    <span className="text-[10px] font-bold">{["trucker-hats", "hats-beanies"].includes(selectedProductId) ? "Left" : "Preview"}</span>
                   </button>
                 </div>
               </div>
