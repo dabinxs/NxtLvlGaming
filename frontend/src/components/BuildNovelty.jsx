@@ -314,7 +314,11 @@ export const NOVELTY_PRODUCTS = [
     title: "Custom Socks",
     tag: "SOCKS",
     desc: "Create your own custom crew or ankle socks with patterns, logos, custom artwork or text.",
-    image: "/novelty-templates/socks.jpg",
+    image: "/novelty-templates/sock-front.png",
+    leftImage: "/novelty-templates/sock-left.png",
+    sideImage: "/novelty-templates/sock-right.png",
+    rightImage: "/novelty-templates/sock-right.png",
+    backImage: "/novelty-templates/sock-back.png",
     mockupType: "socks",
     printableLabel: "PRINTABLE SOCK REGION",
     styles: ["Sock Color", "Pattern", "8.5×14 Print Sheet", "Text", "Graphics", "Logo", "Placement"],
@@ -952,99 +956,225 @@ const drawSockLegalPatternSheet = (ctx, w, h, colors, patterns, sheetConfig) => 
   return { x: sx, y: sy, width: drawW, height: drawH };
 };
 const SOCK_COLOR_AVAILABILITY = { byPart: { body: null, cuff: null, heel: null, toe: null } };
-const SOCK_MASKS = {
+const SOCK_VIEW_IMAGES = {
+  front: "/novelty-templates/sock-front.png",
+  right: "/novelty-templates/sock-right.png",
+  back: "/novelty-templates/sock-back.png",
+  left: "/novelty-templates/sock-left.png",
+};
+// Exact per-view seam masks for the 4 transparent sock pair templates.
+// Outer edges are trimmed strictly to each PNG alpha silhouette via destination-in compositing.
+const SOCK_VIEW_MASKS = {
+  front: {
+    width: 1024, height: 1024, cuffBottomY: 152, midShift: 150, ankleShift: 360,
+    sockCenters: [324, 700], midScale: 0.89, ankleScale: 0.76,
+    printArea: [0.16, 0.06, 0.68, 0.88],
+    left: {
+      half: [0, 0, 512, 1024],
+      body: "M 0 0 L 512 0 L 512 1024 L 0 1024 Z",
+      cuff: "M 0 0 L 512 0 L 512 135 L 443 137 Q 324 162 205 137 L 0 135 Z",
+      heel: null,
+      toe: "M 170 916 Q 324 830 478 916 L 478 1024 L 170 1024 Z",
+    },
+    right: {
+      half: [512, 0, 512, 1024],
+      body: "M 512 0 L 1024 0 L 1024 1024 L 512 1024 Z",
+      cuff: "M 512 0 L 1024 0 L 1024 135 L 819 137 Q 700 162 581 137 L 512 135 Z",
+      heel: null,
+      toe: "M 546 916 Q 700 830 854 916 L 854 1024 L 546 1024 Z",
+    },
+  },
   left: {
-    body: "M 324 40 L 495 40 L 499 314 Q 497 376 515 405 Q 533 435 509 460 Q 461 481 410 535 Q 322 659 239 665 Q 171 672 158 600 Q 151 554 195 505 L 291 391 Q 318 353 317 294 Z",
-    cuff: "M 323 40 Q 410 38 495 40 L 497 120 Q 410 115 319 123 Z",
-    heel: "M 491 373 Q 529 402 519 437 Q 511 466 459 487 L 434 453 Q 475 426 491 373 Z",
-    toe: "M 158 572 Q 183 556 233 569 Q 264 598 273 638 Q 226 676 180 643 Q 158 619 158 572 Z",
+    width: 1024, height: 682, cuffBottomY: 118, midShift: 95, ankleShift: 225,
+    sockCenters: [376, 846], midScale: 0.88, ankleScale: 0.74,
+    printArea: [0.06, 0.06, 0.88, 0.88],
+    left: {
+      half: [0, 0, 508, 682],
+      body: "M 0 0 L 508 0 L 508 682 L 0 682 Z",
+      cuff: "M 0 0 L 508 0 L 508 106 L 476 108 Q 376 128 275 108 L 0 106 Z",
+      heel: "M 476 492 C 424 504 394 522 394 544 C 394 574 405 598 416 624 L 508 624 L 508 492 Z",
+      toe: "M 0 540 L 100 571 Q 124 602 134 650 L 0 650 Z",
+    },
+    right: {
+      half: [508, 0, 516, 682],
+      body: "M 508 0 L 1024 0 L 1024 682 L 508 682 Z",
+      cuff: "M 508 0 L 1024 0 L 1024 106 L 946 108 Q 846 128 745 108 L 508 106 Z",
+      heel: "M 946 492 C 894 504 864 522 864 544 C 864 574 875 598 886 624 L 1024 624 L 1024 492 Z",
+      toe: "M 508 540 L 570 571 Q 594 602 604 650 L 508 650 Z",
+    },
   },
   right: {
-    body: "M 549 41 L 725 40 L 732 310 Q 729 375 759 407 L 842 496 Q 899 549 885 604 Q 872 665 803 666 Q 718 658 629 538 Q 572 482 541 460 Q 517 433 534 405 Q 550 372 546 310 Z",
-    cuff: "M 550 41 Q 638 38 725 40 L 728 120 Q 638 115 548 123 Z",
-    heel: "M 553 372 Q 570 425 611 452 L 587 486 Q 535 465 528 437 Q 520 402 553 372 Z",
-    toe: "M 810 569 Q 861 554 885 573 Q 887 620 863 642 Q 818 677 772 640 Q 780 602 810 569 Z",
+    width: 1024, height: 682, cuffBottomY: 118, midShift: 95, ankleShift: 225,
+    sockCenters: [176, 638], midScale: 0.88, ankleScale: 0.74,
+    printArea: [0.06, 0.06, 0.88, 0.88],
+    left: {
+      half: [0, 0, 505, 682],
+      body: "M 0 0 L 505 0 L 505 682 L 0 682 Z",
+      cuff: "M 0 0 L 505 0 L 505 106 L 276 108 Q 176 128 76 108 L 0 106 Z",
+      heel: "M 0 492 L 72 492 C 124 504 154 522 154 544 C 154 574 143 598 132 624 L 0 624 Z",
+      toe: "M 505 540 L 449 571 Q 425 602 415 650 L 505 650 Z",
+    },
+    right: {
+      half: [505, 0, 519, 682],
+      body: "M 505 0 L 1024 0 L 1024 682 L 505 682 Z",
+      cuff: "M 505 0 L 1024 0 L 1024 106 L 738 108 Q 638 128 538 108 L 505 106 Z",
+      heel: "M 505 492 L 534 492 C 586 504 616 522 616 544 C 616 574 605 598 594 624 L 505 624 Z",
+      toe: "M 1024 540 L 911 571 Q 887 602 877 650 L 1024 650 Z",
+    },
+  },
+  back: {
+    width: 1024, height: 682, cuffBottomY: 118, midShift: 95, ankleShift: 225,
+    sockCenters: [352, 668], midScale: 0.89, ankleScale: 0.76,
+    printArea: [0.22, 0.06, 0.56, 0.88],
+    left: {
+      half: [0, 0, 512, 682],
+      body: "M 0 0 L 512 0 L 512 682 L 0 682 Z",
+      cuff: "M 0 0 L 512 0 L 512 106 L 454 108 Q 352 128 250 108 L 0 106 Z",
+      heel: "M 240 580 Q 352 512 464 580 L 464 682 L 240 682 Z",
+      toe: null,
+    },
+    right: {
+      half: [512, 0, 512, 682],
+      body: "M 512 0 L 1024 0 L 1024 682 L 512 682 Z",
+      cuff: "M 512 0 L 1024 0 L 1024 106 L 770 108 Q 668 128 566 108 L 512 106 Z",
+      heel: "M 556 580 Q 668 512 780 580 L 780 682 L 556 682 Z",
+      toe: null,
+    },
   },
 };
-const getSockCuffShift = (style) => style === "Ankle" ? 220 : 0;
+const getSockCuffShift = (style, view = "front") => {
+  const vm = SOCK_VIEW_MASKS[normalizeHatView(view)] || SOCK_VIEW_MASKS.front;
+  return style === "Ankle" ? vm.ankleShift : style === "Mid-calf" ? vm.midShift : 0;
+};
+const getSockViewPlacementCenter = (canvas, view = "front", style = "Crew") => {
+  const w = canvas?.width || 640;
+  const h = canvas?.height || 440;
+  const normalized = normalizeHatView(view);
+  const vm = SOCK_VIEW_MASKS[normalized] || SOCK_VIEW_MASKS.front;
+  const sockAspect = vm.width / vm.height;
+  const drawW = sockAspect > w / h ? w * 0.82 : h * 0.82 * sockAspect;
+  const drawH = drawW / sockAspect;
+  const drawX = (w - drawW) / 2;
+  const drawY = (h - drawH) / 2;
+  const yNorm = style === "Ankle" ? 0.68 : style === "Mid-calf" ? 0.56 : 0.45;
+  return { x: drawX + drawW * (vm.sockCenters[0] / vm.width), y: drawY + drawH * yNorm };
+};
 const SOCK_PAIR_CACHE = new WeakMap();
-const createSockPairImage = (image, style) => {
-  if (style === "Crew") return image;
-  if (SOCK_PAIR_CACHE.get(image)) return SOCK_PAIR_CACHE.get(image);
+const createSockPairImage = (image, style, view = "front") => {
+  if (!image || style === "Crew") return image;
+  const normalized = normalizeHatView(view);
+  const cacheKey = `${normalized}:${style}`;
+  let byStyle = SOCK_PAIR_CACHE.get(image);
+  if (byStyle?.has(cacheKey)) return byStyle.get(cacheKey);
+  const vm = SOCK_VIEW_MASKS[normalized] || SOCK_VIEW_MASKS.front;
+  const shift = getSockCuffShift(style, normalized);
+  const scaleX = style === "Ankle" ? vm.ankleScale : vm.midScale;
   const canvas = document.createElement("canvas");
-  canvas.width = 1024;
-  canvas.height = 682;
+  canvas.width = vm.width;
+  canvas.height = vm.height;
   const ctx = canvas.getContext("2d");
-  ctx.fillStyle = "#000000";
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-  const crop = style === "Ankle"
-    ? { sx: 230, sy: 70, sw: 1160, sh: 930, dx: 154, dy: 260, dw: 370, dh: 405 }
-    : { sx: 215, sy: 20, sw: 830, sh: 1200, dx: 154, dy: 39, dw: 370, dh: 626 };
-  ctx.drawImage(image, crop.sx, crop.sy, crop.sw, crop.sh, crop.dx, crop.dy, crop.dw, crop.dh);
-  ctx.save();
-  ctx.translate(canvas.width, 0);
-  ctx.scale(-1, 1);
-  ctx.drawImage(image, crop.sx, crop.sy, crop.sw, crop.sh, crop.dx, crop.dy, crop.dw, crop.dh);
-  ctx.restore();
-  SOCK_PAIR_CACHE.set(image, canvas);
+  const cutY = vm.cuffBottomY + shift;
+  ctx.drawImage(image, 0, cutY, vm.width, vm.height - cutY, 0, cutY, vm.width, vm.height - cutY);
+  ["left", "right"].forEach((side, index) => {
+    const [hx, , hw] = vm[side].half;
+    const cx = vm.sockCenters[index];
+    ctx.save();
+    ctx.translate(cx, shift);
+    ctx.scale(scaleX, 1);
+    ctx.translate(-cx, 0);
+    ctx.beginPath();
+    ctx.rect(hx, 0, hw, vm.cuffBottomY + 4);
+    ctx.clip();
+    ctx.drawImage(image, 0, 0, vm.width, vm.height);
+    ctx.restore();
+  });
+  if (!byStyle) {
+    byStyle = new Map();
+    SOCK_PAIR_CACHE.set(image, byStyle);
+  }
+  byStyle.set(cacheKey, canvas);
   return canvas;
 };
-const drawSockCustomization = (ctx, image, bounds, colors, patterns, style) => {
-  ctx.save();
-  ctx.translate(bounds.x, bounds.y);
-  ctx.scale(bounds.width / image.width, bounds.height / image.height);
+const drawSockCustomization = (ctx, image, bounds, view, colors, patterns, style) => {
+  const normalized = normalizeHatView(view);
+  const vm = SOCK_VIEW_MASKS[normalized] || SOCK_VIEW_MASKS.front;
+  const imgW = image.naturalWidth || image.width || vm.width;
+  const imgH = image.naturalHeight || image.height || vm.height;
+  const shift = getSockCuffShift(style, normalized);
+  const off = getHatCompositeBuffer(imgW, imgH);
+  const octx = off.getContext("2d");
+  octx.save();
+  octx.globalCompositeOperation = "source-over";
+  octx.globalAlpha = 1;
+  octx.clearRect(0, 0, imgW, imgH);
+  octx.drawImage(image, 0, 0, imgW, imgH);
+  octx.scale(imgW / vm.width, imgH / vm.height);
+
   ["left", "right"].forEach((side) => {
-    const masks = SOCK_MASKS[side];
+    const masks = vm[side];
     const basePath = new Path2D(masks.body);
-    ctx.save();
-    ctx.globalCompositeOperation = "multiply";
-    ctx.globalAlpha = 0.9;
-    ctx.fillStyle = HAT_COLOR_OPTIONS.find((option) => option.name === colors[side].body)?.hex || "#f5f5f2";
-    ctx.fill(basePath);
-    ctx.restore();
+    octx.save();
+    octx.globalCompositeOperation = "multiply";
+    octx.globalAlpha = 0.92;
+    octx.fillStyle = HAT_COLOR_OPTIONS.find((option) => option.name === colors[side].body)?.hex || "#f5f5f2";
+    octx.fill(basePath);
+    octx.restore();
 
     const pattern = patterns[side];
     if (pattern.enabled && pattern.source?.imgObj) {
-      ctx.save();
-      ctx.clip(basePath);
-      ctx.globalCompositeOperation = "multiply";
-      ctx.globalAlpha = 0.88;
+      const [hx, hy, hw, hh] = masks.half;
+      octx.save();
+      octx.clip(basePath);
+      octx.globalCompositeOperation = "multiply";
+      octx.globalAlpha = 0.88;
       const source = pattern.source.imgObj;
-      const tileWidth = pattern.size;
-      const tileHeight = tileWidth * (source.naturalHeight / source.naturalWidth);
-      const step = Math.max(tileWidth, tileHeight) + pattern.spacing;
+      const scaleFactor = vm.height / 682;
+      const tileWidth = Math.max(12, pattern.size * scaleFactor);
+      const tileHeight = tileWidth * ((source.naturalHeight || source.height || 1) / (source.naturalWidth || source.width || 1));
+      const stepX = Math.max(12, tileWidth + pattern.spacing * scaleFactor);
+      const stepY = Math.max(12, tileHeight + pattern.spacing * scaleFactor);
       const tile = document.createElement("canvas");
       tile.width = Math.max(1, Math.round(tileWidth));
       tile.height = Math.max(1, Math.round(tileHeight));
       tile.getContext("2d").drawImage(source, 0, 0, tile.width, tile.height);
-      const startX = side === "left" ? 150 : 520;
-      const endX = side === "left" ? 535 : 900;
-      for (let y = 30; y < 680; y += step) for (let x = startX; x < endX; x += step) {
-        ctx.save();
-        ctx.translate(x + tileWidth / 2, y + tileHeight / 2);
-        ctx.rotate((pattern.rotation * Math.PI) / 180);
-        ctx.drawImage(tile, -tileWidth / 2, -tileHeight / 2, tileWidth, tileHeight);
-        ctx.restore();
+      let rowIdx = 0;
+      for (let y = hy - tileHeight; y < hy + hh + tileHeight; y += stepY) {
+        const stagger = pattern.brickOffset !== false && rowIdx % 2 === 1 ? stepX / 2 : 0;
+        for (let x = hx - tileWidth; x < hx + hw + tileWidth; x += stepX) {
+          octx.save();
+          octx.translate(x + stagger + tileWidth / 2, y + tileHeight / 2);
+          octx.rotate(((pattern.rotation || 0) * Math.PI) / 180);
+          octx.drawImage(tile, -tileWidth / 2, -tileHeight / 2, tileWidth, tileHeight);
+          octx.restore();
+        }
+        rowIdx++;
       }
-      ctx.restore();
+      octx.restore();
     }
 
     ["cuff", "heel", "toe"].forEach((part) => {
+      if (!masks[part]) return;
       const path = new Path2D(masks[part]);
-      ctx.save();
-      if (part === "cuff") ctx.translate(0, getSockCuffShift(style));
-      ctx.clip(path);
-      // Restore the original fabric before coloring this zone, so its color
-      // remains independent of the body and the repeated artwork.
-      ctx.drawImage(image, 0, part === "cuff" ? -getSockCuffShift(style) : 0);
-      ctx.globalCompositeOperation = "multiply";
-      ctx.globalAlpha = 0.9;
-      ctx.fillStyle = HAT_COLOR_OPTIONS.find((option) => option.name === colors[side][part])?.hex || "#f5f5f2";
-      ctx.fill(path);
-      ctx.restore();
+      octx.save();
+      if (part === "cuff" && shift) octx.translate(0, shift);
+      octx.clip(path);
+      octx.globalCompositeOperation = "source-over";
+      octx.globalAlpha = 1;
+      octx.drawImage(image, 0, part === "cuff" ? -shift : 0, vm.width, vm.height);
+      octx.globalCompositeOperation = "multiply";
+      octx.globalAlpha = 0.92;
+      octx.fillStyle = HAT_COLOR_OPTIONS.find((option) => option.name === colors[side][part])?.hex || "#f5f5f2";
+      octx.fill(path);
+      octx.restore();
     });
   });
-  ctx.restore();
+
+  octx.setTransform(1, 0, 0, 1, 0, 0);
+  octx.globalCompositeOperation = "destination-in";
+  octx.globalAlpha = 1;
+  octx.drawImage(image, 0, 0, imgW, imgH);
+  octx.restore();
+  ctx.drawImage(off, bounds.x, bounds.y, bounds.width, bounds.height);
 };
 
 const BuildNovelty = () => {
@@ -1381,9 +1511,7 @@ const BuildNovelty = () => {
       imgUrl = BEANIE_VIEW_IMAGES[normalizeHatView(activeView)] || BEANIE_VIEW_IMAGES.front;
     }
     if (selectedProduct.id === "custom-socks") {
-      imgUrl = sockStyle === "Ankle" ? "/novelty-templates/sock-ankle.png"
-        : sockStyle === "Mid-calf" ? "/novelty-templates/sock-mid-calf.png"
-          : selectedProduct.image;
+      imgUrl = SOCK_VIEW_IMAGES[normalizeHatView(activeView)] || SOCK_VIEW_IMAGES.front;
     }
 
     let isCurrent = true;
@@ -1581,7 +1709,7 @@ const BuildNovelty = () => {
       let productBounds = null;
       if (productTemplateImg) {
         ctx.save();
-        const displayTemplate = selectedProductId === "custom-socks" ? createSockPairImage(productTemplateImg, sockStyle) : productTemplateImg;
+        const displayTemplate = selectedProductId === "custom-socks" ? createSockPairImage(productTemplateImg, sockStyle, activeView) : productTemplateImg;
         // Fit template image neatly in center
         const imgAspect = displayTemplate.width / displayTemplate.height;
         const canvasAspect = w / h;
@@ -1629,8 +1757,8 @@ const BuildNovelty = () => {
           else if (selectedProductId === "license-plate") drawLicensePlate(ctx, productTemplateImg, productBounds, plateDesign);
           else if (selectedProductId === "trucker-hats") drawHatColors(ctx, productTemplateImg, productBounds, activeView, hatColors);
           else if (selectedProductId === "hats-beanies") drawBeanieColors(ctx, productTemplateImg, productBounds, beanieColors);
+          else if (selectedProductId === "custom-socks") drawSockCustomization(ctx, displayTemplate, productBounds, activeView, sockColors, sockPatterns, sockStyle);
           else ctx.drawImage(displayTemplate, drawX, drawY, drawW, drawH);
-          if (selectedProductId === "custom-socks") drawSockCustomization(ctx, displayTemplate, productBounds, sockColors, sockPatterns, sockStyle);
         }
         if (selectedProductId === "custom-bracelets") drawBraceletCustomization(ctx, productBounds, braceletDesign);
         ctx.restore();
@@ -1646,7 +1774,7 @@ const BuildNovelty = () => {
         const printAreas = {
           "trucker-hats": HAT_PRINT_AREAS[normalizeHatView(activeView)] || HAT_PRINT_AREAS.front,
           "hats-beanies": [0.06, 0.08, 0.88, 0.84],
-          "custom-socks": [0.23, 0.1, 0.54, 0.76],
+          "custom-socks": (SOCK_VIEW_MASKS[normalizeHatView(activeView)] || SOCK_VIEW_MASKS.front).printArea,
           "custom-bracelets": [0.16, 0.37, 0.68, 0.26],
           "pillow-dolls": [0.18, 0.17, 0.64, 0.66],
           "sequence-pillows": [0.1, 0.12, 0.8, 0.72],
@@ -1700,7 +1828,7 @@ const BuildNovelty = () => {
 
       // 4. Draw uploaded images, text, and stickers in their layer-stack order.
       getOrderedDesignObjects(uploadedImages, layers).forEach((item) => {
-        if (["trucker-hats", "hats-beanies"].includes(selectedProductId) && item.hatView && normalizeHatView(item.hatView) !== normalizeHatView(activeView)) return;
+        if ((["trucker-hats", "hats-beanies"].includes(selectedProductId) || (selectedProductId === "custom-socks" && !sockSheetConfig.sheetMode)) && item.hatView && normalizeHatView(item.hatView) !== normalizeHatView(activeView)) return;
         if (item.objectKind === "image" && item.imgObj && item.visible !== false) {
           const centerX = item.x + item.width / 2;
           const centerY = item.y + item.height / 2;
@@ -1759,11 +1887,14 @@ const BuildNovelty = () => {
         const centerY = y + surfaceHeight / 2 + surfaceTransform.y;
         const mappedWidth = surfaceWidth * surfaceTransform.zoom;
         const mappedHeight = surfaceHeight * surfaceTransform.zoom;
-        if (["trucker-hats", "hats-beanies"].includes(selectedProductId) && productTemplateImg) {
+        if ((["trucker-hats", "hats-beanies"].includes(selectedProductId) || (selectedProductId === "custom-socks" && !sockSheetConfig.sheetMode)) && productTemplateImg) {
           const hatWrapCanvas = document.createElement("canvas");
           hatWrapCanvas.width = w;
           hatWrapCanvas.height = h;
           const hctx = hatWrapCanvas.getContext("2d");
+          const wrapMaskImg = selectedProductId === "custom-socks"
+            ? createSockPairImage(productTemplateImg, sockStyle, activeView)
+            : productTemplateImg;
           hctx.save();
           if (selectedProductId === "trucker-hats") {
             const clipPath = HAT_WRAP_CLIP_PATHS[normalizeHatView(activeView)] || HAT_WRAP_CLIP_PATHS.front;
@@ -1778,18 +1909,13 @@ const BuildNovelty = () => {
           hctx.restore();
           hctx.save();
           hctx.globalCompositeOperation = "destination-in";
-          hctx.drawImage(productTemplateImg, productBounds.x, productBounds.y, productBounds.width, productBounds.height);
+          hctx.drawImage(wrapMaskImg, productBounds.x, productBounds.y, productBounds.width, productBounds.height);
           hctx.restore();
           ctx.drawImage(hatWrapCanvas, 0, 0);
         } else {
         ctx.save();
         ctx.beginPath();
-        if (selectedProductId === "custom-socks") {
-          ctx.moveTo(x + surfaceWidth * 0.28, y); ctx.lineTo(x + surfaceWidth * 0.72, y);
-          ctx.lineTo(x + surfaceWidth * 0.7, y + surfaceHeight * 0.7);
-          ctx.quadraticCurveTo(x + surfaceWidth * 0.69, y + surfaceHeight, x + surfaceWidth * 0.38, y + surfaceHeight * 0.92);
-          ctx.lineTo(x, y + surfaceHeight * 0.83); ctx.lineTo(x + surfaceWidth * 0.12, y + surfaceHeight * 0.66);
-        } else if (selectedProductId === "laser-keychains") {
+        if (selectedProductId === "laser-keychains") {
           keychainSafeArea(ctx, productBounds, keychainDesign);
         } else if (selectedProductId === "stamped-rings") {
           ringSafePath(ctx, getRingVisualBounds(productBounds, ringDesign), "outer");
@@ -1812,7 +1938,7 @@ const BuildNovelty = () => {
         drawRingGuides(ctx, productBounds, ringDesign);
       }
 
-      if (!advancedProductPreview && includeSelection && tool === "select" && selectedDesignObject && selectedDesignObject.visible !== false && (!["trucker-hats", "hats-beanies"].includes(selectedProductId) || !selectedDesignObject.hatView || normalizeHatView(selectedDesignObject.hatView) === normalizeHatView(activeView))) {
+      if (!advancedProductPreview && includeSelection && tool === "select" && selectedDesignObject && selectedDesignObject.visible !== false && (!(["trucker-hats", "hats-beanies"].includes(selectedProductId) || (selectedProductId === "custom-socks" && !sockSheetConfig.sheetMode)) || !selectedDesignObject.hatView || normalizeHatView(selectedDesignObject.hatView) === normalizeHatView(activeView))) {
         const bounds = getDesignObjectBounds(selectedDesignObject, ctx);
         const centerX = bounds.x + bounds.width / 2;
         const centerY = bounds.y + bounds.height / 2;
@@ -1946,7 +2072,7 @@ const BuildNovelty = () => {
           if (selectedResizeHandle) selectedHandleMode = "resize";
         }
       }
-      const hitDesignObject = getOrderedDesignObjects(uploadedImages, layers).reverse().find((object) => object.visible !== false && (!["trucker-hats", "hats-beanies"].includes(selectedProductId) || !object.hatView || normalizeHatView(object.hatView) === normalizeHatView(activeView)) && pointInsideDesignObject(point, object, getDesignObjectBounds(object, ctx)));
+      const hitDesignObject = getOrderedDesignObjects(uploadedImages, layers).reverse().find((object) => object.visible !== false && (!(["trucker-hats", "hats-beanies"].includes(selectedProductId) || (selectedProductId === "custom-socks" && !sockSheetConfig.sheetMode)) || !object.hatView || normalizeHatView(object.hatView) === normalizeHatView(activeView)) && pointInsideDesignObject(point, object, getDesignObjectBounds(object, ctx)));
       const hitBackground = bgImage?.imgObj && bgImage.visible !== false && pointInsideDesignObject(point, bgImage, getDesignObjectBounds(bgImage, ctx)) ? bgImage : null;
       const hit = selectedHandleMode ? selectedDesignObject : hitDesignObject || hitBackground || null;
       setSelectedLayerId(hit?.id || null);
@@ -2231,7 +2357,9 @@ const BuildNovelty = () => {
       ? getHatViewPlacementCenter(canvas, activeView)
       : selectedProductId === "hats-beanies"
         ? getBeanieViewPlacementCenter(canvas)
-        : null;
+        : selectedProductId === "custom-socks" && !sockSheetConfig.sheetMode
+          ? getSockViewPlacementCenter(canvas, activeView, sockStyle)
+          : null;
     const cx = pendingTextCoords?.x ?? (hatCenter ? hatCenter.x : canvas ? canvas.width / 2 : 320);
     const cy = pendingTextCoords?.y ?? (hatCenter ? hatCenter.y : canvas ? canvas.height / 2 : 220);
     const layer = {
@@ -2239,7 +2367,7 @@ const BuildNovelty = () => {
       name: textConfig.text,
       type: "text",
       visible: true,
-      hatView: ["trucker-hats", "hats-beanies"].includes(selectedProductId) ? normalizeHatView(activeView) : undefined,
+      hatView: ["trucker-hats", "hats-beanies", "custom-socks"].includes(selectedProductId) ? normalizeHatView(activeView) : undefined,
       ...textConfig,
       x: cx,
       y: cy,
@@ -2304,11 +2432,11 @@ const BuildNovelty = () => {
               id,
               name: file.name.replace(/\.[^.]+$/, "") || "Uploaded image",
               imgObj: img,
-              hatView: ["trucker-hats", "hats-beanies"].includes(selectedProductId) ? normalizeHatView(activeView) : undefined,
+              hatView: ["trucker-hats", "hats-beanies", "custom-socks"].includes(selectedProductId) ? normalizeHatView(activeView) : undefined,
               sourceData: event.target.result,
               hatSafeArea: selectedProductId === "trucker-hats" ? (CUSTOM_TRUCKER_HAT_CATALOG.models.find((model) => model.id === hatModelId)?.designAreas?.[normalizeHatView(activeView)] || null) : undefined,
-              x: (selectedProductId === "trucker-hats" ? getHatViewPlacementCenter(canvas, activeView).x : selectedProductId === "hats-beanies" ? getBeanieViewPlacementCenter(canvas).x : canvas.width / 2) - targetW / 2,
-              y: (selectedProductId === "trucker-hats" ? getHatViewPlacementCenter(canvas, activeView).y : selectedProductId === "hats-beanies" ? getBeanieViewPlacementCenter(canvas).y : canvas.height / 2) - targetH / 2,
+              x: (selectedProductId === "trucker-hats" ? getHatViewPlacementCenter(canvas, activeView).x : selectedProductId === "hats-beanies" ? getBeanieViewPlacementCenter(canvas).x : selectedProductId === "custom-socks" && !sockSheetConfig.sheetMode ? getSockViewPlacementCenter(canvas, activeView, sockStyle).x : canvas.width / 2) - targetW / 2,
+              y: (selectedProductId === "trucker-hats" ? getHatViewPlacementCenter(canvas, activeView).y : selectedProductId === "hats-beanies" ? getBeanieViewPlacementCenter(canvas).y : selectedProductId === "custom-socks" && !sockSheetConfig.sheetMode ? getSockViewPlacementCenter(canvas, activeView, sockStyle).y : canvas.height / 2) - targetH / 2,
               width: targetW,
               height: targetH,
               rotation: 0,
@@ -2347,7 +2475,9 @@ const BuildNovelty = () => {
       ? getHatViewPlacementCenter(canvas, activeView)
       : selectedProductId === "hats-beanies"
         ? getBeanieViewPlacementCenter(canvas)
-        : null;
+        : selectedProductId === "custom-socks" && !sockSheetConfig.sheetMode
+          ? getSockViewPlacementCenter(canvas, activeView, sockStyle)
+          : null;
     const cx = hatCenter ? hatCenter.x : canvas ? canvas.width / 2 : 320;
     const cy = hatCenter ? hatCenter.y : canvas ? canvas.height / 2 : 220;
 
@@ -2379,7 +2509,7 @@ const BuildNovelty = () => {
           cropOffsetY: 0.5,
           visible: true,
           zIndex: getNextDesignZIndex(),
-          hatView: ["trucker-hats", "hats-beanies"].includes(selectedProductId) ? normalizeHatView(activeView) : undefined,
+          hatView: ["trucker-hats", "hats-beanies", "custom-socks"].includes(selectedProductId) ? normalizeHatView(activeView) : undefined,
           hatSafeArea: selectedProductId === "trucker-hats" ? model?.designAreas?.[normalizeHatView(activeView)] || null : undefined,
         };
         setUploadedImages((current) => [...current, entry]);
@@ -2398,7 +2528,7 @@ const BuildNovelty = () => {
           name: tmpl.name,
           type: "sticker",
           visible: true,
-          hatView: ["trucker-hats", "hats-beanies"].includes(selectedProductId) ? normalizeHatView(activeView) : undefined,
+          hatView: ["trucker-hats", "hats-beanies", "custom-socks"].includes(selectedProductId) ? normalizeHatView(activeView) : undefined,
           symbol: tmpl.symbol,
           x: cx,
           y: cy,
@@ -2407,7 +2537,7 @@ const BuildNovelty = () => {
           name: tmpl.name,
           type: "text",
           visible: true,
-          hatView: ["trucker-hats", "hats-beanies"].includes(selectedProductId) ? normalizeHatView(activeView) : undefined,
+          hatView: ["trucker-hats", "hats-beanies", "custom-socks"].includes(selectedProductId) ? normalizeHatView(activeView) : undefined,
           text: tmpl.text,
           color: brushColor,
           x: cx,
@@ -2679,7 +2809,7 @@ const BuildNovelty = () => {
   };
 
   const renderProductViewControls = () => {
-    const views = ["trucker-hats", "hats-beanies"].includes(selectedProductId)
+    const views = ["trucker-hats", "hats-beanies", "custom-socks"].includes(selectedProductId)
       ? [["front", "Front"], ["right", "Right"], ["back", "Back"], ["left", "Left"]]
       : [["front", "Front"], ["side", "Side"], ["back", "Back"]];
     return <div className="absolute bottom-3 left-1/2 z-30 flex -translate-x-1/2 items-center gap-1 rounded-full border border-[#168fff]/35 bg-[#061426]/95 p-1.5 shadow-[0_8px_24px_rgba(0,0,0,0.45)] backdrop-blur-md" role="group" aria-label={`${selectedProduct.title} view`}>
@@ -4160,7 +4290,7 @@ const BuildNovelty = () => {
                   </button>
                   <button
                     type="button"
-                    onClick={() => setActiveView(["trucker-hats", "hats-beanies"].includes(selectedProductId) ? "right" : "side")}
+                    onClick={() => setActiveView(["trucker-hats", "hats-beanies", "custom-socks"].includes(selectedProductId) ? "right" : "side")}
                     className={`flex flex-col items-center justify-center p-2 rounded-xl border transition-all ${
                       activeView === "side" || activeView === "right"
                         ? "border-[#0099FF] bg-[#0099FF]/20 text-[#0099FF]"
@@ -4173,7 +4303,7 @@ const BuildNovelty = () => {
                       style={{ filter: "brightness(0) invert(1)", opacity: 0.85 }}
                       className="h-4 w-4 object-contain mb-1"
                     />
-                    <span className="text-[10px] font-bold">{["trucker-hats", "hats-beanies"].includes(selectedProductId) ? "Right" : "Side"}</span>
+                    <span className="text-[10px] font-bold">{["trucker-hats", "hats-beanies", "custom-socks"].includes(selectedProductId) ? "Right" : "Side"}</span>
                   </button>
                   <button
                     type="button"
@@ -4194,7 +4324,7 @@ const BuildNovelty = () => {
                   </button>
                   <button
                     type="button"
-                    onClick={() => setActiveView(["trucker-hats", "hats-beanies"].includes(selectedProductId) ? "left" : "front")}
+                    onClick={() => setActiveView(["trucker-hats", "hats-beanies", "custom-socks"].includes(selectedProductId) ? "left" : "front")}
                     className={`flex flex-col items-center justify-center p-2 rounded-xl border transition-all ${
                       activeView === "left"
                         ? "border-[#0099FF] bg-[#0099FF]/20 text-[#0099FF]"
@@ -4207,7 +4337,7 @@ const BuildNovelty = () => {
                       style={{ filter: "brightness(0) invert(1)", opacity: 0.85 }}
                       className="h-4 w-4 object-contain mb-1"
                     />
-                    <span className="text-[10px] font-bold">{["trucker-hats", "hats-beanies"].includes(selectedProductId) ? "Left" : "Preview"}</span>
+                    <span className="text-[10px] font-bold">{["trucker-hats", "hats-beanies", "custom-socks"].includes(selectedProductId) ? "Left" : "Preview"}</span>
                   </button>
                 </div>
               </div>
