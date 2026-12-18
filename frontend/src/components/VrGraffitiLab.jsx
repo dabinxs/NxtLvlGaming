@@ -252,15 +252,18 @@ const VrGraffitiLab = () => {
         {/* ================= 1. HERO SECTION ================= */}
         <section className="relative overflow-hidden pt-28 pb-20 sm:pt-32 md:pt-36 md:pb-28 min-h-[min(92vh,820px)] flex flex-col justify-center">
           {/* Full-bleed Hero Artwork */}
-          <img
-            src="/vr-graffiti/vr-graffiti-hero.jpg"
-            alt="Guest wearing a VR headset and holding controllers while spray-painting glowing neon graffiti art in mid-air"
-            width="1344"
-            height="756"
-            fetchPriority="high"
-            decoding="sync"
-            className="absolute inset-0 h-full w-full object-cover object-center lg:object-right pointer-events-none select-none"
-          />
+          <picture className="contents">
+            <source srcSet="/vr-graffiti/vr-graffiti-hero.webp" type="image/webp" />
+            <img
+              src="/vr-graffiti/vr-graffiti-hero.jpg"
+              alt="Guest wearing a VR headset and holding controllers while spray-painting glowing neon graffiti art in mid-air"
+              width="1344"
+              height="756"
+              fetchPriority="high"
+              decoding="sync"
+              className="absolute inset-0 h-full w-full object-cover object-center lg:object-right pointer-events-none select-none"
+            />
+          </picture>
 
           {/* Contrast overlays so typography pops cleanly without hiding the VR artist */}
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#05070f] via-[#05070f]/82 to-[#05070f]/25" />
@@ -357,15 +360,18 @@ const VrGraffitiLab = () => {
               <div className="lg:col-span-6">
                 <div className="vrg-poster-frame">
                   <div className="vrg-poster-inner">
-                    <img
-                      src="/vr-graffiti/vr-graffiti-poster.jpg"
-                      alt="VR Graffiti LAB promotional neon graffiti studio artwork featuring a VR headset, spray can, and vibrant cyan, purple, and yellow paint splashes"
-                      width="1024"
-                      height="640"
-                      loading="lazy"
-                      decoding="async"
-                      className="block w-full h-auto object-cover"
-                    />
+                    <picture className="contents">
+                      <source srcSet="/vr-graffiti/vr-graffiti-poster.webp" type="image/webp" />
+                      <img
+                        src="/vr-graffiti/vr-graffiti-poster.jpg"
+                        alt="VR Graffiti LAB promotional neon graffiti studio artwork featuring a VR headset, spray can, and vibrant cyan, purple, and yellow paint splashes"
+                        width="1024"
+                        height="640"
+                        loading="lazy"
+                        decoding="async"
+                        className="block w-full h-auto object-cover"
+                      />
+                    </picture>
                     <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#05070f]/90 to-transparent" />
                     <div className="absolute bottom-4 left-4 right-4 flex flex-wrap items-center justify-between gap-2">
                       <span className="inline-flex items-center gap-1.5 rounded-full border border-[#00e5ff]/45 bg-[#050a18]/80 px-3.5 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-[#7DDDFF] backdrop-blur-md">
@@ -517,15 +523,20 @@ const VrGraffitiLab = () => {
               {SOUVENIR_OPTIONS.map((item) => (
                 <article key={item.id} className="vrg-souvenir-card group flex flex-col">
                   <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#040711]">
-                    <img
-                      src={item.image}
-                      alt={item.alt}
-                      width="1152"
-                      height="864"
-                      loading="lazy"
-                      decoding="async"
-                      className="vrg-souvenir-img h-full w-full object-cover"
-                    />
+                    <picture className="contents">
+                      {item.image && item.image.endsWith(".jpg") && (
+                        <source srcSet={item.image.replace(/\.jpg$/, ".webp")} type="image/webp" />
+                      )}
+                      <img
+                        src={item.image}
+                        alt={item.alt}
+                        width="1152"
+                        height="864"
+                        loading="lazy"
+                        decoding="async"
+                        className="vrg-souvenir-img h-full w-full object-cover"
+                      />
+                    </picture>
                     <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#060b18] via-transparent to-transparent opacity-85" />
                     <div className="absolute top-4 left-4 flex items-center gap-2">
                       <span

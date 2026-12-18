@@ -20,11 +20,13 @@ const REGIONAL_LINKS = [
   { label: "NH, MA, CT & New England Event Rentals", href: "/new-hampshire-massachusetts-event-rentals", tag: "New England" },
   { label: "Boston, Cambridge & Greater MA Event Rentals", href: "/boston-ma-event-rentals", tag: "Boston MA" },
   { label: "Lowell, Andover & Worcester MA Event Rentals", href: "/lowell-worcester-ma-event-rentals", tag: "Merrimack & Central MA" },
+  { label: "Portland & Southern Maine Event & Photo Booth Rentals", href: "/portland-southern-maine-event-rentals", tag: "Southern Maine" },
   { label: "Rhode Island Event Rentals (Providence & Newport RI)", href: "/rhode-island-event-rentals", tag: "Rhode Island" },
   { label: "Connecticut Event Rentals (Hartford, New Haven & Stamford CT)", href: "/connecticut-event-rentals", tag: "CT Events" },
   { label: "North Carolina Branch (Charlotte, Raleigh, Durham & Eastern NC)", href: "/north-carolina-event-rentals", tag: "NC Branch" },
-  { label: "Charlotte & Concord NC VR, Sim Racing & Event Rentals", href: "/charlotte-nc-event-rentals", tag: "Charlotte NC" },
-  { label: "Raleigh, Durham & Research Triangle NC Event & VR Rentals", href: "/raleigh-durham-nc-event-rentals", tag: "Raleigh NC" },
+  { label: "Charlotte & Concord NC Event & Sim Racing Rentals", href: "/charlotte-nc-event-rentals", tag: "Charlotte NC" },
+  { label: "Raleigh, Durham & Research Triangle NC Event Rentals", href: "/raleigh-durham-nc-event-rentals", tag: "Raleigh NC" },
+  { label: "Greensboro, Winston-Salem & High Point Triad NC Rentals", href: "/greensboro-triad-nc-event-rentals", tag: "Triad NC" },
   ...FL_CITY_LINKS,
   { label: "College, High School Post-Prom & Corporate Events", href: "/college-school-corporate-events", tag: "Campus & Corp" },
 ];
@@ -2358,6 +2360,148 @@ const ROUTE_SEO = {
       {
         q: "Are your Silent Disco and Glow Park rentals suitable for Newport venues with strict noise rules?",
         a: "Yes! Our 3-channel wireless LED Silent Disco produces zero amplified speaker noise, and our freestanding truss-mounted Glow Park LED swings require no ceiling rigging—making them ideal for historic Newport properties and coastal estates.",
+      },
+    ],
+  },
+  "/portland-southern-maine-event-rentals": {
+    title: "Portland & Southern Maine Event & Photo Booth Rentals | York ME",
+    description:
+      "Book Portland, York, Kittery, Ogunquit & Kennebunkport ME event & photo booth rentals: 360 & mirror booths, movie screens, gaming, glow park & hat bars!",
+    areaServed: [
+      { "@type": "City", name: "Portland, ME" },
+      { "@type": "City", name: "South Portland, ME" },
+      { "@type": "City", name: "Kittery, ME" },
+      { "@type": "City", name: "York, ME" },
+      { "@type": "City", name: "Ogunquit, ME" },
+      { "@type": "City", name: "Kennebunkport, ME" },
+      { "@type": "City", name: "Biddeford, ME" },
+      { "@type": "City", name: "Saco, ME" },
+      { "@type": "City", name: "Brunswick, ME" },
+      { "@type": "City", name: "Portsmouth, NH" },
+      { "@type": "State", name: "Maine" },
+    ],
+    keywords:
+      "portland maine event rentals, portland me party rentals, southern maine event rentals, photo booth rental portland maine, 360 photo booth rental maine, york me photo booth rental, kittery me party rentals, ogunquit wedding photo booth rental, kennebunkport event rentals, biddeford me party rentals, saco me event rentals, outdoor movie screen rental maine, silent disco rental portland me, glow park rental maine, new england gaming events, live gaming rentals maine, sim racing rental portland me, vr graffiti lab maine, Bowdoin College event rentals, USM Portland event rentals, UNE Biddeford campus rentals",
+    image: `${SITE_URL}/experience-360-video-booth.jpg`,
+    heroImageLocal: "/experience-360-video-booth.jpg",
+    canonicalPath: "/portland-southern-maine-event-rentals",
+    heroEyebrow: "PORTLAND · KITTERY · YORK · OGUNQUIT · KENNEBUNKPORT · SOUTHERN ME",
+    heroDisplayTitle: "Portland & Southern\nMaine Event Rentals",
+    heroSubtitleOverride:
+      "Minutes across the Portsmouth NH bridge into Kittery, York, Ogunquit, Kennebunkport & Portland, Maine: 360 & Magic Mirror photo booths, outdoor movie screens, daylight LED walls, live gaming, sim racing, Glow Park, Silent Disco & 12 custom novelty bars.",
+    serviceName: "Portland & Southern Maine Event Rentals, Photo Booths & New England Gaming",
+    heading: "Portland & Southern Maine Event & Photo Booth Rentals — Kittery, York & Kennebunkport ME",
+    summary:
+      "Extending directly across the Piscataqua River from Portsmouth, NH into Southern Maine, Next Level Gaming Events & Novelties delivers insured, fully staffed party and event rentals across Portland, South Portland, Kittery, York, Ogunquit, Wells, Kennebunk, Kennebunkport, Biddeford, Saco, Scarborough, and Brunswick, ME. Book 360 slow-motion and Magic Mirror photo booths for coastal weddings and galas, New England gaming arenas and esports tournament production, 16–40 ft inflatable movie screens, 14–20 ft daylight mobile LED video walls, force-feedback sim racing cockpits, Glow Park LED swings, zero-noise 3-channel Silent Disco, live Trivia Nights, and 12 custom DIY novelty bars including VR Graffiti LAB.",
+    subhead: "Serving Coastal Maine Weddings, Bowdoin, USM, UNE & Greater Portland Venues",
+    details:
+      "Our Seacoast New England crew delivers commercial equipment with COI insurance directly to Portland Old Port venues, Kennebunkport and York coastal resorts, Ogunquit estates, and Maine college campuses (Bowdoin, University of Southern Maine, University of New England) — with zero noise-curfew risk on Silent Disco and full on-site staffing.",
+    highlights: [
+      "Direct Seacoast dispatch across the Portsmouth bridge into Kittery, York, Ogunquit & Portland ME",
+      "Coastal Maine wedding & gala 360 Video Booths & full-length Magic Mirror Photo Booths",
+      "Curfew-safe 3-channel LED Silent Disco & freestanding Glow Park LED swings for resorts",
+      "New England Gaming arenas, Sim Racing cockpits, 16–40 ft Movie Screens & VR Graffiti LAB",
+    ],
+    relatedLinks: [
+      { label: "Portsmouth NH Photo Booth Rental & Seacoast Hub", href: "/portsmouth-nh-photo-booth-party-rentals" },
+      { label: "New Hampshire Photo Booth Rental (360 & Mirror)", href: "/photo-booth" },
+      { label: "NH, MA, CT & New England Event Rentals", href: "/new-hampshire-massachusetts-event-rentals" },
+      { label: "Video Game Event Production & Esports", href: "/gaming-events" },
+      { label: "Outdoor Movie Screens & Daylight LED Walls", href: "/movie-nights" },
+      { label: "VR Graffiti LAB & 12 Custom Event Novelties", href: "/novelties/vr-graffiti" },
+      { label: "Request a Portland or Southern Maine Quote", href: "/quote" },
+    ],
+    offers: [
+      {
+        name: "Portland, York & Kennebunkport ME 360 & Magic Mirror Photo Booth Rentals",
+        description: "Turnkey 360 slow-motion video booth platforms and full-length touch-screen Magic Mirror photo booths with red carpet, custom wedding/gala overlays, studio lighting, prints, and attendant.",
+      },
+      {
+        name: "Southern Maine Campus & Corporate Gaming, Sim Racing & VR Graffiti LAB",
+        description: "Multiplayer console lounges, esports tournament production, force-feedback racing simulators, and VR Graffiti LAB custom souvenirs for Portland, Bowdoin, USM, and UNE events.",
+      },
+      {
+        name: "Coastal Maine Outdoor Movie Screens, Silent Disco, Glow Park & Novelty Bars",
+        description: "16–40 ft inflatable cinema screens, 14–20 ft daylight mobile LED walls, zero-noise 3-channel Silent Disco, 8 LED glow swings, and 12 staffed make-and-take novelty bars.",
+      },
+    ],
+    faqs: [
+      {
+        q: "Do you deliver photo booths and event rentals to York, Ogunquit, Kennebunkport, and Portland, Maine?",
+        a: "Yes! Our New England crew regularly crosses the Seacoast border right from Portsmouth, NH to deliver and staff 360 photo booths, Magic Mirror booths, Silent Disco, Glow Park swings, outdoor movie screens, live gaming, and novelty bars across Kittery, York, Ogunquit, Kennebunkport, Biddeford, Saco, and Greater Portland, ME.",
+      },
+      {
+        q: "Are your event rentals insured for Maine coastal resorts, historic venues, and universities?",
+        a: "Yes! We carry full commercial general liability insurance and supply Certificates of Insurance (COIs) tailored to Maine wedding resorts, municipal parks, high schools, and colleges including USM, UNE, and Bowdoin.",
+      },
+    ],
+  },
+  "/greensboro-triad-nc-event-rentals": {
+    title: "Greensboro & Winston-Salem NC Event & Party Rentals | Triad NC",
+    description:
+      "Book Greensboro, Winston-Salem & High Point NC party rentals: 360 & mirror photo booths, live gaming, sim racing, LED video walls, glow park & VR Graffiti!",
+    areaServed: [
+      { "@type": "City", name: "Greensboro, NC" },
+      { "@type": "City", name: "Winston-Salem, NC" },
+      { "@type": "City", name: "High Point, NC" },
+      { "@type": "City", name: "Burlington, NC" },
+      { "@type": "City", name: "Kernersville, NC" },
+      { "@type": "City", name: "Elon, NC" },
+      { "@type": "State", name: "North Carolina" },
+    ],
+    keywords:
+      "greensboro nc event rentals, greensboro nc party rentals, winston-salem nc event rentals, winston-salem party rentals, high point nc event rentals, piedmont triad event rentals, photo booth rental greensboro nc, 360 photo booth rental winston-salem nc, outdoor movie screen rental greensboro nc, mobile led screen rental greensboro nc, sim racing rental greensboro nc, live gaming event greensboro nc, silent disco rental winston-salem nc, glow swings rental greensboro nc, vr graffiti lab nc, UNCG campus event rentals, NC A&T event rentals, Wake Forest University event rentals, High Point University event rentals, Elon University event rentals",
+    image: `${SITE_URL}/movie-nights-led.jpg`,
+    heroImageLocal: "/movie-nights-led.jpg",
+    canonicalPath: "/greensboro-triad-nc-event-rentals",
+    heroEyebrow: "GREENSBORO · WINSTON-SALEM · HIGH POINT · WAKE FOREST, UNCG & NC A&T",
+    heroDisplayTitle: "Greensboro & Triad\nNC Event Rentals",
+    heroSubtitleOverride:
+      "Full-service Piedmont Triad NC production across Greensboro, Winston-Salem, High Point, Burlington & Elon: daylight mobile LED walls, 16–40 ft movie screens, 360 & mirror photo booths, live gaming, sim racing, Glow Park, Silent Disco & VR Graffiti LAB.",
+    serviceName: "Greensboro, Winston-Salem, High Point & Piedmont Triad NC Event Rentals",
+    heading: "Greensboro, Winston-Salem & High Point NC Event & Party Rentals (Piedmont Triad)",
+    summary:
+      "Serving the entire Piedmont Triad from our North Carolina regional branch, Next Level Gaming Events & Novelties delivers insured, fully staffed event and party rentals across Greensboro, Winston-Salem, High Point, Kernersville, Burlington, and Elon, NC. Book 14–20 ft daylight mobile LED video wall trailers, 16–40 ft outdoor inflatable movie screens, 360 slow-motion and Magic Mirror photo booths, multiplayer video gaming arenas and esports tournaments, force-feedback sim racing cockpits, Glow Park LED swings, 3-channel Silent Disco, live Trivia Nights, and 12 custom DIY novelty bars including VR Graffiti LAB.",
+    subhead: "Serving Wake Forest, UNCG, NC A&T, High Point University, Elon & Greensboro Coliseum",
+    details:
+      "From university homecoming and welcome week festivals at NC A&T, UNCG, Wake Forest, High Point University, and Elon to High Point Market corporate activations, Greensboro Coliseum events, and Piedmont Triad weddings and galas, our NC crew handles complete logistics, COI paperwork, staffing, and teardown.",
+    highlights: [
+      "Full Piedmont Triad NC coverage: Greensboro, Winston-Salem, High Point, Burlington & Elon",
+      "Daylight 14–20 ft Mobile LED Video Walls & 16–40 ft Outdoor Inflatable Movie Screens",
+      "High-capacity campus setups for Wake Forest, UNCG, NC A&T, High Point U & Elon",
+      "360 & Mirror Photo Booths, Live Gaming, Sim Racing, Glow Park, Silent Disco & VR Graffiti LAB",
+    ],
+    relatedLinks: [
+      { label: "North Carolina Event Rentals Hub", href: "/north-carolina-event-rentals" },
+      { label: "Raleigh, Durham & Research Triangle NC Rentals", href: "/raleigh-durham-nc-event-rentals" },
+      { label: "Charlotte & Concord NC Event Rentals", href: "/charlotte-nc-event-rentals" },
+      { label: "Outdoor Movie Screens & Mobile LED Walls", href: "/movie-nights" },
+      { label: "VR Graffiti LAB & 12 Custom Event Novelties", href: "/novelties/vr-graffiti" },
+      { label: "360 & Magic Mirror Photo Booth Rentals", href: "/photo-booth" },
+      { label: "Request a Greensboro or Triad NC Quote", href: "/quote" },
+    ],
+    offers: [
+      {
+        name: "Greensboro & Winston-Salem Daylight Mobile LED Walls & Outdoor Movie Screens",
+        description: "14–20 ft daylight-visible mobile LED video wall trailers and 16–40 ft inflatable cinema screens with concert audio for Triad campuses, tailgates, and festivals.",
+      },
+      {
+        name: "Triad NC Live Gaming, Esports Production, Sim Racing & VR Graffiti LAB",
+        description: "Multi-screen console arenas, bracketed esports tournaments, force-feedback racing simulators, and interactive VR Graffiti LAB custom souvenirs across Greensboro, Winston-Salem, and High Point.",
+      },
+      {
+        name: "Greensboro & High Point 360 Photo Booths, Glow Park, Silent Disco & Novelty Bars",
+        description: "VIP red-carpet 360 & Magic Mirror photo booths, 8 illuminated LED glow swings, 3-channel Silent Disco (50–5,000+ guests), and 12 staffed make-and-take novelty bars.",
+      },
+    ],
+    faqs: [
+      {
+        q: "Do you deliver event rentals across Greensboro, Winston-Salem, High Point, and Elon, NC?",
+        a: "Yes! Our North Carolina regional crew delivers, sets up, and staffs full turnkey packages across Greensboro, Winston-Salem, High Point, Kernersville, Burlington, and Elon—connecting seamlessly with our Charlotte and Raleigh-Durham NC service routes.",
+      },
+      {
+        q: "Can you supply COI insurance for Piedmont Triad universities and High Point Market corporate venues?",
+        a: "Yes! We carry full commercial general liability insurance and regularly provide COI documentation for NC universities (Wake Forest, UNCG, NC A&T, High Point University, Elon), convention halls, and corporate showrooms.",
       },
     ],
   },

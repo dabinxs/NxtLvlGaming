@@ -456,6 +456,46 @@
         "source": "/newport-ri-event-rentals",
         "destination": "/rhode-island-event-rentals",
         "type": 301
+      },
+      {
+        "source": "/maine-event-rentals",
+        "destination": "/portland-southern-maine-event-rentals",
+        "type": 301
+      },
+      {
+        "source": "/portland-me-event-rentals",
+        "destination": "/portland-southern-maine-event-rentals",
+        "type": 301
+      },
+      {
+        "source": "/portland-maine-party-rentals",
+        "destination": "/portland-southern-maine-event-rentals",
+        "type": 301
+      },
+      {
+        "source": "/york-me-photo-booth-rental",
+        "destination": "/portland-southern-maine-event-rentals",
+        "type": 301
+      },
+      {
+        "source": "/greensboro-event-rentals",
+        "destination": "/greensboro-triad-nc-event-rentals",
+        "type": 301
+      },
+      {
+        "source": "/greensboro-party-rentals",
+        "destination": "/greensboro-triad-nc-event-rentals",
+        "type": 301
+      },
+      {
+        "source": "/winston-salem-event-rentals",
+        "destination": "/greensboro-triad-nc-event-rentals",
+        "type": 301
+      },
+      {
+        "source": "/high-point-event-rentals",
+        "destination": "/greensboro-triad-nc-event-rentals",
+        "type": 301
       }
     ],
     "rewrites": [
