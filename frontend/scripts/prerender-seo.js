@@ -501,8 +501,8 @@ function buildRouteHtml(baseHtml, routeKey, seo) {
         routeKey === "/concord-salem-derry-nh-party-rentals"
       ) {
         return {
-          heading: "Standalone Sound Systems, Microphones & New England AV Production",
-          body: `For dedicated ${a("https://www.beantownaudiorentals.com/services/massachusetts-av-rentals", "Massachusetts & Southern NH commercial sound equipment")}, ${a("https://www.beantownaudiorentals.com/microphone-rentals", "Shure wireless & conference delegate microphone rentals")}, ${a("https://www.beantownaudiorentals.com/services/worcester-metrowest-av-rentals", "Worcester & MetroWest campus AV")}, ${a("https://www.beantownaudiorentals.com/services/rhode-island-av-rentals", "Rhode Island event AV & movie nights")}, and ${a("https://www.beantownaudiorentals.com/services/av-rental-pricing", "published daily AV rental pricing")}, visit our sister company ${a("https://www.beantownaudiorentals.com/", "Beantown Audio Rentals", true)}.`,
+          heading: "Standalone New Hampshire, North Shore & Concert Sound Systems (Sister Brand)",
+          body: `For dedicated ${a("https://www.beantownaudiorentals.com/services/new-hampshire-av-rentals", "New Hampshire speaker, wedding sound & event AV rentals")}, ${a("https://www.beantownaudiorentals.com/services/north-shore-av-rentals", "North Shore MA & Merrimack Valley AV")}, ${a("https://www.beantownaudiorentals.com/services/concert-festival-sound-rentals", "concert line array & outdoor festival sound systems")}, ${a("https://www.beantownaudiorentals.com/microphone-rentals", "Shure wireless & delegate microphone rentals")}, and ${a("https://www.beantownaudiorentals.com/services/av-rental-pricing", "published daily AV rental pricing")}, visit our sister company ${a("https://www.beantownaudiorentals.com/", "Beantown Audio Rentals", true)}.`,
         };
       }
       return null;
