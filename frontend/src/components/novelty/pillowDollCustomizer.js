@@ -1,6 +1,12 @@
 // Stuff Your Face — Pillow People, Voodoo Dolls & Mascot Contour Builder
-// Matches nextleveltattoos.org (/stuff-your-face, /large-stuff-your-face, /voodoo-dolls)
-// while preserving teammate's Body Size width/height controls.
+// Calibrated to the exact 845x1024 transparent plush doll front & back templates.
+
+export const PILLOW_DOLL_VIEW_IMAGES = {
+  front: "/novelty-templates/pillow-doll-front.png",
+  back: "/novelty-templates/pillow-doll-back.png",
+};
+
+export const normalizePillowDollView = (view) => (view === "back" ? "back" : "front");
 
 export const PILLOW_DOLL_OPTIONS = {
   modes: [
@@ -44,6 +50,57 @@ export const PILLOW_DOLL_OPTIONS = {
   ],
 };
 
+// Exact 845x1024 plush doll anatomical zones
+const DOLL_W = 845;
+const DOLL_H = 1024;
+const DOLL_CX = 418;
+const NECK_Y = 465;
+const WAIST_Y = 710;
+
+// Exact arm/torso/leg zone paths in 845x1024 template coordinates
+// (outer borders intentionally overshoot because destination-in trims strictly to PNG alpha!)
+const DOLL_PATHS = {
+  // Torso only (Tank Top — excludes both angled plush arms)
+  torsoOnly:
+    "M 282 465 L 552 465 Q 558 535 575 612 L 605 712 L 230 712 L 260 612 Q 277 535 282 465 Z",
+  // Torso + short sleeves (cuts diagonally across upper half of each angled plush arm)
+  torsoShortSleeve:
+    "M 175 465 L 660 465 L 690 578 L 622 640 L 575 612 L 605 712 L 230 712 L 260 612 L 212 640 L 145 578 Z",
+  // Torso + long sleeves (covers arms down to wrists, leaving rounded plush hand tips in skin tone)
+  torsoLongSleeve:
+    "M 80 465 L 755 465 L 755 642 L 642 695 L 575 612 L 605 712 L 230 712 L 260 612 L 194 695 L 80 642 Z",
+  // Full body below neck (for Voodoo burlap/robe or Footsie Onesie)
+  fullBody: "M 0 465 L 845 465 L 845 1024 L 0 1024 Z",
+  // Bottoms: Shorts / Board Shorts (tucked between hands at waist, flares out below hands at y=760)
+  shorts: "M 226 710 L 610 710 L 614 756 L 655 760 L 655 846 L 180 846 L 180 760 L 222 756 Z",
+  // Bottoms: Long Pants (tucked between hands at waist, flares out below hands at y=760)
+  longPants: "M 226 710 L 610 710 L 614 756 L 655 760 L 655 928 L 180 928 L 180 760 L 222 756 Z",
+  // Shoes: Low (Sneakers, Sandals, Dress Shoes, Slippers)
+  shoesLow: "M 180 916 L 655 916 L 655 1024 L 180 1024 Z",
+  // Shoes: High (Boots, High Tops)
+  shoesHigh: "M 180 872 L 655 872 L 655 1024 L 180 1024 Z",
+};
+
+export const getPillowDollPlacementCenter = (canvas, bounds, isHead = false) => {
+  if (bounds) {
+    return {
+      x: bounds.x + bounds.width * (DOLL_CX / DOLL_W),
+      y: bounds.y + bounds.height * (isHead ? 248 / DOLL_H : 585 / DOLL_H),
+    };
+  }
+  const w = canvas?.width || 640;
+  const h = canvas?.height || 440;
+  const aspect = DOLL_W / DOLL_H;
+  const drawH = h * 0.82;
+  const drawW = drawH * aspect;
+  const drawX = (w - drawW) / 2;
+  const drawY = (h - drawH) / 2;
+  return {
+    x: drawX + drawW * (DOLL_CX / DOLL_W),
+    y: drawY + drawH * (isHead ? 248 / DOLL_H : 585 / DOLL_H),
+  };
+};
+
 export const createDefaultPillowDoll = () => ({
   mode: "template", // "template" | "wardrobe" | "voodoo" | "mascot"
   sizePreset: "large",
@@ -81,48 +138,81 @@ export const applyPremadeDollOutfit = (current, outfitId) => {
 const skinHex = (name) =>
   PILLOW_DOLL_OPTIONS.skinTones.find((s) => s.name === name)?.hex || "#f7cba5";
 
-export function drawPillowDollCustomization(ctx, templateImg, bounds, dollDesign) {
-  if (!bounds) return;
-  const { x, y, width: w, height: h } = bounds;
+let dollBuffer = null;
+const getDollBuffer = (width, height) => {
+  if (!dollBuffer) dollBuffer = document.createElement("canvas");
+  if (dollBuffer.width !== width || dollBuffer.height !== height) {
+    dollBuffer.width = width;
+    dollBuffer.height = height;
+  }
+  return dollBuffer;
+};
 
-  // In standard template mode, simply draw the clean plush doll template photo
+export function drawPillowDollCustomization(ctx, templateImg, bounds, dollDesign, view = "front") {
+  if (!bounds || !templateImg) return;
+  const { x, y, width: w, height: h } = bounds;
+  const isBack = normalizePillowDollView(view) === "back";
+
+  // Standard Plush Template mode: crisp transparent doll photo (+ subtle head guide if enabled? keep clean!)
   if (!dollDesign || dollDesign.mode === "template") {
-    if (templateImg) ctx.drawImage(templateImg, x, y, w, h);
+    ctx.drawImage(templateImg, x, y, w, h);
     return;
   }
 
-  ctx.save();
-  // Base plush pillow contour backing
-  if (templateImg) {
-    ctx.save();
-    ctx.globalAlpha = dollDesign.mode === "mascot" ? 0.35 : 0.92;
-    ctx.drawImage(templateImg, x, y, w, h);
-    ctx.restore();
-  }
+  const imgW = templateImg.naturalWidth || templateImg.width || DOLL_W;
+  const imgH = templateImg.naturalHeight || templateImg.height || DOLL_H;
+  const off = getDollBuffer(imgW, imgH);
+  const octx = off.getContext("2d");
 
-  const cx = x + w * 0.5;
+  octx.save();
+  octx.globalCompositeOperation = "source-over";
+  octx.globalAlpha = 1;
+  octx.clearRect(0, 0, imgW, imgH);
+  octx.drawImage(templateImg, 0, 0, imgW, imgH);
+  octx.scale(imgW / DOLL_W, imgH / DOLL_H);
+
+  // Helper to cleanly replace a zone with fresh base plush fabric + multiply tint
+  const paintZone = (pathStr, color, alpha = 0.92) => {
+    const p = new Path2D(pathStr);
+    octx.save();
+    octx.clip(p);
+    octx.globalCompositeOperation = "source-over";
+    octx.globalAlpha = 1;
+    octx.drawImage(templateImg, 0, 0, DOLL_W, DOLL_H);
+    octx.globalCompositeOperation = "multiply";
+    octx.globalAlpha = alpha;
+    octx.fillStyle = color;
+    octx.fill(p);
+    octx.restore();
+  };
+
   const skin = skinHex(dollDesign.skinTone);
 
   if (dollDesign.mode === "mascot") {
-    // Draw plush die-cut contour pillow outline + seam guide for mascot full-body photos
-    ctx.save();
-    ctx.fillStyle = "#f8fafc";
-    ctx.shadowColor = "rgba(0,0,0,0.45)";
-    ctx.shadowBlur = 18;
-    ctx.beginPath();
-    ctx.roundRect(x + w * 0.14, y + h * 0.05, w * 0.72, h * 0.9, Math.min(w, h) * 0.24);
-    ctx.fill();
-    ctx.shadowColor = "transparent";
+    // Clean mascot contour doll: full plush silhouette + inner dashed cut/stitch guide
+    octx.setTransform(1, 0, 0, 1, 0, 0);
+    octx.globalCompositeOperation = "destination-in";
+    octx.globalAlpha = 1;
+    octx.drawImage(templateImg, 0, 0, imgW, imgH);
+    octx.restore();
+
+    ctx.drawImage(off, x, y, w, h);
+
     if (dollDesign.showCutStitchGuide) {
-      ctx.setLineDash([7, 5]);
-      ctx.lineWidth = 2;
-      ctx.strokeStyle = "#38bdf8";
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(w / DOLL_W, h / DOLL_H);
+      ctx.setLineDash([12, 8]);
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = "rgba(56,189,248,0.85)";
       ctx.beginPath();
-      ctx.roundRect(x + w * 0.165, y + h * 0.075, w * 0.67, h * 0.85, Math.min(w, h) * 0.22);
+      ctx.ellipse(DOLL_CX, 248, 212, 196, 0, 0, Math.PI * 2);
       ctx.stroke();
+      ctx.beginPath();
+      ctx.roundRect(245, 488, 346, 212, 34);
+      ctx.stroke();
+      ctx.restore();
     }
-    ctx.restore();
-    ctx.restore();
     return;
   }
 
@@ -132,306 +222,356 @@ export function drawPillowDollCustomization(ctx, templateImg, bounds, dollDesign
       style === "Mystic Robe"
         ? "#4c1d95"
         : style === "Rag Dress"
-        ? "#9f1239"
-        : style === "Shaman"
-        ? "#14532d"
-        : "#b5895a";
+          ? "#9f1239"
+          : style === "Shaman"
+            ? "#14532d"
+            : "#b5895a";
 
-    // Voodoo plush outer seam cushion
-    ctx.save();
-    ctx.fillStyle = "#f4efe6";
-    ctx.shadowColor = "rgba(0,0,0,0.4)";
-    ctx.shadowBlur = 14;
-    ctx.beginPath();
-    ctx.roundRect(x + w * 0.17, y + h * 0.04, w * 0.66, h * 0.92, w * 0.22);
-    ctx.fill();
-    ctx.restore();
+    // 1. Tint entire doll with skin tone first (head + bare skin)
+    if (dollDesign.skinTone !== "No Skin") {
+      paintZone("M 0 0 L 845 0 L 845 1024 L 0 1024 Z", skin, 0.88);
+    }
 
-    // Head zone placeholder ring (where guest face cutout snaps)
-    ctx.fillStyle = skin;
-    ctx.beginPath();
-    ctx.ellipse(cx, y + h * 0.24, w * 0.16, h * 0.14, 0, 0, Math.PI * 2);
-    ctx.fill();
+    // 2. Paint burlap / robe / rag dress over body below neck crease
+    const voodooBodyPath =
+      style === "Rag Dress" || style === "Mystic Robe"
+        ? DOLL_PATHS.fullBody
+        : DOLL_PATHS.fullBody;
+    paintZone(voodooBodyPath, burlap, 0.92);
 
-    // Arms
-    ctx.fillStyle = burlap;
-    ctx.save();
-    ctx.translate(cx - w * 0.18, y + h * 0.45);
-    ctx.rotate(-0.35);
-    ctx.beginPath();
-    ctx.roundRect(-w * 0.11, -h * 0.045, w * 0.18, h * 0.1, 16);
-    ctx.fill();
-    ctx.restore();
+    // Subtle burlap cross-weave texture over body
+    octx.save();
+    octx.clip(new Path2D(DOLL_PATHS.fullBody));
+    octx.strokeStyle = "rgba(0,0,0,0.10)";
+    octx.lineWidth = 2;
+    for (let gx = 90; gx <= 750; gx += 26) {
+      octx.beginPath();
+      octx.moveTo(gx, NECK_Y);
+      octx.lineTo(gx, DOLL_H);
+      octx.stroke();
+    }
+    for (let gy = NECK_Y; gy <= DOLL_H; gy += 26) {
+      octx.beginPath();
+      octx.moveTo(90, gy);
+      octx.lineTo(750, gy);
+      octx.stroke();
+    }
 
-    ctx.save();
-    ctx.translate(cx + w * 0.18, y + h * 0.45);
-    ctx.rotate(0.35);
-    ctx.beginPath();
-    ctx.roundRect(-w * 0.07, -h * 0.045, w * 0.18, h * 0.1, 16);
-    ctx.fill();
-    ctx.restore();
+    // Neck stitch ring
+    octx.strokeStyle = "rgba(255,255,255,0.72)";
+    octx.lineWidth = 4;
+    octx.setLineDash([12, 8]);
+    octx.beginPath();
+    octx.moveTo(275, NECK_Y + 6);
+    octx.lineTo(560, NECK_Y + 6);
+    octx.stroke();
+    octx.setLineDash([]);
 
-    // Legs
-    ctx.beginPath();
-    ctx.roundRect(cx - w * 0.15, y + h * 0.66, w * 0.12, h * 0.22, 18);
-    ctx.roundRect(cx + w * 0.03, y + h * 0.66, w * 0.12, h * 0.22, 18);
-    ctx.fill();
+    if (!isBack) {
+      // Stitched Voodoo Heart on front chest
+      const hx = DOLL_CX - 62;
+      const hy = 588;
+      const hr = 44;
+      octx.fillStyle = "#e11d48";
+      octx.beginPath();
+      octx.moveTo(hx, hy + hr);
+      octx.bezierCurveTo(hx - hr * 1.4, hy, hx - hr, hy - hr, hx, hy - hr * 0.35);
+      octx.bezierCurveTo(hx + hr, hy - hr, hx + hr * 1.4, hy, hx, hy + hr);
+      octx.fill();
+      octx.strokeStyle = "rgba(255,255,255,0.85)";
+      octx.lineWidth = 3;
+      octx.setLineDash([7, 5]);
+      octx.stroke();
+      octx.setLineDash([]);
 
-    // Torso / Robe
-    ctx.beginPath();
-    if (style === "Rag Dress" || style === "Mystic Robe") {
-      ctx.moveTo(cx - w * 0.15, y + h * 0.37);
-      ctx.lineTo(cx + w * 0.15, y + h * 0.37);
-      ctx.lineTo(cx + w * 0.21, y + h * 0.72);
-      ctx.lineTo(cx - w * 0.21, y + h * 0.72);
-      ctx.closePath();
+      // Voodoo Pin stuck into heart
+      octx.strokeStyle = "#cbd5e1";
+      octx.lineWidth = 5;
+      octx.beginPath();
+      octx.moveTo(hx - 6, hy - 4);
+      octx.lineTo(hx - 78, hy - 68);
+      octx.stroke();
+      octx.fillStyle = "#ef4444";
+      octx.beginPath();
+      octx.arc(hx - 78, hy - 68, 12, 0, Math.PI * 2);
+      octx.fill();
+
+      // Cross stitches on right chest
+      octx.strokeStyle = "rgba(255,255,255,0.78)";
+      octx.lineWidth = 4;
+      for (let sy = 530; sy <= 680; sy += 34) {
+        octx.beginPath();
+        octx.moveTo(DOLL_CX + 38, sy);
+        octx.lineTo(DOLL_CX + 96, sy + 12);
+        octx.stroke();
+      }
     } else {
-      ctx.roundRect(cx - w * 0.16, y + h * 0.37, w * 0.32, h * 0.32, 18);
+      // Back center patchwork cross-stitches along the real plush back seam
+      octx.strokeStyle = "rgba(255,255,255,0.75)";
+      octx.lineWidth = 4;
+      for (let sy = 500; sy <= 695; sy += 36) {
+        octx.beginPath();
+        octx.moveTo(DOLL_CX - 22, sy);
+        octx.lineTo(DOLL_CX + 22, sy + 10);
+        octx.stroke();
+      }
     }
-    ctx.fill();
+    octx.restore();
 
-    // Stitched Voodoo Heart & Cross Stitches
-    ctx.fillStyle = "#e11d48";
-    ctx.beginPath();
-    const hx = cx - w * 0.055;
-    const hy = y + h * 0.49;
-    const hr = w * 0.042;
-    ctx.moveTo(hx, hy + hr);
-    ctx.bezierCurveTo(hx - hr * 1.4, hy, hx - hr, hy - hr, hx, hy - hr * 0.35);
-    ctx.bezierCurveTo(hx + hr, hy - hr, hx + hr * 1.4, hy, hx, hy + hr);
-    ctx.fill();
+    // Clip strictly to exact plush doll alpha silhouette
+    octx.setTransform(1, 0, 0, 1, 0, 0);
+    octx.globalCompositeOperation = "destination-in";
+    octx.globalAlpha = 1;
+    octx.drawImage(templateImg, 0, 0, imgW, imgH);
+    octx.restore();
 
-    // Voodoo Pins
-    ctx.strokeStyle = "#cbd5e1";
-    ctx.lineWidth = 2.5;
-    ctx.beginPath();
-    ctx.moveTo(hx - 4, hy - 2);
-    ctx.lineTo(hx - w * 0.09, hy - h * 0.07);
-    ctx.stroke();
-    ctx.fillStyle = "#ef4444";
-    ctx.beginPath();
-    ctx.arc(hx - w * 0.09, hy - h * 0.07, 5, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.drawImage(off, x, y, w, h);
 
-    // Seam stitches
-    ctx.strokeStyle = "rgba(255,255,255,0.75)";
-    ctx.lineWidth = 2;
-    for (let sy = y + h * 0.41; sy < y + h * 0.65; sy += h * 0.045) {
-      ctx.beginPath();
-      ctx.moveTo(cx + w * 0.03, sy);
-      ctx.lineTo(cx + w * 0.09, sy + 4);
-      ctx.stroke();
-    }
-
-    // Face Target Dashed Ring
-    if (dollDesign.showCutStitchGuide) {
+    if (dollDesign.showCutStitchGuide && !isBack) {
       ctx.save();
-      ctx.setLineDash([5, 4]);
-      ctx.strokeStyle = "rgba(56,189,248,0.8)";
-      ctx.lineWidth = 1.8;
+      ctx.translate(x, y);
+      ctx.scale(w / DOLL_W, h / DOLL_H);
+      ctx.setLineDash([12, 8]);
+      ctx.strokeStyle = "rgba(56,189,248,0.85)";
+      ctx.lineWidth = 4;
       ctx.beginPath();
-      ctx.ellipse(cx, y + h * 0.24, w * 0.15, h * 0.13, 0, 0, Math.PI * 2);
+      ctx.ellipse(DOLL_CX, 248, 205, 190, 0, 0, Math.PI * 2);
       ctx.stroke();
       ctx.restore();
     }
-
-    ctx.restore();
     return;
   }
 
   // ================= WARDROBE CHARACTER BUILDER ("STUFF YOUR FACE") =================
-  const isShortSleeve = ["T-Shirt", "Polo", "Tank Top"].includes(dollDesign.top);
+  const isShortSleeve = ["T-Shirt", "Polo"].includes(dollDesign.top);
+  const isTank = dollDesign.top === "Tank Top";
   const isShorts = ["Shorts", "Board Shorts"].includes(dollDesign.bottom);
+  const isHighShoes = ["Boots", "High Tops"].includes(dollDesign.shoe);
+  const isOnesie = dollDesign.accent === "onesie";
 
-  // Superhero cape behind body
-  if (dollDesign.accent === "superhero") {
-    ctx.fillStyle = "#dc2626";
-    ctx.beginPath();
-    ctx.moveTo(cx - w * 0.16, y + h * 0.37);
-    ctx.lineTo(cx + w * 0.16, y + h * 0.37);
-    ctx.lineTo(cx + w * 0.26, y + h * 0.82);
-    ctx.lineTo(cx - w * 0.26, y + h * 0.82);
-    ctx.closePath();
-    ctx.fill();
+  // 1. Base skin tone across entire plush doll (head, bare arms/hands, bare lower legs)
+  if (dollDesign.skinTone !== "No Skin") {
+    paintZone("M 0 0 L 845 0 L 845 1024 L 0 1024 Z", skin, 0.88);
   }
 
-  // Head & Neck Anchor (Skin Tone)
-  ctx.fillStyle = skin;
-  ctx.beginPath();
-  ctx.roundRect(cx - w * 0.045, y + h * 0.31, w * 0.09, h * 0.08, 8);
-  ctx.fill();
-  ctx.beginPath();
-  ctx.ellipse(cx, y + h * 0.22, w * 0.155, h * 0.135, 0, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Bare skin arms & hands
-  ctx.fillStyle = skin;
-  ctx.beginPath();
-  ctx.roundRect(cx - w * 0.27, y + h * 0.39, w * 0.11, h * 0.24, 14);
-  ctx.roundRect(cx + w * 0.16, y + h * 0.39, w * 0.11, h * 0.24, 14);
-  ctx.fill();
-
-  // Bare skin lower legs
-  ctx.beginPath();
-  ctx.roundRect(cx - w * 0.145, y + h * 0.62, w * 0.115, h * 0.25, 14);
-  ctx.roundRect(cx + w * 0.03, y + h * 0.62, w * 0.115, h * 0.25, 14);
-  ctx.fill();
-
-  // BOTTOMS (Jeans, Chinos, Shorts, Sweatpants, Board Shorts, Dress Pants)
-  const legH = isShorts ? h * 0.13 : h * 0.23;
-  ctx.fillStyle = dollDesign.bottomColor || "#244c8a";
-  ctx.beginPath();
-  ctx.roundRect(cx - w * 0.16, y + h * 0.58, w * 0.32, h * 0.08, 8);
-  ctx.roundRect(cx - w * 0.155, y + h * 0.62, w * 0.135, legH, 10);
-  ctx.roundRect(cx + w * 0.02, y + h * 0.62, w * 0.135, legH, 10);
-  ctx.fill();
+  // 2. Bottoms (Shorts / Long Pants / Cheer Skirt)
+  const bottomColor = dollDesign.bottomColor || "#244c8a";
+  paintZone(isShorts ? DOLL_PATHS.shorts : DOLL_PATHS.longPants, bottomColor, 0.92);
 
   if (dollDesign.accent === "cheer") {
-    // Cheer pleated skirt overlay
-    ctx.fillStyle = dollDesign.bottomColor || "#7c3aed";
-    ctx.beginPath();
-    ctx.moveTo(cx - w * 0.16, y + h * 0.58);
-    ctx.lineTo(cx + w * 0.16, y + h * 0.58);
-    ctx.lineTo(cx + w * 0.21, y + h * 0.71);
-    ctx.lineTo(cx - w * 0.21, y + h * 0.71);
-    ctx.closePath();
-    ctx.fill();
-    ctx.strokeStyle = "rgba(255,255,255,0.65)";
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(cx - w * 0.19, y + h * 0.69);
-    ctx.lineTo(cx + w * 0.19, y + h * 0.69);
-    ctx.stroke();
+    // Cheer pleated skirt hem stripe
+    octx.save();
+    octx.clip(new Path2D(DOLL_PATHS.shorts));
+    octx.strokeStyle = "rgba(255,255,255,0.82)";
+    octx.lineWidth = 8;
+    octx.beginPath();
+    octx.moveTo(205, 826);
+    octx.lineTo(630, 826);
+    octx.stroke();
+    octx.restore();
   }
 
-  // TOPS (T-Shirt, Polo, Hoodie, Long Sleeve, Tank Top, Flannel, Leather Jacket, Suit Jacket)
-  ctx.fillStyle = dollDesign.topColor || "#0088ee";
-  // Sleeves (unless Tank Top)
-  if (dollDesign.top !== "Tank Top") {
-    const sleeveH = isShortSleeve ? h * 0.11 : h * 0.21;
-    ctx.beginPath();
-    ctx.roundRect(cx - w * 0.275, y + h * 0.38, w * 0.12, sleeveH, 12);
-    ctx.roundRect(cx + w * 0.155, y + h * 0.38, w * 0.12, sleeveH, 12);
-    ctx.fill();
+  if (dollDesign.bottom === "Jeans") {
+    // Subtle denim stitching & pockets
+    octx.save();
+    octx.clip(new Path2D(DOLL_PATHS.longPants));
+    octx.strokeStyle = "rgba(253,224,71,0.55)";
+    octx.lineWidth = 3;
+    octx.setLineDash([8, 6]);
+    octx.beginPath();
+    octx.moveTo(225, WAIST_Y + 12);
+    octx.lineTo(610, WAIST_Y + 12);
+    octx.stroke();
+    if (!isBack) {
+      // Front fly stitch
+      octx.beginPath();
+      octx.moveTo(DOLL_CX, WAIST_Y + 12);
+      octx.lineTo(DOLL_CX, WAIST_Y + 66);
+      octx.stroke();
+    } else {
+      // Two back denim pockets
+      octx.strokeRect(272, WAIST_Y + 28, 92, 74);
+      octx.strokeRect(472, WAIST_Y + 28, 92, 74);
+    }
+    octx.setLineDash([]);
+    octx.restore();
   }
-  // Torso
-  ctx.beginPath();
-  ctx.roundRect(cx - w * 0.17, y + h * 0.37, w * 0.34, h * 0.24, 14);
-  ctx.fill();
 
-  // Wardrobe Details (Plaid, Suit Tie, Leather Zipper, Hoodie Pocket/Strings, Superhero Emblem)
+  // 3. Top (Tank Top / Short Sleeve / Long Sleeve / Onesie)
+  const topPath = isOnesie
+    ? DOLL_PATHS.torsoLongSleeve
+    : isTank
+      ? DOLL_PATHS.torsoOnly
+      : isShortSleeve
+        ? DOLL_PATHS.torsoShortSleeve
+        : DOLL_PATHS.torsoLongSleeve;
+  const topColor = dollDesign.topColor || "#0088ee";
+  paintZone(topPath, topColor, 0.92);
+
+  // 4. Wardrobe details clipped cleanly inside the top zone
+  octx.save();
+  octx.clip(new Path2D(topPath));
+
   if (dollDesign.top === "Flannel" || dollDesign.accent === "plaid") {
-    ctx.save();
-    ctx.strokeStyle = "rgba(0,0,0,0.28)";
-    ctx.lineWidth = 4;
-    for (let px = cx - w * 0.13; px <= cx + w * 0.13; px += w * 0.065) {
-      ctx.beginPath();
-      ctx.moveTo(px, y + h * 0.38);
-      ctx.lineTo(px, y + h * 0.6);
-      ctx.stroke();
+    octx.strokeStyle = "rgba(0,0,0,0.24)";
+    octx.lineWidth = 10;
+    for (let px = 140; px <= 700; px += 52) {
+      octx.beginPath();
+      octx.moveTo(px, NECK_Y);
+      octx.lineTo(px, WAIST_Y + 10);
+      octx.stroke();
     }
-    for (let py = y + h * 0.42; py <= y + h * 0.58; py += h * 0.055) {
-      ctx.beginPath();
-      ctx.moveTo(cx - w * 0.16, py);
-      ctx.lineTo(cx + w * 0.16, py);
-      ctx.stroke();
+    for (let py = NECK_Y + 20; py <= WAIST_Y; py += 50) {
+      octx.beginPath();
+      octx.moveTo(100, py);
+      octx.lineTo(745, py);
+      octx.stroke();
     }
-    ctx.restore();
   }
 
-  if (dollDesign.top === "Suit Jacket" || dollDesign.accent === "tie") {
-    // White dress shirt V & red power tie
-    ctx.fillStyle = "#ffffff";
-    ctx.beginPath();
-    ctx.moveTo(cx - w * 0.055, y + h * 0.37);
-    ctx.lineTo(cx + w * 0.055, y + h * 0.37);
-    ctx.lineTo(cx, y + h * 0.52);
-    ctx.closePath();
-    ctx.fill();
-    ctx.fillStyle = "#dc2626";
-    ctx.beginPath();
-    ctx.moveTo(cx, y + h * 0.38);
-    ctx.lineTo(cx + w * 0.022, y + h * 0.49);
-    ctx.lineTo(cx, y + h * 0.54);
-    ctx.lineTo(cx - w * 0.022, y + h * 0.49);
-    ctx.closePath();
-    ctx.fill();
-  } else if (dollDesign.top === "Leather Jacket" || dollDesign.accent === "zipper") {
-    // Inner tee + metallic zipper
-    ctx.fillStyle = "#e2e8f0";
-    ctx.fillRect(cx - w * 0.03, y + h * 0.37, w * 0.06, h * 0.23);
-    ctx.strokeStyle = "#94a3b8";
-    ctx.lineWidth = 2.5;
-    ctx.beginPath();
-    ctx.moveTo(cx + w * 0.035, y + h * 0.38);
-    ctx.lineTo(cx + w * 0.035, y + h * 0.6);
-    ctx.stroke();
-  } else if (dollDesign.top === "Hoodie") {
-    // Kangaroo pocket & drawstrings
-    ctx.fillStyle = "rgba(0,0,0,0.18)";
-    ctx.beginPath();
-    ctx.roundRect(cx - w * 0.11, y + h * 0.5, w * 0.22, h * 0.085, 8);
-    ctx.fill();
-    ctx.strokeStyle = "#f8fafc";
-    ctx.lineWidth = 2.2;
-    ctx.beginPath();
-    ctx.moveTo(cx - w * 0.03, y + h * 0.38);
-    ctx.lineTo(cx - w * 0.03, y + h * 0.45);
-    ctx.moveTo(cx + w * 0.03, y + h * 0.38);
-    ctx.lineTo(cx + w * 0.03, y + h * 0.45);
-    ctx.stroke();
+  if (dollDesign.accent === "floral") {
+    octx.fillStyle = "rgba(255,255,255,0.45)";
+    [
+      [310, 535], [495, 520], [385, 615], [520, 645], [295, 655], [440, 565],
+    ].forEach(([fx, fy]) => {
+      octx.beginPath();
+      octx.arc(fx, fy, 15, 0, Math.PI * 2);
+      octx.fill();
+    });
   }
 
-  if (dollDesign.accent === "superhero") {
-    // Gold diamond chest crest
-    ctx.fillStyle = "#facc15";
-    ctx.strokeStyle = "#dc2626";
-    ctx.lineWidth = 2.5;
-    ctx.beginPath();
-    ctx.moveTo(cx, y + h * 0.41);
-    ctx.lineTo(cx + w * 0.075, y + h * 0.465);
-    ctx.lineTo(cx, y + h * 0.525);
-    ctx.lineTo(cx - w * 0.075, y + h * 0.465);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-  }
+  if (!isBack) {
+    // FRONT-ONLY TOP DETAILS
+    if (dollDesign.top === "Suit Jacket" || dollDesign.accent === "tie") {
+      octx.fillStyle = "#ffffff";
+      octx.beginPath();
+      octx.moveTo(DOLL_CX - 62, NECK_Y);
+      octx.lineTo(DOLL_CX + 62, NECK_Y);
+      octx.lineTo(DOLL_CX, 625);
+      octx.closePath();
+      octx.fill();
+      octx.fillStyle = "#dc2626";
+      octx.beginPath();
+      octx.moveTo(DOLL_CX, NECK_Y + 8);
+      octx.lineTo(DOLL_CX + 22, 588);
+      octx.lineTo(DOLL_CX, 632);
+      octx.lineTo(DOLL_CX - 22, 588);
+      octx.closePath();
+      octx.fill();
+    } else if (dollDesign.top === "Leather Jacket" || dollDesign.accent === "zipper") {
+      octx.fillStyle = "#e2e8f0";
+      octx.fillRect(DOLL_CX - 30, NECK_Y, 60, WAIST_Y - NECK_Y + 4);
+      octx.strokeStyle = "#94a3b8";
+      octx.lineWidth = 6;
+      octx.beginPath();
+      octx.moveTo(DOLL_CX + 34, NECK_Y + 8);
+      octx.lineTo(DOLL_CX + 34, WAIST_Y);
+      octx.stroke();
+    } else if (dollDesign.top === "Hoodie") {
+      octx.fillStyle = "rgba(0,0,0,0.18)";
+      octx.beginPath();
+      octx.roundRect(DOLL_CX - 98, 608, 196, 78, 20);
+      octx.fill();
+      octx.strokeStyle = "#f8fafc";
+      octx.lineWidth = 5;
+      octx.beginPath();
+      octx.moveTo(DOLL_CX - 28, NECK_Y + 8);
+      octx.lineTo(DOLL_CX - 28, 558);
+      octx.moveTo(DOLL_CX + 28, NECK_Y + 8);
+      octx.lineTo(DOLL_CX + 28, 558);
+      octx.stroke();
+    } else if (dollDesign.top === "Polo") {
+      octx.strokeStyle = "rgba(255,255,255,0.65)";
+      octx.lineWidth = 5;
+      octx.beginPath();
+      octx.moveTo(DOLL_CX - 54, NECK_Y + 6);
+      octx.lineTo(DOLL_CX, NECK_Y + 56);
+      octx.lineTo(DOLL_CX + 54, NECK_Y + 6);
+      octx.stroke();
+    }
 
-  if (dollDesign.chestBadgeText?.trim()) {
+    if (dollDesign.accent === "superhero") {
+      octx.fillStyle = "#facc15";
+      octx.strokeStyle = "#dc2626";
+      octx.lineWidth = 6;
+      octx.beginPath();
+      octx.moveTo(DOLL_CX, 514);
+      octx.lineTo(DOLL_CX + 72, 574);
+      octx.lineTo(DOLL_CX, 636);
+      octx.lineTo(DOLL_CX - 72, 574);
+      octx.closePath();
+      octx.fill();
+      octx.stroke();
+    }
+
+    if (dollDesign.chestBadgeText?.trim()) {
+      octx.save();
+      octx.font = '900 44px "Anton", sans-serif';
+      octx.fillStyle = "#ffffff";
+      octx.textAlign = "center";
+      octx.textBaseline = "middle";
+      octx.shadowColor = "rgba(0,0,0,0.65)";
+      octx.shadowBlur = 8;
+      octx.fillText(dollDesign.chestBadgeText.trim().toUpperCase().slice(0, 12), DOLL_CX, 578, 250);
+      octx.restore();
+    }
+  } else {
+    // BACK-ONLY TOP DETAILS
+    if (dollDesign.top === "Hoodie") {
+      // Draped hood resting on upper back
+      octx.fillStyle = "rgba(0,0,0,0.16)";
+      octx.beginPath();
+      octx.moveTo(DOLL_CX - 115, NECK_Y);
+      octx.quadraticCurveTo(DOLL_CX, 588, DOLL_CX + 115, NECK_Y);
+      octx.closePath();
+      octx.fill();
+    }
+    if (dollDesign.accent === "superhero") {
+      // Red superhero cape draped across the back!
+      octx.restore();
+      paintZone("M 265 468 L 570 468 L 620 845 L 215 845 Z", "#dc2626", 0.92);
+      octx.save();
+    }
+  }
+  octx.restore();
+
+  // 5. Shoes (Sneakers, Boots, Sandals, Dress Shoes, High Tops, Slippers)
+  const shoePath = isHighShoes ? DOLL_PATHS.shoesHigh : DOLL_PATHS.shoesLow;
+  paintZone(shoePath, dollDesign.shoeColor || "#f8fafc", 0.94);
+
+  // Crisp shoe cuff/sole accent line
+  octx.save();
+  octx.clip(new Path2D(shoePath));
+  const shoeTopY = isHighShoes ? 876 : 920;
+  octx.strokeStyle = "rgba(15,23,42,0.35)";
+  octx.lineWidth = 4;
+  octx.beginPath();
+  octx.moveTo(210, shoeTopY);
+  octx.lineTo(630, shoeTopY);
+  octx.stroke();
+  octx.restore();
+
+  // 6. Clip EVERYTHING strictly to the plush doll's exact transparent PNG alpha silhouette!
+  octx.setTransform(1, 0, 0, 1, 0, 0);
+  octx.globalCompositeOperation = "destination-in";
+  octx.globalAlpha = 1;
+  octx.drawImage(templateImg, 0, 0, imgW, imgH);
+  octx.restore();
+
+  // Draw the finished plush doll onto the main canvas
+  ctx.drawImage(off, x, y, w, h);
+
+  // 7. Optional Head Alignment Guide Ring (front view only)
+  if (dollDesign.showCutStitchGuide && !isBack) {
     ctx.save();
-    ctx.font = `900 ${Math.max(11, Math.round(w * 0.05))}px "Anton", sans-serif`;
-    ctx.fillStyle = "#ffffff";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.shadowColor = "rgba(0,0,0,0.65)";
-    ctx.shadowBlur = 4;
-    ctx.fillText(dollDesign.chestBadgeText.trim().toUpperCase().slice(0, 12), cx, y + h * 0.465, w * 0.28);
-    ctx.restore();
-  }
-
-  // SHOES (Sneakers, Boots, Sandals, Dress Shoes, High Tops, Slippers)
-  const shoeY = y + h * 0.83;
-  const shoeH = ["Boots", "High Tops"].includes(dollDesign.shoe) ? h * 0.085 : h * 0.055;
-  ctx.fillStyle = dollDesign.shoeColor || "#f8fafc";
-  ctx.strokeStyle = "rgba(15,23,42,0.45)";
-  ctx.lineWidth = 1.5;
-  ctx.beginPath();
-  ctx.roundRect(cx - w * 0.175, shoeY - (shoeH - h * 0.055), w * 0.155, shoeH, 10);
-  ctx.roundRect(cx + w * 0.02, shoeY - (shoeH - h * 0.055), w * 0.155, shoeH, 10);
-  ctx.fill();
-  ctx.stroke();
-
-  // Head Cutout Target Guide Ring
-  if (dollDesign.showCutStitchGuide) {
-    ctx.save();
-    ctx.setLineDash([5, 4]);
+    ctx.translate(x, y);
+    ctx.scale(w / DOLL_W, h / DOLL_H);
+    ctx.setLineDash([12, 8]);
     ctx.strokeStyle = "rgba(56,189,248,0.85)";
-    ctx.lineWidth = 1.8;
+    ctx.lineWidth = 4;
     ctx.beginPath();
-    ctx.ellipse(cx, y + h * 0.22, w * 0.155, h * 0.135, 0, 0, Math.PI * 2);
+    ctx.ellipse(DOLL_CX, 248, 205, 190, 0, 0, Math.PI * 2);
     ctx.stroke();
     ctx.restore();
   }
-
-  ctx.restore();
 }
