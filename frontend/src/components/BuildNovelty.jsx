@@ -26,7 +26,6 @@ import {
   Copy,
   FlipHorizontal,
   FlipVertical,
-  Box,
   Printer,
   Grid,
   Lock,
@@ -4307,84 +4306,8 @@ const BuildNovelty = () => {
               {renderStickerStrip("Sticker collection")}
             </div>
 
-            {/* RIGHT SIDEBAR (Restored Product View Icon Switcher + Teammate Product Options + Layers + Quick Actions) */}
+            {/* RIGHT SIDEBAR (Teammate Product Options + Layers + Quick Actions) */}
             <div className="custom-scrollbar flex min-h-0 w-72 shrink-0 flex-col gap-5 overflow-y-auto overscroll-contain border-l border-white/10 bg-[#061222] p-4">
-              {/* RESTORED TOP CARD: Visual Product View Switcher Box */}
-              <div className="rounded-2xl border border-white/10 bg-[#040c18] p-3.5 shadow-lg">
-                <div className="text-[10px] font-bold uppercase tracking-widest text-white/40 mb-2.5">
-                  PRODUCT VIEW
-                </div>
-                <div className={`grid ${["pillow-dolls", "sequence-pillows", "intention-bracelets"].includes(selectedProductId) ? "grid-cols-2" : "grid-cols-4"} gap-1.5 text-center`}>
-                  <button
-                    type="button"
-                    onClick={() => setActiveView("front")}
-                    className={`flex flex-col items-center justify-center p-2 rounded-xl border transition-all ${
-                      (["pillow-dolls", "sequence-pillows", "intention-bracelets"].includes(selectedProductId) ? normalizePillowDollView(activeView) === "front" : activeView === "front")
-                        ? "border-[#0099FF] bg-[#0099FF]/20 text-[#0099FF]"
-                        : "border-white/5 bg-white/5 text-white/60 hover:bg-white/10 hover:text-white"
-                    }`}
-                  >
-                    <Box className="h-4 w-4 mb-1" />
-                    <span className="text-[10px] font-bold">Front</span>
-                  </button>
-                  {!["pillow-dolls", "sequence-pillows", "intention-bracelets"].includes(selectedProductId) && (
-                    <button
-                      type="button"
-                      onClick={() => setActiveView(["trucker-hats", "hats-beanies", "custom-socks", "custom-bracelets"].includes(selectedProductId) ? "right" : "side")}
-                      className={`flex flex-col items-center justify-center p-2 rounded-xl border transition-all ${
-                        activeView === "side" || activeView === "right"
-                          ? "border-[#0099FF] bg-[#0099FF]/20 text-[#0099FF]"
-                          : "border-white/5 bg-white/5 text-white/60 hover:bg-white/10 hover:text-white"
-                      }`}
-                    >
-                      <img
-                        src="/icons/cap-side-icon.png"
-                        alt="Side"
-                        style={{ filter: "brightness(0) invert(1)", opacity: 0.85 }}
-                        className="h-4 w-4 object-contain mb-1"
-                      />
-                      <span className="text-[10px] font-bold">{["trucker-hats", "hats-beanies", "custom-socks", "custom-bracelets"].includes(selectedProductId) ? "Right" : "Side"}</span>
-                    </button>
-                  )}
-                  <button
-                    type="button"
-                    onClick={() => setActiveView("back")}
-                    className={`flex flex-col items-center justify-center p-2 rounded-xl border transition-all ${
-                      activeView === "back"
-                        ? "border-[#0099FF] bg-[#0099FF]/20 text-[#0099FF]"
-                        : "border-white/5 bg-white/5 text-white/60 hover:bg-white/10 hover:text-white"
-                    }`}
-                  >
-                    <img
-                      src="/icons/cap-back-icon.png"
-                      alt="Back"
-                      style={{ filter: "brightness(0) invert(1)", opacity: 0.85 }}
-                      className="h-4 w-4 object-contain mb-1"
-                    />
-                    <span className="text-[10px] font-bold">Back</span>
-                  </button>
-                  {!["pillow-dolls", "sequence-pillows", "intention-bracelets"].includes(selectedProductId) && (
-                    <button
-                      type="button"
-                      onClick={() => setActiveView(["trucker-hats", "hats-beanies", "custom-socks", "custom-bracelets"].includes(selectedProductId) ? "left" : "front")}
-                      className={`flex flex-col items-center justify-center p-2 rounded-xl border transition-all ${
-                        activeView === "left"
-                          ? "border-[#0099FF] bg-[#0099FF]/20 text-[#0099FF]"
-                          : "border-white/5 bg-white/5 text-white/60 hover:bg-white/10 hover:text-white"
-                      }`}
-                    >
-                      <img
-                        src="/icons/cap-front-icon.png"
-                        alt="Left / Preview"
-                        style={{ filter: "brightness(0) invert(1)", opacity: 0.85 }}
-                        className="h-4 w-4 object-contain mb-1"
-                      />
-                      <span className="text-[10px] font-bold">{["trucker-hats", "hats-beanies", "custom-socks", "custom-bracelets"].includes(selectedProductId) ? "Left" : "Preview"}</span>
-                    </button>
-                  )}
-                </div>
-              </div>
-
               <section className="rounded-2xl border border-[#168fff]/25 bg-[#061426] p-3" aria-label={`${selectedProduct.title} style options`}>
                 <h3 className="mb-3 text-[10px] font-bold uppercase tracking-widest text-[#38adff]">{selectedProduct.title} options</h3>
                 <div className="flex flex-wrap gap-1.5" role="tablist" aria-label={`${selectedProduct.title} style options`}>
