@@ -295,12 +295,12 @@ const LOCAL_PAGE_CONFIG = {
     localContextCopy:
       "Trusted by Harvard, Boston University, Babson, Holy Cross, Springfield College, Quinnipiac, Western Connecticut State, and Connecticut College, our New England crews run synchronized multi-truck setups from Greater Boston and Worcester to Hartford, New Haven, and Providence.",
     localVenues: [
-      { name: "Boston & Cambridge Campuses (BU, Harvard, Fisher)", setting: "Urban Student Union Load-Ins & Indoor Arenas", href: "/portsmouth-nh-photo-booth-party-rentals" },
-      { name: "Wellesley, Framingham & Worcester (Babson, Holy Cross)", setting: "Spring Weekends, Trivia & Novelty Bars", href: "/manchester-nh-event-rentals" },
-      { name: "Western MA & Pioneer Valley (Springfield, Amherst)", setting: "Giant Just Dance & Multi-Screen Gaming", href: "/nashua-nh-event-rentals" },
-      { name: "Connecticut Hubs (Hartford, New Haven, Hamden, Danbury)", setting: "Quinnipiac, WCSU & Conn College Productions", href: "/hudson-nh-party-rentals" },
-      { name: "Rhode Island Coast (Newport & Providence / Salve Regina)", setting: "Waterfront 360 Booths & Silent Discos", href: "/concord-salem-derry-nh-party-rentals" },
-      { name: "Lowell, Chelmsford & Southern ME / VT Corridors", setting: "Daylight LED Tailgate Trailers & Festivals", href: "/movie-nights" },
+      { name: "Boston & Cambridge Campuses (BU, Harvard, Fisher)", setting: "Urban Student Union Load-Ins & Indoor Arenas", href: "/boston-ma-event-rentals" },
+      { name: "Wellesley, Framingham & Worcester (Babson, Holy Cross)", setting: "Spring Weekends, Trivia & Novelty Bars", href: "/lowell-worcester-ma-event-rentals" },
+      { name: "Western MA & Pioneer Valley (Springfield, Amherst)", setting: "Giant Just Dance & Multi-Screen Gaming", href: "/manchester-nh-event-rentals" },
+      { name: "Connecticut Hubs (Hartford, New Haven, Hamden, Danbury)", setting: "Quinnipiac, WCSU & Conn College Productions", href: "/connecticut-event-rentals" },
+      { name: "Rhode Island Coast (Newport & Providence / Salve Regina)", setting: "Waterfront 360 Booths & Silent Discos", href: "/rhode-island-event-rentals" },
+      { name: "Lowell, Chelmsford & Southern ME / VT Corridors", setting: "Daylight LED Tailgate Trailers & Festivals", href: "/portland-southern-maine-event-rentals" },
     ],
     featuredPackages: [
       {
@@ -350,12 +350,12 @@ const LOCAL_PAGE_CONFIG = {
     localContextCopy:
       "Rather than hauling gear from New England, our North Carolina branch keeps local crews and core commercial inventory ready for Research Triangle tech company field days, Charlotte Uptown conventions, HBCU & ACC/CUSA campus weekends, and Eastern NC waterfront celebrations.",
     localVenues: [
-      { name: "Charlotte Uptown, South End & Concord Motor Corridor", setting: "Sim Racing, Corporate Mixers & Trade Shows", href: "/sim-racing" },
-      { name: "Raleigh, Cary & Research Triangle Park (RTP)", setting: "VR Escape Rooms, Trivia & Company Field Days", href: "/trivia-nights" },
+      { name: "Charlotte Uptown, South End & Concord Motor Corridor", setting: "Sim Racing, Corporate Mixers & Trade Shows", href: "/charlotte-nc-event-rentals" },
+      { name: "Raleigh, Cary & Research Triangle Park (RTP)", setting: "VR Graffiti LAB, Trivia & Company Field Days", href: "/raleigh-durham-nc-event-rentals" },
       { name: "Durham & Chapel Hill Campus Corridors", setting: "Bulk Esports, Custom Hat Bars & Pillow Dolls", href: "/college-school-corporate-events" },
-      { name: "Greensboro, Winston-Salem & High Point Triad", setting: "Indoor Glow Parks, Photo Booths & Proms", href: "/photo-booth" },
+      { name: "Greensboro, Winston-Salem & High Point Triad", setting: "Indoor Glow Parks, Photo Booths & Proms", href: "/greensboro-triad-nc-event-rentals" },
       { name: "New Bern Waterfront & Greenville (Eastern NC)", setting: "Outdoor Movie Screens & Community Block Parties", href: "/movie-nights" },
-      { name: "Wilmington, Fayetteville & Western NC Venues", setting: "Daylight LED Walls & Multi-Station Orientations", href: "/glow-park" },
+      { name: "Wilmington, Fayetteville & Western NC Venues", setting: "Daylight LED Walls & Multi-Station Orientations", href: "/novelties/vr-graffiti" },
     ],
     featuredPackages: [
       {
@@ -1073,8 +1073,8 @@ const LOCAL_PAGE_CONFIG = {
       { name: "Intramural Quads & Campus Commons", setting: "26–40 ft Cinema Screens & 20 ft Daylight LED Walls", href: "/movie-nights" },
       { name: "High School Gymnasiums & Cafeterias", setting: "All-Night Safe Post-Proms & Project Graduation", href: "/glow-park" },
       { name: "Enterprise & RTP Tech Campuses", setting: "Team Building, Family Fun Days & Launch Nights", href: "/north-carolina-event-rentals" },
-      { name: "Convention Center & Trade Show Booths", setting: "Branded Sim Racing Leaderboards & 360 Video Booths", href: "/portsmouth-nh-photo-booth-party-rentals" },
-      { name: "Hotel Conference Ballrooms & Galas", setting: "Live Buzzer Trivia Shows & Magic Mirror Prints", href: "/manchester-nh-event-rentals" },
+      { name: "Convention Center & Trade Show Booths", setting: "Branded Sim Racing Leaderboards & 360 Video Booths", href: "/orlando-fl-event-rentals" },
+      { name: "Hotel Conference Ballrooms & Galas", setting: "Live Buzzer Trivia Shows & Magic Mirror Prints", href: "/portsmouth-nh-photo-booth-party-rentals" },
     ],
     featuredPackages: [
       {

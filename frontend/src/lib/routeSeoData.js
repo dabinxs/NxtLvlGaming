@@ -1248,9 +1248,9 @@ const ROUTE_SEO = {
     ],
   },
   "/about": {
-    title: "About Next Level Gaming & Novelties | NH, MA & NC Team",
+    title: "About Next Level Gaming Events | 10+ Years & 23+ Universities",
     description:
-      "Founded by Calvin Reid and Yaw Boateng in Hudson NH with a branch in North Carolina, Next Level Gaming brings 10+ years of event production.",
+      "Meet Next Level Gaming Events & Novelties (Hudson NH HQ & NC Branch): 10+ years of insured gaming events, photo booths, movie screens & custom novelty bars.",
     keywords:
       "About Next Level Gaming, Calvin Reid, Yaw Boateng, Hudson NH event rental company, esports rental near me, video game tournament production, party planning equipment for gamers, new hampshire photo booth rental, portsmouth photo booth rental, North Carolina event rental branch, New England college entertainment company",
     image: `${SITE_URL}/about-gaming-event.jpg`,
@@ -1299,9 +1299,9 @@ const ROUTE_SEO = {
     ],
   },
   "/contact": {
-    title: "Contact Next Level Gaming & Novelties | NH, MA & NC Office",
+    title: "Contact Next Level Gaming Events | Call 978-601-5473 (NH & NC)",
     description:
-      "Contact Next Level Gaming & Novelties in Hudson NH & North Carolina to book gaming events, movie screens, VR, photo booths, or novelties. Call 978-601-5473.",
+      "Call 978-601-5473 or message Next Level Gaming Events (Hudson NH & NC) for same-day event availability: photo booths, gaming, LED screens & custom novelties.",
     keywords:
       "contact Next Level Gaming, Hudson NH event rentals phone number, North Carolina event rentals contact, 978-601-5473, sales@nextlevelgamingevents.com",
     image: DEFAULT_IMAGE,
@@ -1350,9 +1350,9 @@ const ROUTE_SEO = {
     ],
   },
   "/quote": {
-    title: "Request an Event Rental Quote | Next Level Gaming NH & NC",
+    title: "Get a Free Event Rental Quote | Photo Booths, Gaming & Screens",
     description:
-      "Build your custom event package and get a fast quote in NH, MA & North Carolina for gaming events, movie screens, VR, 360 booths, glow parks, or novelties.",
+      "Get a fast, no-obligation event rental quote in NH, MA, CT, RI, ME, NC & Orlando FL for 360 photo booths, live gaming, sim racing, movie screens & hat bars!",
     keywords:
       "gaming event rental quote NH NC FL, orlando event rentals quote, orlando party rentals pricing, esports rental near me, esports venue av equipment, equipment needed for on-site gaming event coverage, sim racing event staffing, video game tournament production, party planning equipment for gamers, new hampshire photo booth rental quote, portsmouth photo booth rental pricing, outdoor movie screen rental pricing NH MA NC FL, trivia game rental quote, raleigh virtual reality rental quote, book college event entertainment Charlotte Raleigh Boston Orlando",
     image: DEFAULT_IMAGE,
@@ -1405,9 +1405,9 @@ const ROUTE_SEO = {
     ],
   },
   "/novelty-order": {
-    title: "Order Custom Event Novelties | Next Level Gaming NH & NC",
+    title: "Order Custom Event Novelties | 12 DIY Bars & Bulk Swag Quotes",
     description:
-      "Request pricing and book custom event novelty stations in NH, MA & NC—trucker hats, beanies, socks, bracelets, pillow dolls, sequin pillows & keychains.",
+      "Request fast pricing on 12 custom novelty bars & shipped swag in NH, MA, NC & FL: Patched City trucker hats, VR Graffiti LAB, socks, pillow dolls & rings!",
     keywords:
       "order custom event novelties NH NC, custom trucker hat bar order, Patched City hat bar booking, custom photo pillow dolls order, college novelty workshop booking North Carolina New England, custom college orientation giveaways",
     image: `${SITE_URL}/novelties-bg.jpg`,
@@ -1652,9 +1652,9 @@ const ROUTE_SEO = {
     ],
   },
   "/orlando-fl-event-rentals": {
-    title: "Orlando FL Event & Party Rentals | Gaming, VR & Photo Booth",
+    title: "Orlando Event & Party Rentals | Photo Booths, Gaming & Screens",
     description:
-      "Turnkey Orlando & Central FL event rentals: OCCC trade show sim racing, esports AV production, 360 photo booths, VR, movie screens & novelties near Orlando.",
+      "Book Orlando, Kissimmee, Winter Park & OCCC event rentals: 360 & mirror photo booths, live gaming, sim racing, LED walls & hat bars. Fast free quote!",
     areaServed: [
       { "@type": "City", name: "Orlando, FL" },
       { "@type": "City", name: "Kissimmee, FL" },
