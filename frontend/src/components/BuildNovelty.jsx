@@ -66,7 +66,7 @@ import { BRACELET_VIEW_IMAGES, createDefaultBracelet, drawBraceletCustomization,
 import SequinPillowControls from "./novelty/SequinPillowControls";
 import { SEQUIN_PILLOW_VIEW_IMAGES, createDefaultSequinPillow, drawSequinPillow, getSequinPillowBounds, isInsideSequinPillow, normalizeSequinPillowView } from "./novelty/sequinPillowCustomizer";
 import IntentionBraceletControls from "./novelty/IntentionBraceletControls";
-import { createDefaultIntentionBracelet, drawIntentionBracelet, getIntentionBraceletBounds } from "./novelty/intentionBraceletCustomizer";
+import { INTENTION_BRACELET_VIEW_IMAGES, createDefaultIntentionBracelet, drawIntentionBracelet, getIntentionBraceletBounds, getIntentionBraceletPlacementCenter, getIntentionBraceletPrintArea, normalizeIntentionBraceletView } from "./novelty/intentionBraceletCustomizer";
 import KeychainControls from "./novelty/KeychainControls";
 import { createDefaultKeychain, drawKeychain, drawKeychainSafeGuide, keychainSafeArea } from "./novelty/keychainCustomizer";
 import RingControls from "./novelty/RingControls";
@@ -364,7 +364,8 @@ export const NOVELTY_PRODUCTS = [
     title: "Intention Bracelet",
     tag: "BRACELETS",
     desc: "Design a meaningful hand-crafted bracelet with personalized stamped word, cord color, and purpose.",
-    image: "/novelty-templates/intention-bracelet.jpg",
+    image: "/novelty-templates/intention-bracelet-front.png",
+    backImage: "/novelty-templates/intention-bracelet-back.png",
     mockupType: "bracelet",
     printableLabel: "STAMPED PLATE REGION",
     styles: ["Cord Color", "Plate Shape", "Metal Finish", "Stamped Text", "Charms", "Bracelet Size"],
@@ -1528,9 +1529,12 @@ const BuildNovelty = () => {
     if (selectedProduct.id === "sequence-pillows") {
       imgUrl = SEQUIN_PILLOW_VIEW_IMAGES[normalizeSequinPillowView(activeView)] || SEQUIN_PILLOW_VIEW_IMAGES.front;
     }
+    if (selectedProduct.id === "intention-bracelets") {
+      imgUrl = INTENTION_BRACELET_VIEW_IMAGES[normalizeIntentionBraceletView(activeView)] || INTENTION_BRACELET_VIEW_IMAGES.front;
+    }
 
     let isCurrent = true;
-    if (["custom-socks", "trucker-hats", "hats-beanies", "custom-bracelets", "pillow-dolls", "sequence-pillows"].includes(selectedProduct.id)) setProductTemplateImg(null);
+    if (["custom-socks", "trucker-hats", "hats-beanies", "custom-bracelets", "pillow-dolls", "sequence-pillows", "intention-bracelets"].includes(selectedProduct.id)) setProductTemplateImg(null);
     const img = new Image();
     img.crossOrigin = "anonymous";
     img.onload = () => {
@@ -1765,7 +1769,7 @@ const BuildNovelty = () => {
         } else {
           if (selectedProductId === "sequence-pillows") drawSequinPillow(ctx, productTemplateImg, productBounds, forPrintProduction ? { ...sequinDesign, revealMode: "revealed" } : sequinDesign, activeView);
           else if (selectedProductId === "pillow-dolls") drawPillowDollCustomization(ctx, productTemplateImg, productBounds, forPrintProduction ? { ...pillowDollDesign, showCutStitchGuide: false } : pillowDollDesign, activeView);
-          else if (selectedProductId === "intention-bracelets") drawIntentionBracelet(ctx, productTemplateImg, productBounds, intentionDesign);
+          else if (selectedProductId === "intention-bracelets") drawIntentionBracelet(ctx, productTemplateImg, productBounds, intentionDesign, activeView);
           else if (selectedProductId === "laser-keychains") drawKeychain(ctx, productTemplateImg, productBounds, keychainDesign, keychainPhotoImages[keychainDesign.activeSide.toLowerCase()]);
           else if (selectedProductId === "stamped-rings") drawRing(ctx, productTemplateImg, productBounds, forPrintProduction ? { ...ringDesign, magnifyPreview: false } : ringDesign);
           else if (selectedProductId === "plush-bags") drawPlushBag(ctx, productTemplateImg, productBounds, plushBagDesign, plushArtImage);
@@ -1793,7 +1797,7 @@ const BuildNovelty = () => {
           "custom-bracelets": getBraceletViewPrintArea(activeView),
           "pillow-dolls": [0.11, 0.03, 0.78, 0.94],
           "sequence-pillows": [0.06, 0.06, 0.88, 0.88],
-          "intention-bracelets": [0.13, 0.34, 0.74, 0.31],
+          "intention-bracelets": getIntentionBraceletPrintArea(activeView),
           "laser-keychains": [0.18, 0.12, 0.64, 0.76],
           "stamped-rings": [0.16, 0.25, 0.68, 0.5],
           "plush-bags": [0.12, 0.12, 0.76, 0.74],
@@ -1844,7 +1848,7 @@ const BuildNovelty = () => {
       // 4. Draw uploaded images, text, and stickers in their layer-stack order.
       getOrderedDesignObjects(uploadedImages, layers).forEach((item) => {
         if ((["trucker-hats", "hats-beanies", "custom-bracelets"].includes(selectedProductId) || (selectedProductId === "custom-socks" && !sockSheetConfig.sheetMode)) && item.hatView && normalizeHatView(item.hatView) !== normalizeHatView(activeView)) return;
-        if (["pillow-dolls", "sequence-pillows"].includes(selectedProductId) && item.hatView && normalizePillowDollView(item.hatView) !== normalizePillowDollView(activeView)) return;
+        if (["pillow-dolls", "sequence-pillows", "intention-bracelets"].includes(selectedProductId) && item.hatView && normalizePillowDollView(item.hatView) !== normalizePillowDollView(activeView)) return;
         if (item.objectKind === "image" && item.imgObj && item.visible !== false) {
           const centerX = item.x + item.width / 2;
           const centerY = item.y + item.height / 2;
@@ -1903,7 +1907,7 @@ const BuildNovelty = () => {
         const centerY = y + surfaceHeight / 2 + surfaceTransform.y;
         const mappedWidth = surfaceWidth * surfaceTransform.zoom;
         const mappedHeight = surfaceHeight * surfaceTransform.zoom;
-        if ((["trucker-hats", "hats-beanies", "custom-bracelets", "pillow-dolls", "sequence-pillows"].includes(selectedProductId) || (selectedProductId === "custom-socks" && !sockSheetConfig.sheetMode)) && productTemplateImg) {
+        if ((["trucker-hats", "hats-beanies", "custom-bracelets", "pillow-dolls", "sequence-pillows", "intention-bracelets"].includes(selectedProductId) || (selectedProductId === "custom-socks" && !sockSheetConfig.sheetMode)) && productTemplateImg) {
           const hatWrapCanvas = document.createElement("canvas");
           hatWrapCanvas.width = w;
           hatWrapCanvas.height = h;
@@ -1954,7 +1958,7 @@ const BuildNovelty = () => {
         drawRingGuides(ctx, productBounds, ringDesign);
       }
 
-      if (!advancedProductPreview && includeSelection && tool === "select" && selectedDesignObject && selectedDesignObject.visible !== false && (!(["trucker-hats", "hats-beanies", "custom-bracelets"].includes(selectedProductId) || (selectedProductId === "custom-socks" && !sockSheetConfig.sheetMode)) || !selectedDesignObject.hatView || normalizeHatView(selectedDesignObject.hatView) === normalizeHatView(activeView)) && (!["pillow-dolls", "sequence-pillows"].includes(selectedProductId) || !selectedDesignObject.hatView || normalizePillowDollView(selectedDesignObject.hatView) === normalizePillowDollView(activeView))) {
+      if (!advancedProductPreview && includeSelection && tool === "select" && selectedDesignObject && selectedDesignObject.visible !== false && (!(["trucker-hats", "hats-beanies", "custom-bracelets"].includes(selectedProductId) || (selectedProductId === "custom-socks" && !sockSheetConfig.sheetMode)) || !selectedDesignObject.hatView || normalizeHatView(selectedDesignObject.hatView) === normalizeHatView(activeView)) && (!["pillow-dolls", "sequence-pillows", "intention-bracelets"].includes(selectedProductId) || !selectedDesignObject.hatView || normalizePillowDollView(selectedDesignObject.hatView) === normalizePillowDollView(activeView))) {
         const bounds = getDesignObjectBounds(selectedDesignObject, ctx);
         const centerX = bounds.x + bounds.width / 2;
         const centerY = bounds.y + bounds.height / 2;
@@ -2088,7 +2092,7 @@ const BuildNovelty = () => {
           if (selectedResizeHandle) selectedHandleMode = "resize";
         }
       }
-      const hitDesignObject = getOrderedDesignObjects(uploadedImages, layers).reverse().find((object) => object.visible !== false && (!(["trucker-hats", "hats-beanies", "custom-bracelets"].includes(selectedProductId) || (selectedProductId === "custom-socks" && !sockSheetConfig.sheetMode)) || !object.hatView || normalizeHatView(object.hatView) === normalizeHatView(activeView)) && (!["pillow-dolls", "sequence-pillows"].includes(selectedProductId) || !object.hatView || normalizePillowDollView(object.hatView) === normalizePillowDollView(activeView)) && pointInsideDesignObject(point, object, getDesignObjectBounds(object, ctx)));
+      const hitDesignObject = getOrderedDesignObjects(uploadedImages, layers).reverse().find((object) => object.visible !== false && (!(["trucker-hats", "hats-beanies", "custom-bracelets"].includes(selectedProductId) || (selectedProductId === "custom-socks" && !sockSheetConfig.sheetMode)) || !object.hatView || normalizeHatView(object.hatView) === normalizeHatView(activeView)) && (!["pillow-dolls", "sequence-pillows", "intention-bracelets"].includes(selectedProductId) || !object.hatView || normalizePillowDollView(object.hatView) === normalizePillowDollView(activeView)) && pointInsideDesignObject(point, object, getDesignObjectBounds(object, ctx)));
       const hitBackground = bgImage?.imgObj && bgImage.visible !== false && pointInsideDesignObject(point, bgImage, getDesignObjectBounds(bgImage, ctx)) ? bgImage : null;
       const hit = selectedHandleMode ? selectedDesignObject : hitDesignObject || hitBackground || null;
       setSelectedLayerId(hit?.id || null);
@@ -2382,7 +2386,9 @@ const BuildNovelty = () => {
             ? getBraceletViewPlacementCenter(canvas, activeView)
             : selectedProductId === "pillow-dolls"
               ? getPillowDollPlacementCenter(canvas, null, false)
-              : null;
+              : selectedProductId === "intention-bracelets"
+                ? getIntentionBraceletPlacementCenter(canvas, activeView)
+                : null;
     const cx = pendingTextCoords?.x ?? (hatCenter ? hatCenter.x : canvas ? canvas.width / 2 : 320);
     const cy = pendingTextCoords?.y ?? (hatCenter ? hatCenter.y : canvas ? canvas.height / 2 : 220);
     const layer = {
@@ -2390,7 +2396,7 @@ const BuildNovelty = () => {
       name: textConfig.text,
       type: "text",
       visible: true,
-      hatView: ["pillow-dolls", "sequence-pillows"].includes(selectedProductId) ? normalizePillowDollView(activeView) : ["trucker-hats", "hats-beanies", "custom-socks", "custom-bracelets"].includes(selectedProductId) ? normalizeHatView(activeView) : undefined,
+      hatView: ["pillow-dolls", "sequence-pillows", "intention-bracelets"].includes(selectedProductId) ? normalizePillowDollView(activeView) : ["trucker-hats", "hats-beanies", "custom-socks", "custom-bracelets"].includes(selectedProductId) ? normalizeHatView(activeView) : undefined,
       ...textConfig,
       x: cx,
       y: cy,
@@ -2455,11 +2461,11 @@ const BuildNovelty = () => {
               id,
               name: file.name.replace(/\.[^.]+$/, "") || "Uploaded image",
               imgObj: img,
-              hatView: ["pillow-dolls", "sequence-pillows"].includes(selectedProductId) ? normalizePillowDollView(activeView) : ["trucker-hats", "hats-beanies", "custom-socks", "custom-bracelets"].includes(selectedProductId) ? normalizeHatView(activeView) : undefined,
+              hatView: ["pillow-dolls", "sequence-pillows", "intention-bracelets"].includes(selectedProductId) ? normalizePillowDollView(activeView) : ["trucker-hats", "hats-beanies", "custom-socks", "custom-bracelets"].includes(selectedProductId) ? normalizeHatView(activeView) : undefined,
               sourceData: event.target.result,
               hatSafeArea: selectedProductId === "trucker-hats" ? (CUSTOM_TRUCKER_HAT_CATALOG.models.find((model) => model.id === hatModelId)?.designAreas?.[normalizeHatView(activeView)] || null) : undefined,
-              x: (selectedProductId === "trucker-hats" ? getHatViewPlacementCenter(canvas, activeView).x : selectedProductId === "hats-beanies" ? getBeanieViewPlacementCenter(canvas).x : selectedProductId === "custom-socks" && !sockSheetConfig.sheetMode ? getSockViewPlacementCenter(canvas, activeView, sockStyle).x : selectedProductId === "custom-bracelets" ? getBraceletViewPlacementCenter(canvas, activeView).x : selectedProductId === "pillow-dolls" ? getPillowDollPlacementCenter(canvas, null, false).x : canvas.width / 2) - targetW / 2,
-              y: (selectedProductId === "trucker-hats" ? getHatViewPlacementCenter(canvas, activeView).y : selectedProductId === "hats-beanies" ? getBeanieViewPlacementCenter(canvas).y : selectedProductId === "custom-socks" && !sockSheetConfig.sheetMode ? getSockViewPlacementCenter(canvas, activeView, sockStyle).y : selectedProductId === "custom-bracelets" ? getBraceletViewPlacementCenter(canvas, activeView).y : selectedProductId === "pillow-dolls" ? getPillowDollPlacementCenter(canvas, null, false).y : canvas.height / 2) - targetH / 2,
+              x: (selectedProductId === "trucker-hats" ? getHatViewPlacementCenter(canvas, activeView).x : selectedProductId === "hats-beanies" ? getBeanieViewPlacementCenter(canvas).x : selectedProductId === "custom-socks" && !sockSheetConfig.sheetMode ? getSockViewPlacementCenter(canvas, activeView, sockStyle).x : selectedProductId === "custom-bracelets" ? getBraceletViewPlacementCenter(canvas, activeView).x : selectedProductId === "pillow-dolls" ? getPillowDollPlacementCenter(canvas, null, false).x : selectedProductId === "intention-bracelets" ? getIntentionBraceletPlacementCenter(canvas, activeView).x : canvas.width / 2) - targetW / 2,
+              y: (selectedProductId === "trucker-hats" ? getHatViewPlacementCenter(canvas, activeView).y : selectedProductId === "hats-beanies" ? getBeanieViewPlacementCenter(canvas).y : selectedProductId === "custom-socks" && !sockSheetConfig.sheetMode ? getSockViewPlacementCenter(canvas, activeView, sockStyle).y : selectedProductId === "custom-bracelets" ? getBraceletViewPlacementCenter(canvas, activeView).y : selectedProductId === "pillow-dolls" ? getPillowDollPlacementCenter(canvas, null, false).y : selectedProductId === "intention-bracelets" ? getIntentionBraceletPlacementCenter(canvas, activeView).y : canvas.height / 2) - targetH / 2,
               width: targetW,
               height: targetH,
               rotation: 0,
@@ -2504,7 +2510,9 @@ const BuildNovelty = () => {
             ? getBraceletViewPlacementCenter(canvas, activeView)
             : selectedProductId === "pillow-dolls"
               ? getPillowDollPlacementCenter(canvas, null, false)
-              : null;
+              : selectedProductId === "intention-bracelets"
+                ? getIntentionBraceletPlacementCenter(canvas, activeView)
+                : null;
     const cx = hatCenter ? hatCenter.x : canvas ? canvas.width / 2 : 320;
     const cy = hatCenter ? hatCenter.y : canvas ? canvas.height / 2 : 220;
 
@@ -2536,7 +2544,7 @@ const BuildNovelty = () => {
           cropOffsetY: 0.5,
           visible: true,
           zIndex: getNextDesignZIndex(),
-          hatView: ["pillow-dolls", "sequence-pillows"].includes(selectedProductId) ? normalizePillowDollView(activeView) : ["trucker-hats", "hats-beanies", "custom-socks", "custom-bracelets"].includes(selectedProductId) ? normalizeHatView(activeView) : undefined,
+          hatView: ["pillow-dolls", "sequence-pillows", "intention-bracelets"].includes(selectedProductId) ? normalizePillowDollView(activeView) : ["trucker-hats", "hats-beanies", "custom-socks", "custom-bracelets"].includes(selectedProductId) ? normalizeHatView(activeView) : undefined,
           hatSafeArea: selectedProductId === "trucker-hats" ? model?.designAreas?.[normalizeHatView(activeView)] || null : undefined,
         };
         setUploadedImages((current) => [...current, entry]);
@@ -2555,7 +2563,7 @@ const BuildNovelty = () => {
           name: tmpl.name,
           type: "sticker",
           visible: true,
-          hatView: ["pillow-dolls", "sequence-pillows"].includes(selectedProductId) ? normalizePillowDollView(activeView) : ["trucker-hats", "hats-beanies", "custom-socks", "custom-bracelets"].includes(selectedProductId) ? normalizeHatView(activeView) : undefined,
+          hatView: ["pillow-dolls", "sequence-pillows", "intention-bracelets"].includes(selectedProductId) ? normalizePillowDollView(activeView) : ["trucker-hats", "hats-beanies", "custom-socks", "custom-bracelets"].includes(selectedProductId) ? normalizeHatView(activeView) : undefined,
           symbol: tmpl.symbol,
           x: cx,
           y: cy,
@@ -2564,7 +2572,7 @@ const BuildNovelty = () => {
           name: tmpl.name,
           type: "text",
           visible: true,
-          hatView: ["pillow-dolls", "sequence-pillows"].includes(selectedProductId) ? normalizePillowDollView(activeView) : ["trucker-hats", "hats-beanies", "custom-socks", "custom-bracelets"].includes(selectedProductId) ? normalizeHatView(activeView) : undefined,
+          hatView: ["pillow-dolls", "sequence-pillows", "intention-bracelets"].includes(selectedProductId) ? normalizePillowDollView(activeView) : ["trucker-hats", "hats-beanies", "custom-socks", "custom-bracelets"].includes(selectedProductId) ? normalizeHatView(activeView) : undefined,
           text: tmpl.text,
           color: brushColor,
           x: cx,
@@ -2836,7 +2844,7 @@ const BuildNovelty = () => {
   };
 
   const renderProductViewControls = () => {
-    const isTwoViewProduct = ["pillow-dolls", "sequence-pillows"].includes(selectedProductId);
+    const isTwoViewProduct = ["pillow-dolls", "sequence-pillows", "intention-bracelets"].includes(selectedProductId);
     const views = isTwoViewProduct
       ? [["front", "Front"], ["back", "Back"]]
       : ["trucker-hats", "hats-beanies", "custom-socks", "custom-bracelets"].includes(selectedProductId)
@@ -4306,12 +4314,12 @@ const BuildNovelty = () => {
                 <div className="text-[10px] font-bold uppercase tracking-widest text-white/40 mb-2.5">
                   PRODUCT VIEW
                 </div>
-                <div className={`grid ${["pillow-dolls", "sequence-pillows"].includes(selectedProductId) ? "grid-cols-2" : "grid-cols-4"} gap-1.5 text-center`}>
+                <div className={`grid ${["pillow-dolls", "sequence-pillows", "intention-bracelets"].includes(selectedProductId) ? "grid-cols-2" : "grid-cols-4"} gap-1.5 text-center`}>
                   <button
                     type="button"
                     onClick={() => setActiveView("front")}
                     className={`flex flex-col items-center justify-center p-2 rounded-xl border transition-all ${
-                      (["pillow-dolls", "sequence-pillows"].includes(selectedProductId) ? normalizePillowDollView(activeView) === "front" : activeView === "front")
+                      (["pillow-dolls", "sequence-pillows", "intention-bracelets"].includes(selectedProductId) ? normalizePillowDollView(activeView) === "front" : activeView === "front")
                         ? "border-[#0099FF] bg-[#0099FF]/20 text-[#0099FF]"
                         : "border-white/5 bg-white/5 text-white/60 hover:bg-white/10 hover:text-white"
                     }`}
@@ -4319,7 +4327,7 @@ const BuildNovelty = () => {
                     <Box className="h-4 w-4 mb-1" />
                     <span className="text-[10px] font-bold">Front</span>
                   </button>
-                  {!["pillow-dolls", "sequence-pillows"].includes(selectedProductId) && (
+                  {!["pillow-dolls", "sequence-pillows", "intention-bracelets"].includes(selectedProductId) && (
                     <button
                       type="button"
                       onClick={() => setActiveView(["trucker-hats", "hats-beanies", "custom-socks", "custom-bracelets"].includes(selectedProductId) ? "right" : "side")}
@@ -4355,7 +4363,7 @@ const BuildNovelty = () => {
                     />
                     <span className="text-[10px] font-bold">Back</span>
                   </button>
-                  {!["pillow-dolls", "sequence-pillows"].includes(selectedProductId) && (
+                  {!["pillow-dolls", "sequence-pillows", "intention-bracelets"].includes(selectedProductId) && (
                     <button
                       type="button"
                       onClick={() => setActiveView(["trucker-hats", "hats-beanies", "custom-socks", "custom-bracelets"].includes(selectedProductId) ? "left" : "front")}

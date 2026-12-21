@@ -1,4 +1,13 @@
-// Illustrative choices. Replace these arrays when the supplier confirms production options.
+// Intention Bracelet Customizer
+// Calibrated to the exact 1024x570 transparent front & back intention bracelet PNGs.
+
+export const INTENTION_BRACELET_VIEW_IMAGES = {
+  front: "/novelty-templates/intention-bracelet-front.png",
+  back: "/novelty-templates/intention-bracelet-back.png",
+};
+
+export const normalizeIntentionBraceletView = (view) => (view === "back" ? "back" : "front");
+
 export const INTENTION_BRACELET_OPTIONS = {
   cordColors: [
     { name: "White", hex: "#f4f2ef" }, { name: "Black", hex: "#30303a" },
@@ -22,7 +31,7 @@ export const createDefaultIntentionBracelet = () => ({
   finish: "Silver",
   charm: "Key",
   size: "7 in",
-  textSize: 22,
+  textSize: 20,
   letterSpacing: 2,
   textRotation: 0,
   textPlacement: "Top arc",
@@ -30,198 +39,288 @@ export const createDefaultIntentionBracelet = () => ({
   textY: 0,
 });
 
-const plate = { x: 402, y: 581, outer: 158, inner: 84 };
+const IMG_W = 1024;
+const IMG_H = 570;
+
+const INTENTION_VIEWS = {
+  front: {
+    plate: { x: 644, y: 432, outer: 117, inner: 66 },
+    // Left cord (wearer's left — lower-left arc + knots)
+    leftCordMask: [
+      "M 160 135 L 274 142 L 320 176 L 295 290 L 520 426 L 548 560 L 160 560 Z",
+      "M 480 452 L 580 420 Q 604 432 598 462 L 516 522 Q 485 506 480 452 Z",
+    ],
+    // Right cord (wearer's right — upper-right arc + knots)
+    rightCordMask: [
+      "M 546 12 L 870 12 L 870 465 L 748 450 L 730 335 L 524 84 Z",
+      "M 688 386 L 774 340 Q 804 365 798 412 L 708 446 Q 682 422 688 386 Z",
+    ],
+    // Cord knots overlapping the ring (kept cleanly above replacement plates & excluded from plate finish)
+    plateKnots: [
+      { cord: "left", path: "M 480 452 L 580 420 Q 604 432 598 462 L 516 522 Q 485 506 480 452 Z" },
+      { cord: "right", path: "M 688 386 L 774 340 Q 804 365 798 412 L 708 446 Q 682 422 688 386 Z" },
+    ],
+    // Clasp + jump rings + cord end-caps (follows exact diagonal rims of both metal end-caps)
+    hardwareMask: [
+      "M 274 142 L 260 12 L 548 12 L 530 78 L 468 198 L 350 198 L 318 176 Z",
+    ],
+    // Dangling key charm below the closed bottom oval chain link (preserves full oval link when charm = None)
+    keyMask: "M 405 196 L 450 196 L 453 182 L 545 182 L 545 348 L 405 348 Z",
+    charmAnchor: { ringX: 434, ringY: 193, x: 456, y: 266 },
+    showText: true,
+    printArea: [0.51, 0.55, 0.24, 0.41],
+    placementNorm: [644 / IMG_W, 432 / IMG_H],
+  },
+  back: {
+    plate: { x: 362, y: 428, outer: 117, inner: 66 },
+    // Flipped 180°: physical leftCord is now on the RIGHT arc, physical rightCord is on the LEFT arc
+    leftCordMask: [
+      "M 845 135 L 728 138 L 686 174 L 710 286 L 486 424 L 460 560 L 845 560 Z",
+      "M 526 448 L 426 416 Q 402 428 408 458 L 490 518 Q 521 502 526 448 Z",
+    ],
+    rightCordMask: [
+      "M 456 12 L 135 12 L 135 462 L 258 448 L 276 332 L 474 78 Z",
+      "M 318 382 L 232 336 Q 202 361 208 408 L 298 442 Q 324 418 318 382 Z",
+    ],
+    plateKnots: [
+      { cord: "left", path: "M 526 448 L 426 416 Q 402 428 408 458 L 490 518 Q 521 502 526 448 Z" },
+      { cord: "right", path: "M 318 382 L 232 336 Q 202 361 208 408 L 298 442 Q 324 418 318 382 Z" },
+    ],
+    hardwareMask: [
+      "M 456 12 L 732 12 L 728 138 L 686 174 L 650 196 L 538 196 L 472 76 Z",
+    ],
+    keyMask: "M 455 182 L 548 182 L 551 195 L 598 195 L 598 348 L 455 348 Z",
+    charmAnchor: { ringX: 568, ringY: 192, x: 546, y: 266 },
+    showText: false,
+    printArea: [0.24, 0.54, 0.24, 0.41],
+    placementNorm: [362 / IMG_W, 428 / IMG_H],
+  },
+};
+
 const finishPalette = {
   Silver: ["#fffefa", "#bbc0c5", "#f2f3f4", "#555a61"],
-  Gold: ["#fff0aa", "#ad772e", "#f7d477", "#77501e"],
-  "Rose Gold": ["#ffe1d4", "#a96c65", "#eab5a3", "#754842"],
-  "Matte Black": ["#8c929b", "#222833", "#464d58", "#151a22"],
+  Gold: ["#fff0aa", "#b67e2e", "#f7d477", "#6f4a17"],
+  "Rose Gold": ["#ffe1d4", "#b3736b", "#eab5a3", "#6d423c"],
+  "Matte Black": ["#8c929b", "#262d3a", "#4b5360", "#151a22"],
 };
-const cordHex = (name) => INTENTION_BRACELET_OPTIONS.cordColors.find((option) => option.name === name)?.hex || "#f4f2ef";
-const cordCache = new WeakMap();
+
+const cordHex = (name) =>
+  INTENTION_BRACELET_OPTIONS.cordColors.find((option) => option.name === name)?.hex || "#f4f2ef";
+
+export const getIntentionBraceletPrintArea = (view = "front") =>
+  (INTENTION_VIEWS[normalizeIntentionBraceletView(view)] || INTENTION_VIEWS.front).printArea;
+
+export const getIntentionBraceletPlacementCenter = (canvas, view = "front") => {
+  const w = canvas?.width || 640;
+  const h = canvas?.height || 440;
+  const cfg = INTENTION_VIEWS[normalizeIntentionBraceletView(view)] || INTENTION_VIEWS.front;
+  const aspect = IMG_W / IMG_H;
+  const drawW = aspect > w / h ? w * 0.82 : h * 0.82 * aspect;
+  const drawH = drawW / aspect;
+  const drawX = (w - drawW) / 2;
+  const drawY = (h - drawH) / 2;
+  return {
+    x: drawX + drawW * cfg.placementNorm[0],
+    y: drawY + drawH * cfg.placementNorm[1],
+  };
+};
 
 export function getIntentionBraceletBounds(bounds, size) {
-  const scale = { "6 in": .86, "6.5 in": .93, "7 in": 1, "7.5 in": 1.03, "8 in": 1.06, "8.5 in": 1.09 }[size] || 1;
+  const scale = { "6 in": 0.86, "6.5 in": 0.93, "7 in": 1, "7.5 in": 1.03, "8 in": 1.06, "8.5 in": 1.09 }[size] || 1;
   const width = bounds.width * scale;
   const height = bounds.height * scale;
   return { x: bounds.x + (bounds.width - width) / 2, y: bounds.y + (bounds.height - height) / 2, width, height };
 }
 
-function platePath(ctx, shape) {
+function platePath(ctx, plate, shape) {
   ctx.beginPath();
   if (shape === "Ring") {
     ctx.arc(plate.x, plate.y, plate.outer, 0, Math.PI * 2);
     ctx.moveTo(plate.x + plate.inner, plate.y);
     ctx.arc(plate.x, plate.y, plate.inner, 0, Math.PI * 2);
-  } else if (shape === "Circle") ctx.arc(plate.x, plate.y, 149, 0, Math.PI * 2);
-  else if (shape === "Oval") ctx.ellipse(plate.x, plate.y, 158, 119, 0, 0, Math.PI * 2);
-  else if (shape === "Heart") {
-    ctx.moveTo(plate.x, plate.y + 137);
-    ctx.bezierCurveTo(plate.x - 214, plate.y + 14, plate.x - 164, plate.y - 146, plate.x, plate.y - 72);
-    ctx.bezierCurveTo(plate.x + 164, plate.y - 146, plate.x + 214, plate.y + 14, plate.x, plate.y + 137);
+  } else if (shape === "Circle") {
+    ctx.arc(plate.x, plate.y, 112, 0, Math.PI * 2);
+  } else if (shape === "Oval") {
+    ctx.ellipse(plate.x, plate.y, 122, 92, 0, 0, Math.PI * 2);
+  } else if (shape === "Heart") {
+    ctx.moveTo(plate.x, plate.y + 106);
+    ctx.bezierCurveTo(plate.x - 165, plate.y + 10, plate.x - 126, plate.y - 112, plate.x, plate.y - 54);
+    ctx.bezierCurveTo(plate.x + 126, plate.y - 112, plate.x + 165, plate.y + 10, plate.x, plate.y + 106);
     ctx.closePath();
   } else {
     for (let index = 0; index < 6; index += 1) {
-      const angle = -Math.PI / 2 + index * Math.PI / 3;
-      const x = plate.x + Math.cos(angle) * 151;
-      const y = plate.y + Math.sin(angle) * 151;
-      if (index === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      const angle = -Math.PI / 2 + (index * Math.PI) / 3;
+      const x = plate.x + Math.cos(angle) * 114;
+      const y = plate.y + Math.sin(angle) * 114;
+      if (index === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
     }
     ctx.closePath();
   }
 }
 
-function drawTintedCord(ctx, source, color, pathText, width) {
-  if (color === "White") return;
-  const key = `${color}:${pathText}`;
-  let cached = cordCache.get(source);
-  if (!cached) {
-    cached = new Map();
-    cordCache.set(source, cached);
+let intentionBuffer = null;
+let intentionScratch = null;
+const getBuf = (existing, w, h) => {
+  const c = existing || document.createElement("canvas");
+  if (c.width !== w || c.height !== h) {
+    c.width = w;
+    c.height = h;
   }
-  if (cached.has(key)) {
-    ctx.drawImage(cached.get(key), 0, 0);
-    return;
+  return c;
+};
+
+function drawTintedRegion(octx, sctx, source, maskPaths, excludePaths, color, alpha) {
+  sctx.save();
+  sctx.globalCompositeOperation = "source-over";
+  sctx.globalAlpha = 1;
+  sctx.clearRect(0, 0, IMG_W, IMG_H);
+  sctx.fillStyle = color;
+  maskPaths.forEach((p) => sctx.fill(new Path2D(p)));
+  if (excludePaths?.length) {
+    sctx.globalCompositeOperation = "destination-out";
+    excludePaths.forEach((p) => sctx.fill(new Path2D(p)));
   }
-  const mask = document.createElement("canvas");
-  mask.width = 1024;
-  mask.height = 819;
-  const masked = mask.getContext("2d");
-  masked.drawImage(source, 0, 0, 1024, 819);
-  masked.globalCompositeOperation = "destination-in";
-  masked.strokeStyle = "#fff";
-  masked.lineWidth = width;
-  masked.lineCap = "round";
-  masked.lineJoin = "round";
-  masked.stroke(new Path2D(pathText));
-  masked.globalCompositeOperation = "multiply";
-  masked.fillStyle = cordHex(color);
-  masked.fillRect(0, 0, 1024, 819);
-  masked.globalCompositeOperation = "destination-in";
-  masked.strokeStyle = "#fff";
-  masked.stroke(new Path2D(pathText));
-  cached.set(key, mask);
-  ctx.drawImage(mask, 0, 0);
+  sctx.restore();
+
+  octx.save();
+  octx.globalCompositeOperation = "multiply";
+  octx.globalAlpha = alpha;
+  octx.drawImage(sctx.canvas, 0, 0);
+  octx.restore();
 }
 
-function drawAlternativePlate(ctx, source, shape, finish) {
-  ctx.save();
-  ctx.fillStyle = "#000";
-  ctx.beginPath();
-  ctx.arc(plate.x, plate.y, 167, 0, Math.PI * 2);
-  ctx.fill();
-  const colors = finishPalette[finish] || finishPalette.Silver;
-  platePath(ctx, shape);
-  const gradient = ctx.createLinearGradient(plate.x - 160, plate.y - 150, plate.x + 154, plate.y + 155);
+function drawAlternativePlate(octx, sctx, source, cfg, design) {
+  const { plate } = cfg;
+  const colors = finishPalette[design.finish] || finishPalette.Silver;
+
+  // Cleanly erase original ring plate (keeping background 100% transparent!)
+  octx.save();
+  octx.globalCompositeOperation = "destination-out";
+  octx.beginPath();
+  octx.arc(plate.x, plate.y, plate.outer + 3, 0, Math.PI * 2);
+  octx.fill();
+  octx.restore();
+
+  // Draw new brushed metallic plate in chosen shape & finish
+  octx.save();
+  platePath(octx, plate, design.shape);
+  const gradient = octx.createLinearGradient(
+    plate.x - 120,
+    plate.y - 115,
+    plate.x + 118,
+    plate.y + 115
+  );
   gradient.addColorStop(0, colors[0]);
-  gradient.addColorStop(.34, colors[1]);
-  gradient.addColorStop(.65, colors[2]);
+  gradient.addColorStop(0.35, colors[1]);
+  gradient.addColorStop(0.68, colors[2]);
   gradient.addColorStop(1, colors[3]);
-  ctx.shadowColor = "rgba(0,0,0,.55)";
-  ctx.shadowBlur = 13;
-  ctx.shadowOffsetY = 7;
-  ctx.fillStyle = gradient;
-  ctx.fill();
-  ctx.shadowColor = "transparent";
-  ctx.lineWidth = 5;
-  ctx.strokeStyle = colors[3];
-  ctx.stroke();
-  ctx.save();
-  platePath(ctx, shape);
-  ctx.clip("evenodd");
-  ctx.globalCompositeOperation = "screen";
-  ctx.globalAlpha = .15;
-  ctx.drawImage(source, 0, 0, 1024, 819);
-  ctx.restore();
-  // Keep the photographed cord knots above the replacement plate.
-  ["M 175 475 L 258 474 L 339 533 L 345 598 L 291 633 L 181 592 Z",
-    "M 435 565 L 530 565 L 620 632 L 609 725 L 518 717 L 440 651 Z"].forEach((outline) => {
-    ctx.save();
-    ctx.clip(new Path2D(outline));
-    ctx.drawImage(source, 0, 0, 1024, 819);
-    ctx.restore();
+  octx.shadowColor = "rgba(0,0,0,0.45)";
+  octx.shadowBlur = 12;
+  octx.shadowOffsetY = 6;
+  octx.fillStyle = gradient;
+  octx.fill();
+  octx.shadowColor = "transparent";
+  octx.lineWidth = 4;
+  octx.strokeStyle = colors[3];
+  octx.stroke();
+  octx.restore();
+
+  // Redraw the real photographed cord knots cleanly ON TOP of the new plate edges (with cord colors!)
+  cfg.plateKnots.forEach(({ cord, path }) => {
+    const cordName = cord === "left" ? design.leftCord : design.rightCord;
+    sctx.save();
+    sctx.globalCompositeOperation = "source-over";
+    sctx.globalAlpha = 1;
+    sctx.clearRect(0, 0, IMG_W, IMG_H);
+    sctx.clip(new Path2D(path));
+    sctx.drawImage(source, 0, 0, IMG_W, IMG_H);
+    if (cordName !== "White") {
+      sctx.globalCompositeOperation = "multiply";
+      sctx.globalAlpha = 0.88;
+      sctx.fillStyle = cordHex(cordName);
+      sctx.fillRect(0, 0, IMG_W, IMG_H);
+    }
+    sctx.globalCompositeOperation = "destination-in";
+    sctx.globalAlpha = 1;
+    sctx.drawImage(source, 0, 0, IMG_W, IMG_H);
+    sctx.restore();
+    octx.drawImage(sctx.canvas, 0, 0);
   });
-  ctx.restore();
 }
 
-function drawPlateFinish(ctx, source, design) {
-  if (design.shape !== "Ring") return drawAlternativePlate(ctx, source, design.shape, design.finish);
-  if (design.finish === "Silver") return;
-  ctx.save();
-  platePath(ctx, "Ring");
-  ctx.clip("evenodd");
-  ctx.globalCompositeOperation = "multiply";
-  ctx.globalAlpha = .85;
-  ctx.fillStyle = finishPalette[design.finish]?.[2] || "#f2f3f4";
-  ctx.fillRect(235, 415, 340, 330);
-  ctx.restore();
-}
-
-function drawCharm(ctx, design) {
+function drawCharmReplacement(octx, cfg, design) {
   if (design.charm === "Key") return;
-  ctx.save();
-  ctx.fillStyle = "#000";
-  ctx.beginPath();
-  ctx.moveTo(626, 222);
-  ctx.lineTo(697, 251);
-  ctx.lineTo(662, 338);
-  ctx.lineTo(614, 371);
-  ctx.lineTo(589, 445);
-  ctx.lineTo(506, 448);
-  ctx.lineTo(508, 379);
-  ctx.lineTo(565, 319);
-  ctx.lineTo(572, 257);
-  ctx.closePath();
-  ctx.fill();
-  if (design.charm !== "None") {
-    const symbols = { Heart: "♥", Star: "★", Moon: "☾", Infinity: "∞", Butterfly: "🦋" };
-    ctx.beginPath();
-    ctx.arc(636, 224, 10, 0, Math.PI * 2);
-    ctx.strokeStyle = "#bfc3c7";
-    ctx.lineWidth = 5;
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(636, 230);
-    ctx.lineTo(600, 275);
-    ctx.stroke();
-    const colors = finishPalette[design.finish] || finishPalette.Silver;
-    const gradient = ctx.createLinearGradient(545, 270, 654, 390);
-    gradient.addColorStop(0, colors[0]);
-    gradient.addColorStop(.5, colors[1]);
-    gradient.addColorStop(1, colors[2]);
-    ctx.font = design.charm === "Butterfly" ? "105px Segoe UI Emoji, sans-serif" : "bold 125px Georgia, serif";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.shadowColor = "rgba(0,0,0,.6)";
-    ctx.shadowBlur = 9;
-    ctx.shadowOffsetY = 6;
-    ctx.lineWidth = 3;
-    ctx.strokeStyle = colors[3];
-    ctx.fillStyle = gradient;
-    ctx.strokeText(symbols[design.charm], 598, 340);
-    ctx.fillText(symbols[design.charm], 598, 340);
-  }
-  ctx.restore();
+  // Cleanly erase photographed key charm via destination-out (transparent over studio grid!)
+  octx.save();
+  octx.globalCompositeOperation = "destination-out";
+  octx.fill(new Path2D(cfg.keyMask));
+  octx.restore();
+
+  if (design.charm === "None") return;
+
+  const symbols = { Heart: "♥", Star: "★", Moon: "☾", Infinity: "∞", Butterfly: "🦋" };
+  const { ringX, ringY, x, y } = cfg.charmAnchor;
+  const colors = finishPalette[design.finish] || finishPalette.Silver;
+
+  octx.save();
+  // Connecting bail / jump link from bottom clasp ring to charm
+  octx.strokeStyle = colors[1];
+  octx.lineWidth = 5;
+  octx.beginPath();
+  octx.moveTo(ringX, ringY);
+  octx.lineTo(x, y - 34);
+  octx.stroke();
+
+  const gradient = octx.createLinearGradient(x - 45, y - 45, x + 45, y + 45);
+  gradient.addColorStop(0, colors[0]);
+  gradient.addColorStop(0.5, colors[1]);
+  gradient.addColorStop(1, colors[2]);
+  octx.font =
+    design.charm === "Butterfly"
+      ? "78px Segoe UI Emoji, sans-serif"
+      : "bold 92px Georgia, serif";
+  octx.textAlign = "center";
+  octx.textBaseline = "middle";
+  octx.shadowColor = "rgba(0,0,0,0.5)";
+  octx.shadowBlur = 8;
+  octx.shadowOffsetY = 5;
+  octx.lineWidth = 2.5;
+  octx.strokeStyle = colors[3];
+  octx.fillStyle = gradient;
+  octx.strokeText(symbols[design.charm] || "", x, y);
+  octx.fillText(symbols[design.charm] || "", x, y);
+  octx.restore();
 }
 
-function drawStampedText(ctx, design) {
+function drawStampedText(octx, cfg, design) {
+  if (!cfg.showText) return;
   const word = design.word.trim().slice(0, 18).toUpperCase();
   if (!word) return;
-  ctx.save();
-  platePath(ctx, design.shape);
-  ctx.clip("evenodd");
-  ctx.translate(plate.x + design.textX, plate.y + design.textY);
-  ctx.rotate(design.textRotation * Math.PI / 180);
-  ctx.font = `600 ${design.textSize}px Georgia, serif`;
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.fillStyle = design.finish === "Matte Black" ? "#dce0e4" : "#4b4d51";
-  ctx.shadowColor = design.finish === "Matte Black" ? "#000" : "rgba(255,255,255,.8)";
-  ctx.shadowBlur = 1;
+  const { plate } = cfg;
+
+  octx.save();
+  platePath(octx, plate, design.shape);
+  octx.clip("evenodd");
+  octx.translate(plate.x + design.textX, plate.y + design.textY);
+  octx.rotate((design.textRotation * Math.PI) / 180);
+  const scaledSize = Math.max(11, Math.round(design.textSize * 0.88));
+  octx.font = `600 ${scaledSize}px Georgia, serif`;
+  octx.textAlign = "center";
+  octx.textBaseline = "middle";
+  octx.fillStyle =
+    design.finish === "Matte Black"
+      ? "#e3e7ee"
+      : design.finish === "Gold"
+        ? "#52380f"
+        : "#45484f";
+  octx.shadowColor = design.finish === "Matte Black" ? "rgba(0,0,0,0.5)" : "rgba(255,255,255,0.75)";
+  octx.shadowBlur = 1;
+
   const letters = [...word];
   if (design.shape === "Ring" || design.textPlacement.includes("arc")) {
-    const radius = design.shape === "Ring" ? 118 : design.shape === "Oval" ? 87 : 105;
-    const widths = letters.map((letter) => ctx.measureText(letter).width + design.letterSpacing);
+    const radius = design.shape === "Ring" ? 91 : design.shape === "Oval" ? 68 : 80;
+    const widths = letters.map((letter) => octx.measureText(letter).width + design.letterSpacing);
     const totalAngle = widths.reduce((sum, width) => sum + width, 0) / radius;
     const bottom = design.textPlacement === "Bottom arc";
     const left = design.textPlacement === "Left arc";
@@ -231,34 +330,95 @@ function drawStampedText(ctx, design) {
     letters.forEach((letter, index) => {
       const step = widths[index] / radius;
       angle += (bottom || left ? -step : step) / 2;
-      ctx.save();
-      ctx.translate(Math.cos(angle) * radius, Math.sin(angle) * radius);
-      ctx.rotate(angle + (bottom || left ? -Math.PI / 2 : Math.PI / 2));
-      ctx.fillText(letter, 0, 0);
-      ctx.restore();
+      octx.save();
+      octx.translate(Math.cos(angle) * radius, Math.sin(angle) * radius);
+      octx.rotate(angle + (bottom || left ? -Math.PI / 2 : Math.PI / 2));
+      octx.fillText(letter, 0, 0);
+      octx.restore();
       angle += (bottom || left ? -step : step) / 2;
     });
   } else {
-    const widths = letters.map((letter) => ctx.measureText(letter).width + design.letterSpacing);
+    const widths = letters.map((letter) => octx.measureText(letter).width + design.letterSpacing);
     let x = -widths.reduce((sum, width) => sum + width, 0) / 2;
-    const y = design.textPlacement === "Upper center" ? -54 : design.textPlacement === "Lower center" ? 54 : 0;
+    const y = design.textPlacement === "Upper center" ? -40 : design.textPlacement === "Lower center" ? 40 : 0;
     letters.forEach((letter, index) => {
-      ctx.fillText(letter, x + widths[index] / 2, y);
+      octx.fillText(letter, x + widths[index] / 2, y);
       x += widths[index];
     });
   }
-  ctx.restore();
+  octx.restore();
 }
 
-export function drawIntentionBracelet(ctx, source, bounds, design) {
-  ctx.save();
-  ctx.translate(bounds.x, bounds.y);
-  ctx.scale(bounds.width / 1024, bounds.height / 819);
-  ctx.drawImage(source, 0, 0, 1024, 819);
-  drawTintedCord(ctx, source, design.leftCord, "M 504 44 C 317 24 150 109 114 273 C 81 385 125 475 225 533", 47);
-  drawTintedCord(ctx, source, design.rightCord, "M 542 667 C 679 718 861 647 922 514 C 979 394 921 293 831 224", 60);
-  drawPlateFinish(ctx, source, design);
-  drawCharm(ctx, design);
-  drawStampedText(ctx, design);
-  ctx.restore();
+export function drawIntentionBracelet(ctx, source, bounds, design, view = "front") {
+  if (!source || !bounds) return;
+  const cfg = INTENTION_VIEWS[normalizeIntentionBraceletView(view)] || INTENTION_VIEWS.front;
+
+  intentionBuffer = getBuf(intentionBuffer, IMG_W, IMG_H);
+  intentionScratch = getBuf(intentionScratch, IMG_W, IMG_H);
+  const octx = intentionBuffer.getContext("2d");
+  const sctx = intentionScratch.getContext("2d");
+
+  octx.save();
+  octx.globalCompositeOperation = "source-over";
+  octx.globalAlpha = 1;
+  octx.clearRect(0, 0, IMG_W, IMG_H);
+  octx.drawImage(source, 0, 0, IMG_W, IMG_H);
+
+  // 1. Tint Left Cord & Right Cord (excluding metal ring outside the knots & clasp hardware)
+  const knotPaths = cfg.plateKnots.map((k) => k.path);
+  const ringExclude = `M ${cfg.plate.x + cfg.plate.outer} ${cfg.plate.y} A ${cfg.plate.outer} ${cfg.plate.outer} 0 1 0 ${cfg.plate.x - cfg.plate.outer} ${cfg.plate.y} A ${cfg.plate.outer} ${cfg.plate.outer} 0 1 0 ${cfg.plate.x + cfg.plate.outer} ${cfg.plate.y} Z`;
+
+  if (design.leftCord && design.leftCord !== "White") {
+    // Main left cord arc (excluding metal ring & clasp)
+    drawTintedRegion(octx, sctx, source, [cfg.leftCordMask[0]], [ringExclude, ...cfg.hardwareMask], cordHex(design.leftCord), 0.88);
+    // Left cord knot overlapping the ring
+    drawTintedRegion(octx, sctx, source, [cfg.leftCordMask[1]], null, cordHex(design.leftCord), 0.88);
+  }
+  if (design.rightCord && design.rightCord !== "White") {
+    // Main right cord arc (excluding metal ring & clasp)
+    drawTintedRegion(octx, sctx, source, [cfg.rightCordMask[0]], [ringExclude, ...cfg.hardwareMask], cordHex(design.rightCord), 0.88);
+    // Right cord knot overlapping the ring
+    drawTintedRegion(octx, sctx, source, [cfg.rightCordMask[1]], null, cordHex(design.rightCord), 0.88);
+  }
+
+  // 2. Apply Metal Finish to Clasp, Cord End-Caps, Key Charm & Ring Plate (excluding cord knots!)
+  if (design.finish && design.finish !== "Silver") {
+    const metalColor =
+      design.finish === "Matte Black"
+        ? "#3d4452"
+        : finishPalette[design.finish]?.[2] || "#f2f3f4";
+    const metalAlpha = design.finish === "Matte Black" ? 0.86 : 0.82;
+    const metalZones = [...cfg.hardwareMask];
+    if (design.charm === "Key") metalZones.push(cfg.keyMask);
+    if (design.shape === "Ring") metalZones.push(ringExclude);
+    drawTintedRegion(
+      octx,
+      sctx,
+      source,
+      metalZones,
+      [...knotPaths],
+      metalColor,
+      metalAlpha
+    );
+  }
+
+  // 3. Clip base tinted cords & metal strictly to PNG alpha silhouette
+  octx.globalCompositeOperation = "destination-in";
+  octx.globalAlpha = 1;
+  octx.drawImage(source, 0, 0, IMG_W, IMG_H);
+  octx.globalCompositeOperation = "source-over";
+
+  // 4. Alternative plate shape (Circle / Oval / Heart / Hexagon)
+  if (design.shape !== "Ring") {
+    drawAlternativePlate(octx, sctx, source, cfg, design);
+  }
+
+  // 5. Symbolic charm replacement (Key / None / Heart / Star / Moon / Infinity / Butterfly)
+  drawCharmReplacement(octx, cfg, design);
+
+  // 6. Stamped intention word (front view, clipped strictly inside metal plate)
+  drawStampedText(octx, cfg, design);
+
+  octx.restore();
+  ctx.drawImage(intentionBuffer, bounds.x, bounds.y, bounds.width, bounds.height);
 }
