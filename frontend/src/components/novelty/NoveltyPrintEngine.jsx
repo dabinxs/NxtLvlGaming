@@ -5,13 +5,9 @@ import {
   FlipVertical,
   RotateCw,
   Download,
-  Check,
   Trash2,
-  Plus,
   Copy,
   QrCode,
-  Sparkles,
-  Eraser,
   Star,
   BarChart3,
   MessageSquare,
@@ -21,6 +17,9 @@ import {
   Upload,
   Grid,
   Move,
+  SlidersHorizontal,
+  Search,
+  Lock,
 } from "lucide-react";
 import { StudioModalDialog } from "./NoveltyPhase1Tools";
 import { supabase, CMS_MEDIA_BUCKET } from "../../lib/supabase";
@@ -55,6 +54,22 @@ const LOCAL_QUEUE_KEY = "nxtlvl-novelty-print-queue-v1";
 const LOCAL_FEEDBACK_KEY = "nxtlvl-novelty-guest-feedback-v1";
 const LOCAL_TICKET_COUNTER_KEY = "nxtlvl-novelty-ticket-seq-v1";
 const LOCAL_EPOCH_KEY = "nxtlvl-novelty-creation-epoch-v1";
+const LAST_GUEST_TICKET_KEY = "nxtlvl-last-guest-ticket-v1";
+const OPERATOR_PIN_KEY = "nxtlvl-operator-pin-v1";
+
+// Valid 1x1 PNG blob (< 100 bytes) for RLS-compliant status/kiosk beacons under `novelty-designs/%`
+let tinyStatusPngBlobCache = null;
+async function getStatusBeaconPngBlob() {
+  if (tinyStatusPngBlobCache) return tinyStatusPngBlobCache;
+  const c = document.createElement("canvas");
+  c.width = 1;
+  c.height = 1;
+  const ctx = c.getContext("2d");
+  ctx.fillStyle = "#10b981";
+  ctx.fillRect(0, 0, 1, 1);
+  tinyStatusPngBlobCache = await new Promise((resolve) => c.toBlob((b) => resolve(b), "image/png"));
+  return tinyStatusPngBlobCache;
+}
 
 export function getNextQueueTicketNumber() {
   const curr = Number(localStorage.getItem(LOCAL_TICKET_COUNTER_KEY) || "100");
@@ -73,11 +88,79 @@ export function loadLocalPrintQueue() {
 
 export function saveLocalPrintQueue(items) {
   try {
-    // Keep most recent 120 items so localStorage never overflows
     localStorage.setItem(LOCAL_QUEUE_KEY, JSON.stringify(items.slice(0, 120)));
   } catch (e) {
     console.warn("Queue storage trim:", e);
     localStorage.setItem(LOCAL_QUEUE_KEY, JSON.stringify(items.slice(0, 35)));
+  }
+}
+
+// Convert any dataURL/URL image into a clean Blob under 4.2MB for `cms-media` (5MB bucket limit)
+async function prepareQueueUploadBlob(imageDataUrl) {
+  const res = await fetch(imageDataUrl);
+  const rawBlob = await res.blob();
+  if (rawBlob.size <= 4_200_000 && (rawBlob.type === "image/png" || rawBlob.type === "image/jpeg")) {
+    return {
+      blob: rawBlob,
+      contentType: rawBlob.type,
+      ext: rawBlob.type === "image/jpeg" ? ".jpg" : ".png",
+    };
+  }
+  const img = await new Promise((resolve, reject) => {
+    const im = new Image();
+    im.crossOrigin = "anonymous";
+    im.onload = () => resolve(im);
+    im.onerror = reject;
+    im.src = imageDataUrl;
+  });
+  const w = img.naturalWidth || img.width || 1200;
+  const h = img.naturalHeight || img.height || 900;
+  const scale = Math.min(1, 1600 / Math.max(w, h));
+  const c = document.createElement("canvas");
+  c.width = Math.max(1, Math.round(w * scale));
+  c.height = Math.max(1, Math.round(h * scale));
+  const ctx = c.getContext("2d");
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, c.width, c.height);
+  ctx.drawImage(img, 0, 0, c.width, c.height);
+  const jpegBlob = await new Promise((resolve) => c.toBlob((b) => resolve(b), "image/jpeg", 0.9));
+  return { blob: jpegBlob, contentType: "image/jpeg", ext: ".jpg" };
+}
+
+export async function fetchRemotePrintedIdsSet() {
+  const printedIds = new Set();
+  try {
+    const { data } = await supabase.storage
+      .from(CMS_MEDIA_BUCKET)
+      .list("novelty-designs/print-status", {
+        limit: 100,
+        sortBy: { column: "created_at", order: "desc" },
+      });
+    if (Array.isArray(data)) {
+      data.forEach((f) => {
+        const m = String(f?.name || "").match(/^printed__([a-zA-Z0-9-]+)\.png$/);
+        if (m) printedIds.add(m[1]);
+      });
+    }
+  } catch {
+    // Offline fallback
+  }
+  return printedIds;
+}
+
+export async function writeRemotePrintedBeacon(jobId) {
+  try {
+    const blob = await getStatusBeaconPngBlob();
+    if (!blob || !jobId) return;
+    await supabase.storage
+      .from(CMS_MEDIA_BUCKET)
+      .upload(`novelty-designs/print-status/printed__${jobId}.png`, blob, {
+        contentType: "image/png",
+        cacheControl: "300",
+        upsert: false,
+      });
+  } catch {
+    // Ignore duplicate beacon or offline state
   }
 }
 
@@ -89,41 +172,76 @@ export async function enqueueNoveltyPrintJob({
   mirror = false,
   notes = "",
 }) {
-  const ticketNumber = getNextQueueTicketNumber();
+  // Coordinate sequential ticket numbers across all event iPads/phones via cms-media list
+  let ticketNumber = getNextQueueTicketNumber();
+  let remoteWaitingCount = 0;
+  try {
+    const [queueListRes, printedIds] = await Promise.all([
+      supabase.storage.from(CMS_MEDIA_BUCKET).list("novelty-designs/print-queue", {
+        limit: 100,
+        sortBy: { column: "created_at", order: "desc" },
+      }),
+      fetchRemotePrintedIdsSet(),
+    ]);
+    if (Array.isArray(queueListRes?.data)) {
+      let maxRemoteTicket = 100;
+      queueListRes.data.forEach((f) => {
+        const m = String(f?.name || "").match(/^t(\d+)__([a-z0-9-]+)__(m0|m1)__([a-zA-Z0-9-]+)\.(png|jpg|jpeg)$/i);
+        if (m) {
+          const tNum = Number(m[1]);
+          if (tNum > maxRemoteTicket) maxRemoteTicket = tNum;
+          if (!printedIds.has(m[4])) remoteWaitingCount++;
+        }
+      });
+      if (maxRemoteTicket >= ticketNumber) {
+        ticketNumber = maxRemoteTicket + 1;
+        localStorage.setItem(LOCAL_TICKET_COUNTER_KEY, String(ticketNumber));
+      }
+    }
+  } catch {
+    // Offline fallback keeps local counter
+  }
+
   const existing = loadLocalPrintQueue();
-  const unprintedCount = existing.filter((j) => j.status !== "printed").length;
+  const localUnprintedCount = existing.filter((j) => j.status !== "printed").length;
+  const unprintedCount = Math.max(localUnprintedCount, remoteWaitingCount);
   const estimateMinutes = Math.max(1, Math.ceil((unprintedCount + 1) * 1.5));
   const id = crypto.randomUUID ? crypto.randomUUID() : `job-${Date.now()}-${ticketNumber}`;
+  const safeProd = String(productId || "trucker-hats")
+    .toLowerCase()
+    .replace(/[^a-z0-9-]/g, "");
 
   let finalImageUrl = imageDataUrl;
 
-  // Attempt background upload to Supabase so multi-computer print stations see the job too
+  // Cross-device Supabase upload strictly inside `novelty-designs/%` with `upsert: false` & `status: 'new'`
+  // (100% compliant with cms_setup.sql RLS for both anon guest kiosks and authenticated operators!)
   try {
-    const res = await fetch(imageDataUrl);
-    const blob = await res.blob();
-    const storagePath = `novelty-print-queue/${id}.png`;
+    const { blob, contentType, ext } = await prepareQueueUploadBlob(imageDataUrl);
+    const storagePath = `novelty-designs/print-queue/t${ticketNumber}__${safeProd}__${mirror ? "m1" : "m0"}__${id}${ext}`;
     const { error: upErr } = await supabase.storage.from(CMS_MEDIA_BUCKET).upload(storagePath, blob, {
-      contentType: "image/png",
+      contentType,
       cacheControl: "3600",
-      upsert: true,
+      upsert: false,
     });
     if (!upErr) {
       const { data: pub } = supabase.storage.from(CMS_MEDIA_BUCKET).getPublicUrl(storagePath);
       if (pub?.publicUrl) finalImageUrl = pub.publicUrl;
       await supabase.from("novelty_design_submissions").insert({
         id,
-        product_id: productId,
-        product_title: productTitle,
+        product_id: productId || safeProd,
+        product_title: productTitle || "Custom Novelty",
         image_url: finalImageUrl,
         image_path: storagePath,
         styles: [`Ticket #${ticketNumber}`, mirror ? "Mirrored" : "Standard"],
         description: `[PRINT QUEUE #${ticketNumber}] ${title || productTitle}${notes ? ` — ${notes}` : ""}`,
-        status: "queued",
+        status: "new", // Matches CHECK (status in ('new','reviewing','quoted','complete')) & anon RLS!
       });
     }
   } catch {
-    // Offline / conference Wi-Fi fallback: local queue still works instantaneously!
+    // Offline conference Wi-Fi fallback: local queue still works instantaneously
   }
+
+  localStorage.setItem(LAST_GUEST_TICKET_KEY, String(ticketNumber));
 
   const job = {
     id,
@@ -146,17 +264,156 @@ export async function enqueueNoveltyPrintJob({
 }
 
 // ============================================================================
-// TRUE ZERO-MARGIN HARDWARE PRINT HELPER (`@page` Physical Sizing)
+// PURE-JS MULTI-PAGE PDF 1.4 GENERATOR (Zero External Dependencies, Popup-Proof)
 // ============================================================================
-export function triggerZeroMarginHardwarePrint(pageDataUrls, { paperId = "letter", orientation = "portrait", mirror = false, jobTitle = "Novelty Print Sheet" } = {}) {
+async function normalizeImageToJpegBytes(src, { mirror = false, scalePct = 100 } = {}) {
+  const img = await new Promise((resolve, reject) => {
+    const im = new Image();
+    im.crossOrigin = "anonymous";
+    im.onload = () => resolve(im);
+    im.onerror = () => reject(new Error("Could not load print image for PDF export."));
+    im.src = src;
+  });
+  const w = img.naturalWidth || img.width || 1200;
+  const h = img.naturalHeight || img.height || 1600;
+  const c = document.createElement("canvas");
+  c.width = w;
+  c.height = h;
+  const ctx = c.getContext("2d");
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, w, h);
+  ctx.save();
+  ctx.translate(w / 2, h / 2);
+  const s = Math.max(0.25, Math.min(3, (scalePct || 100) / 100));
+  ctx.scale((mirror ? -1 : 1) * s, s);
+  ctx.drawImage(img, -w / 2, -h / 2, w, h);
+  ctx.restore();
+
+  const jpegDataUrl = c.toDataURL("image/jpeg", 0.93);
+  const base64 = jpegDataUrl.split(",")[1] || "";
+  const bin = atob(base64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return { bytes, width: w, height: h };
+}
+
+export async function buildMultiPagePdfBlob(
+  pageSources,
+  { paperId = "letter", orientation = "portrait", mirror = false, scalePct = 100 } = {}
+) {
+  const spec = PAPER_SPECS.find((p) => p.id === paperId) || PAPER_SPECS[0];
+  const wIn = orientation === "landscape" ? spec.hIn : spec.wIn;
+  const hIn = orientation === "landscape" ? spec.wIn : spec.hIn;
+  const wPt = Number((wIn * 72).toFixed(2));
+  const hPt = Number((hIn * 72).toFixed(2));
+
+  const pages = [];
+  for (const src of pageSources) {
+    if (!src) continue;
+    pages.push(await normalizeImageToJpegBytes(src, { mirror, scalePct }));
+  }
+  if (!pages.length) return null;
+
+  const enc = new TextEncoder();
+  const chunks = [];
+  let byteLen = 0;
+  const pushStr = (s) => {
+    const b = enc.encode(s);
+    chunks.push(b);
+    byteLen += b.length;
+  };
+  const pushBytes = (b) => {
+    chunks.push(b);
+    byteLen += b.length;
+  };
+
+  // PDF 1.4 Header with binary marker comment
+  pushStr("%PDF-1.4\n%\xFF\xFF\xFF\xFF\n");
+
+  const totalObjs = 2 + pages.length * 3;
+  const offsets = new Array(totalObjs + 1).fill(0);
+
+  // 1 0 obj: Catalog
+  offsets[1] = byteLen;
+  pushStr("1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n");
+
+  // 2 0 obj: Pages root
+  const kidsRefs = pages.map((_, idx) => `${3 + idx * 3} 0 R`).join(" ");
+  offsets[2] = byteLen;
+  pushStr(`2 0 obj\n<< /Type /Pages /Kids [ ${kidsRefs} ] /Count ${pages.length} >>\nendobj\n`);
+
+  pages.forEach((pg, idx) => {
+    const pageObjId = 3 + idx * 3;
+    const contentObjId = 4 + idx * 3;
+    const imgObjId = 5 + idx * 3;
+
+    offsets[pageObjId] = byteLen;
+    pushStr(
+      `${pageObjId} 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${wPt} ${hPt}] /Resources << /XObject << /Im0 ${imgObjId} 0 R >> >> /Contents ${contentObjId} 0 R >>\nendobj\n`
+    );
+
+    const streamCmd = `q ${wPt} 0 0 ${hPt} 0 0 cm /Im0 Do Q\n`;
+    offsets[contentObjId] = byteLen;
+    pushStr(`${contentObjId} 0 obj\n<< /Length ${streamCmd.length} >>\nstream\n${streamCmd}endstream\nendobj\n`);
+
+    offsets[imgObjId] = byteLen;
+    pushStr(
+      `${imgObjId} 0 obj\n<< /Type /XObject /Subtype /Image /Width ${pg.width} /Height ${pg.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${pg.bytes.length} >>\nstream\n`
+    );
+    pushBytes(pg.bytes);
+    pushStr("\nendstream\nendobj\n");
+  });
+
+  const xrefOffset = byteLen;
+  pushStr(`xref\n0 ${totalObjs + 1}\n0000000000 65535 f \n`);
+  for (let i = 1; i <= totalObjs; i++) {
+    pushStr(`${String(offsets[i]).padStart(10, "0")} 00000 n \n`);
+  }
+  pushStr(`trailer\n<< /Size ${totalObjs + 1} /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF`);
+
+  return new Blob(chunks, { type: "application/pdf" });
+}
+
+export async function downloadMultiPagePdf(
+  pageSources,
+  { paperId = "letter", orientation = "portrait", mirror = false, scalePct = 100, filename = "novelty-print.pdf" } = {}
+) {
+  const blob = await buildMultiPagePdfBlob(pageSources, { paperId, orientation, mirror, scalePct });
+  if (!blob) return;
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+}
+
+// ============================================================================
+// TRUE ZERO-MARGIN HARDWARE PRINT HELPER (`@page` Physical Sizing + Scale %)
+// ============================================================================
+export function triggerZeroMarginHardwarePrint(
+  pageDataUrls,
+  { paperId = "letter", orientation = "portrait", mirror = false, scalePct = 100, jobTitle = "Novelty Print Sheet" } = {}
+) {
   if (!pageDataUrls?.length) return;
   const spec = PAPER_SPECS.find((p) => p.id === paperId) || PAPER_SPECS[0];
   const wIn = orientation === "landscape" ? spec.hIn : spec.wIn;
   const hIn = orientation === "landscape" ? spec.wIn : spec.hIn;
+  const scaleFactor = Math.max(0.25, Math.min(3, (scalePct || 100) / 100));
+  const transformCss = `scale(${mirror ? -scaleFactor : scaleFactor}, ${scaleFactor})`;
 
   const printWin = window.open("", "_blank", "width=980,height=780");
   if (!printWin) {
-    alert("Pop-up blocked! Please allow pop-ups for this studio so the Print Station can open your printer dialog.");
+    // Popup-blocked graceful fallback: download exact-size PDF directly!
+    downloadMultiPagePdf(pageDataUrls, {
+      paperId,
+      orientation,
+      mirror,
+      scalePct,
+      filename: `${jobTitle.toLowerCase().replace(/[^a-z0-9]+/g, "-")}.pdf`,
+    });
     return;
   }
 
@@ -164,14 +421,14 @@ export function triggerZeroMarginHardwarePrint(pageDataUrls, { paperId = "letter
     .map(
       (src) => `
       <div class="sheet-page">
-        <img src="${src}" alt="Print Sheet" class="${mirror ? "mirrored" : ""}" />
+        <img src="${src}" alt="Print Sheet" class="scaled-art" />
       </div>`
     )
     .join("");
 
   printWin.document.open();
   printWin.document.write(`<!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
   <meta charset="utf-8" />
   <title>${jobTitle}</title>
@@ -205,14 +462,13 @@ export function triggerZeroMarginHardwarePrint(pageDataUrls, { paperId = "letter
       page-break-after: auto;
       break-after: auto;
     }
-    .sheet-page img {
+    .sheet-page img.scaled-art {
       width: 100%;
       height: 100%;
       object-fit: contain;
       display: block;
-    }
-    .sheet-page img.mirrored {
-      transform: scaleX(-1);
+      transform: ${transformCss};
+      transform-origin: center center;
     }
   </style>
 </head>
@@ -240,6 +496,8 @@ export const PostDesignEditorModal = ({
   sourceDataUrl,
   productId,
   productTitle,
+  editingJob = null,
+  onSaveEditedJobImage,
   onOpenPrintSheet,
   onJobQueued,
 }) => {
@@ -250,17 +508,27 @@ export const PostDesignEditorModal = ({
   const [mirrorY, setMirrorY] = useState(false);
   const [tilt, setTilt] = useState(0);
   const [quarterTurns, setQuarterTurns] = useState(0);
-  const [filterMode, setFilterMode] = useState("clean-white"); // "original" | "clean-white" | "laser-bw" | "negative-burn"
+  const [filterMode, setFilterMode] = useState("clean-white");
   const [zoomScale, setZoomScale] = useState(1);
   const [isSendingQueue, setIsSendingQueue] = useState(false);
 
+  const effectiveSource = editingJob?.localDataUrl || editingJob?.imageUrl || sourceDataUrl;
+  const effectiveProductId = editingJob?.productId || productId;
+  const effectiveProductTitle = editingJob?.productTitle || productTitle;
+
   useEffect(() => {
-    if (!isOpen || !sourceDataUrl) return;
+    if (!isOpen || !effectiveSource) return;
     const img = new Image();
     img.crossOrigin = "anonymous";
     img.onload = () => {
       setSourceImg(img);
-      setCropPreset(productId === "custom-socks" ? "legal" : productId === "license-plate" ? "plate-2:1" : "free");
+      setCropPreset(
+        effectiveProductId === "custom-socks"
+          ? "legal"
+          : effectiveProductId === "license-plate"
+          ? "plate-2:1"
+          : "free"
+      );
       setMirrorX(false);
       setMirrorY(false);
       setTilt(0);
@@ -268,8 +536,8 @@ export const PostDesignEditorModal = ({
       setFilterMode("clean-white");
       setZoomScale(1);
     };
-    img.src = sourceDataUrl;
-  }, [isOpen, sourceDataUrl, productId]);
+    img.src = effectiveSource;
+  }, [isOpen, effectiveSource, effectiveProductId]);
 
   const renderEditedCanvas = useCallback(() => {
     const canvas = previewCanvasRef.current;
@@ -299,7 +567,6 @@ export const PostDesignEditorModal = ({
     canvas.height = outH;
     const ctx = canvas.getContext("2d");
 
-    // Step 1: Draw source onto temp canvas so we can strip dark studio grid if requested
     const temp = document.createElement("canvas");
     temp.width = srcW;
     temp.height = srcH;
@@ -307,60 +574,57 @@ export const PostDesignEditorModal = ({
     tctx.drawImage(sourceImg, 0, 0);
 
     if (filterMode === "clean-white" || filterMode === "laser-bw" || filterMode === "negative-burn") {
-      const imgData = tctx.getImageData(0, 0, srcW, srcH);
-      const d = imgData.data;
-      // Strip the #070d19 / #0d1b30 dark blueprint background from outer flood-fill so prints have clean white paper!
-      const visited = new Uint8Array(srcW * srcH);
-      const q = new Int32Array(srcW * srcH);
-      let qh = 0,
-        qt = 0;
-      const isStudioDarkBg = (idx) => {
-        const r = d[idx],
-          g = d[idx + 1],
-          b = d[idx + 2];
-        return r < 26 && g < 40 && b < 68;
-      };
-      const pushBg = (px, py) => {
-        const p = py * srcW + px;
-        if (visited[p]) return;
-        const idx = p * 4;
-        if (isStudioDarkBg(idx)) {
-          visited[p] = 1;
-          d[idx + 3] = 0;
-          q[qt++] = p;
+      try {
+        const imgData = tctx.getImageData(0, 0, srcW, srcH);
+        const d = imgData.data;
+        const visited = new Uint8Array(srcW * srcH);
+        const q = new Int32Array(srcW * srcH);
+        let qh = 0,
+          qt = 0;
+        const isStudioDarkBg = (idx) => d[idx] < 26 && d[idx + 1] < 40 && d[idx + 2] < 68;
+        const pushBg = (px, py) => {
+          const p = py * srcW + px;
+          if (visited[p]) return;
+          const idx = p * 4;
+          if (isStudioDarkBg(idx)) {
+            visited[p] = 1;
+            d[idx + 3] = 0;
+            q[qt++] = p;
+          }
+        };
+        for (let x = 0; x < srcW; x++) {
+          pushBg(x, 0);
+          pushBg(x, srcH - 1);
         }
-      };
-      for (let x = 0; x < srcW; x++) {
-        pushBg(x, 0);
-        pushBg(x, srcH - 1);
-      }
-      for (let y = 0; y < srcH; y++) {
-        pushBg(0, y);
-        pushBg(srcW - 1, y);
-      }
-      while (qh < qt) {
-        const curr = q[qh++];
-        const px = curr % srcW,
-          py = (curr - px) / srcW;
-        if (px > 0) pushBg(px - 1, py);
-        if (px < srcW - 1) pushBg(px + 1, py);
-        if (py > 0) pushBg(px, py - 1);
-        if (py < srcH - 1) pushBg(px, py + 1);
-      }
+        for (let y = 0; y < srcH; y++) {
+          pushBg(0, y);
+          pushBg(srcW - 1, y);
+        }
+        while (qh < qt) {
+          const curr = q[qh++];
+          const px = curr % srcW,
+            py = (curr - px) / srcW;
+          if (px > 0) pushBg(px - 1, py);
+          if (px < srcW - 1) pushBg(px + 1, py);
+          if (py > 0) pushBg(px, py - 1);
+          if (py < srcH - 1) pushBg(px, py + 1);
+        }
 
-      if (filterMode === "laser-bw" || filterMode === "negative-burn") {
-        for (let i = 0; i < d.length; i += 4) {
-          if (d[i + 3] === 0) continue;
-          let lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
-          lum = Math.max(0, Math.min(255, (lum - 128) * 1.45 + 128));
-          if (filterMode === "negative-burn") lum = 255 - lum;
-          d[i] = d[i + 1] = d[i + 2] = Math.round(lum);
+        if (filterMode === "laser-bw" || filterMode === "negative-burn") {
+          for (let i = 0; i < d.length; i += 4) {
+            if (d[i + 3] === 0) continue;
+            let lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+            lum = Math.max(0, Math.min(255, (lum - 128) * 1.45 + 128));
+            if (filterMode === "negative-burn") lum = 255 - lum;
+            d[i] = d[i + 1] = d[i + 2] = Math.round(lum);
+          }
         }
+        tctx.putImageData(imgData, 0, 0);
+      } catch {
+        // Cross-origin fallback draws unmodified sourceImg
       }
-      tctx.putImageData(imgData, 0, 0);
     }
 
-    // Fill output background
     ctx.fillStyle = filterMode === "original" ? "#070d19" : filterMode === "negative-burn" ? "#111827" : "#ffffff";
     ctx.fillRect(0, 0, outW, outH);
 
@@ -386,24 +650,39 @@ export const PostDesignEditorModal = ({
   };
 
   const handleDownload = (ext) => {
+    if (ext === "pdf") {
+      const url = getExportUrl("image/jpeg", 0.94);
+      if (!url) return;
+      downloadMultiPagePdf([url], {
+        paperId: effectiveProductId === "custom-socks" ? "legal" : "letter",
+        orientation: effectiveProductId === "license-plate" ? "landscape" : "portrait",
+        filename: `${effectiveProductId}-print-ready-${Date.now()}.pdf`,
+      });
+      return;
+    }
     const url = ext === "jpg" ? getExportUrl("image/jpeg", 0.95) : getExportUrl("image/png");
     if (!url) return;
     const a = document.createElement("a");
     a.href = url;
-    a.download = `${productId}-print-ready-${Date.now()}.${ext}`;
+    a.download = `${effectiveProductId}-print-ready-${Date.now()}.${ext}`;
     a.click();
   };
 
   const handleSendToPrinterQueue = async () => {
     const url = getExportUrl("image/png");
     if (!url) return;
+    if (editingJob && onSaveEditedJobImage) {
+      onSaveEditedJobImage(editingJob.id, url);
+      onClose();
+      return;
+    }
     setIsSendingQueue(true);
     try {
       const job = await enqueueNoveltyPrintJob({
         imageDataUrl: url,
-        productId,
-        productTitle,
-        mirror: false, // already baked into canvas if mirrorX was toggled
+        productId: effectiveProductId,
+        productTitle: effectiveProductTitle,
+        mirror: false,
       });
       onJobQueued?.(job);
       onClose();
@@ -417,12 +696,11 @@ export const PostDesignEditorModal = ({
       isOpen={isOpen}
       onClose={onClose}
       titleId="post-design-editor-title"
-      title="Edit & Print Production Studio"
-      subtitle="Prepare print-ready output: strip dark blueprint background, crop to physical paper ratios, mirror for heat transfer, tilt, or send to print queue"
+      title={editingJob ? `Edit Queued Ticket #${editingJob.ticketNumber}` : "Edit & Print Production Studio"}
+      subtitle="Prepare print-ready output: strip dark blueprint background, crop to physical paper ratios, mirror for heat transfer, tilt, download PDF, or send to print queue"
       maxWidth="max-w-5xl"
     >
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Left: High-Res Print Preview */}
         <div className="lg:col-span-7 flex flex-col items-center gap-3">
           <div className="w-full rounded-2xl border border-white/15 bg-[#040a14] p-4 flex items-center justify-center min-h-[380px]">
             <canvas
@@ -439,9 +717,7 @@ export const PostDesignEditorModal = ({
           </div>
         </div>
 
-        {/* Right: Production Controls */}
         <div className="lg:col-span-5 flex flex-col gap-4">
-          {/* Print Surface Filter */}
           <div>
             <span className="text-[10px] font-bold uppercase tracking-widest text-[#63baff] block mb-1.5">
               Print Background &amp; Laser Mode
@@ -469,7 +745,6 @@ export const PostDesignEditorModal = ({
             </div>
           </div>
 
-          {/* Physical Paper & Roll Aspect Crop */}
           <label className="grid gap-1 text-xs font-semibold text-white/80">
             Paper / Aspect Ratio Preset
             <select
@@ -485,7 +760,6 @@ export const PostDesignEditorModal = ({
             </select>
           </label>
 
-          {/* Mirror & Rotate Row */}
           <div className="grid grid-cols-3 gap-2">
             <button
               type="button"
@@ -518,7 +792,6 @@ export const PostDesignEditorModal = ({
             </button>
           </div>
 
-          {/* Fine Tilt (-45 to +45 with -5 / 0 / +5 quick steps) */}
           <div className="rounded-xl border border-white/10 bg-[#040c18] p-3 space-y-2">
             <div className="flex items-center justify-between text-xs">
               <span className="font-semibold text-white/75">Fine Tilt ({tilt}°)</span>
@@ -542,6 +815,7 @@ export const PostDesignEditorModal = ({
               step="1"
               value={tilt}
               onChange={(e) => setTilt(Number(e.target.value))}
+              aria-label="Fine tilt angle"
               className="w-full accent-[#0099FF]"
             />
           </div>
@@ -554,7 +828,7 @@ export const PostDesignEditorModal = ({
             <input
               type="range"
               min="0.5"
-              max="2.2"
+              max="2.5"
               step="0.02"
               value={zoomScale}
               onChange={(e) => setZoomScale(Number(e.target.value))}
@@ -562,15 +836,14 @@ export const PostDesignEditorModal = ({
             />
           </label>
 
-          {/* Direct Print, Multi-Up Sheet, Queue & Download Actions */}
           <div className="grid grid-cols-2 gap-2 pt-2 border-t border-white/10">
             <button
               type="button"
               onClick={() =>
                 triggerZeroMarginHardwarePrint([getExportUrl("image/png")], {
-                  paperId: productId === "custom-socks" ? "legal" : "letter",
-                  orientation: productId === "license-plate" ? "landscape" : "portrait",
-                  jobTitle: `${productTitle} Direct Print`,
+                  paperId: effectiveProductId === "custom-socks" ? "legal" : "letter",
+                  orientation: effectiveProductId === "license-plate" ? "landscape" : "portrait",
+                  jobTitle: `${effectiveProductTitle} Direct Print`,
                 })
               }
               className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-emerald-500"
@@ -584,7 +857,8 @@ export const PostDesignEditorModal = ({
               onClick={handleSendToPrinterQueue}
               className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-white hover:brightness-110 disabled:opacity-40"
             >
-              <CheckCircle2 className="h-4 w-4" /> {isSendingQueue ? "Sending…" : "Send to Queue"}
+              <CheckCircle2 className="h-4 w-4" />{" "}
+              {editingJob ? "Save Ticket Edit" : isSendingQueue ? "Sending…" : "Send to Queue"}
             </button>
 
             <button
@@ -597,6 +871,14 @@ export const PostDesignEditorModal = ({
               className="col-span-2 inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#0099FF]/50 bg-[#0099FF]/20 px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#0099FF]/30"
             >
               <Grid className="h-4 w-4 text-[#63baff]" /> Compose Multi-Up Print Sheet (1 / 2 / 4 / 6 / 9 per page)
+            </button>
+
+            <button
+              type="button"
+              onClick={() => handleDownload("pdf")}
+              className="col-span-2 inline-flex items-center justify-center gap-1.5 rounded-xl border border-emerald-400/40 bg-emerald-500/15 py-2 text-xs font-bold text-emerald-200 hover:bg-emerald-500/25"
+            >
+              <Download className="h-3.5 w-3.5" /> Download Exact-Size PDF (.pdf)
             </button>
 
             <button
@@ -635,14 +917,15 @@ export const PrintSheetComposerModal = ({
   const uploadInputRef = useRef(null);
   const [paperId, setPaperId] = useState("letter");
   const [orientation, setOrientation] = useState("portrait");
-  const [slotsPerPage, setSlotsPerPage] = useState(4); // 1, 2, 4, 6, 9
-  const [layoutMode, setLayoutMode] = useState("grid"); // "grid" | "free"
+  const [slotsPerPage, setSlotsPerPage] = useState(4);
+  const [layoutMode, setLayoutMode] = useState("grid");
   const [showBorders, setShowBorders] = useState(true);
   const [showLabels, setShowLabels] = useState(true);
   const [mirrorSheet, setMirrorSheet] = useState(false);
   const [stripDarkStudioBg, setStripDarkStudioBg] = useState(true);
-  const [items, setItems] = useState([]); // { id, label, imgObj, src, freeX, freeY, freeScale }
+  const [items, setItems] = useState([]);
   const [activePage, setActivePage] = useState(0);
+  const [isExportingPdf, setIsExportingPdf] = useState(false);
   const dragItemRef = useRef(null);
 
   const loadItemFromSrc = useCallback((src, label, index = 0) => {
@@ -774,7 +1057,6 @@ export const PrintSheetComposerModal = ({
           if (!item?.imgObj) return;
           const processed = cleanDarkBgCanvas(item.imgObj);
           const iw = (processed.width || 400) * (item.freeScale || 0.35);
-          const ih = (processed.height || 300) * (item.freeScale || 0.35);
           const drawW = Math.min(cw * 0.9, (iw / 400) * cw * 0.5);
           const drawH = drawW * ((processed.height || 1) / (processed.width || 1));
           const cx = item.freeX * cw;
@@ -797,7 +1079,6 @@ export const PrintSheetComposerModal = ({
           }
         });
       } else {
-        // Grid layout (1, 2, 4, 6, 9 per page)
         const gridMap = {
           1: [1, 1],
           2: orientation === "landscape" ? [2, 1] : [1, 2],
@@ -896,19 +1177,39 @@ export const PrintSheetComposerModal = ({
     e.target.value = "";
   };
 
-  const handlePrintAllPages = () => {
+  const buildAllSheetPageUrls = (mime = "image/png", quality = 0.94, dpi = 240) => {
     const pageUrls = [];
     for (let p = 0; p < totalPages; p++) {
       const hiRes = document.createElement("canvas");
-      renderPageToCanvas(hiRes, p, 240); // High-res 240 DPI crisp sheet
-      pageUrls.push(hiRes.toDataURL("image/png"));
+      renderPageToCanvas(hiRes, p, dpi);
+      pageUrls.push(hiRes.toDataURL(mime, quality));
     }
+    return pageUrls;
+  };
+
+  const handlePrintAllPages = () => {
+    const pageUrls = buildAllSheetPageUrls("image/png", 0.95, 240);
     triggerZeroMarginHardwarePrint(pageUrls, {
       paperId,
       orientation,
-      mirror: false, // mirror already rendered on sheet if mirrorSheet is true
+      mirror: false,
       jobTitle: `Novelty Print Sheet (${slotsPerPage}-Up · ${paperId.toUpperCase()})`,
     });
+  };
+
+  const handleDownloadTruePdf = async () => {
+    setIsExportingPdf(true);
+    try {
+      const pageJpegs = buildAllSheetPageUrls("image/jpeg", 0.93, 240);
+      await downloadMultiPagePdf(pageJpegs, {
+        paperId,
+        orientation,
+        mirror: false,
+        filename: `novelty-print-sheet-${paperId}-${slotsPerPage}up-${totalPages}p.pdf`,
+      });
+    } finally {
+      setIsExportingPdf(false);
+    }
   };
 
   const handleExportCurrentSheetPng = () => {
@@ -926,7 +1227,7 @@ export const PrintSheetComposerModal = ({
       onClose={onClose}
       titleId="print-sheet-composer-title"
       title="Multi-Up Print Sheet Composer & Batch Printer"
-      subtitle="Pack 1, 2, 4, 6, or 9 designs onto Letter, Legal (Socks), Tabloid, A4, or A3 sheets with cut lines, transfer mirror, and 1-click PDF / Hardware Print"
+      subtitle="Pack 1, 2, 4, 6, or 9 designs onto Letter, Legal (Socks), Tabloid, A4, or A3 sheets with cut lines, transfer mirror, true PDF download, and Hardware Print"
       maxWidth="max-w-6xl"
     >
       <input
@@ -939,7 +1240,6 @@ export const PrintSheetComposerModal = ({
       />
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Left: Interactive Sheet Preview */}
         <div className="lg:col-span-7 flex flex-col items-center gap-3">
           <div className="w-full rounded-2xl border border-white/15 bg-[#040a14] p-4 flex items-center justify-center min-h-[440px]">
             <canvas
@@ -992,9 +1292,7 @@ export const PrintSheetComposerModal = ({
           )}
         </div>
 
-        {/* Right: Sheet Setup & Batch Controls */}
         <div className="lg:col-span-5 flex flex-col gap-3.5">
-          {/* Slots Per Page */}
           <div>
             <span className="text-[10px] font-bold uppercase tracking-widest text-[#63baff] block mb-1.5">
               Designs Per Page (Multi-Up Layout)
@@ -1021,7 +1319,6 @@ export const PrintSheetComposerModal = ({
             </div>
           </div>
 
-          {/* Paper Size & Orientation */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <label className="grid gap-1 text-xs font-semibold text-white/80">
               Paper Size
@@ -1059,7 +1356,6 @@ export const PrintSheetComposerModal = ({
             </div>
           </div>
 
-          {/* Grid vs Free Drag & Drop Mode */}
           <div className="grid grid-cols-2 gap-2">
             <button
               type="button"
@@ -1085,7 +1381,6 @@ export const PrintSheetComposerModal = ({
             </button>
           </div>
 
-          {/* Production Checkboxes */}
           <div className="grid grid-cols-2 gap-2 rounded-xl border border-white/10 bg-[#040c18] p-3 text-xs">
             <label className="flex items-center gap-2 font-semibold text-amber-200 cursor-pointer">
               <input
@@ -1125,7 +1420,6 @@ export const PrintSheetComposerModal = ({
             </label>
           </div>
 
-          {/* Populate Sheet Helpers */}
           <div className="flex flex-wrap gap-1.5">
             <button
               type="button"
@@ -1151,7 +1445,6 @@ export const PrintSheetComposerModal = ({
             </button>
           </div>
 
-          {/* Item List */}
           <div className="max-h-28 overflow-y-auto space-y-1 rounded-xl border border-white/10 bg-[#040c18] p-2 custom-scrollbar">
             {items.length ? (
               items.map((it, idx) => (
@@ -1177,12 +1470,13 @@ export const PrintSheetComposerModal = ({
                             )
                           )
                         }
+                        aria-label={`Scale ${it.label}`}
                         className="w-16 accent-[#0099FF]"
-                        title="Item Scale"
                       />
                     )}
                     <button
                       type="button"
+                      aria-label={`Remove ${it.label}`}
                       onClick={() => setItems((curr) => curr.filter((x) => x.id !== it.id))}
                       className="text-red-400 hover:text-red-300"
                     >
@@ -1198,23 +1492,30 @@ export const PrintSheetComposerModal = ({
             )}
           </div>
 
-          {/* Primary Print & Export PDF/PNG Buttons */}
-          <div className="grid grid-cols-2 gap-2 pt-2 border-t border-white/10">
+          <div className="grid grid-cols-3 gap-2 pt-2 border-t border-white/10">
             <button
               type="button"
               disabled={!items.length}
               onClick={handlePrintAllPages}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-3 text-xs font-bold uppercase tracking-wider text-white shadow-lg hover:bg-emerald-500 disabled:opacity-40"
+              className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-3 text-xs font-bold uppercase tracking-wider text-white shadow-lg hover:bg-emerald-500 disabled:opacity-40"
             >
-              <Printer className="h-4 w-4" /> Print / Save PDF ({totalPages} {totalPages === 1 ? "Page" : "Pages"})
+              <Printer className="h-4 w-4" /> Print ({totalPages}p)
+            </button>
+            <button
+              type="button"
+              disabled={!items.length || isExportingPdf}
+              onClick={handleDownloadTruePdf}
+              className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 px-3 py-3 text-xs font-bold uppercase tracking-wider text-white shadow-lg hover:brightness-110 disabled:opacity-40"
+            >
+              <Download className="h-4 w-4" /> {isExportingPdf ? "PDF…" : "Export PDF"}
             </button>
             <button
               type="button"
               disabled={!items.length}
               onClick={handleExportCurrentSheetPng}
-              className="inline-flex items-center justify-center gap-2 rounded-xl blue-gradient-bg px-4 py-3 text-xs font-bold uppercase tracking-wider text-white shadow-lg hover:brightness-110 disabled:opacity-40"
+              className="inline-flex items-center justify-center gap-1.5 rounded-xl blue-gradient-bg px-3 py-3 text-xs font-bold uppercase tracking-wider text-white shadow-lg hover:brightness-110 disabled:opacity-40"
             >
-              <Download className="h-4 w-4" /> Export High-DPI PNG
+              <Download className="h-4 w-4" /> PNG
             </button>
           </div>
         </div>
@@ -1231,33 +1532,106 @@ export const PrintStationModal = ({
   onClose,
   products,
   onOpenBatchInComposer,
+  onEditQueuedJob,
 }) => {
-  const [activeTab, setActiveTab] = useState("queue"); // "queue" | "reports" | "feedback"
+  const [activeTab, setActiveTab] = useState("queue");
   const [stationFilter, setStationFilter] = useState("all");
   const [jobs, setJobs] = useState([]);
   const [selectedIds, setSelectedIds] = useState([]);
   const [autoPrint, setAutoPrint] = useState(false);
   const [mirrorEvent, setMirrorEvent] = useState(false);
   const [autoFlipLandscape, setAutoFlipLandscape] = useState(false);
-  const [reportWindow, setReportWindow] = useState("all"); // "today" | "7d" | "30d" | "all"
+  const [headScalePct, setHeadScalePct] = useState(100);
+  const [unlockTicketInput, setUnlockTicketInput] = useState("");
+  const [operatorPinInput, setOperatorPinInput] = useState(
+    () => localStorage.getItem(OPERATOR_PIN_KEY) || "1234"
+  );
+  const [reportWindow, setReportWindow] = useState("all");
   const [feedbackList, setFeedbackList] = useState([]);
   const [epochToast, setEpochToast] = useState("");
+  const autoPrintedIdsRef = useRef(new Set());
 
   const refreshQueueAndData = useCallback(async () => {
     const local = loadLocalPrintQueue();
-    let merged = [...local];
+    const byId = new Map();
+    local.forEach((j) => byId.set(j.id, { ...j }));
+
     try {
-      const { data } = await supabase
+      const [queueStorageRes, remotePrintedIds] = await Promise.all([
+        supabase.storage.from(CMS_MEDIA_BUCKET).list("novelty-designs/print-queue", {
+          limit: 80,
+          sortBy: { column: "created_at", order: "desc" },
+        }),
+        fetchRemotePrintedIdsSet(),
+      ]);
+
+      // Apply remote printed beacons to local jobs too
+      byId.forEach((job, id) => {
+        if (remotePrintedIds.has(id)) {
+          byId.set(id, { ...job, status: "printed" });
+        }
+      });
+
+      // Reconstruct cross-device jobs uploaded by guest iPads/phones from `novelty-designs/print-queue`
+      if (Array.isArray(queueStorageRes?.data)) {
+        queueStorageRes.data.forEach((f) => {
+          const m = String(f?.name || "").match(
+            /^t(\d+)__([a-z0-9-]+)__(m0|m1)__([a-zA-Z0-9-]+)\.(png|jpg|jpeg)$/i
+          );
+          if (!m) return;
+          const ticketNumber = Number(m[1]);
+          const prodSlug = m[2];
+          const isMirrored = m[3] === "m1";
+          const jobId = m[4];
+          if (!byId.has(jobId)) {
+            const matchedProd = (products || []).find((p) => p.id === prodSlug);
+            const fullPath = `novelty-designs/print-queue/${f.name}`;
+            const { data: pub } = supabase.storage.from(CMS_MEDIA_BUCKET).getPublicUrl(fullPath);
+            byId.set(jobId, {
+              id: jobId,
+              ticketNumber,
+              productId: matchedProd?.id || prodSlug,
+              productTitle: matchedProd?.title || prodSlug,
+              queue: matchedProd?.id || prodSlug,
+              title: `${matchedProd?.title || "Novelty"} #${ticketNumber}`,
+              imageUrl: pub?.publicUrl || "",
+              mirror: isMirrored,
+              status: remotePrintedIds.has(jobId) ? "printed" : "queued",
+              createdAt: f.created_at || new Date().toISOString(),
+            });
+          }
+        });
+      }
+
+      // Enrich with `novelty_design_submissions` rows when authenticated as CMS admin
+      const { data: dbRows } = await supabase
         .from("novelty_design_submissions")
         .select("*")
         .order("created_at", { ascending: false })
-        .limit(50);
-      if (Array.isArray(data)) {
-        const localIds = new Set(local.map((j) => j.id));
-        data.forEach((row) => {
-          if (!localIds.has(row.id)) {
+        .limit(60);
+      if (Array.isArray(dbRows)) {
+        const remoteFeedbacks = [];
+        dbRows.forEach((row) => {
+          if (row.product_id === "guest-feedback") {
+            try {
+              const parsed = JSON.parse(row.description || "{}");
+              remoteFeedbacks.push({
+                id: row.id,
+                ticketNumber: parsed.ticketNumber || 101,
+                productTitle: parsed.productTitle || "Novelty",
+                rating: parsed.rating || 5,
+                comment: parsed.comment || "",
+                createdAt: row.created_at,
+              });
+            } catch {
+              // Ignore malformed feedback row
+            }
+            return;
+          }
+          const isComplete = row.status === "complete" || remotePrintedIds.has(row.id);
+          if (!byId.has(row.id)) {
             const ticketMatch = String(row.description || "").match(/#(\d+)/);
-            merged.push({
+            byId.set(row.id, {
               id: row.id,
               ticketNumber: ticketMatch ? Number(ticketMatch[1]) : 100,
               productId: row.product_id,
@@ -1265,29 +1639,96 @@ export const PrintStationModal = ({
               queue: row.product_id,
               title: row.product_title,
               imageUrl: row.image_url,
-              status: row.status === "printed" ? "printed" : "queued",
+              status: isComplete ? "printed" : "queued",
               createdAt: row.created_at,
             });
+          } else if (isComplete) {
+            byId.set(row.id, { ...byId.get(row.id), status: "printed" });
           }
         });
+
+        const localFb = JSON.parse(localStorage.getItem(LOCAL_FEEDBACK_KEY) || "[]");
+        const fbMap = new Map();
+        [...localFb, ...remoteFeedbacks].forEach((fb) => fbMap.set(fb.id, fb));
+        setFeedbackList(Array.from(fbMap.values()));
+      } else {
+        setFeedbackList(JSON.parse(localStorage.getItem(LOCAL_FEEDBACK_KEY) || "[]"));
       }
     } catch {
-      // Offline resilient
+      try {
+        setFeedbackList(JSON.parse(localStorage.getItem(LOCAL_FEEDBACK_KEY) || "[]"));
+      } catch {
+        setFeedbackList([]);
+      }
     }
-    setJobs(merged);
 
+    const mergedList = Array.from(byId.values()).sort(
+      (a, b) => (b.ticketNumber || 0) - (a.ticketNumber || 0)
+    );
+    setJobs(mergedList);
+  }, [products]);
+
+  // Live 3-second polling loop while Print Station is open (matches nextleveltattoos.org 3000ms loop!)
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    refreshQueueAndData();
+    const timer = setInterval(refreshQueueAndData, 3000);
+    return () => clearInterval(timer);
+  }, [isOpen, refreshQueueAndData]);
+
+  const updateJobStatuses = useCallback(async (ids, nextStatus) => {
+    setJobs((curr) => {
+      const updated = curr.map((j) => (ids.includes(j.id) ? { ...j, status: nextStatus } : j));
+      saveLocalPrintQueue(updated);
+      return updated;
+    });
+    if (nextStatus === "printed") {
+      await Promise.all(ids.map((id) => writeRemotePrintedBeacon(id)));
+    }
     try {
-      setFeedbackList(JSON.parse(localStorage.getItem(LOCAL_FEEDBACK_KEY) || "[]"));
+      const dbStatus = nextStatus === "printed" ? "complete" : "new";
+      await supabase.from("novelty_design_submissions").update({ status: dbStatus }).in("id", ids);
     } catch {
-      setFeedbackList([]);
+      // Local + storage beacon already updated
     }
   }, []);
 
+  const handlePrintSingleJob = useCallback(
+    (job) => {
+      const src = job.localDataUrl || job.imageUrl;
+      if (!src) return;
+      triggerZeroMarginHardwarePrint([src], {
+        paperId: job.productId === "custom-socks" ? "legal" : "letter",
+        orientation:
+          autoFlipLandscape || job.productId === "license-plate" ? "landscape" : "portrait",
+        mirror: mirrorEvent || Boolean(job.mirror),
+        scalePct: headScalePct,
+        jobTitle: `Ticket #${job.ticketNumber} · ${job.productTitle}`,
+      });
+      updateJobStatuses([job.id], "printed");
+    },
+    [autoFlipLandscape, headScalePct, mirrorEvent, updateJobStatuses]
+  );
+
+  // Functional Auto-Print Engine: dispatches newly queued unprinted jobs automatically!
   useEffect(() => {
-    if (isOpen) {
-      refreshQueueAndData();
+    if (!isOpen || !autoPrint) return;
+    const candidates = jobs
+      .filter(
+        (j) =>
+          j.status !== "printed" &&
+          (stationFilter === "all" || j.productId === stationFilter) &&
+          !autoPrintedIdsRef.current.has(j.id) &&
+          (j.localDataUrl || j.imageUrl)
+      )
+      .sort((a, b) => (a.ticketNumber || 0) - (b.ticketNumber || 0));
+
+    if (candidates.length > 0) {
+      const nextJob = candidates[0];
+      autoPrintedIdsRef.current.add(nextJob.id);
+      handlePrintSingleJob(nextJob);
     }
-  }, [isOpen, refreshQueueAndData]);
+  }, [isOpen, autoPrint, jobs, stationFilter, handlePrintSingleJob]);
 
   const filteredJobs = jobs.filter(
     (j) => stationFilter === "all" || j.productId === stationFilter
@@ -1296,39 +1737,73 @@ export const PrintStationModal = ({
   const toggleSelect = (id) =>
     setSelectedIds((curr) => (curr.includes(id) ? curr.filter((x) => x !== id) : [...curr, id]));
 
-  const updateJobStatuses = async (ids, nextStatus) => {
-    const updated = jobs.map((j) => (ids.includes(j.id) ? { ...j, status: nextStatus } : j));
-    setJobs(updated);
-    saveLocalPrintQueue(updated);
-    try {
-      await supabase.from("novelty_design_submissions").update({ status: nextStatus }).in("id", ids);
-    } catch {
-      // Local state already updated
-    }
-  };
+  const getChosenFourJobs = () =>
+    selectedIds.length > 0
+      ? filteredJobs.filter((j) => selectedIds.includes(j.id)).slice(0, 4)
+      : filteredJobs.filter((j) => j.status !== "printed").slice(0, 4);
 
-  const handlePrintSingleJob = (job) => {
-    const src = job.localDataUrl || job.imageUrl;
-    if (!src) return;
-    triggerZeroMarginHardwarePrint([src], {
-      paperId: job.productId === "custom-socks" ? "legal" : "letter",
-      orientation:
-        autoFlipLandscape || job.productId === "license-plate" ? "landscape" : "portrait",
-      mirror: mirrorEvent || Boolean(job.mirror),
-      jobTitle: `Ticket #${job.ticketNumber} · ${job.productTitle}`,
-    });
-    updateJobStatuses([job.id], "printed");
-  };
-
-  // Pick 4 -> One Page (Carbon copy of nextleveltattoos.org /print-station button!)
   const handlePick4OnePage = () => {
-    const chosen =
-      selectedIds.length > 0
-        ? filteredJobs.filter((j) => selectedIds.includes(j.id)).slice(0, 4)
-        : filteredJobs.filter((j) => j.status !== "printed").slice(0, 4);
+    const chosen = getChosenFourJobs();
     if (!chosen.length) return;
     onClose();
     onOpenBatchInComposer?.(chosen);
+  };
+
+  // Direct 1-click 4-Up PDF generation without opening composer modal
+  const handleQuick4UpDirectPdf = async () => {
+    const chosen = getChosenFourJobs();
+    if (!chosen.length) return;
+    const c = document.createElement("canvas");
+    c.width = Math.round(8.5 * 220);
+    c.height = Math.round(11 * 220);
+    const ctx = c.getContext("2d");
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, c.width, c.height);
+    const pad = 64;
+    const gap = 36;
+    const cellW = (c.width - pad * 2 - gap) / 2;
+    const cellH = (c.height - pad * 2 - gap) / 2;
+
+    for (let i = 0; i < chosen.length; i++) {
+      const job = chosen[i];
+      const src = job.localDataUrl || job.imageUrl;
+      if (!src) continue;
+      try {
+        const im = await new Promise((res, rej) => {
+          const image = new Image();
+          image.crossOrigin = "anonymous";
+          image.onload = () => res(image);
+          image.onerror = rej;
+          image.src = src;
+        });
+        const col = i % 2;
+        const row = Math.floor(i / 2);
+        const x = pad + col * (cellW + gap);
+        const y = pad + row * (cellH + gap);
+        ctx.strokeStyle = "#cbd5e1";
+        ctx.setLineDash([8, 6]);
+        ctx.strokeRect(x, y, cellW, cellH);
+        ctx.setLineDash([]);
+        const sw = im.naturalWidth || im.width || 1;
+        const sh = im.naturalHeight || im.height || 1;
+        const sc = Math.min((cellW - 20) / sw, (cellH - 44) / sh) * (headScalePct / 100);
+        const dw = sw * sc;
+        const dh = sh * sc;
+        ctx.drawImage(im, x + (cellW - dw) / 2, y + (cellH - 36 - dh) / 2 + 8, dw, dh);
+        ctx.fillStyle = "#1e293b";
+        ctx.font = "bold 22px Arial, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(`#${job.ticketNumber} · ${job.productTitle}`, x + cellW / 2, y + cellH - 12);
+      } catch {
+        // Skip broken image
+      }
+    }
+    await downloadMultiPagePdf([c.toDataURL("image/jpeg", 0.93)], {
+      paperId: "letter",
+      orientation: "portrait",
+      mirror: mirrorEvent,
+      filename: `print-station-4up-${Date.now()}.pdf`,
+    });
   };
 
   const handleBatchPrintUnprinted = () => {
@@ -1353,15 +1828,55 @@ export const PrintStationModal = ({
     setSelectedIds([]);
   };
 
-  const handleResetGuestCreationEpoch = () => {
+  const publishRemoteSignal = async (signalName) => {
+    try {
+      const blob = await getStatusBeaconPngBlob();
+      if (!blob) return;
+      await supabase.storage
+        .from(CMS_MEDIA_BUCKET)
+        .upload(`novelty-designs/kiosk-signals/${signalName}.png`, blob, {
+          contentType: "image/png",
+          cacheControl: "60",
+          upsert: false,
+        });
+    } catch {
+      // Offline resilient
+    }
+  };
+
+  const handleResetGuestCreationEpoch = async () => {
     const nextEpoch = Date.now();
     localStorage.setItem(LOCAL_EPOCH_KEY, String(nextEpoch));
     localStorage.removeItem("nxtlvl-guest-created-in-epoch");
-    setEpochToast("✓ All event kiosks unlocked for another guest creation!");
+    await publishRemoteSignal(`epoch__${nextEpoch}`);
+    setEpochToast("✓ All event kiosks & remote iPads unlocked for another guest creation!");
     setTimeout(() => setEpochToast(""), 4000);
   };
 
-  // Filter jobs for Reports tab
+  const handleUnlockSingleTicket = async () => {
+    const num = unlockTicketInput.replace(/\D/g, "");
+    if (!num) return;
+    await publishRemoteSignal(`ticketunlock__${num}__${Date.now()}`);
+    if (localStorage.getItem(LAST_GUEST_TICKET_KEY) === num) {
+      localStorage.removeItem("nxtlvl-guest-created-in-epoch");
+    }
+    setUnlockTicketInput("");
+    setEpochToast(`✓ Ticket #${num} unlocked for another creation!`);
+    setTimeout(() => setEpochToast(""), 4000);
+  };
+
+  const handleSaveOperatorPin = () => {
+    const clean = operatorPinInput.replace(/\D/g, "").slice(0, 6);
+    if (clean.length < 4) {
+      setEpochToast("Operator PIN must be 4–6 digits.");
+      return;
+    }
+    localStorage.setItem(OPERATOR_PIN_KEY, clean);
+    setOperatorPinInput(clean);
+    setEpochToast(`✓ Kiosk Operator PIN updated to ${clean}`);
+    setTimeout(() => setEpochToast(""), 3500);
+  };
+
   const nowMs = Date.now();
   const reportJobs = jobs.filter((j) => {
     if (reportWindow === "all") return true;
@@ -1382,13 +1897,12 @@ export const PrintStationModal = ({
       isOpen={isOpen}
       onClose={onClose}
       titleId="operator-print-station-title"
-      title="Operator Print Station, Multi-Queue Dashboard & Event Reports"
-      subtitle="Manage all 11 novelty station print queues, auto-mirror for transfer paper, Pick 4 → One Page, batch print, and inspect live event analytics"
+      title="Operator Print Station, Live Auto-Print & Event Reports"
+      subtitle="Live 3s cross-device sync across all 11 novelty stations, functional Auto-Print, Head Size 100–250% scaler, Pick 4 → Sheet/PDF, and per-ticket unlock"
       maxWidth="max-w-6xl"
     >
-      {/* Top Mode Switcher: Print Queue | Event Reports | Guest Feedback */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4 mb-4">
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           {[
             { id: "queue", label: `Print Queue (${jobs.filter((j) => j.status !== "printed").length} Waiting)`, icon: Printer },
             { id: "reports", label: "Event Reports", icon: BarChart3 },
@@ -1412,44 +1926,52 @@ export const PrintStationModal = ({
           })}
         </div>
 
-        <button
-          type="button"
-          onClick={refreshQueueAndData}
-          className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-xs font-bold text-white/80 hover:bg-white/10"
-        >
-          <RefreshCw className="h-3.5 w-3.5 text-[#38adff]" /> Refresh Station
-        </button>
+        <div className="flex items-center gap-2">
+          <span className="text-[11px] text-emerald-300/85 font-semibold hidden sm:inline">
+            ● Live 3s Cloud Sync
+          </span>
+          <button
+            type="button"
+            onClick={refreshQueueAndData}
+            className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-xs font-bold text-white/80 hover:bg-white/10"
+          >
+            <RefreshCw className="h-3.5 w-3.5 text-[#38adff]" /> Refresh Now
+          </button>
+        </div>
       </div>
 
       {activeTab === "queue" && (
-        <div className="space-y-4">
-          {/* Operator Hardware Controls Bar (Carbon copy of nextleveltattoos.org /print-station) */}
+        <div className="space-y-3.5">
+          {/* Row 1: Hardware Toggles & Multi-Up Print Controls */}
           <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-[#168fff]/25 bg-[#040c18] p-3">
             <button
               type="button"
               onClick={() => setAutoPrint((v) => !v)}
+              aria-pressed={autoPrint}
               className={`rounded-full border px-3 py-1.5 text-[11px] font-bold ${
                 autoPrint
-                  ? "border-emerald-400 bg-emerald-500/20 text-emerald-200"
+                  ? "border-emerald-400 bg-emerald-500/20 text-emerald-200 shadow-[0_0_14px_rgba(16,185,129,0.3)]"
                   : "border-white/15 bg-white/5 text-white/65"
               }`}
             >
-              Auto-Print: {autoPrint ? "ON" : "OFF"}
+              Auto-Print (3s Poll): {autoPrint ? "ON" : "OFF"}
             </button>
             <button
               type="button"
               onClick={() => setMirrorEvent((v) => !v)}
+              aria-pressed={mirrorEvent}
               className={`rounded-full border px-3 py-1.5 text-[11px] font-bold ${
                 mirrorEvent
                   ? "border-amber-400 bg-amber-500/20 text-amber-200"
                   : "border-white/15 bg-white/5 text-white/65"
               }`}
             >
-              Mirror On (Event Transfer): {mirrorEvent ? "ON" : "OFF"}
+              Mirror On (Transfer): {mirrorEvent ? "ON" : "OFF"}
             </button>
             <button
               type="button"
               onClick={() => setAutoFlipLandscape((v) => !v)}
+              aria-pressed={autoFlipLandscape}
               className={`rounded-full border px-3 py-1.5 text-[11px] font-bold ${
                 autoFlipLandscape
                   ? "border-[#0099FF] bg-[#0099FF]/20 text-white"
@@ -1466,7 +1988,14 @@ export const PrintStationModal = ({
               onClick={handlePick4OnePage}
               className="rounded-full bg-[#0099FF] px-3.5 py-1.5 text-[11px] font-bold text-white hover:brightness-110"
             >
-              Pick 4 → One Page
+              Pick 4 → Sheet
+            </button>
+            <button
+              type="button"
+              onClick={handleQuick4UpDirectPdf}
+              className="rounded-full border border-[#0099FF]/45 bg-[#0099FF]/15 px-3.5 py-1.5 text-[11px] font-bold text-white hover:bg-[#0099FF]/25"
+            >
+              Quick 4-Up PDF
             </button>
             <button
               type="button"
@@ -1474,13 +2003,6 @@ export const PrintStationModal = ({
               className="rounded-full bg-emerald-600 px-3.5 py-1.5 text-[11px] font-bold text-white hover:bg-emerald-500"
             >
               Batch Print Queue
-            </button>
-            <button
-              type="button"
-              onClick={handleResetGuestCreationEpoch}
-              className="rounded-full border border-amber-400/40 bg-amber-500/15 px-3 py-1.5 text-[11px] font-bold text-amber-200 hover:bg-amber-500/25"
-            >
-              Allow Another Creation (All)
             </button>
             <button
               type="button"
@@ -1500,8 +2022,96 @@ export const PrintStationModal = ({
             )}
           </div>
 
+          {/* Row 2: Head / Print Size Scaler (100% - 250%) + Kiosk Unlock Controls */}
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/10 bg-[#040c18]/80 px-3.5 py-2.5 text-xs">
+            <div className="flex flex-wrap items-center gap-2">
+              <label htmlFor="station-head-scale-slider" className="font-bold text-[#63baff]">
+                Head / Print Size: {headScalePct}%
+              </label>
+              <input
+                id="station-head-scale-slider"
+                type="range"
+                min="100"
+                max="250"
+                step="5"
+                value={headScalePct}
+                onChange={(e) => setHeadScalePct(Number(e.target.value))}
+                className="w-28 accent-[#0099FF]"
+              />
+              {[100, 125, 150, 200].map((pct) => (
+                <button
+                  key={pct}
+                  type="button"
+                  onClick={() => setHeadScalePct(pct)}
+                  className={`rounded-md border px-2 py-0.5 text-[10px] font-bold ${
+                    headScalePct === pct
+                      ? "border-[#0099FF] bg-[#0099FF]/25 text-white"
+                      : "border-white/10 bg-white/5 text-white/60"
+                  }`}
+                >
+                  {pct}%
+                </button>
+              ))}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={handleResetGuestCreationEpoch}
+                className="rounded-full border border-amber-400/40 bg-amber-500/15 px-3 py-1 text-[11px] font-bold text-amber-200 hover:bg-amber-500/25"
+              >
+                Allow Another (All Kiosks)
+              </button>
+
+              <div className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-white/5 pl-2.5 pr-1 py-0.5">
+                <label htmlFor="unlock-ticket-num-input" className="text-[10px] font-semibold text-white/60">
+                  Ticket #
+                </label>
+                <input
+                  id="unlock-ticket-num-input"
+                  type="text"
+                  inputMode="numeric"
+                  value={unlockTicketInput}
+                  onChange={(e) => setUnlockTicketInput(e.target.value.replace(/\D/g, ""))}
+                  placeholder="101"
+                  className="w-12 bg-transparent text-[11px] font-mono text-white focus:outline-none"
+                />
+                <button
+                  type="button"
+                  onClick={handleUnlockSingleTicket}
+                  className="rounded-full bg-amber-500/25 px-2.5 py-0.5 text-[10px] font-bold text-amber-200 hover:bg-amber-500/40"
+                >
+                  Unlock
+                </button>
+              </div>
+
+              <div className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-white/5 pl-2.5 pr-1 py-0.5">
+                <Lock className="h-3 w-3 text-[#63baff]" aria-hidden="true" />
+                <label htmlFor="station-kiosk-pin-input" className="text-[10px] font-semibold text-white/60">
+                  PIN
+                </label>
+                <input
+                  id="station-kiosk-pin-input"
+                  type="text"
+                  inputMode="numeric"
+                  maxLength={6}
+                  value={operatorPinInput}
+                  onChange={(e) => setOperatorPinInput(e.target.value.replace(/\D/g, ""))}
+                  className="w-12 bg-transparent text-[11px] font-mono text-white focus:outline-none"
+                />
+                <button
+                  type="button"
+                  onClick={handleSaveOperatorPin}
+                  className="rounded-full bg-[#0099FF]/25 px-2 py-0.5 text-[10px] font-bold text-[#9ed6ff] hover:bg-[#0099FF]/40"
+                >
+                  Set
+                </button>
+              </div>
+            </div>
+          </div>
+
           {epochToast && (
-            <p className="rounded-xl border border-emerald-400/30 bg-emerald-500/15 px-4 py-2 text-xs font-bold text-emerald-200">
+            <p role="status" className="rounded-xl border border-emerald-400/30 bg-emerald-500/15 px-4 py-2 text-xs font-bold text-emerald-200">
               {epochToast}
             </p>
           )}
@@ -1540,10 +2150,11 @@ export const PrintStationModal = ({
 
           {/* Queue Cards Grid */}
           {filteredJobs.length ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 max-h-[390px] overflow-y-auto pr-1 custom-scrollbar">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 max-h-[370px] overflow-y-auto pr-1 custom-scrollbar">
               {filteredJobs.map((job) => {
                 const isSelected = selectedIds.includes(job.id);
                 const isPrinted = job.status === "printed";
+                const src = job.localDataUrl || job.imageUrl;
                 return (
                   <article
                     key={job.id}
@@ -1577,10 +2188,10 @@ export const PrintStationModal = ({
                         </span>
                       </div>
                       <div className="aspect-[4/3] w-full overflow-hidden rounded-xl bg-black/60 border border-white/10 flex items-center justify-center">
-                        {(job.localDataUrl || job.imageUrl) && (
+                        {src && (
                           <img
-                            src={job.localDataUrl || job.imageUrl}
-                            alt={job.title}
+                            src={src}
+                            alt={job.title || "Queued print job"}
                             className="h-full w-full object-contain"
                           />
                         )}
@@ -1604,9 +2215,42 @@ export const PrintStationModal = ({
                       <button
                         type="button"
                         onClick={() =>
+                          src &&
+                          downloadMultiPagePdf([src], {
+                            paperId: job.productId === "custom-socks" ? "legal" : "letter",
+                            orientation:
+                              autoFlipLandscape || job.productId === "license-plate"
+                                ? "landscape"
+                                : "portrait",
+                            mirror: mirrorEvent || Boolean(job.mirror),
+                            scalePct: headScalePct,
+                            filename: `ticket-${job.ticketNumber || job.id}.pdf`,
+                          })
+                        }
+                        className="inline-flex items-center justify-center gap-1 rounded-lg border border-amber-400/35 bg-amber-500/15 py-1.5 text-[11px] font-bold text-amber-200 hover:bg-amber-500/25"
+                      >
+                        <Download className="h-3 w-3" /> PDF
+                      </button>
+                      {onEditQueuedJob && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            onClose();
+                            onEditQueuedJob(job);
+                          }}
+                          className="inline-flex items-center justify-center gap-1 rounded-lg border border-[#0099FF]/35 bg-[#0099FF]/15 py-1.5 text-[11px] font-bold text-white hover:bg-[#0099FF]/25"
+                        >
+                          <SlidersHorizontal className="h-3 w-3" /> Edit
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() =>
                           updateJobStatuses([job.id], isPrinted ? "queued" : "printed")
                         }
-                        className="rounded-lg border border-white/15 bg-white/5 py-1.5 text-[11px] font-semibold text-white/80 hover:bg-white/10"
+                        className={`${
+                          onEditQueuedJob ? "" : "col-span-2"
+                        } rounded-lg border border-white/15 bg-white/5 py-1.5 text-[11px] font-semibold text-white/80 hover:bg-white/10`}
                       >
                         {isPrinted ? "Unmark" : "Mark Done"}
                       </button>
@@ -1620,7 +2264,7 @@ export const PrintStationModal = ({
               <Printer className="mx-auto h-8 w-8 text-white/30" />
               <p className="mt-2 text-sm font-bold text-white/75">No print jobs in this station queue</p>
               <p className="mt-1 text-xs text-white/45">
-                Click &ldquo;Send to Printer&rdquo; on any novelty design to route jobs here with live ticket numbers.
+                Click &ldquo;Send to Printer&rdquo; on any novelty design or phone to route jobs here with live ticket numbers.
               </p>
             </div>
           )}
@@ -1743,25 +2387,94 @@ export const PrintStationModal = ({
 };
 
 // ============================================================================
-// 4. POST-PRINT GUEST TICKET & 5-STAR FEEDBACK MODAL (`/thank-you`)
+// 4. POST-PRINT GUEST TICKET, LIVE STATUS TRACKER & 5-STAR FEEDBACK (`/thank-you`)
 // ============================================================================
 export const GuestTicketModal = ({ isOpen, onClose, job }) => {
   const [rating, setRating] = useState(5);
   const [comment, setComment] = useState("");
   const [feedbackSaved, setFeedbackSaved] = useState(false);
+  const [liveStatus, setLiveStatus] = useState("queued"); // "queued" | "printed"
+  const [lookupInput, setLookupInput] = useState("");
+  const [lookupResult, setLookupResult] = useState("");
 
   useEffect(() => {
     if (isOpen) {
       setRating(5);
       setComment("");
       setFeedbackSaved(false);
+      setLiveStatus(job?.status === "printed" ? "printed" : "queued");
+      setLookupInput("");
+      setLookupResult("");
     }
   }, [isOpen, job]);
 
-  const handleSaveFeedback = () => {
+  // Live 4-second ticket status polling (checks both local queue & cross-device Supabase status beacons!)
+  useEffect(() => {
+    if (!isOpen || !job?.id) return undefined;
+    let active = true;
+    const checkStatus = async () => {
+      const localMatch = loadLocalPrintQueue().find((j) => j.id === job.id);
+      if (localMatch?.status === "printed") {
+        if (active) setLiveStatus("printed");
+        return;
+      }
+      const remotePrinted = await fetchRemotePrintedIdsSet();
+      if (active && remotePrinted.has(job.id)) {
+        setLiveStatus("printed");
+      }
+    };
+    checkStatus();
+    const timer = setInterval(checkStatus, 4000);
+    return () => {
+      active = false;
+      clearInterval(timer);
+    };
+  }, [isOpen, job]);
+
+  const handleLookupAnyTicket = async (e) => {
+    e.preventDefault();
+    const num = Number(lookupInput.replace(/\D/g, ""));
+    if (!num) return;
+    setLookupResult("Checking station queue…");
+    const localHit = loadLocalPrintQueue().find((j) => Number(j.ticketNumber) === num);
+    const remotePrinted = await fetchRemotePrintedIdsSet();
+    if (localHit) {
+      const done = localHit.status === "printed" || remotePrinted.has(localHit.id);
+      setLookupResult(
+        done
+          ? `✅ Ticket #${num} (${localHit.productTitle}) is PRINTED and ready at the counter!`
+          : `⏳ Ticket #${num} (${localHit.productTitle}) is currently in the printer queue.`
+      );
+      return;
+    }
+    try {
+      const { data } = await supabase.storage
+        .from(CMS_MEDIA_BUCKET)
+        .list("novelty-designs/print-queue", {
+          limit: 80,
+          sortBy: { column: "created_at", order: "desc" },
+        });
+      const hit = (data || []).find((f) => String(f?.name || "").startsWith(`t${num}__`));
+      if (hit) {
+        const m = hit.name.match(/^t(\d+)__([a-z0-9-]+)__(m0|m1)__([a-zA-Z0-9-]+)\./i);
+        const done = m && remotePrinted.has(m[4]);
+        setLookupResult(
+          done
+            ? `✅ Ticket #${num} is PRINTED and ready for pickup!`
+            : `⏳ Ticket #${num} is waiting in the printer queue.`
+        );
+      } else {
+        setLookupResult(`No active print job found for Ticket #${num}.`);
+      }
+    } catch {
+      setLookupResult(`Could not verify Ticket #${num} offline.`);
+    }
+  };
+
+  const handleSaveFeedback = async () => {
     const existing = JSON.parse(localStorage.getItem(LOCAL_FEEDBACK_KEY) || "[]");
     const entry = {
-      id: `fb-${Date.now()}`,
+      id: crypto.randomUUID ? crypto.randomUUID() : `fb-${Date.now()}`,
       ticketNumber: job?.ticketNumber || 101,
       productTitle: job?.productTitle || "Novelty",
       rating,
@@ -1770,6 +2483,29 @@ export const GuestTicketModal = ({ isOpen, onClose, job }) => {
     };
     localStorage.setItem(LOCAL_FEEDBACK_KEY, JSON.stringify([entry, ...existing].slice(0, 200)));
     setFeedbackSaved(true);
+
+    // Sync guest feedback cross-device to Supabase for CMS operator dashboard
+    try {
+      const blob = await getStatusBeaconPngBlob();
+      const beaconPath = `novelty-designs/feedback-beacons/${entry.id}.png`;
+      await supabase.storage.from(CMS_MEDIA_BUCKET).upload(beaconPath, blob, {
+        contentType: "image/png",
+        upsert: false,
+      });
+      const { data: pub } = supabase.storage.from(CMS_MEDIA_BUCKET).getPublicUrl(beaconPath);
+      await supabase.from("novelty_design_submissions").insert({
+        id: entry.id,
+        product_id: "guest-feedback",
+        product_title: entry.productTitle,
+        image_url: pub?.publicUrl || "https://nextlevelgamingevents.com/favicon.ico",
+        image_path: beaconPath,
+        styles: [`${rating} Stars`, `Ticket #${entry.ticketNumber}`],
+        description: JSON.stringify(entry),
+        status: "new",
+      });
+    } catch {
+      // Saved locally even if offline
+    }
   };
 
   return (
@@ -1778,7 +2514,7 @@ export const GuestTicketModal = ({ isOpen, onClose, job }) => {
       onClose={onClose}
       titleId="guest-ticket-thankyou-title"
       title="Sent to Printer Station!"
-      subtitle="We hope you had fun! Pick up your print at the novelty counter by your ticket number."
+      subtitle="Track your live print status below and pick up your novelty at the counter by ticket number."
       maxWidth="max-w-md"
     >
       <div className="flex flex-col items-center text-center gap-4">
@@ -1789,10 +2525,47 @@ export const GuestTicketModal = ({ isOpen, onClose, job }) => {
           <strong className="mt-1 block text-5xl font-black text-white">
             #{job?.ticketNumber || 101}
           </strong>
-          <span className="mt-2 block text-xs text-amber-100/80">
-            Estimated wait: ~{job?.estimateMinutes || 2} min · {job?.productTitle}
-          </span>
+          <div
+            role="status"
+            aria-live="polite"
+            className={`mt-3 inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-extrabold ${
+              liveStatus === "printed"
+                ? "bg-emerald-500/25 text-emerald-200 border border-emerald-400/40"
+                : "bg-amber-500/20 text-amber-100 border border-amber-400/30"
+            }`}
+          >
+            {liveStatus === "printed"
+              ? "✅ Printed — Ready for Pickup!"
+              : `⏳ In Queue · Est. ~${job?.estimateMinutes || 2} min (${job?.productTitle || "Novelty"})`}
+          </div>
         </div>
+
+        {/* Check Any Ticket # Status Bar */}
+        <form onSubmit={handleLookupAnyTicket} className="w-full flex items-center gap-2">
+          <label htmlFor="guest-ticket-lookup-input" className="sr-only">
+            Check status of another ticket number
+          </label>
+          <input
+            id="guest-ticket-lookup-input"
+            type="text"
+            inputMode="numeric"
+            value={lookupInput}
+            onChange={(e) => setLookupInput(e.target.value.replace(/\D/g, ""))}
+            placeholder="Check another Ticket # (e.g. 102)"
+            className="flex-1 rounded-xl border border-white/15 bg-[#040c18] px-3 py-2 text-xs text-white placeholder-white/40 focus:border-[#0099FF] focus:outline-none"
+          />
+          <button
+            type="submit"
+            className="inline-flex items-center gap-1 rounded-xl border border-white/15 bg-white/10 px-3 py-2 text-xs font-bold text-white hover:bg-white/15"
+          >
+            <Search className="h-3.5 w-3.5 text-[#38adff]" aria-hidden="true" /> Check
+          </button>
+        </form>
+        {lookupResult && (
+          <p role="status" className="w-full rounded-xl border border-white/10 bg-[#040c18] px-3 py-2 text-xs text-white/85">
+            {lookupResult}
+          </p>
+        )}
 
         {!feedbackSaved ? (
           <div className="w-full rounded-2xl border border-white/10 bg-[#040c18] p-4 space-y-3">
@@ -1802,6 +2575,7 @@ export const GuestTicketModal = ({ isOpen, onClose, job }) => {
                 <button
                   key={star}
                   type="button"
+                  aria-label={`Rate ${star} out of 5 stars`}
                   onClick={() => setRating(star)}
                   className="p-1 transition-transform hover:scale-110"
                 >
@@ -1813,7 +2587,11 @@ export const GuestTicketModal = ({ isOpen, onClose, job }) => {
                 </button>
               ))}
             </div>
+            <label htmlFor="guest-feedback-comment" className="sr-only">
+              Optional feedback comment
+            </label>
             <textarea
+              id="guest-feedback-comment"
               rows={2}
               value={comment}
               onChange={(e) => setComment(e.target.value)}
@@ -1829,9 +2607,7 @@ export const GuestTicketModal = ({ isOpen, onClose, job }) => {
             </button>
           </div>
         ) : (
-          <p className="text-xs font-bold text-emerald-300">
-            ✓ Thank you for your feedback!
-          </p>
+          <p className="text-xs font-bold text-emerald-300">✓ Thank you for your feedback!</p>
         )}
 
         <button
@@ -1847,16 +2623,16 @@ export const GuestTicketModal = ({ isOpen, onClose, job }) => {
 };
 
 // ============================================================================
-// 5. PURE-JS ISO/IEC 18004 SCANNABLE QR MATRIX ENCODER + DESIGNER QR & KIOSK POSTER
+// 5. PURE-JS ISO/IEC 18004 SCANNABLE QR MATRIX ENCODER (Versions 1..6, Up to 134 Bytes!)
 // ============================================================================
-// Minimal, 100% self-contained Reed-Solomon GF(256) + Byte-mode QR Matrix (Versions 1..6, ECC Level M)
-const QR_VERSIONS = [
-  null,
-  { size: 21, total: 26, data: 16, ec: 10, align: [] },
-  { size: 25, total: 44, data: 28, ec: 16, align: [6, 18] },
-  { size: 29, total: 70, data: 44, ec: 26, align: [6, 22] },
-  { size: 33, total: 100, data: 64, ec: 36, align: [6, 26] },
-  { size: 37, total: 134, data: 86, ec: 48, align: [6, 30] }, // 2 blocks of 43 data + 24 ec
+const QR_SPECS = [
+  { ver: 1, size: 21, data: 16, blocks: 1, blockData: 16, blockEc: 10, align: [], formatBits: 0x5412 },
+  { ver: 2, size: 25, data: 28, blocks: 1, blockData: 28, blockEc: 16, align: [6, 18], formatBits: 0x5412 },
+  { ver: 3, size: 29, data: 44, blocks: 1, blockData: 44, blockEc: 26, align: [6, 22], formatBits: 0x5412 },
+  { ver: 4, size: 33, data: 64, blocks: 2, blockData: 32, blockEc: 18, align: [6, 26], formatBits: 0x5412 },
+  { ver: 5, size: 37, data: 86, blocks: 2, blockData: 43, blockEc: 24, align: [6, 30], formatBits: 0x5412 },
+  { ver: 6, size: 41, data: 108, blocks: 4, blockData: 27, blockEc: 16, align: [6, 34], formatBits: 0x5412 },
+  { ver: 6, size: 41, data: 136, blocks: 2, blockData: 68, blockEc: 18, align: [6, 34], formatBits: 0x77c4 }, // V6-L for long URLs up to 134 chars
 ];
 
 function gfMul(a, b, exp, log) {
@@ -1900,12 +2676,12 @@ function computeReedSolomon(dataBytes, ecLen) {
 }
 
 export function encodeScannableQrMatrix(text) {
-  const utf8 = Array.from(new TextEncoder().encode((text || "https://nextlevelgamingevents.com").slice(0, 80)));
-  let ver = 1;
-  while (ver < 5 && utf8.length + 2 > QR_VERSIONS[ver].data) ver++;
-  const spec = QR_VERSIONS[ver];
+  const utf8 = Array.from(
+    new TextEncoder().encode((text || "https://nextlevelgamingevents.com").slice(0, 134))
+  );
+  const spec =
+    QR_SPECS.find((s) => utf8.length + 2 <= s.data) || QR_SPECS[QR_SPECS.length - 1];
 
-  // Build bit stream: Byte mode (0100), 8-bit char count, payload, terminator, pad bytes 0xEC/0x11
   const bits = [];
   const pushBits = (val, len) => {
     for (let i = len - 1; i >= 0; i--) bits.push((val >> i) & 1);
@@ -1929,22 +2705,26 @@ export function encodeScannableQrMatrix(text) {
     padToggle = !padToggle;
   }
 
-  // Version 5 Level M uses 2 interleaved blocks (43 data + 24 ec each); Versions 1-4 use 1 block
-  let finalCodewords = [];
-  if (ver === 5) {
-    const b1 = Uint8Array.from(dataBytes.slice(0, 43));
-    const b2 = Uint8Array.from(dataBytes.slice(43, 86));
-    const ec1 = computeReedSolomon(b1, 24);
-    const ec2 = computeReedSolomon(b2, 24);
-    for (let i = 0; i < 43; i++) finalCodewords.push(b1[i], b2[i]);
-    for (let i = 0; i < 24; i++) finalCodewords.push(ec1[i], ec2[i]);
-  } else {
-    const ec = computeReedSolomon(Uint8Array.from(dataBytes), spec.ec);
-    finalCodewords = [...dataBytes, ...ec];
+  // Generic ISO/IEC 18004 multi-block Reed-Solomon interleaving
+  const dataBlocks = [];
+  const ecBlocks = [];
+  for (let b = 0; b < spec.blocks; b++) {
+    const slice = Uint8Array.from(
+      dataBytes.slice(b * spec.blockData, (b + 1) * spec.blockData)
+    );
+    dataBlocks.push(slice);
+    ecBlocks.push(computeReedSolomon(slice, spec.blockEc));
+  }
+  const finalCodewords = [];
+  for (let i = 0; i < spec.blockData; i++) {
+    for (let b = 0; b < spec.blocks; b++) finalCodewords.push(dataBlocks[b][i]);
+  }
+  for (let i = 0; i < spec.blockEc; i++) {
+    for (let b = 0; b < spec.blocks; b++) finalCodewords.push(ecBlocks[b][i]);
   }
 
   const size = spec.size;
-  const grid = Array.from({ length: size }, () => new Int8Array(size)); // 0 empty, 1 dark, -1 light
+  const grid = Array.from({ length: size }, () => new Int8Array(size));
   const reserved = Array.from({ length: size }, () => new Uint8Array(size));
 
   const setModule = (r, c, dark) => {
@@ -1968,16 +2748,14 @@ export function encodeScannableQrMatrix(text) {
   placeFinder(0, size - 7);
   placeFinder(size - 7, 0);
 
-  // Alignment pattern for V2..V5
   if (spec.align.length) {
     const [a0, a1] = spec.align;
-    const centers = [
+    [
       [a0, a0],
       [a0, a1],
       [a1, a0],
       [a1, a1],
-    ];
-    centers.forEach(([cr, cc]) => {
+    ].forEach(([cr, cc]) => {
       if (reserved[cr][cc]) return;
       for (let dr = -2; dr <= 2; dr++) {
         for (let dc = -2; dc <= 2; dc++) {
@@ -1988,13 +2766,11 @@ export function encodeScannableQrMatrix(text) {
     });
   }
 
-  // Timing patterns
   for (let i = 8; i < size - 8; i++) {
     if (!reserved[6][i]) setModule(6, i, i % 2 === 0);
     if (!reserved[i][6]) setModule(i, 6, i % 2 === 0);
   }
 
-  // Dark module & reserve format info strips
   setModule(size - 8, 8, true);
   for (let i = 0; i < 9; i++) {
     if (!reserved[8][i]) reserved[8][i] = 1;
@@ -2005,7 +2781,6 @@ export function encodeScannableQrMatrix(text) {
     reserved[size - 1 - i][8] = 1;
   }
 
-  // Zig-zag codeword placement with Mask 0: (r + c) % 2 === 0
   const allBits = [];
   finalCodewords.forEach((b) => {
     for (let i = 7; i >= 0; i--) allBits.push((b >> i) & 1);
@@ -2029,8 +2804,7 @@ export function encodeScannableQrMatrix(text) {
     upward = !upward;
   }
 
-  // Precomputed BCH format bits for ECC Level M (00) + Mask 0 (000) => 0x5412 (101010000010010)
-  const formatBits = 0x5412;
+  const formatBits = spec.formatBits;
   const fBit = (i) => ((formatBits >> i) & 1) === 1;
   for (let i = 0; i <= 5; i++) setModule(8, i, fBit(14 - i));
   setModule(8, 7, fBit(8));
@@ -2047,9 +2821,9 @@ export function encodeScannableQrMatrix(text) {
 export const QRDesignerModal = ({ isOpen, onClose, selectedProduct, onAddQrToCanvas }) => {
   const qrCanvasRef = useRef(null);
   const logoInputRef = useRef(null);
-  const [mode, setMode] = useState("decal"); // "decal" | "kiosk-poster"
+  const [mode, setMode] = useState("decal");
   const [urlText, setUrlText] = useState("https://nextlevelgamingevents.com");
-  const [dotStyle, setDotStyle] = useState("rounded"); // "square" | "rounded" | "dots"
+  const [dotStyle, setDotStyle] = useState("rounded");
   const [dotsColor, setDotsColor] = useState("#0066FD");
   const [eyesColor, setEyesColor] = useState("#041224");
   const [bgColor, setBgColor] = useState("#ffffff");
@@ -2106,7 +2880,7 @@ export const QRDesignerModal = ({ isOpen, onClose, selectedProduct, onAddQrToCan
     }
 
     if (centerLogoImg) {
-      const box = pxSize * 0.2;
+      const box = pxSize * 0.18;
       const bx = (pxSize - box) / 2;
       const by = (pxSize - box) / 2;
       ctx.fillStyle = transparentBg ? "#ffffff" : bgColor;
@@ -2121,11 +2895,11 @@ export const QRDesignerModal = ({ isOpen, onClose, selectedProduct, onAddQrToCan
     if (isOpen) drawQrCanvas();
   }, [isOpen, drawQrCanvas]);
 
-  const handlePrintKioskPoster = () => {
-    if (!qrCanvasRef.current) return;
+  const buildKioskPosterDataUrl = () => {
+    if (!qrCanvasRef.current) return "";
     const poster = document.createElement("canvas");
     poster.width = 1275;
-    poster.height = 1650; // 8.5x11 at 150 DPI
+    poster.height = 1650;
     const pctx = poster.getContext("2d");
     pctx.fillStyle = "#ffffff";
     pctx.fillRect(0, 0, poster.width, poster.height);
@@ -2155,9 +2929,18 @@ export const QRDesignerModal = ({ isOpen, onClose, selectedProduct, onAddQrToCan
 
     pctx.fillStyle = "#0f172a";
     pctx.font = "bold 30px Arial, sans-serif";
-    pctx.fillText("Design on your phone → Send to Printer → Pick up by Ticket #!", poster.width / 2, 1320);
+    pctx.fillText(
+      "Design on your phone → Send to Printer → Pick up by Ticket #!",
+      poster.width / 2,
+      1320
+    );
+    return poster.toDataURL("image/jpeg", 0.94);
+  };
 
-    triggerZeroMarginHardwarePrint([poster.toDataURL("image/png")], {
+  const handlePrintKioskPoster = () => {
+    const url = buildKioskPosterDataUrl();
+    if (!url) return;
+    triggerZeroMarginHardwarePrint([url], {
       paperId: "letter",
       orientation: "portrait",
       jobTitle: `${selectedProduct?.title || "Station"} QR Poster`,
@@ -2221,7 +3004,7 @@ export const QRDesignerModal = ({ isOpen, onClose, selectedProduct, onAddQrToCan
           <div className="rounded-2xl border border-white/15 bg-[#081220] p-4">
             <canvas ref={qrCanvasRef} className="w-64 h-64 object-contain rounded-xl" />
           </div>
-          <span className="text-[11px] text-white/50">100% Scannable ISO QR · Test with phone camera</span>
+          <span className="text-[11px] text-white/50">100% Scannable ISO QR · Up to 134 chars</span>
         </div>
 
         <div className="md:col-span-6 flex flex-col gap-3.5">
@@ -2310,13 +3093,30 @@ export const QRDesignerModal = ({ isOpen, onClose, selectedProduct, onAddQrToCan
 
           <div className="grid grid-cols-2 gap-2 pt-2 border-t border-white/10">
             {mode === "kiosk-poster" ? (
-              <button
-                type="button"
-                onClick={handlePrintKioskPoster}
-                className="col-span-2 inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 py-2.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-emerald-500"
-              >
-                <Printer className="h-4 w-4" /> Print 8.5×11&quot; Station QR Poster
-              </button>
+              <>
+                <button
+                  type="button"
+                  onClick={handlePrintKioskPoster}
+                  className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-emerald-600 py-2.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-emerald-500"
+                >
+                  <Printer className="h-4 w-4" /> Print Poster
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const url = buildKioskPosterDataUrl();
+                    if (url) {
+                      downloadMultiPagePdf([url], {
+                        paperId: "letter",
+                        filename: `${selectedProduct?.id || "station"}-qr-poster.pdf`,
+                      });
+                    }
+                  }}
+                  className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 py-2.5 text-xs font-bold uppercase tracking-wider text-white hover:brightness-110"
+                >
+                  <Download className="h-4 w-4" /> Poster PDF
+                </button>
+              </>
             ) : (
               <button
                 type="button"
