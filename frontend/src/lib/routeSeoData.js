@@ -1744,9 +1744,9 @@ const ROUTE_SEO = {
     ],
   },
   "/orlando-photo-booth-rental": {
-    title: "Orlando Photo Booth Rental (360 & Mirror) | Winter Park FL",
+    title: "Orlando Photo Booth Rental | 360 Video & Magic Mirror (FL)",
     description:
-      "Rent 360 slow-motion video booths & Magic Mirror photo booths in Orlando, Winter Park, Kissimmee & OCCC with red carpet, custom overlays & attendant.",
+      "Book a 360 video booth or Magic Mirror photo booth in Orlando, Winter Park, Kissimmee & OCCC. Red carpet, branded overlays, prints & crew. Free quote!",
     areaServed: [
       { "@type": "City", name: "Orlando, FL" },
       { "@type": "City", name: "Winter Park, FL" },
@@ -1815,9 +1815,9 @@ const ROUTE_SEO = {
     ],
   },
   "/kissimmee-winter-park-event-rentals": {
-    title: "Kissimmee, Winter Park & Lake Buena Vista Event Rentals FL",
+    title: "Kissimmee & Winter Park FL Party Rentals | Near Orlando FL",
     description:
-      "Near-Orlando event & party rentals in Kissimmee, Winter Park, Lake Buena Vista, Celebration, Sanford & Lake Mary: movie screens, VR, gaming, photo booths & glow park.",
+      "Book near-Orlando party rentals in Kissimmee, Winter Park, Lake Buena Vista, Celebration & Sanford: 360 booths, movie screens, glow park & VR Graffiti!",
     areaServed: [
       { "@type": "City", name: "Kissimmee, FL" },
       { "@type": "City", name: "Winter Park, FL" },
@@ -1887,9 +1887,9 @@ const ROUTE_SEO = {
     ],
   },
   "/tampa-central-florida-event-rentals": {
-    title: "Tampa, Lakeland & Daytona Central FL Event Rentals | Next Level",
+    title: "Tampa & Central FL Event Rentals | Lakeland & Daytona Beach",
     description:
-      "Turnkey I-4 Corridor & Central FL event rentals in Tampa, St. Pete, Lakeland, Daytona Beach & Clermont: sim racing staffing, esports AV, LED walls, VR & booths.",
+      "Book Tampa, St. Pete, Lakeland & Daytona Beach event rentals: sim racing staffing, esports AV, 14–20 ft daylight LED walls, 360 booths & hat bars. Quote!",
     areaServed: [
       { "@type": "City", name: "Tampa, FL" },
       { "@type": "City", name: "St. Petersburg, FL" },
