@@ -246,13 +246,13 @@ const ROUTE_SEO = {
     ],
   },
   "/led-video-wall-rental": {
-    title: "Mobile LED Video Wall Trailer Rentals | NH, MA & NC",
+    title: "Mobile LED Video Wall Trailer Rental | 14–20 ft Daylight LED",
     description:
-      "Rent 14ft, 16ft & 20ft daylight-visible mobile LED video wall trailers with concert sound for daytime festivals, tailgates & watch parties in NH, MA & NC.",
+      "Book 14–20 ft daylight mobile LED video wall trailers in NH, MA, CT, Raleigh-Durham Triangle NC & Orlando FL. Direct-sun screen, PA sound & crew. Free quote!",
     keywords:
-      "mobile LED video wall rental, LED screen trailer rental, outdoor LED wall rental, daylight LED screen rental, mobile LED wall trailer NH, LED video wall rental Boston MA, mobile LED screen rental Charlotte NC, LED video wall rental Raleigh NC, tailgate LED screen trailer rental, jumbotron rental NH MA NC",
+      "mobile LED video wall rental, triangle rental led, LED screen trailer rental, outdoor LED wall rental, daylight LED screen rental, mobile LED wall trailer NH, LED video wall rental Boston MA, mobile LED screen rental Charlotte NC, LED video wall rental Raleigh NC, tailgate LED screen trailer rental, jumbotron rental NH MA NC",
     image: `${SITE_URL}/movie-nights-led.jpg`,
-    canonicalPath: "/movie-nights",
+    canonicalPath: "/led-video-wall-rental",
     heroEyebrow: "DAYLIGHT-VISIBLE 14 FT, 16 FT & 20 FT JUMBOTRON TRAILERS",
     heroDisplayTitle: "MOBILE LED VIDEO WALL TRAILER RENTALS",
     heroSubtitleOverride:
@@ -803,11 +803,11 @@ const ROUTE_SEO = {
   "/led-glow-swings-rental": {
     title: "LED Glow Swings & Seesaws Event Rental | NH, MA & NC",
     description:
-      "Rent 8 commercial LED illuminated glow swings on truss frames, 4 glowing seesaws & portable glow mini golf for events in Hudson NH, Boston MA & NC.",
+      "Book 8 commercial truss-mounted LED glow swings, 4 illuminated seesaws & glowing mini golf in NH, MA, CT, NC & Orlando FL. Indoor/outdoor setup & crew!",
     keywords:
       "LED glow swings rental, glow swings rental, illuminated seesaws rental, glow mini golf rental, LED furniture rental NH MA NC, glow party equipment rental, college glow night rentals Boston Charlotte Raleigh",
     image: `${SITE_URL}/glow-park-experience-1.jpg`,
-    canonicalPath: "/glow-park",
+    canonicalPath: "/led-glow-swings-rental",
     heroEyebrow: "COMMERCIAL TRUSS-MOUNTED LED GLOW SWINGS & ILLUMINATED SEESAWS",
     heroDisplayTitle: "LED GLOW SWINGS, SEESAWS & MINI GOLF RENTAL",
     heroSubtitleOverride:
@@ -1030,12 +1030,12 @@ const ROUTE_SEO = {
   "/custom-trucker-hat-bar-rental": {
     title: "Custom Trucker Hat Bar & Beanie Workshops | NH, MA & NC",
     description:
-      "Book an on-site Custom Trucker Hat Bar & Patched City heat-press patch hat and beanie workshop for colleges, parties & corporate events in NH, MA & NC.",
+      "Book an on-site Custom Trucker Hat Bar & Patched City beanie workshop with hundreds of patches & staff in NH, MA, CT, NC & Orlando FL. Free quote!",
     keywords:
       "custom trucker hat bar rental, trucker hat bar party rental, Patched City trucker hats and beanies, custom patch hat bar event, DIY trucker hat station college event, custom hat press bar rental NH Boston Charlotte Raleigh",
     image: `${SITE_URL}/novelty-cards/patch-city.jpg`,
     preloadImage: "/novelties-bg.jpg",
-    canonicalPath: "/novelties",
+    canonicalPath: "/custom-trucker-hat-bar-rental",
     heroEyebrow: "01 / PATCHED CITY & CUSTOM TRUCKER HAT BAR · NH, MA & NC",
     heroDisplayTitle: "Custom Trucker Hat",
     heroDisplayHighlight: "Bar & Beanies.",
@@ -1086,12 +1086,12 @@ const ROUTE_SEO = {
   "/custom-pillow-dolls-rental": {
     title: "Custom Photo Pillow Dolls & Sequin Pillows | NH & NC",
     description:
-      "Rent on-site Custom Photo Pillow Doll & Magic Reversible Sequin Pillow maker stations for college events, orientations & parties in NH, Boston MA & NC.",
+      "Book on-site Custom Photo Pillow Dolls & Magic Reversible Sequin Pillow maker stations with instant QR upload & crew in NH, MA, NC & FL. Free quote!",
     keywords:
       "custom photo pillow dolls, custom pillow dolls college event, reversible sequin pillows novelty rental, custom sequence pillows event station, make your own photo pillow event NH MA NC, college orientation novelty stations",
     image: `${SITE_URL}/novelty-cards/pillow-dolls.jpg`,
     preloadImage: "/novelties-bg.jpg",
-    canonicalPath: "/novelties",
+    canonicalPath: "/custom-pillow-dolls-rental",
     heroEyebrow: "01 / CUSTOM PHOTO PILLOW DOLLS & SEQUIN PILLOWS · NH, MA & NC",
     heroDisplayTitle: "Custom Pillow Dolls",
     heroDisplayHighlight: "& Sequin Pillows.",
