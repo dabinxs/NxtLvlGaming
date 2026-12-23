@@ -1,7 +1,6 @@
 import React, { useState, useRef, useEffect, useCallback } from "react";
 import {
   Smartphone,
-  QrCode,
   Upload,
   Camera,
   CheckCircle2,
@@ -11,7 +10,6 @@ import {
   Search,
   Star,
   Trash2,
-  Grid,
   SlidersHorizontal,
   FolderOpen,
   RefreshCw,
@@ -1353,6 +1351,7 @@ export const StudioGalleryAndTemplatesModal = ({
   onPlaceImageOnCanvas,
   onOpenInPostEditor,
   onSendToPrintSheet,
+  onBeforeQueueJob,
   onJobQueued,
 }) => {
   const [activeTab, setActiveTab] = useState(initialTab);
@@ -1393,7 +1392,7 @@ export const StudioGalleryAndTemplatesModal = ({
   const refreshGallery = useCallback(async () => {
     const localSaved = loadLocalSavedGallery();
     const byId = new Map();
-    localSaved.forEach((item) => byId.set(item.id, item));
+    localSaved.forEach((item) => byId.set(item.id, { ...item, source: "saved" }));
 
     // Merge session designs
     try {
@@ -1409,6 +1408,7 @@ export const StudioGalleryAndTemplatesModal = ({
             thumbDataUrl: s.imageUrl,
             favorite: false,
             createdAt: s.createdAt,
+            source: "session",
           });
         }
       });
@@ -1428,6 +1428,7 @@ export const StudioGalleryAndTemplatesModal = ({
           thumbDataUrl: q.localDataUrl || q.imageUrl,
           favorite: false,
           createdAt: q.createdAt,
+          source: "queue",
         });
       }
     });
@@ -1452,6 +1453,7 @@ export const StudioGalleryAndTemplatesModal = ({
               thumbDataUrl: row.image_url,
               favorite: false,
               createdAt: row.created_at,
+              source: "cloud",
             });
           }
         });
@@ -1555,12 +1557,29 @@ export const StudioGalleryAndTemplatesModal = ({
     if (loaded.length) setVrPhotos((curr) => [...loaded, ...curr]);
   };
 
-  const toggleFavorite = (id) => {
+  const toggleFavorite = async (id) => {
+    const target = galleryItems.find((x) => x.id === id);
+    if (!target) return;
+    const nextFav = !target.favorite;
+    const rawSrc = target.thumbDataUrl || target.imageUrl || "";
+    const compactThumb =
+      nextFav && rawSrc.startsWith("data:")
+        ? await createCompactGalleryThumb(rawSrc)
+        : rawSrc;
     setGalleryItems((curr) => {
       const next = curr.map((item) =>
-        item.id === id ? { ...item, favorite: !item.favorite } : item
+        item.id === id
+          ? {
+              ...item,
+              favorite: nextFav,
+              thumbDataUrl: compactThumb || item.thumbDataUrl,
+              source: nextFav ? "saved" : item.source,
+            }
+          : item
       );
-      writeLocalSavedGallery(next);
+      writeLocalSavedGallery(
+        next.filter((item) => item.source === "saved" || item.favorite)
+      );
       return next;
     });
   };
@@ -1568,7 +1587,9 @@ export const StudioGalleryAndTemplatesModal = ({
   const deleteGalleryItem = (id) => {
     setGalleryItems((curr) => {
       const next = curr.filter((item) => item.id !== id);
-      writeLocalSavedGallery(next);
+      writeLocalSavedGallery(
+        next.filter((item) => item.source === "saved" || item.favorite)
+      );
       return next;
     });
   };
@@ -1728,14 +1749,16 @@ export const StudioGalleryAndTemplatesModal = ({
                           >
                             <Star className={`h-4 w-4 ${item.favorite ? "fill-amber-400" : "text-white/30"}`} />
                           </button>
-                          <button
-                            type="button"
-                            onClick={() => deleteGalleryItem(item.id)}
-                            aria-label={`Delete ${item.title}`}
-                            className="p-1 text-white/35 hover:text-red-400"
-                          >
-                            <Trash2 className="h-3.5 w-3.5" />
-                          </button>
+                          {item.source === "saved" && (
+                            <button
+                              type="button"
+                              onClick={() => deleteGalleryItem(item.id)}
+                              aria-label={`Delete ${item.title}`}
+                              className="p-1 text-white/35 hover:text-red-400"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                            </button>
+                          )}
                         </div>
                       </div>
                       <div className="aspect-[4/3] w-full overflow-hidden rounded-xl bg-black/60 border border-white/10 flex items-center justify-center">
@@ -2015,6 +2038,13 @@ export const StudioGalleryAndTemplatesModal = ({
                 disabled={isQueueingLetter}
                 onClick={async () => {
                   if (!letterCanvasRef.current) return;
+                  if (onBeforeQueueJob) {
+                    const allowed = await onBeforeQueueJob();
+                    if (!allowed) {
+                      onClose();
+                      return;
+                    }
+                  }
                   setIsQueueingLetter(true);
                   try {
                     const job = await enqueueNoveltyPrintJob({

@@ -164,6 +164,72 @@ export async function writeRemotePrintedBeacon(jobId) {
   }
 }
 
+export async function fetchCrossDeviceWaitingQueueCount() {
+  const local = loadLocalPrintQueue();
+  const byId = new Map();
+  local.forEach((j) => byId.set(j.id, j.status === "printed" ? "printed" : "queued"));
+  try {
+    const [queueRes, printedIds] = await Promise.all([
+      supabase.storage.from(CMS_MEDIA_BUCKET).list("novelty-designs/print-queue", {
+        limit: 80,
+        sortBy: { column: "created_at", order: "desc" },
+      }),
+      fetchRemotePrintedIdsSet(),
+    ]);
+    byId.forEach((status, id) => {
+      if (printedIds.has(id)) byId.set(id, "printed");
+    });
+    if (Array.isArray(queueRes?.data)) {
+      queueRes.data.forEach((f) => {
+        const m = String(f?.name || "").match(
+          /^t(\d+)__([a-z0-9-]+)__(m0|m1)__([a-zA-Z0-9-]+)\.(png|jpg|jpeg)$/i
+        );
+        if (m && !byId.has(m[4])) {
+          byId.set(m[4], printedIds.has(m[4]) ? "printed" : "queued");
+        }
+      });
+    }
+  } catch {
+    // Offline fallback uses local queue count
+  }
+  let waiting = 0;
+  byId.forEach((st) => {
+    if (st !== "printed") waiting++;
+  });
+  return waiting;
+}
+
+export async function updateQueuedJobEditedImage(jobId, editedDataUrl) {
+  if (!jobId || !editedDataUrl) return null;
+  let updatedUrl = editedDataUrl;
+  try {
+    const { blob, contentType, ext } = await prepareQueueUploadBlob(editedDataUrl);
+    const editPath = `novelty-designs/print-queue-edits/${jobId}-${Date.now()}${ext}`;
+    const { error } = await supabase.storage.from(CMS_MEDIA_BUCKET).upload(editPath, blob, {
+      contentType,
+      cacheControl: "3600",
+      upsert: false,
+    });
+    if (!error) {
+      const { data: pub } = supabase.storage.from(CMS_MEDIA_BUCKET).getPublicUrl(editPath);
+      if (pub?.publicUrl) {
+        updatedUrl = pub.publicUrl;
+        await supabase
+          .from("novelty_design_submissions")
+          .update({ image_url: updatedUrl, image_path: editPath })
+          .eq("id", jobId);
+      }
+    }
+  } catch {
+    // Local queue edit still succeeds offline
+  }
+  const nextQueue = loadLocalPrintQueue().map((j) =>
+    j.id === jobId ? { ...j, localDataUrl: editedDataUrl, imageUrl: updatedUrl } : j
+  );
+  saveLocalPrintQueue(nextQueue);
+  return updatedUrl;
+}
+
 export async function enqueueNoveltyPrintJob({
   imageDataUrl,
   productId,
@@ -499,6 +565,7 @@ export const PostDesignEditorModal = ({
   editingJob = null,
   onSaveEditedJobImage,
   onOpenPrintSheet,
+  onBeforeQueueJob,
   onJobQueued,
 }) => {
   const previewCanvasRef = useRef(null);
@@ -675,6 +742,13 @@ export const PostDesignEditorModal = ({
       onSaveEditedJobImage(editingJob.id, url);
       onClose();
       return;
+    }
+    if (onBeforeQueueJob) {
+      const allowed = await onBeforeQueueJob();
+      if (!allowed) {
+        onClose();
+        return;
+      }
     }
     setIsSendingQueue(true);
     try {

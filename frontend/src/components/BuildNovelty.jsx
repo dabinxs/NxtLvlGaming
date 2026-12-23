@@ -46,6 +46,7 @@ import {
   Search,
   Scissors,
   UserCheck,
+  Smartphone,
 } from "lucide-react";
 import {
   STUDIO_FONTS,
@@ -84,8 +85,18 @@ import {
   QRDesignerModal,
   enqueueNoveltyPrintJob,
   loadLocalPrintQueue,
-  triggerZeroMarginHardwarePrint,
+  fetchCrossDeviceWaitingQueueCount,
+  updateQueuedJobEditedImage,
 } from "./novelty/NoveltyPrintEngine";
+import {
+  KioskPinModal,
+  PhoneUploadBridgeModal,
+  MobilePhoneBridgeView,
+  StudioGalleryAndTemplatesModal,
+  saveDesignToLocalGallery,
+  fetchLatestKioskSignals,
+  LAST_GUEST_TICKET_KEY,
+} from "./novelty/NoveltyStudioExtras";
 import { supabase, CMS_MEDIA_BUCKET } from "../lib/supabase";
 import { CUSTOM_TRUCKER_HAT_CATALOG, getTruckerHatPrice } from "../data/customTruckerHatCatalog";
 
@@ -868,6 +879,33 @@ const SOCK_STYLES = ["Crew", "Mid-calf", "Ankle"];
 const DEFAULT_SOCK_COLORS = { body: "White", cuff: "White", heel: "White", toe: "White" };
 const DEFAULT_SOCK_PATTERN = { enabled: false, source: null, size: 72, spacing: 20, rotation: 0, brickOffset: true };
 
+let cachedDefaultSockTileImg = null;
+const getDefaultSockStarTileImg = () => {
+  if (cachedDefaultSockTileImg) return cachedDefaultSockTileImg;
+  const c = document.createElement("canvas");
+  c.width = 160;
+  c.height = 160;
+  const ctx = c.getContext("2d");
+  ctx.translate(80, 80);
+  ctx.fillStyle = "#0099FF";
+  ctx.strokeStyle = "#041224";
+  ctx.lineWidth = 6;
+  ctx.beginPath();
+  for (let i = 0; i < 5; i++) {
+    const outer = (i * 2 * Math.PI) / 5 - Math.PI / 2;
+    const inner = outer + Math.PI / 5;
+    ctx[i === 0 ? "moveTo" : "lineTo"](Math.cos(outer) * 62, Math.sin(outer) * 62);
+    ctx.lineTo(Math.cos(inner) * 28, Math.sin(inner) * 28);
+  }
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  const img = new Image();
+  img.src = c.toDataURL("image/png");
+  cachedDefaultSockTileImg = img;
+  return img;
+};
+
 // Carbon-copy 8.5" x 14" Legal Sublimation Pattern Sheet Renderer (matches nextleveltattoos.org /socks)
 const drawSockLegalPatternSheet = (ctx, w, h, colors, patterns, sheetConfig) => {
   const sheetAspect = 8.5 / 14;
@@ -1200,18 +1238,37 @@ const BuildNovelty = () => {
   const [headCutoutPreset, setHeadCutoutPreset] = useState("large-doll");
 
   // Kiosk & Carbon-Copy Printing System States (matching nextleveltattoos.org)
+  const phoneUploadSession = searchParams.get("pu") || searchParams.get("phoneUpload") || "";
+  const isPhonePrintMode = searchParams.get("phonePrint") === "1";
+  const [guestQrUnlocked, setGuestQrUnlocked] = useState(false);
+  const isGuestQrMode = searchParams.get("guest") === "1" && !guestQrUnlocked;
   const [sectionLocked, setSectionLocked] = useState(() => localStorage.getItem("nxtlvl-section-lock") === "1");
+  const effectiveSectionLocked = sectionLocked || isGuestQrMode;
   const [kioskLimitMode, setKioskLimitMode] = useState(() => localStorage.getItem("nxtlvl-kiosk-limit-mode") || "unlimited"); // "unlimited" | "limited"
   const [showPostEditorModal, setShowPostEditorModal] = useState(false);
+  const [editingQueuedJob, setEditingQueuedJob] = useState(null);
   const [showPrintSheetModal, setShowPrintSheetModal] = useState(false);
   const [printSheetInitUrl, setPrintSheetInitUrl] = useState("");
   const [printSheetBatchItems, setPrintSheetBatchItems] = useState(null);
   const [showPrintStationModal, setShowPrintStationModal] = useState(false);
+  const [showStudioLibraryModal, setShowStudioLibraryModal] = useState(false);
+  const [studioLibraryTab, setStudioLibraryTab] = useState("gallery");
+  const [showPhoneBridgeModal, setShowPhoneBridgeModal] = useState(false);
+  const [kioskPinPrompt, setKioskPinPrompt] = useState({ open: false, mode: "unlock", onApproved: null });
   const [showQRModal, setShowQRModal] = useState(false);
   const [queuedTicketJob, setQueuedTicketJob] = useState(null);
   const [showGuestTicketModal, setShowGuestTicketModal] = useState(false);
   const [isSendingToPrinter, setIsSendingToPrinter] = useState(false);
   const [waitingQueueCount, setWaitingQueueCount] = useState(() => loadLocalPrintQueue().filter((j) => j.status !== "printed").length);
+
+  const openStudioLibrary = (tab = "gallery") => {
+    setStudioLibraryTab(tab);
+    setShowStudioLibraryModal(true);
+  };
+
+  const requestOperatorPin = (mode, onApproved) => {
+    setKioskPinPrompt({ open: true, mode, onApproved });
+  };
   const [hatColors, setHatColors] = useState(DEFAULT_HAT_COLORS);
   const [hatBuilderStep, setHatBuilderStep] = useState("hat");
   const [hatModelId, setHatModelId] = useState(CUSTOM_TRUCKER_HAT_CATALOG.models[0]?.id || "");
@@ -1388,11 +1445,17 @@ const BuildNovelty = () => {
   }, [resetCanvasHistory]);
 
   const handleSelectProduct = (id) => {
-    if (sectionLocked) {
-      setDesignError("Section Lock is ON for this kiosk table. Unlock Section Lock in the top bar to switch novelties.");
+    if (id === selectedProductId) return;
+    if (effectiveSectionLocked) {
+      setDesignError(`This kiosk is locked to ${selectedProduct.title}. Enter the Operator PIN to unlock and switch stations.`);
+      requestOperatorPin("unlock", () => {
+        setSectionLocked(false);
+        setGuestQrUnlocked(true);
+        localStorage.setItem("nxtlvl-section-lock", "0");
+        setDesignError("");
+      });
       return;
     }
-    if (id === selectedProductId) return;
     setPillowDollDesign(createDefaultPillowDoll());
     setSockSheetConfig({ sheetMode: false, mirrorMode: false, flipMirrorSide: false });
     resetProductDesign();
@@ -2300,9 +2363,10 @@ const BuildNovelty = () => {
   };
 
 
-  // Add a dataURL image (from Webcam, Head Cutout, or Image Fusion) onto the canvas
+  // Add a dataURL image (from Webcam, Phone QR, Head Cutout, Motifs, Letter Art, or Image Fusion) onto the canvas
   const handleAddDataUrlImageToCanvas = (dataUrl, label = "Studio Photo") => {
     const img = new Image();
+    img.crossOrigin = "anonymous";
     img.onload = () => {
       const canvas = getActiveCanvas() || compactCanvasRef.current;
       const cw = canvas ? canvas.width : 640;
@@ -2311,9 +2375,26 @@ const BuildNovelty = () => {
       const isDollHeadCutout = selectedProductId === "pillow-dolls" && String(label).includes("Doll Head");
       const targetW = isDollHeadCutout ? Math.min(138, cw * 0.24) : Math.min(220, cw * 0.45);
       const targetH = targetW / aspect;
-      const dollCenter = selectedProductId === "pillow-dolls" ? getPillowDollPlacementCenter(canvas, null, isDollHeadCutout) : null;
-      const placeX = dollCenter ? dollCenter.x - targetW / 2 : cw / 2 - targetW / 2;
-      const placeY = dollCenter ? dollCenter.y - targetH / 2 : ch / 2 - targetH / 2;
+      const viewCenter = selectedProductId === "trucker-hats"
+        ? getHatViewPlacementCenter(canvas, activeView)
+        : selectedProductId === "hats-beanies"
+        ? getBeanieViewPlacementCenter(canvas)
+        : selectedProductId === "custom-socks" && !sockSheetConfig.sheetMode
+        ? getSockViewPlacementCenter(canvas, activeView, sockStyle)
+        : selectedProductId === "custom-bracelets"
+        ? getBraceletViewPlacementCenter(canvas, activeView)
+        : selectedProductId === "pillow-dolls"
+        ? getPillowDollPlacementCenter(canvas, null, isDollHeadCutout)
+        : selectedProductId === "intention-bracelets"
+        ? getIntentionBraceletPlacementCenter(canvas, activeView)
+        : null;
+      const placeX = viewCenter ? viewCenter.x - targetW / 2 : cw / 2 - targetW / 2;
+      const placeY = viewCenter ? viewCenter.y - targetH / 2 : ch / 2 - targetH / 2;
+      const assignedView = ["pillow-dolls", "sequence-pillows", "intention-bracelets"].includes(selectedProductId)
+        ? normalizePillowDollView(activeView)
+        : ["trucker-hats", "hats-beanies", "custom-socks", "custom-bracelets"].includes(selectedProductId)
+        ? normalizeHatView(activeView)
+        : undefined;
       const id = `image-${Date.now()}-${Math.random().toString(16).slice(2)}`;
       setUploadedImages((prev) => [
         ...prev,
@@ -2321,7 +2402,9 @@ const BuildNovelty = () => {
           id,
           name: label,
           imgObj: img,
-          hatView: selectedProductId === "pillow-dolls" ? normalizePillowDollView(activeView) : undefined,
+          sourceData: dataUrl,
+          hatView: assignedView,
+          hatSafeArea: selectedProductId === "trucker-hats" ? (CUSTOM_TRUCKER_HAT_CATALOG.models.find((model) => model.id === hatModelId)?.designAreas?.[normalizeHatView(activeView)] || null) : undefined,
           x: placeX,
           y: placeY,
           width: targetW,
@@ -2347,8 +2430,9 @@ const BuildNovelty = () => {
   const handleReplaceSelectedImageDataUrl = (dataUrl) => {
     if (!selectedLayerId) return;
     const img = new Image();
+    img.crossOrigin = "anonymous";
     img.onload = () => {
-      updateSelectedObject({ imgObj: img });
+      updateSelectedObject({ imgObj: img, sourceData: dataUrl });
     };
     img.src = dataUrl;
   };
@@ -2657,6 +2741,7 @@ const BuildNovelty = () => {
   const handleOpenPostDesignEditor = () => {
     const url = exportCleanDesignDataUrl();
     if (!url) return;
+    setEditingQueuedJob(null);
     setPreviewDataUrl(url);
     setShowPostEditorModal(true);
   };
@@ -2669,19 +2754,48 @@ const BuildNovelty = () => {
     setShowPrintSheetModal(true);
   };
 
+  const handleSaveCurrentCanvasToGallery = async () => {
+    const imageDataUrl = exportCleanDesignDataUrl();
+    if (!imageDataUrl) return null;
+    return saveDesignToLocalGallery({
+      imageDataUrl,
+      productId: selectedProduct.id,
+      productTitle: selectedProduct.title,
+    });
+  };
+
+  // Cross-device Limited (1/Guest) & Per-Ticket Unlock Validator
+  const checkAndConsumeGuestCreationQuota = async () => {
+    if (kioskLimitMode !== "limited") return true;
+    const { latestEpoch, unlockedTickets } = await fetchLatestKioskSignals();
+    const epochKey = String(latestEpoch || "default");
+    if (localStorage.getItem("nxtlvl-guest-created-in-epoch") === epochKey) {
+      const myLastTicket = localStorage.getItem(LAST_GUEST_TICKET_KEY);
+      if (
+        myLastTicket &&
+        unlockedTickets.has(String(myLastTicket)) &&
+        localStorage.getItem(`nxtlvl-ticket-unlock-used-${myLastTicket}`) !== "1"
+      ) {
+        localStorage.setItem(`nxtlvl-ticket-unlock-used-${myLastTicket}`, "1");
+        return true;
+      }
+      setDesignError(
+        `Limited Event Mode: 1 creation per guest${myLastTicket ? ` (Your Ticket #${myLastTicket})` : ""}. Ask the Print Station operator to unlock another creation.`
+      );
+      return false;
+    }
+    localStorage.setItem("nxtlvl-guest-created-in-epoch", epochKey);
+    return true;
+  };
+
   // 1-Click Send to Printer Queue (/print-station & /thank-you Ticket # workflow)
   const handleSendToPrinterQueue = async () => {
-    if (kioskLimitMode === "limited") {
-      const epoch = localStorage.getItem("nxtlvl-novelty-creation-epoch-v1") || "default";
-      if (localStorage.getItem("nxtlvl-guest-created-in-epoch") === epoch) {
-        setDesignError("Limited Event Mode: 1 creation per guest. Ask the Print Station operator to unlock another creation.");
-        return;
-      }
-      localStorage.setItem("nxtlvl-guest-created-in-epoch", epoch);
-    }
+    const allowed = await checkAndConsumeGuestCreationQuota();
+    if (!allowed) return;
     const url = exportCleanDesignDataUrl();
     if (!url) return;
     setIsSendingToPrinter(true);
+    setDesignError("");
     try {
       const job = await enqueueNoveltyPrintJob({
         imageDataUrl: url,
@@ -2690,7 +2804,16 @@ const BuildNovelty = () => {
         mirror: selectedProductId === "custom-socks" ? sockSheetConfig.mirrorMode : false,
         notes: description,
       });
-      setWaitingQueueCount(loadLocalPrintQueue().filter((j) => j.status !== "printed").length);
+      saveDesignToLocalGallery({
+        id: job.id,
+        imageDataUrl: url,
+        imageUrl: job.imageUrl,
+        productId: selectedProduct.id,
+        productTitle: selectedProduct.title,
+        title: job.title,
+      });
+      const count = await fetchCrossDeviceWaitingQueueCount();
+      setWaitingQueueCount(count);
       setQueuedTicketJob(job);
       setShowGuestTicketModal(true);
     } finally {
@@ -2698,24 +2821,122 @@ const BuildNovelty = () => {
     }
   };
 
-  // Toggle Kiosk Section Lock
+  // PIN-Gated Kiosk Section Lock
   const handleToggleSectionLock = () => {
-    setSectionLocked((curr) => {
-      const next = !curr;
-      localStorage.setItem("nxtlvl-section-lock", next ? "1" : "0");
-      return next;
-    });
-    setDesignError("");
+    if (!effectiveSectionLocked) {
+      requestOperatorPin("lock", () => {
+        setSectionLocked(true);
+        localStorage.setItem("nxtlvl-section-lock", "1");
+        setDesignError("");
+      });
+    } else {
+      requestOperatorPin("unlock", () => {
+        setSectionLocked(false);
+        setGuestQrUnlocked(true);
+        localStorage.setItem("nxtlvl-section-lock", "0");
+        setDesignError("");
+      });
+    }
   };
 
-  // Toggle Limited (1/Guest) vs Unlimited Event Mode
+  // Toggle Limited (1/Guest) vs Unlimited Event Mode (requires PIN to switch back to Unlimited while locked)
   const handleToggleKioskLimitMode = () => {
+    if (effectiveSectionLocked && kioskLimitMode === "limited") {
+      requestOperatorPin("unlock", () => {
+        setKioskLimitMode("unlimited");
+        localStorage.setItem("nxtlvl-kiosk-limit-mode", "unlimited");
+      });
+      return;
+    }
     setKioskLimitMode((curr) => {
       const next = curr === "unlimited" ? "limited" : "unlimited";
       localStorage.setItem("nxtlvl-kiosk-limit-mode", next);
       return next;
     });
   };
+
+  const handleOpenPrintStation = () => {
+    if (effectiveSectionLocked) {
+      requestOperatorPin("unlock", () => {
+        setShowPrintStationModal(true);
+      });
+      return;
+    }
+    setShowPrintStationModal(true);
+  };
+
+  // Live Cross-Device Print Queue Badge Sync (every 8s on operator studio)
+  useEffect(() => {
+    if (phoneUploadSession || isPhonePrintMode || isGuestQrMode) return undefined;
+    let active = true;
+    const syncCount = async () => {
+      const count = await fetchCrossDeviceWaitingQueueCount();
+      if (active) setWaitingQueueCount(count);
+    };
+    syncCount();
+    const timer = setInterval(syncCount, 8000);
+    return () => {
+      active = false;
+      clearInterval(timer);
+    };
+  }, [phoneUploadSession, isPhonePrintMode, isGuestQrMode]);
+
+  // Global Studio Keyboard Shortcuts: Ctrl/Cmd+Z (Undo), Ctrl+Shift+Z/Ctrl+Y (Redo), Delete/Backspace, Arrow Nudge
+  useEffect(() => {
+    if (phoneUploadSession || isPhonePrintMode) return undefined;
+    const onKeyDown = (e) => {
+      const el = e.target;
+      if (
+        el &&
+        (el.tagName === "INPUT" ||
+          el.tagName === "TEXTAREA" ||
+          el.tagName === "SELECT" ||
+          el.isContentEditable)
+      ) {
+        return;
+      }
+      if (
+        showModal ||
+        isStickerPanelOpen ||
+        (typeof document !== "undefined" && document.querySelector("dialog[open]"))
+      ) {
+        return;
+      }
+      const mod = e.ctrlKey || e.metaKey;
+      if (mod && e.key.toLowerCase() === "z") {
+        e.preventDefault();
+        if (e.shiftKey) handleRedo();
+        else handleUndo();
+        return;
+      }
+      if (mod && e.key.toLowerCase() === "y") {
+        e.preventDefault();
+        handleRedo();
+        return;
+      }
+      if ((e.key === "Delete" || e.key === "Backspace") && selectedLayerId) {
+        e.preventDefault();
+        deleteSelectedLayer();
+        return;
+      }
+      if (
+        selectedLayerId &&
+        selectedDesignObject &&
+        ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.key)
+      ) {
+        e.preventDefault();
+        const step = e.shiftKey ? 10 : 2;
+        const dx = e.key === "ArrowLeft" ? -step : e.key === "ArrowRight" ? step : 0;
+        const dy = e.key === "ArrowUp" ? -step : e.key === "ArrowDown" ? step : 0;
+        updateSelectedObject({
+          x: (selectedDesignObject.x || 0) + dx,
+          y: (selectedDesignObject.y || 0) + dy,
+        });
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  });
 
   // Generate / Submit
   const handleGenerate = () => {
@@ -2868,13 +3089,13 @@ const BuildNovelty = () => {
       {!forcedStep && <div className="flex flex-wrap gap-2" role="tablist" aria-label="Hat builder steps">
         {[ ["hat", "Hat"], ["patches", "Patches"], ["accessories", "Accessories"], ["review", "Review"] ].map(([id, label]) => <button key={id} type="button" role="tab" aria-selected={builderStep === id} onClick={() => setHatBuilderStep(id)} className={`rounded-full border px-3 py-1.5 text-xs font-bold ${builderStep === id ? "border-[#0099FF] bg-[#0099FF]/20 text-white" : "border-white/10 bg-white/5 text-white/65 hover:text-white"}`}>{label}</button>)}
       </div>}
-      {builderStep === "hat" && <div className="mt-3 space-y-2 text-xs text-white/65"><p>Choose the hat model and part colors above. Switch views to design each side.</p><p className="text-white/40">Current template and palette are illustrative until supplier assets and combinations are confirmed.</p></div>}
+      {builderStep === "hat" && <div className="mt-3 space-y-2 text-xs text-white/65"><p>Choose the hat model and part colors above. Switch views to design each side.</p></div>}
       {(builderStep === "patches" || builderStep === "accessories") && <div className="mt-3 space-y-3">
         <div className="flex gap-2"><input value={hatCatalogSearch} onChange={(event) => setHatCatalogSearch(event.target.value)} placeholder={`Search ${builderStep}…`} className="min-w-0 flex-1 rounded-lg border border-white/10 bg-[#040c18] px-3 py-2 text-xs text-white placeholder:text-white/35"/><select value={hatCatalogFilter} onChange={(event) => setHatCatalogFilter(event.target.value)} className="max-w-32 rounded-lg border border-white/10 bg-[#040c18] px-2 py-2 text-xs text-white"><option value="all">All categories</option>{[...new Set(items.map((item) => item.category).filter(Boolean))].map((category) => <option key={category} value={category}>{category}</option>)}</select></div>
-        {visibleItems.length ? <div className="grid grid-cols-2 gap-2">{visibleItems.map((item) => <button key={item.id} type="button" onClick={() => addHatCatalogItem(item)} className="rounded-xl border border-white/10 bg-[#040c18] p-2 text-left hover:border-[#0099FF]/60"><img src={item.image} alt="" className="mb-2 h-20 w-full object-contain"/><span className="block text-xs font-semibold text-white">{item.name}</span><span className="text-[10px] text-white/45">{item.price == null ? "Price pending" : `${CUSTOM_TRUCKER_HAT_CATALOG.currency} ${Number(item.price).toFixed(2)}`}</span></button>)}</div> : <div className="rounded-xl border border-dashed border-white/15 px-3 py-4 text-center"><p className="text-xs font-semibold text-white/75">{builderStep === "patches" ? "Patch catalog is ready for supplier artwork." : "Accessory catalog is ready for supplier artwork."}</p><p className="mt-1 text-[11px] text-white/45">Add product entries with IDs, transparent images, prices, dimensions, and compatibility in customTruckerHatCatalog.js.</p></div>}
+        {visibleItems.length ? <div className="grid grid-cols-2 gap-2">{visibleItems.map((item) => <button key={item.id} type="button" onClick={() => addHatCatalogItem(item)} className="rounded-xl border border-white/10 bg-[#040c18] p-2 text-left hover:border-[#0099FF]/60"><img src={item.image} alt="" className="mb-2 h-20 w-full object-contain"/><span className="block text-xs font-semibold text-white">{item.name}</span><span className="text-[10px] text-white/45">{item.price == null ? "Included" : `${CUSTOM_TRUCKER_HAT_CATALOG.currency} ${Number(item.price).toFixed(2)}`}</span></button>)}</div> : <div className="rounded-xl border border-dashed border-white/15 px-3 py-4 text-center"><p className="text-xs font-semibold text-white/75">{builderStep === "patches" ? "Patch catalog ready." : "Accessory catalog ready."}</p></div>}
         {CUSTOM_TRUCKER_HAT_CATALOG.customLogoUploads && <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-[#0099FF]/40 bg-[#0099FF]/10 px-3 py-2 text-xs font-semibold text-white hover:bg-[#0099FF]/20"><Upload className="h-4 w-4 text-[#38adff]"/> Upload custom logo<input type="file" accept="image/*" className="hidden" onChange={(event) => { handlePhotoUpload(event); }} /></label>}
       </div>}
-      {builderStep === "review" && <div className="mt-3 space-y-2 text-xs text-white/75"><p>Model: {model.name || "Select a hat model"} {model.sku ? `(${model.sku})` : ""}</p><p>Colors: {HAT_PARTS.map((part) => `${part.label}: ${hatColors[part.id]}`).join(" · ")}</p><div><p className="mb-1">Items: {uploadedImages.filter((entry) => entry.catalogId).length}</p>{uploadedImages.filter((entry) => entry.catalogId).map((entry) => <div key={entry.id} className="flex items-center justify-between gap-2 py-1"><span>{entry.name} · {entry.hatView}</span><span>{entry.price == null ? "Pending" : `${CUSTOM_TRUCKER_HAT_CATALOG.currency} ${Number(entry.price).toFixed(2)}`}</span></div>)}</div><p className="rounded-lg border border-white/10 bg-[#040c18] p-3 font-bold text-white">{total == null ? "Price pending supplier configuration" : `Total: ${CUSTOM_TRUCKER_HAT_CATALOG.currency} ${total.toFixed(2)}`}</p><div className="flex flex-wrap gap-2"><button type="button" onClick={saveTruckerHatDraft} className="rounded-lg border border-[#0099FF]/40 bg-[#0099FF]/10 px-3 py-2 font-semibold text-white">Save design</button><button type="button" onClick={loadTruckerHatDraft} className="rounded-lg border border-white/15 bg-white/5 px-3 py-2 font-semibold text-white">Load saved design</button><button type="button" onClick={() => { setUploadedImages((current) => current.filter((item) => !item.hatView && !item.catalogId)); setSelectedLayerId(null); }} className="rounded-lg border border-red-400/25 bg-red-400/10 px-3 py-2 font-semibold text-red-100">Remove hat items</button></div><p className="text-white/40">Price is only shown when supplier prices are configured. Quote submissions carry the individual design layers and placement data.</p></div>}
+      {builderStep === "review" && <div className="mt-3 space-y-2 text-xs text-white/75"><p>Model: {model.name || "Select a hat model"} {model.sku ? `(${model.sku})` : ""}</p><p>Colors: {HAT_PARTS.map((part) => `${part.label}: ${hatColors[part.id]}`).join(" · ")}</p><div><p className="mb-1">Items: {uploadedImages.filter((entry) => entry.catalogId).length}</p>{uploadedImages.filter((entry) => entry.catalogId).map((entry) => <div key={entry.id} className="flex items-center justify-between gap-2 py-1"><span>{entry.name} · {entry.hatView}</span><span>{entry.price == null ? "Included" : `${CUSTOM_TRUCKER_HAT_CATALOG.currency} ${Number(entry.price).toFixed(2)}`}</span></div>)}</div>{total != null && <p className="rounded-lg border border-white/10 bg-[#040c18] p-3 font-bold text-white">{`Total: ${CUSTOM_TRUCKER_HAT_CATALOG.currency} ${total.toFixed(2)}`}</p>}<div className="flex flex-wrap gap-2"><button type="button" onClick={saveTruckerHatDraft} className="rounded-lg border border-[#0099FF]/40 bg-[#0099FF]/10 px-3 py-2 font-semibold text-white">Save design</button><button type="button" onClick={loadTruckerHatDraft} className="rounded-lg border border-white/15 bg-white/5 px-3 py-2 font-semibold text-white">Load saved design</button><button type="button" onClick={() => { setUploadedImages((current) => current.filter((item) => !item.hatView && !item.catalogId)); setSelectedLayerId(null); }} className="rounded-lg border border-red-400/25 bg-red-400/10 px-3 py-2 font-semibold text-red-100">Remove hat items</button></div></div>}
       {designError && <p role="status" className="mt-2 text-[11px] text-[#7fc6ff]">{designError}</p>}
     </section>;
   };
@@ -2968,7 +3189,46 @@ const BuildNovelty = () => {
         })}
       </div>
       {showPattern && <div className="mt-4 border-t border-white/10 pt-4">
-        <div className="flex items-center justify-between gap-3"><h4 className="text-xs font-bold uppercase tracking-wide">Repeat pattern</h4><button type="button" onClick={() => updateSockPattern({ enabled: false })} className="text-xs text-[#62baff] hover:text-white">Remove</button></div>
+        <div className="flex items-center justify-between gap-3"><h4 className="text-xs font-bold uppercase tracking-wide">Repeat pattern &amp; Slide to Multiply</h4><button type="button" onClick={() => updateSockPattern({ enabled: false })} className="text-xs text-[#62baff] hover:text-white">Remove</button></div>
+        {/* Instant Slide-to-Multiply Control (matches nextleveltattoos.org /socks) */}
+        <div className="mt-3 rounded-xl border border-[#0099FF]/30 bg-[#040c18] p-3">
+          <label className="grid gap-1.5 text-xs font-bold text-[#9ed6ff]">
+            <span className="flex items-center justify-between">
+              <span>Slide to Multiply (Face / Photo Density)</span>
+              <span className="text-white">
+                {pattern.enabled ? `${Math.max(1, Math.round(190 / Math.max(24, pattern.size)))}× Grid` : "Off (1×)"}
+              </span>
+            </span>
+            <input
+              type="range"
+              min="1"
+              max="7"
+              step="1"
+              value={pattern.enabled ? Math.min(7, Math.max(2, Math.round(190 / Math.max(24, pattern.size)))) : 1}
+              onChange={(e) => {
+                const mult = Number(e.target.value);
+                if (mult <= 1) {
+                  updateSockPattern({ enabled: false });
+                  return;
+                }
+                const nextSize = Math.max(24, Math.round(180 / mult));
+                const chosenCanvasImg = selectedImage || uploadedImages[uploadedImages.length - 1];
+                const nextSource =
+                  pattern.source ||
+                  (chosenCanvasImg?.imgObj
+                    ? { name: chosenCanvasImg.name || "Canvas Photo", imgObj: chosenCanvasImg.imgObj }
+                    : { name: "Next Level Star Motif", imgObj: getDefaultSockStarTileImg() });
+                updateSockPattern({
+                  enabled: true,
+                  source: nextSource,
+                  size: nextSize,
+                  spacing: Math.max(8, Math.round(nextSize * 0.25)),
+                });
+              }}
+              className="w-full accent-[#0099FF]"
+            />
+          </label>
+        </div>
         <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2">
           <button type="button" onClick={() => sockPatternInputRef.current?.click()} className="rounded-lg border border-[#0099FF]/40 bg-[#0099FF]/15 px-3 py-2 text-xs font-semibold text-white hover:bg-[#0099FF]/25">Upload Tile Photo / Logo</button>
           <button
@@ -2985,13 +3245,13 @@ const BuildNovelty = () => {
             Tile Selected Head Cutout
           </button>
         </div>
-        <p className="mt-2 truncate text-[11px] text-white/55">{mixedPatterns ? "Different images on each sock" : pattern.source?.name || "No pattern uploaded"}</p>
+        <p className="mt-2 truncate text-[11px] text-white/55">{mixedPatterns ? "Different images on each sock" : pattern.source?.name || "Slide above or upload a face/logo to multiply"}</p>
         {pattern.source && <div className="mt-3 grid gap-3">
           <div className="flex flex-wrap gap-4">
             <label className="flex items-center gap-2 text-xs text-white/75"><input type="checkbox" checked={sides.every((side) => sockPatterns[side].enabled)} onChange={(event) => updateSockPattern({ enabled: event.target.checked })} className="accent-[#0099FF]" /> Repeat on {sockTarget === "both" ? "both socks" : `${sockTarget} sock`}</label>
             <label className="flex items-center gap-2 text-xs text-white/75"><input type="checkbox" checked={pattern.brickOffset !== false} onChange={(event) => updateSockPattern({ brickOffset: event.target.checked })} className="accent-[#0099FF]" /> Stagger / Brick Tile Grid</label>
           </div>
-          {[["size", "Slide-to-Multiply Tile Size", 20, 180, "px"], ["spacing", "Tile Spacing", 0, 100, "px"], ["rotation", "Tile Rotation", -180, 180, "°"]].map(([key, label, min, max, unit]) => <label key={key} className="grid gap-1 text-xs text-white/70"><span className="flex justify-between"><span>{label}</span><span>{pattern[key]}{unit}</span></span><input type="range" min={min} max={max} value={pattern[key]} onChange={(event) => updateSockPattern({ [key]: Number(event.target.value) })} className="w-full accent-[#0099FF]" /></label>)}
+          {[["size", "Fine Tile Size", 20, 180, "px"], ["spacing", "Tile Spacing", 0, 100, "px"], ["rotation", "Tile Rotation", -180, 180, "°"]].map(([key, label, min, max, unit]) => <label key={key} className="grid gap-1 text-xs text-white/70"><span className="flex justify-between"><span>{label}</span><span>{pattern[key]}{unit}</span></span><input type="range" min={min} max={max} value={pattern[key]} onChange={(event) => updateSockPattern({ [key]: Number(event.target.value) })} className="w-full accent-[#0099FF]" /></label>)}
         </div>}
       </div>}
       {showLegalSheet && <div className="mt-4 border-t border-white/10 pt-4 space-y-2.5">
@@ -3016,7 +3276,7 @@ const BuildNovelty = () => {
           </label>
         </div>
       </div>}
-      <p className="mt-3 text-[11px] text-white/45">Colors are a temporary preview palette pending supplier confirmation.</p>
+      <p className="mt-3 text-[11px] text-white/45">Calibrated for 8.5&quot; × 14&quot; legal sublimation sock press sheets.</p>
     </section>;
   })();
 
@@ -3436,6 +3696,13 @@ const BuildNovelty = () => {
       sessionStorage.setItem("nxtlvl-selected-novelty-design", JSON.stringify(design));
       const savedDesigns = JSON.parse(sessionStorage.getItem("nxtlvl-novelty-designs") || "[]");
       sessionStorage.setItem("nxtlvl-novelty-designs", JSON.stringify([...savedDesigns.filter((item) => item.id !== design.id), design]));
+      saveDesignToLocalGallery({
+        id: design.id,
+        imageDataUrl: previewDataUrl,
+        imageUrl: design.imageUrl,
+        productId: design.productId,
+        productTitle: design.productTitle,
+      });
       setSavedDesign(design);
       setIsSubmitted(true);
     } catch (error) {
@@ -3444,6 +3711,18 @@ const BuildNovelty = () => {
       setIsSavingDesign(false);
     }
   };
+
+  // Standalone Mobile Smartphone QR Photo Sender & 1-4 Quick Print App (?pu=<session> or ?phonePrint=1)
+  if (phoneUploadSession || isPhonePrintMode) {
+    return (
+      <MobilePhoneBridgeView
+        sessionId={phoneUploadSession}
+        initialMode={isPhonePrintMode && !phoneUploadSession ? "print" : "upload"}
+        products={NOVELTY_PRODUCTS}
+        onExitToStudio={() => setSearchParams({ product: selectedProductId })}
+      />
+    );
+  }
 
   return (
     <div className="min-h-screen bg-[#040c17] text-white font-sans selection:bg-[#0099FF] selection:text-white flex flex-col justify-between">
@@ -3484,33 +3763,53 @@ const BuildNovelty = () => {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            {/* Section Lock Toggle (Carbon copy of nextleveltattoos.org Kiosk Header) */}
+            {/* Section Lock Toggle (PIN-Gated Kiosk Header matching nextleveltattoos.org) */}
             <button
               type="button"
               onClick={handleToggleSectionLock}
-              title="Lock kiosk iPad to the currently active novelty station"
+              title="Lock or unlock kiosk station with Operator PIN"
               className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-bold transition-all ${
-                sectionLocked
+                effectiveSectionLocked
                   ? "border-amber-400 bg-amber-500/20 text-amber-200"
                   : "border-white/15 bg-white/5 text-white/75 hover:bg-white/10"
               }`}
             >
-              {sectionLocked ? <Lock className="h-3.5 w-3.5" /> : <Unlock className="h-3.5 w-3.5" />}
-              <span>{sectionLocked ? "Section Locked" : "Lock Station"}</span>
+              {effectiveSectionLocked ? <Lock className="h-3.5 w-3.5" /> : <Unlock className="h-3.5 w-3.5" />}
+              <span>{isGuestQrMode ? "Guest Table Mode" : effectiveSectionLocked ? "Section Locked" : "Lock Station"}</span>
             </button>
 
-            {/* Limited (1/Guest) vs Unlimited Toggle */}
+            {!isGuestQrMode && (
+              <button
+                type="button"
+                onClick={handleToggleKioskLimitMode}
+                title="Switch between Unlimited Creations and 1 Creation Per Guest Event Mode"
+                className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-bold transition-all ${
+                  kioskLimitMode === "unlimited"
+                    ? "border-emerald-400/40 bg-emerald-500/15 text-emerald-200"
+                    : "border-amber-400/40 bg-amber-500/15 text-amber-200"
+                }`}
+              >
+                <span>{kioskLimitMode === "unlimited" ? "Unlimited Mode" : "Limited (1/Guest)"}</span>
+              </button>
+            )}
+
+            {/* Send Photo From Phone QR Bridge */}
             <button
               type="button"
-              onClick={handleToggleKioskLimitMode}
-              title="Switch between Unlimited Creations and 1 Creation Per Guest Event Mode"
-              className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-bold transition-all ${
-                kioskLimitMode === "unlimited"
-                  ? "border-emerald-400/40 bg-emerald-500/15 text-emerald-200"
-                  : "border-amber-400/40 bg-amber-500/15 text-amber-200"
-              }`}
+              onClick={() => setShowPhoneBridgeModal(true)}
+              className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3.5 py-2 text-xs font-bold text-white/85 hover:border-[#0099FF] hover:bg-[#0099FF]/15"
             >
-              <span>{kioskLimitMode === "unlimited" ? "Unlimited Mode" : "Limited (1/Guest)"}</span>
+              <Smartphone className="h-3.5 w-3.5 text-[#38adff]" />
+              <span>Phone QR Upload</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => openStudioLibrary("gallery")}
+              className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3.5 py-2 text-xs font-bold text-white/85 hover:border-[#0099FF] hover:bg-[#0099FF]/15"
+            >
+              <ImageIcon className="h-3.5 w-3.5 text-[#38adff]" />
+              <span>Studio Library</span>
             </button>
 
             {/* Designer 2x2 QR Decal & Station QR Poster */}
@@ -3523,35 +3822,75 @@ const BuildNovelty = () => {
               <span>QR Decal &amp; Poster</span>
             </button>
 
-            {/* Multi-Up Print Sheet Composer */}
-            <button
-              type="button"
-              onClick={() => handleOpenPrintSheetComposer()}
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#0099FF]/45 bg-[#0099FF]/15 px-3.5 py-2 text-xs font-bold text-white hover:bg-[#0099FF]/25"
-            >
-              <Grid className="h-3.5 w-3.5 text-[#63baff]" />
-              <span>Print Sheet</span>
-            </button>
+            {!isGuestQrMode && (
+              <>
+                {/* Multi-Up Print Sheet Composer */}
+                <button
+                  type="button"
+                  onClick={() => handleOpenPrintSheetComposer()}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[#0099FF]/45 bg-[#0099FF]/15 px-3.5 py-2 text-xs font-bold text-white hover:bg-[#0099FF]/25"
+                >
+                  <Grid className="h-3.5 w-3.5 text-[#63baff]" />
+                  <span>Print Sheet</span>
+                </button>
 
-            {/* Live Operator Print Station & Multi-Queue Dashboard */}
-            <button
-              type="button"
-              onClick={() => setShowPrintStationModal(true)}
-              className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-amber-500 to-orange-600 px-4 py-2 text-xs font-bold uppercase tracking-wider text-white shadow-[0_0_20px_rgba(245,158,11,0.35)] hover:brightness-110"
-            >
-              <Printer className="h-3.5 w-3.5" />
-              <span>Print Station ({waitingQueueCount})</span>
-            </button>
+                {/* Live Operator Print Station & Multi-Queue Dashboard */}
+                <button
+                  type="button"
+                  onClick={handleOpenPrintStation}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-amber-500 to-orange-600 px-4 py-2 text-xs font-bold uppercase tracking-wider text-white shadow-[0_0_20px_rgba(245,158,11,0.35)] hover:brightness-110"
+                >
+                  <Printer className="h-3.5 w-3.5" />
+                  <span>Print Station ({waitingQueueCount})</span>
+                </button>
+              </>
+            )}
           </div>
         </div>
+
+        {/* Visible Studio Alert / Kiosk Status Banner (never hidden below the fold) */}
+        {designError && (
+          <div
+            role="alert"
+            className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-400/40 bg-amber-500/15 px-4 py-3 text-xs font-semibold text-amber-100"
+          >
+            <span>{designError}</span>
+            <div className="flex items-center gap-2">
+              {effectiveSectionLocked && (
+                <button
+                  type="button"
+                  onClick={handleToggleSectionLock}
+                  className="rounded-full bg-amber-500/30 px-3 py-1 text-[11px] font-bold text-white hover:bg-amber-500/45"
+                >
+                  Operator PIN Unlock
+                </button>
+              )}
+              <button
+                type="button"
+                aria-label="Dismiss message"
+                onClick={() => setDesignError("")}
+                className="rounded-full p-1 text-amber-200/80 hover:text-white"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+          </div>
+        )}
 
         {/* ================= MAIN 2-COLUMN WORKSPACE (WITH RESTORED NOVELTIES SIDEBAR) ================= */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           
           {/* ================= 1. RESTORED LEFT SIDEBAR — NOVELTY PRODUCTS ================= */}
           <div className="lg:col-span-4 xl:col-span-3 flex flex-col gap-5 sticky top-28">
-            <div className="text-[11px] font-bold uppercase tracking-[0.2em] text-white/50 px-1">
-              SELECT PRODUCT
+            <div className="flex items-center justify-between gap-2 px-1">
+              <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-white/50">
+                SELECT PRODUCT
+              </span>
+              {effectiveSectionLocked && (
+                <span className="inline-flex items-center gap-1 rounded-full border border-amber-400/40 bg-amber-500/15 px-2.5 py-0.5 text-[10px] font-bold text-amber-200">
+                  <Lock className="h-3 w-3" aria-hidden="true" /> LOCKED
+                </span>
+              )}
             </div>
 
             {/* Selected Product (Large Highlighted Card at Very Top) */}
@@ -3605,6 +3944,9 @@ const BuildNovelty = () => {
                         {item.title}
                       </h4>
                     </div>
+                    {effectiveSectionLocked && (
+                      <Lock className="h-3.5 w-3.5 shrink-0 text-amber-300/70" aria-hidden="true" />
+                    )}
                   </button>
                 )
               )}
@@ -3909,6 +4251,25 @@ const BuildNovelty = () => {
                   </div>
                 </button>
 
+                {/* 2b. Send Photo From Phone QR Bridge Card */}
+                <button
+                  type="button"
+                  onClick={() => setShowPhoneBridgeModal(true)}
+                  className="group flex flex-col items-center justify-center gap-3 rounded-[20px] border-2 border-dashed border-white/20 bg-[#061426]/50 p-6 text-center transition-all duration-300 hover:border-[#0099FF] hover:bg-[#091b33]/80 hover:shadow-[0_0_24px_rgba(0,153,255,0.15)]"
+                >
+                  <div className="flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-white/5 transition-transform duration-300 group-hover:scale-110 group-hover:border-[#0099FF] group-hover:bg-[#0099FF]/20">
+                    <Smartphone className="h-5 w-5 text-white/80 group-hover:text-[#0099FF]" />
+                  </div>
+                  <div>
+                    <span className="block text-xs font-bold text-white uppercase tracking-wider group-hover:text-[#0099FF]">
+                      SEND PHOTO FROM PHONE
+                    </span>
+                    <span className="mt-1 block text-[11px] text-white/50">
+                      Scan QR on iPhone/Android to beam camera-roll selfies
+                    </span>
+                  </div>
+                </button>
+
                 {/* 3. Head & Patch Cutout Studio Card */}
                 {showHeadCutout && <button
                   type="button"
@@ -3985,6 +4346,44 @@ const BuildNovelty = () => {
                     </span>
                     <span className="mt-1 block text-[11px] text-white/50">
                       2-Tone, Rainbow, Outline, Shadow, Arc & Ring Fonts
+                    </span>
+                  </div>
+                </button>
+
+                {/* 7. 50 Stencils, Tattoo Motifs & Mustaches Card */}
+                <button
+                  type="button"
+                  onClick={() => openStudioLibrary("stencils")}
+                  className="group flex flex-col items-center justify-center gap-3 rounded-[20px] border-2 border-dashed border-white/20 bg-[#061426]/50 p-6 text-center transition-all duration-300 hover:border-[#0099FF] hover:bg-[#091b33]/80 hover:shadow-[0_0_24px_rgba(0,153,255,0.15)]"
+                >
+                  <div className="flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-white/5 transition-transform duration-300 group-hover:scale-110 group-hover:border-[#0099FF] group-hover:bg-[#0099FF]/20">
+                    <Sparkles className="h-5 w-5 text-white/80 group-hover:text-[#0099FF]" />
+                  </div>
+                  <div>
+                    <span className="block text-xs font-bold text-white uppercase tracking-wider group-hover:text-[#0099FF]">
+                      50 STENCILS &amp; MOTIFS
+                    </span>
+                    <span className="mt-1 block text-[11px] text-white/50">
+                      Henna stencils, tattoo motifs, mustaches &amp; party props
+                    </span>
+                  </div>
+                </button>
+
+                {/* 8. Architectural Letter Art & VR Booth Card */}
+                <button
+                  type="button"
+                  onClick={() => openStudioLibrary("letter-art")}
+                  className="group flex flex-col items-center justify-center gap-3 rounded-[20px] border-2 border-dashed border-white/20 bg-[#061426]/50 p-6 text-center transition-all duration-300 hover:border-[#0099FF] hover:bg-[#091b33]/80 hover:shadow-[0_0_24px_rgba(0,153,255,0.15)]"
+                >
+                  <div className="flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-white/5 transition-transform duration-300 group-hover:scale-110 group-hover:border-[#0099FF] group-hover:bg-[#0099FF]/20">
+                    <ImageIcon className="h-5 w-5 text-white/80 group-hover:text-[#0099FF]" />
+                  </div>
+                  <div>
+                    <span className="block text-xs font-bold text-white uppercase tracking-wider group-hover:text-[#0099FF]">
+                      LETTER ART &amp; GALLERY
+                    </span>
+                    <span className="mt-1 block text-[11px] text-white/50">
+                      Spell framed photographic words, browse gallery &amp; VR booth
                     </span>
                   </div>
                 </button>
@@ -4255,6 +4654,22 @@ const BuildNovelty = () => {
                 >
                   <Camera className="h-4 w-4 text-[#0099FF]" />
                   <span>Take Live Photo</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowPhoneBridgeModal(true)}
+                  className="w-full flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/5 p-2.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-white/10"
+                >
+                  <Smartphone className="h-4 w-4 text-[#0099FF]" />
+                  <span>Phone QR Photo</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => openStudioLibrary("stencils")}
+                  className="w-full flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/5 p-2.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-white/10"
+                >
+                  <ImageIcon className="h-4 w-4 text-[#0099FF]" />
+                  <span>Stencils &amp; Letter Art</span>
                 </button>
                 {showHeadCutout && <button
                   type="button"
@@ -4527,13 +4942,24 @@ const BuildNovelty = () => {
       {/* ================= PHASE 2 & 3 CARBON-COPY PRINTING, SHEET & QUEUE MODALS ================= */}
       <PostDesignEditorModal
         isOpen={showPostEditorModal}
-        onClose={() => setShowPostEditorModal(false)}
+        onClose={() => {
+          setShowPostEditorModal(false);
+          setEditingQueuedJob(null);
+        }}
         sourceDataUrl={previewDataUrl}
         productId={selectedProduct.id}
         productTitle={selectedProduct.title}
+        editingJob={editingQueuedJob}
+        onSaveEditedJobImage={async (jobId, editedUrl) => {
+          await updateQueuedJobEditedImage(jobId, editedUrl);
+          setEditingQueuedJob(null);
+          setShowPrintStationModal(true);
+        }}
         onOpenPrintSheet={(editedUrl) => handleOpenPrintSheetComposer(editedUrl, null)}
-        onJobQueued={(job) => {
-          setWaitingQueueCount(loadLocalPrintQueue().filter((j) => j.status !== "printed").length);
+        onBeforeQueueJob={checkAndConsumeGuestCreationQuota}
+        onJobQueued={async (job) => {
+          const count = await fetchCrossDeviceWaitingQueueCount();
+          setWaitingQueueCount(count);
           setQueuedTicketJob(job);
           setShowGuestTicketModal(true);
         }}
@@ -4551,17 +4977,62 @@ const BuildNovelty = () => {
       />
       <PrintStationModal
         isOpen={showPrintStationModal}
-        onClose={() => {
+        onClose={async () => {
           setShowPrintStationModal(false);
-          setWaitingQueueCount(loadLocalPrintQueue().filter((j) => j.status !== "printed").length);
+          const count = await fetchCrossDeviceWaitingQueueCount();
+          setWaitingQueueCount(count);
         }}
         products={NOVELTY_PRODUCTS}
         onOpenBatchInComposer={(batchList) => handleOpenPrintSheetComposer(null, batchList)}
+        onEditQueuedJob={(job) => {
+          setEditingQueuedJob(job);
+          setShowPostEditorModal(true);
+        }}
       />
       <GuestTicketModal
         isOpen={showGuestTicketModal}
         onClose={() => setShowGuestTicketModal(false)}
         job={queuedTicketJob}
+      />
+      <StudioGalleryAndTemplatesModal
+        isOpen={showStudioLibraryModal}
+        onClose={() => setShowStudioLibraryModal(false)}
+        initialTab={studioLibraryTab}
+        products={NOVELTY_PRODUCTS}
+        selectedProduct={selectedProduct}
+        activeBrushColor={brushColor}
+        onSaveCurrentCanvasToGallery={handleSaveCurrentCanvasToGallery}
+        onPlaceImageOnCanvas={handleAddDataUrlImageToCanvas}
+        onOpenInPostEditor={(imageUrl) => {
+          setEditingQueuedJob(null);
+          setPreviewDataUrl(imageUrl);
+          setShowPostEditorModal(true);
+        }}
+        onSendToPrintSheet={(imageUrl) => handleOpenPrintSheetComposer(imageUrl, null)}
+        onBeforeQueueJob={checkAndConsumeGuestCreationQuota}
+        onJobQueued={async (job) => {
+          const count = await fetchCrossDeviceWaitingQueueCount();
+          setWaitingQueueCount(count);
+          setQueuedTicketJob(job);
+          setShowGuestTicketModal(true);
+        }}
+      />
+      <PhoneUploadBridgeModal
+        isOpen={showPhoneBridgeModal}
+        onClose={() => setShowPhoneBridgeModal(false)}
+        productTitle={selectedProduct.title}
+        onReceivePhoto={handleAddDataUrlImageToCanvas}
+      />
+      <KioskPinModal
+        isOpen={kioskPinPrompt.open}
+        onClose={() => setKioskPinPrompt((curr) => ({ ...curr, open: false }))}
+        mode={kioskPinPrompt.mode}
+        stationTitle={selectedProduct.title}
+        onSuccess={() => {
+          const cb = kioskPinPrompt.onApproved;
+          setKioskPinPrompt({ open: false, mode: "unlock", onApproved: null });
+          cb?.();
+        }}
       />
       <QRDesignerModal
         isOpen={showQRModal}
