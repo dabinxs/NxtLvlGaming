@@ -1760,37 +1760,72 @@ const BuildNovelty = () => {
 
   // Redraw Canvas (called whenever layers, tool, or view changes)
   const redrawCanvasOnTarget = useCallback(
-    (canvas, includeSelection = true, forPrintProduction = false) => {
+    (canvas, includeSelection = true, forPrintProduction = false, designOnly = false) => {
       if (!canvas) return;
       let ctx = canvas.getContext("2d");
       const w = canvas.width;
       const h = canvas.height;
 
-      // 1. Clear background & draw subtle studio grid
+      // Print exports keep the customer's artwork and leave the mockup behind.
       ctx.clearRect(0, 0, w, h);
-      ctx.fillStyle = "#070d19";
-      ctx.fillRect(0, 0, w, h);
+      if (!designOnly) {
+        ctx.fillStyle = "#070d19";
+        ctx.fillRect(0, 0, w, h);
 
-      // Studio Blueprint Grid Lines
-      ctx.strokeStyle = "#0d1b30";
-      ctx.lineWidth = 1;
-      const gridSize = 24;
-      for (let x = 0; x < w; x += gridSize) {
-        ctx.beginPath();
-        ctx.moveTo(x, 0);
-        ctx.lineTo(x, h);
-        ctx.stroke();
-      }
-      for (let y = 0; y < h; y += gridSize) {
-        ctx.beginPath();
-        ctx.moveTo(0, y);
-        ctx.lineTo(w, y);
-        ctx.stroke();
+        // Studio Blueprint Grid Lines
+        ctx.strokeStyle = "#0d1b30";
+        ctx.lineWidth = 1;
+        const gridSize = 24;
+        for (let x = 0; x < w; x += gridSize) {
+          ctx.beginPath();
+          ctx.moveTo(x, 0);
+          ctx.lineTo(x, h);
+          ctx.stroke();
+        }
+        for (let y = 0; y < h; y += gridSize) {
+          ctx.beginPath();
+          ctx.moveTo(0, y);
+          ctx.lineTo(w, y);
+          ctx.stroke();
+        }
       }
 
       // 2. Draw Plain Realistic Product Template Photo
       let productBounds = null;
-      if (productTemplateImg) {
+      if (productTemplateImg && designOnly) {
+        const designTemplate = selectedProductId === "custom-socks"
+          ? createSockPairImage(productTemplateImg, sockStyle, activeView)
+          : productTemplateImg;
+        const aspect = designTemplate.width / designTemplate.height;
+        let designWidth = aspect > w / h ? w * 0.82 : (h * 0.82) * aspect;
+        let designHeight = aspect > w / h ? (w * 0.82) / aspect : h * 0.82;
+        if (selectedProductId === "pillow-dolls") {
+          designWidth *= dollBodySize.width / DEFAULT_DOLL_BODY_SIZE.width;
+          designHeight *= dollBodySize.height / DEFAULT_DOLL_BODY_SIZE.height;
+        }
+        if (selectedProductId === "license-plate") {
+          const ratio = getPlateRatio(plateDesign);
+          designWidth = Math.min(w * 0.86, h * 0.82 * ratio);
+          designHeight = designWidth / ratio;
+        }
+        if (selectedProductId === "sequence-pillows") {
+          const bounds = getSequinPillowBounds(w, h, productTemplateImg, sequinDesign);
+          designWidth = bounds.width;
+          designHeight = bounds.height;
+        }
+        if (selectedProductId === "intention-bracelets") {
+          const bounds = getIntentionBraceletBounds({ x: 0, y: 0, width: designWidth, height: designHeight }, intentionDesign.size);
+          designWidth = bounds.width;
+          designHeight = bounds.height;
+        }
+        productBounds = {
+          x: (w - designWidth) / 2,
+          y: (h - designHeight) / 2,
+          width: designWidth,
+          height: designHeight,
+        };
+      }
+      if (productTemplateImg && !designOnly) {
         ctx.save();
         const displayTemplate = selectedProductId === "custom-socks" ? createSockPairImage(productTemplateImg, sockStyle, activeView) : productTemplateImg;
         // Fit template image neatly in center
@@ -1971,7 +2006,13 @@ const BuildNovelty = () => {
         const centerY = y + surfaceHeight / 2 + surfaceTransform.y;
         const mappedWidth = surfaceWidth * surfaceTransform.zoom;
         const mappedHeight = surfaceHeight * surfaceTransform.zoom;
-        if ((["trucker-hats", "hats-beanies", "custom-bracelets", "pillow-dolls", "sequence-pillows", "intention-bracelets"].includes(selectedProductId) || (selectedProductId === "custom-socks" && !sockSheetConfig.sheetMode)) && productTemplateImg) {
+        if (designOnly) {
+          ctx.save();
+          ctx.translate(centerX, centerY);
+          ctx.rotate((surfaceTransform.rotation * Math.PI) / 180);
+          drawWrappedArtwork(ctx, artworkTexture, -mappedWidth / 2, -mappedHeight / 2, mappedWidth, mappedHeight, surfaceTransform.warp);
+          ctx.restore();
+        } else if ((["trucker-hats", "hats-beanies", "custom-bracelets", "pillow-dolls", "sequence-pillows", "intention-bracelets"].includes(selectedProductId) || (selectedProductId === "custom-socks" && !sockSheetConfig.sheetMode)) && productTemplateImg) {
           const hatWrapCanvas = document.createElement("canvas");
           hatWrapCanvas.width = w;
           hatWrapCanvas.height = h;
@@ -2729,19 +2770,58 @@ const BuildNovelty = () => {
   };
 
   // Export clean canvas image without selection handles or safe-zone guides
-  const exportCleanDesignDataUrl = useCallback((forPrintProduction = true) => {
+  const exportCleanDesignDataUrl = useCallback((forPrintProduction = true, designOnly = false) => {
     const canvas = getActiveCanvas() || compactCanvasRef.current;
     if (!canvas) return "";
     const exportCanvas = document.createElement("canvas");
     exportCanvas.width = canvas.width;
     exportCanvas.height = canvas.height;
-    redrawCanvasOnTarget(exportCanvas, false, forPrintProduction);
-    return exportCanvas.toDataURL("image/png");
+    redrawCanvasOnTarget(exportCanvas, false, forPrintProduction, designOnly);
+    if (!designOnly) return exportCanvas.toDataURL("image/png");
+
+    // Trim transparent padding so print sheets contain only the customer's artwork.
+    const ctx = exportCanvas.getContext("2d", { willReadFrequently: true });
+    const { data } = ctx.getImageData(0, 0, exportCanvas.width, exportCanvas.height);
+    let minX = exportCanvas.width;
+    let minY = exportCanvas.height;
+    let maxX = -1;
+    let maxY = -1;
+    for (let y = 0; y < exportCanvas.height; y++) {
+      for (let x = 0; x < exportCanvas.width; x++) {
+        if (data[(y * exportCanvas.width + x) * 4 + 3] < 8) continue;
+        minX = Math.min(minX, x);
+        minY = Math.min(minY, y);
+        maxX = Math.max(maxX, x);
+        maxY = Math.max(maxY, y);
+      }
+    }
+    if (maxX < minX || maxY < minY) return "";
+
+    const padding = Math.round(Math.max(maxX - minX + 1, maxY - minY + 1) * 0.035);
+    minX = Math.max(0, minX - padding);
+    minY = Math.max(0, minY - padding);
+    maxX = Math.min(exportCanvas.width - 1, maxX + padding);
+    maxY = Math.min(exportCanvas.height - 1, maxY + padding);
+    const trimmedCanvas = document.createElement("canvas");
+    trimmedCanvas.width = maxX - minX + 1;
+    trimmedCanvas.height = maxY - minY + 1;
+    trimmedCanvas.getContext("2d").drawImage(
+      exportCanvas,
+      minX,
+      minY,
+      trimmedCanvas.width,
+      trimmedCanvas.height,
+      0,
+      0,
+      trimmedCanvas.width,
+      trimmedCanvas.height
+    );
+    return trimmedCanvas.toDataURL("image/png");
   }, [getActiveCanvas, redrawCanvasOnTarget]);
 
   // Open Post-Design Production Editor (/editor/:id equivalent)
   const handleOpenPostDesignEditor = () => {
-    const url = exportCleanDesignDataUrl();
+    const url = exportCleanDesignDataUrl(true, true);
     if (!url) return;
     setEditingQueuedJob(null);
     setPreviewDataUrl(url);
@@ -2750,7 +2830,7 @@ const BuildNovelty = () => {
 
   // Open Multi-Up Print Sheet Composer (/print & /batch-print equivalent)
   const handleOpenPrintSheetComposer = (overrideUrl = null, batchList = null) => {
-    const url = overrideUrl || exportCleanDesignDataUrl();
+    const url = overrideUrl || exportCleanDesignDataUrl(true, true);
     setPrintSheetInitUrl(url);
     setPrintSheetBatchItems(batchList);
     setShowPrintSheetModal(true);
@@ -2794,7 +2874,7 @@ const BuildNovelty = () => {
   const handleSendToPrinterQueue = async () => {
     const allowed = await checkAndConsumeGuestCreationQuota();
     if (!allowed) return;
-    const url = exportCleanDesignDataUrl();
+    const url = exportCleanDesignDataUrl(true, true);
     if (!url) return;
     setIsSendingToPrinter(true);
     setDesignError("");
