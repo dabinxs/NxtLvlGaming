@@ -30,16 +30,28 @@ import { supabase, CMS_MEDIA_BUCKET } from "../../lib/supabase";
 export const PAPER_SPECS = [
   { id: "letter", label: 'Letter (8.5 × 11")', wIn: 8.5, hIn: 11, cssSize: "8.5in 11in" },
   { id: "legal", label: 'Legal — Socks Sheet (8.5 × 14")', wIn: 8.5, hIn: 14, cssSize: "8.5in 14in" },
+  { id: "hat-3x4", label: 'Hat Design Box (3 × 4")', wIn: 3, hIn: 4, cssSize: "3in 4in" },
+  { id: "plate-12x6", label: 'License Plate (12 × 6")', wIn: 6, hIn: 12, cssSize: "6in 12in" },
   { id: "tabloid", label: 'Tabloid (11 × 17")', wIn: 11, hIn: 17, cssSize: "11in 17in" },
   { id: "a4", label: "A4 (210 × 297 mm)", wIn: 8.27, hIn: 11.69, cssSize: "A4" },
   { id: "a3", label: "A3 (297 × 420 mm)", wIn: 11.69, hIn: 16.54, cssSize: "A3" },
 ];
+
+export function getNoveltyPrintSettings(productId) {
+  if (productId === "custom-socks") return { paperId: "legal", orientation: "portrait" };
+  if (productId === "trucker-hats" || productId === "hats-beanies") {
+    return { paperId: "hat-3x4", orientation: "portrait" };
+  }
+  if (productId === "license-plate") return { paperId: "plate-12x6", orientation: "landscape" };
+  return { paperId: "letter", orientation: "portrait" };
+}
 
 export const CROP_PRESETS = [
   { id: "free", label: "Full Canvas", ratio: null },
   { id: "1:1", label: "1:1 Square", ratio: 1 },
   { id: "4:3", label: "4:3", ratio: 4 / 3 },
   { id: "3:4", label: "3:4", ratio: 3 / 4 },
+  { id: "hat-3x4", label: 'Hat Design Box 3×4"', ratio: 3 / 4 },
   { id: "16:9", label: "16:9", ratio: 16 / 9 },
   { id: "letter", label: 'Letter 8.5×11"', ratio: 8.5 / 11 },
   { id: "legal", label: 'Legal 8.5×14" (Socks)', ratio: 8.5 / 14 },
@@ -594,6 +606,8 @@ export const PostDesignEditorModal = ({
           ? "legal"
           : effectiveProductId === "license-plate"
           ? "plate-2:1"
+          : effectiveProductId === "trucker-hats" || effectiveProductId === "hats-beanies"
+          ? "hat-3x4"
           : "free"
       );
       setMirrorX(false);
@@ -692,9 +706,6 @@ export const PostDesignEditorModal = ({
       }
     }
 
-    ctx.fillStyle = filterMode === "original" ? "#070d19" : filterMode === "negative-burn" ? "#111827" : "#ffffff";
-    ctx.fillRect(0, 0, outW, outH);
-
     ctx.save();
     ctx.translate(outW / 2, outH / 2);
     ctx.rotate(((quarterTurns * 90 + tilt) * Math.PI) / 180);
@@ -718,16 +729,25 @@ export const PostDesignEditorModal = ({
 
   const handleDownload = (ext) => {
     if (ext === "pdf") {
-      const url = getExportUrl("image/jpeg", 0.94);
+      const url = getExportUrl("image/png");
       if (!url) return;
       downloadMultiPagePdf([url], {
-        paperId: effectiveProductId === "custom-socks" ? "legal" : "letter",
-        orientation: effectiveProductId === "license-plate" ? "landscape" : "portrait",
+        ...getNoveltyPrintSettings(effectiveProductId),
         filename: `${effectiveProductId}-print-ready-${Date.now()}.pdf`,
       });
       return;
     }
-    const url = ext === "jpg" ? getExportUrl("image/jpeg", 0.95) : getExportUrl("image/png");
+    let url = getExportUrl("image/png");
+    if (ext === "jpg" && previewCanvasRef.current) {
+      const jpgCanvas = document.createElement("canvas");
+      jpgCanvas.width = previewCanvasRef.current.width;
+      jpgCanvas.height = previewCanvasRef.current.height;
+      const jpgContext = jpgCanvas.getContext("2d");
+      jpgContext.fillStyle = "#ffffff";
+      jpgContext.fillRect(0, 0, jpgCanvas.width, jpgCanvas.height);
+      jpgContext.drawImage(previewCanvasRef.current, 0, 0);
+      url = jpgCanvas.toDataURL("image/jpeg", 0.95);
+    }
     if (!url) return;
     const a = document.createElement("a");
     a.href = url;
@@ -794,12 +814,12 @@ export const PostDesignEditorModal = ({
         <div className="lg:col-span-5 flex flex-col gap-4">
           <div>
             <span className="text-[10px] font-bold uppercase tracking-widest text-[#63baff] block mb-1.5">
-              Print Background &amp; Laser Mode
+              Artwork Background &amp; Laser Mode
             </span>
             <div className="grid grid-cols-2 gap-1.5">
               {[
-                { id: "clean-white", label: "Clean White Print Paper" },
-                { id: "original", label: "Dark Studio Proof" },
+                { id: "clean-white", label: "Transparent Background" },
+                { id: "original", label: "Original Artwork (Transparent)" },
                 { id: "laser-bw", label: "Laser Engrave B&W" },
                 { id: "negative-burn", label: "Negative Laser Burn" },
               ].map((m) => (
@@ -915,8 +935,7 @@ export const PostDesignEditorModal = ({
               type="button"
               onClick={() =>
                 triggerZeroMarginHardwarePrint([getExportUrl("image/png")], {
-                  paperId: effectiveProductId === "custom-socks" ? "legal" : "letter",
-                  orientation: effectiveProductId === "license-plate" ? "landscape" : "portrait",
+                  ...getNoveltyPrintSettings(effectiveProductId),
                   jobTitle: `${effectiveProductTitle} Direct Print`,
                 })
               }
@@ -1023,8 +1042,9 @@ export const PrintSheetComposerModal = ({
 
   useEffect(() => {
     if (!isOpen) return;
-    setPaperId(productId === "custom-socks" ? "legal" : "letter");
-    setOrientation(productId === "license-plate" ? "landscape" : "portrait");
+    const printSettings = getNoveltyPrintSettings(productId);
+    setPaperId(printSettings.paperId);
+    setOrientation(printSettings.orientation);
     setActivePage(0);
 
     if (batchItems?.length) {
@@ -1039,7 +1059,7 @@ export const PrintSheetComposerModal = ({
         )
       ).then((loaded) => setItems(loaded.filter(Boolean)));
     } else if (initialImageUrl) {
-      setSlotsPerPage(productId === "custom-socks" ? 1 : 4);
+      setSlotsPerPage(["custom-socks", "trucker-hats", "hats-beanies", "license-plate"].includes(productId) ? 1 : 4);
       loadItemFromSrc(initialImageUrl, productTitle, 0).then((loaded) => {
         if (loaded) setItems([loaded]);
       });
@@ -1772,9 +1792,8 @@ export const PrintStationModal = ({
       const src = job.localDataUrl || job.imageUrl;
       if (!src) return;
       triggerZeroMarginHardwarePrint([src], {
-        paperId: job.productId === "custom-socks" ? "legal" : "letter",
-        orientation:
-          autoFlipLandscape || job.productId === "license-plate" ? "landscape" : "portrait",
+        ...getNoveltyPrintSettings(job.productId),
+        orientation: autoFlipLandscape ? "landscape" : getNoveltyPrintSettings(job.productId).orientation,
         mirror: mirrorEvent || Boolean(job.mirror),
         scalePct: headScalePct,
         jobTitle: `Ticket #${job.ticketNumber} · ${job.productTitle}`,
@@ -2291,11 +2310,8 @@ export const PrintStationModal = ({
                         onClick={() =>
                           src &&
                           downloadMultiPagePdf([src], {
-                            paperId: job.productId === "custom-socks" ? "legal" : "letter",
-                            orientation:
-                              autoFlipLandscape || job.productId === "license-plate"
-                                ? "landscape"
-                                : "portrait",
+                            ...getNoveltyPrintSettings(job.productId),
+                            orientation: autoFlipLandscape ? "landscape" : getNoveltyPrintSettings(job.productId).orientation,
                             mirror: mirrorEvent || Boolean(job.mirror),
                             scalePct: headScalePct,
                             filename: `ticket-${job.ticketNumber || job.id}.pdf`,
