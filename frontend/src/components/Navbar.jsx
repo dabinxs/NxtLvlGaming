@@ -103,7 +103,7 @@ const Navbar = ({ topOnly = false }) => {
         data-testid="site-navbar"
         onMouseLeave={scheduleClose}
         className={`site-navbar fixed inset-x-0 top-0 z-50 px-4 pt-4 pb-3 sm:pt-5 sm:pb-4 ${
-          isScrolled && showLinks ? "site-navbar--scrolled" : ""
+          isScrolled ? "site-navbar--scrolled" : ""
         }`}
       >
         <div className="relative z-10 mx-auto flex w-full max-w-[1400px] items-center justify-between">

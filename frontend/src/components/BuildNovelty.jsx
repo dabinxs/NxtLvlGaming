@@ -1325,8 +1325,10 @@ const BuildNovelty = () => {
   // Product view mode shared by the novelty customizers.
   const [activeView, setActiveView] = useState("front");
 
-  // Full Sketch Mode Toggle
+  // Full Sketch Mode Toggle & Mobile Responsive UI States
   const [isFullSketchMode, setIsFullSketchMode] = useState(false);
+  const [showMobileStudioTools, setShowMobileStudioTools] = useState(false);
+  const [fullSketchMobileTab, setFullSketchMobileTab] = useState("options");
 
   // Active style pills
   const [activePills, setActivePills] = useState([]);
@@ -3071,8 +3073,8 @@ const BuildNovelty = () => {
         ? [["front", "Front"], ["right", "Right"], ["back", "Back"], ["left", "Left"]]
         : [["front", "Front"], ["side", "Side"], ["back", "Back"]];
     const currentViewKey = isTwoViewProduct ? normalizePillowDollView(activeView) : activeView;
-    return <div className="absolute bottom-3 left-1/2 z-30 flex -translate-x-1/2 items-center gap-1 rounded-full border border-[#168fff]/35 bg-[#061426]/95 p-1.5 shadow-[0_8px_24px_rgba(0,0,0,0.45)] backdrop-blur-md" role="group" aria-label={`${selectedProduct.title} view`}>
-      {views.map(([view, label]) => <button key={view} type="button" onClick={() => setActiveView(view)} aria-pressed={currentViewKey === view} className={`rounded-full px-3.5 py-1.5 text-[10px] font-bold uppercase tracking-wide transition-colors ${currentViewKey === view ? "bg-[#087fc4] text-white shadow-[0_0_12px_rgba(0,153,255,0.25)]" : "text-white/65 hover:bg-white/10 hover:text-white"}`}>{label}</button>)}
+    return <div className="absolute bottom-2.5 sm:bottom-3 left-1/2 z-30 flex max-w-[calc(100%-16px)] -translate-x-1/2 items-center gap-0.5 sm:gap-1 rounded-full border border-[#168fff]/35 bg-[#061426]/95 p-1 sm:p-1.5 shadow-[0_8px_24px_rgba(0,0,0,0.45)] backdrop-blur-md" role="group" aria-label={`${selectedProduct.title} view`}>
+      {views.map(([view, label]) => <button key={view} type="button" onClick={() => setActiveView(view)} aria-pressed={currentViewKey === view} className={`whitespace-nowrap rounded-full px-2.5 sm:px-3.5 py-1.5 text-[10px] font-bold uppercase tracking-wide transition-colors ${currentViewKey === view ? "bg-[#087fc4] text-white shadow-[0_0_12px_rgba(0,153,255,0.25)]" : "text-white/65 hover:bg-white/10 hover:text-white"}`}>{label}</button>)}
   </div>;
   };
 
@@ -3092,7 +3094,7 @@ const BuildNovelty = () => {
       {builderStep === "hat" && <div className="mt-3 space-y-2 text-xs text-white/65"><p>Choose the hat model and part colors above. Switch views to design each side.</p></div>}
       {(builderStep === "patches" || builderStep === "accessories") && <div className="mt-3 space-y-3">
         <div className="flex gap-2"><input value={hatCatalogSearch} onChange={(event) => setHatCatalogSearch(event.target.value)} placeholder={`Search ${builderStep}…`} className="min-w-0 flex-1 rounded-lg border border-white/10 bg-[#040c18] px-3 py-2 text-xs text-white placeholder:text-white/35"/><select value={hatCatalogFilter} onChange={(event) => setHatCatalogFilter(event.target.value)} className="max-w-32 rounded-lg border border-white/10 bg-[#040c18] px-2 py-2 text-xs text-white"><option value="all">All categories</option>{[...new Set(items.map((item) => item.category).filter(Boolean))].map((category) => <option key={category} value={category}>{category}</option>)}</select></div>
-        {visibleItems.length ? <div className="grid grid-cols-2 gap-2">{visibleItems.map((item) => <button key={item.id} type="button" onClick={() => addHatCatalogItem(item)} className="rounded-xl border border-white/10 bg-[#040c18] p-2 text-left hover:border-[#0099FF]/60"><img src={item.image} alt="" className="mb-2 h-20 w-full object-contain"/><span className="block text-xs font-semibold text-white">{item.name}</span><span className="text-[10px] text-white/45">{item.price == null ? "Included" : `${CUSTOM_TRUCKER_HAT_CATALOG.currency} ${Number(item.price).toFixed(2)}`}</span></button>)}</div> : <div className="rounded-xl border border-dashed border-white/15 px-3 py-4 text-center"><p className="text-xs font-semibold text-white/75">{builderStep === "patches" ? "Patch catalog ready." : "Accessory catalog ready."}</p></div>}
+        {visibleItems.length ? <div className="grid max-h-[290px] sm:max-h-none grid-cols-2 sm:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3 gap-2 overflow-y-auto pr-1 custom-scrollbar">{visibleItems.map((item) => <button key={item.id} type="button" onClick={() => addHatCatalogItem(item)} className="rounded-xl border border-white/10 bg-[#040c18] p-2 text-left hover:border-[#0099FF]/60"><img src={item.image} alt="" className="mb-1.5 h-16 sm:h-20 w-full object-contain"/><span className="block truncate text-[11px] sm:text-xs font-semibold text-white">{item.name}</span><span className="text-[10px] text-white/45">{item.price == null ? "Included" : `${CUSTOM_TRUCKER_HAT_CATALOG.currency} ${Number(item.price).toFixed(2)}`}</span></button>)}</div> : <div className="rounded-xl border border-dashed border-white/15 px-3 py-4 text-center"><p className="text-xs font-semibold text-white/75">{builderStep === "patches" ? "Patch catalog ready." : "Accessory catalog ready."}</p></div>}
         {CUSTOM_TRUCKER_HAT_CATALOG.customLogoUploads && <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-[#0099FF]/40 bg-[#0099FF]/10 px-3 py-2 text-xs font-semibold text-white hover:bg-[#0099FF]/20"><Upload className="h-4 w-4 text-[#38adff]"/> Upload custom logo<input type="file" accept="image/*" className="hidden" onChange={(event) => { handlePhotoUpload(event); }} /></label>}
       </div>}
       {builderStep === "review" && <div className="mt-3 space-y-2 text-xs text-white/75"><p>Model: {model.name || "Select a hat model"} {model.sku ? `(${model.sku})` : ""}</p><p>Colors: {HAT_PARTS.map((part) => `${part.label}: ${hatColors[part.id]}`).join(" · ")}</p><div><p className="mb-1">Items: {uploadedImages.filter((entry) => entry.catalogId).length}</p>{uploadedImages.filter((entry) => entry.catalogId).map((entry) => <div key={entry.id} className="flex items-center justify-between gap-2 py-1"><span>{entry.name} · {entry.hatView}</span><span>{entry.price == null ? "Included" : `${CUSTOM_TRUCKER_HAT_CATALOG.currency} ${Number(entry.price).toFixed(2)}`}</span></div>)}</div>{total != null && <p className="rounded-lg border border-white/10 bg-[#040c18] p-3 font-bold text-white">{`Total: ${CUSTOM_TRUCKER_HAT_CATALOG.currency} ${total.toFixed(2)}`}</p>}<div className="flex flex-wrap gap-2"><button type="button" onClick={saveTruckerHatDraft} className="rounded-lg border border-[#0099FF]/40 bg-[#0099FF]/10 px-3 py-2 font-semibold text-white">Save design</button><button type="button" onClick={loadTruckerHatDraft} className="rounded-lg border border-white/15 bg-white/5 px-3 py-2 font-semibold text-white">Load saved design</button><button type="button" onClick={() => { setUploadedImages((current) => current.filter((item) => !item.hatView && !item.catalogId)); setSelectedLayerId(null); }} className="rounded-lg border border-red-400/25 bg-red-400/10 px-3 py-2 font-semibold text-red-100">Remove hat items</button></div></div>}
@@ -3745,24 +3747,42 @@ const BuildNovelty = () => {
       />
       <input type="file" ref={sockPatternInputRef} onChange={handleSockPatternUpload} accept="image/png,image/jpeg,image/webp" className="hidden" aria-label="Upload sock pattern image" />
 
-      <main className="pt-28 pb-20 px-4 sm:px-6 lg:px-10 max-w-[1520px] mx-auto w-full flex-1">
+      <main className="pt-24 sm:pt-28 pb-32 lg:pb-20 px-3.5 sm:px-6 lg:px-10 max-w-[1520px] mx-auto w-full flex-1 overflow-x-clip">
         
         {/* Top Breadcrumb & Title */}
-        <div className="mb-8 flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-5">
-          <div>
-            <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.2em] text-[#0099FF]">
-              <a href="/novelties" className="hover:underline flex items-center gap-1">
-                <ArrowLeft className="h-3.5 w-3.5" /> 03 / NOVELTIES
-              </a>
-              <span className="text-white/30">/</span>
-              <span className="text-white/70">BUILD YOUR NOVELTY</span>
+        <div className="mb-5 sm:mb-8 flex flex-col md:flex-row md:flex-wrap md:items-center md:justify-between gap-3 sm:gap-4 border-b border-white/10 pb-4 sm:pb-5">
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.16em] sm:tracking-[0.2em] text-[#0099FF]">
+                <a href="/novelties" className="hover:underline flex items-center gap-1">
+                  <ArrowLeft className="h-3.5 w-3.5" /> NOVELTIES
+                </a>
+                <span className="text-white/30">/</span>
+                <span className="text-white/70">CUSTOMIZER</span>
+              </div>
+              <h1 className="mt-1.5 sm:mt-2 text-xl sm:text-3xl font-extrabold tracking-tight text-white font-serif leading-tight">
+                Creative Studio Customizer
+              </h1>
             </div>
-            <h1 className="mt-2 text-2xl sm:text-3xl font-extrabold tracking-tight text-white font-serif">
-              Creative Studio Customizer
-            </h1>
+
+            {/* Mobile-only compact toggle for operator / print station tools so canvas stays immediately reachable */}
+            <button
+              type="button"
+              onClick={() => setShowMobileStudioTools((curr) => !curr)}
+              aria-expanded={showMobileStudioTools}
+              className="md:hidden shrink-0 inline-flex items-center gap-1.5 rounded-full border border-[#0099FF]/40 bg-[#0099FF]/15 px-3 py-2 text-[11px] font-bold text-white"
+            >
+              <SlidersHorizontal className="h-3.5 w-3.5 text-[#38adff]" />
+              <span>{showMobileStudioTools ? "Hide Tools" : "Studio Tools"}</span>
+              {!isGuestQrMode && waitingQueueCount > 0 && (
+                <span className="rounded-full bg-amber-500 px-1.5 py-0.5 text-[9px] font-extrabold text-white">
+                  {waitingQueueCount}
+                </span>
+              )}
+            </button>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className={`${showMobileStudioTools ? "flex" : "hidden md:flex"} flex-wrap items-center gap-2 pt-1 md:pt-0`}>
             {/* Section Lock Toggle (PIN-Gated Kiosk Header matching nextleveltattoos.org) */}
             <button
               type="button"
@@ -3877,11 +3897,66 @@ const BuildNovelty = () => {
           </div>
         )}
 
-        {/* ================= MAIN 2-COLUMN WORKSPACE (WITH RESTORED NOVELTIES SIDEBAR) ================= */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          
-          {/* ================= 1. RESTORED LEFT SIDEBAR — NOVELTY PRODUCTS ================= */}
-          <div className="lg:col-span-4 xl:col-span-3 flex flex-col gap-5 sticky top-28">
+        {/* ================= MAIN 2-COLUMN WORKSPACE (RESPONSIVE MOBILE + DESKTOP) ================= */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-start">
+
+          {/* ================= 1A. MOBILE STEP 1 — COMPACT HORIZONTAL PRODUCT PICKER (NO STICKY OVERLAP) ================= */}
+          <section className="lg:hidden rounded-[20px] border border-white/10 bg-[#061426]/85 p-3.5" aria-label="Select novelty product">
+            <div className="mb-2.5 flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <span className="inline-flex h-5 items-center rounded-full bg-[#0099FF]/20 px-2 text-[10px] font-extrabold uppercase tracking-wider text-[#5ec1ff]">
+                  Step 1
+                </span>
+                <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-white/80">
+                  Choose Product
+                </span>
+              </div>
+              <span className="text-[10px] font-semibold text-white/45">
+                {effectiveSectionLocked ? "Locked" : "Swipe to switch →"}
+              </span>
+            </div>
+
+            <div className="flex items-stretch gap-2.5 overflow-x-auto pb-1.5 snap-x snap-mandatory custom-scrollbar">
+              {[selectedProduct, ...NOVELTY_PRODUCTS.filter((p) => p.id !== selectedProductId)].map((item) => {
+                const isSelected = item.id === selectedProductId;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => handleSelectProduct(item.id)}
+                    aria-pressed={isSelected}
+                    className={`relative flex w-[132px] shrink-0 snap-start flex-col overflow-hidden rounded-2xl border p-2 text-left transition-all ${
+                      isSelected
+                        ? "border-2 border-[#0099FF] bg-gradient-to-b from-[#0c2648] to-[#051427] shadow-[0_0_20px_rgba(0,153,255,0.28)]"
+                        : "border-white/10 bg-[#040c18]/90 opacity-80 active:opacity-100"
+                    }`}
+                  >
+                    {isSelected && (
+                      <span className="absolute right-2.5 top-2.5 z-10 inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#0099FF] text-white shadow">
+                        <Check className="h-3 w-3" />
+                      </span>
+                    )}
+                    <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-[#07111f]">
+                      <img
+                        src={item.image}
+                        alt={item.title}
+                        className="h-full w-full object-contain p-1"
+                      />
+                    </div>
+                    <span className={`mt-1.5 block truncate text-[9px] font-bold uppercase tracking-wider ${isSelected ? "text-[#38adff]" : "text-white/45"}`}>
+                      {item.tag}
+                    </span>
+                    <span className="mt-0.5 line-clamp-2 text-[11px] font-bold leading-tight text-white">
+                      {item.title}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+
+          {/* ================= 1B. DESKTOP LEFT SIDEBAR — NOVELTY PRODUCTS (STICKY ONLY ON LG+) ================= */}
+          <div className="hidden lg:flex lg:col-span-4 xl:col-span-3 flex-col gap-5 lg:sticky lg:top-28">
             <div className="flex items-center justify-between gap-2 px-1">
               <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-white/50">
                 SELECT PRODUCT
@@ -3903,7 +3978,7 @@ const BuildNovelty = () => {
                 <img
                   src={selectedProduct.image}
                   alt={selectedProduct.title}
-                  className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  className="h-full w-full object-contain p-2 transition-transform duration-500 group-hover:scale-105"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#041224] via-transparent to-transparent opacity-80" />
               </div>
@@ -3931,7 +4006,7 @@ const BuildNovelty = () => {
                       <img
                         src={item.image}
                         alt={item.title}
-                        className="h-full w-full object-cover grayscale-[30%] transition-transform duration-300 group-hover:scale-110 group-hover:grayscale-0"
+                        className="h-full w-full object-contain p-1 grayscale-[30%] transition-transform duration-300 group-hover:scale-110 group-hover:grayscale-0"
                       />
                       <div className="absolute inset-0 bg-black/20" />
                     </div>
@@ -3954,25 +4029,30 @@ const BuildNovelty = () => {
           </div>
 
           {/* ================= RIGHT MAIN CONTENT AREA ================= */}
-          <div className="lg:col-span-8 xl:col-span-9 flex flex-col gap-8">
+          <div className="lg:col-span-8 xl:col-span-9 min-w-0 flex flex-col gap-5 sm:gap-8">
             
             {/* 1. Header & Description */}
-            <div>
-              <h2 className="text-3xl sm:text-4xl font-extrabold uppercase tracking-tight text-white font-serif">
+            <div className="order-1">
+              <h2 className="text-2xl sm:text-4xl font-extrabold uppercase tracking-tight text-white font-serif leading-tight">
                 {selectedProduct.title}
               </h2>
-              <p className="mt-2 max-w-3xl text-sm sm:text-base text-white/70 leading-relaxed font-sans">
+              <p className="mt-1.5 sm:mt-2 max-w-3xl text-xs sm:text-base text-white/70 leading-relaxed font-sans">
                 {selectedProduct.desc}
               </p>
             </div>
 
-            {/* 2. STYLE SECTION */}
-            <div className="flex flex-col gap-3">
-              <h3 className="text-sm font-bold uppercase tracking-[0.15em] text-white font-sans">
-                STYLE
-              </h3>
+            {/* 2. STYLE SECTION (Below live canvas on mobile so edits show immediately above your thumb; above canvas on desktop) */}
+            <div className="order-3 lg:order-2 flex flex-col gap-2.5 sm:gap-3">
+              <div className="flex items-center gap-2">
+                <span className="lg:hidden inline-flex h-5 items-center rounded-full bg-[#0099FF]/20 px-2 text-[10px] font-extrabold uppercase tracking-wider text-[#5ec1ff]">
+                  Step 2
+                </span>
+                <h3 className="text-xs sm:text-sm font-bold uppercase tracking-[0.15em] text-white font-sans">
+                  Customize Style
+                </h3>
+              </div>
 
-              <div className="flex flex-wrap items-center gap-3" role="tablist" aria-label={`${selectedProduct.title} style options`}>
+              <div className="flex flex-wrap items-center gap-2 sm:gap-3" role="tablist" aria-label={`${selectedProduct.title} style options`}>
                 {selectedProduct.styles.map((stylePill) => {
                   const isSelected = activeStyleTab === stylePill;
                   return (
@@ -3982,9 +4062,9 @@ const BuildNovelty = () => {
                       role="tab"
                       aria-selected={isSelected}
                       onClick={() => togglePill(stylePill)}
-                      className={`h-11 px-7 sm:px-8 rounded-full text-xs sm:text-sm font-semibold tracking-wide transition-all duration-200 border-none select-none ${
+                      className={`h-9 sm:h-11 px-4 sm:px-7 rounded-full text-xs sm:text-sm font-semibold tracking-wide transition-all duration-200 border-none select-none ${
                         isSelected
-                          ? "bg-[#0099FF] text-white shadow-[0_0_20px_rgba(0,153,255,0.45)] scale-105"
+                          ? "bg-[#0099FF] text-white shadow-[0_0_20px_rgba(0,153,255,0.45)] sm:scale-105"
                           : "bg-[#717b88] text-white/90 hover:bg-[#8691a0] hover:text-white"
                       }`}
                     >
@@ -3995,19 +4075,22 @@ const BuildNovelty = () => {
               </div>
             </div>
 
-            {renderStyleTabPanel()}
+            <div className="order-4 lg:order-3 min-w-0">
+              {renderStyleTabPanel()}
+            </div>
 
-            {/* 3. SKETCH PAD / DESIGN CANVAS STUDIO BOX */}
-            <div className="relative rounded-[24px] border border-white/15 bg-[#091424] p-4 sm:p-6 shadow-2xl overflow-hidden">
+            {/* 3. SKETCH PAD / DESIGN CANVAS STUDIO BOX (Immediately visible below title on mobile!) */}
+            <div className="order-2 lg:order-4 relative rounded-[20px] sm:rounded-[24px] border border-white/15 bg-[#091424] p-3 sm:p-6 shadow-2xl overflow-hidden">
               
               {/* Floating Top Tool Bar inside Canvas Box with VIEW FULL SKETCH Button */}
-              <div className="flex flex-wrap items-center justify-between gap-3 mb-4 rounded-full border border-white/10 bg-[#050f1c]/90 px-4 py-2 backdrop-blur-md">
+              <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3 mb-3 sm:mb-4 rounded-2xl sm:rounded-full border border-white/10 bg-[#050f1c]/90 px-3 sm:px-4 py-2 backdrop-blur-md">
                 
                 {/* Tools Group */}
-                <div className="flex items-center gap-1.5">
+                <div className="flex items-center gap-1 sm:gap-1.5">
                   <button
                     onClick={() => setTool("select")}
-                    title="Select Tool"
+                    title="Select & Move"
+                    aria-label="Select and Move"
                     className={`p-2 rounded-full transition-colors ${
                       tool === "select"
                         ? "bg-[#0099FF] text-white"
@@ -4020,6 +4103,7 @@ const BuildNovelty = () => {
                   <button
                     onClick={() => setTool("brush")}
                     title="Freehand Draw Tool"
+                    aria-label="Draw"
                     className={`p-2 rounded-full transition-colors ${
                       tool === "brush"
                         ? "bg-[#0099FF] text-white"
@@ -4037,6 +4121,7 @@ const BuildNovelty = () => {
                       setShowRichTextModal(true);
                     }}
                     title="Add 41-Font Rich Text"
+                    aria-label="Add Text"
                     className={`p-2 rounded-full transition-colors ${
                       tool === "text"
                         ? "bg-[#0099FF] text-white"
@@ -4049,6 +4134,7 @@ const BuildNovelty = () => {
                   <button
                     onClick={() => setTool("eraser")}
                     title="Eraser"
+                    aria-label="Eraser"
                     className={`p-2 rounded-full transition-colors ${
                       tool === "eraser"
                         ? "bg-[#0099FF] text-white"
@@ -4060,19 +4146,12 @@ const BuildNovelty = () => {
                 </div>
 
                 {/* Canvas Actions & VIEW FULL SKETCH ↗ */}
-                <div className="flex items-center gap-2 border-l border-white/10 pl-3">
-                  <button
-                    onClick={() => setAdvancedProductPreview((current) => !current)}
-                    aria-pressed={advancedProductPreview}
-                    title="Edit the complete artwork placement and wrap on the selected novelty"
-                    className={`rounded-full border px-3 py-1.5 text-[10px] font-bold uppercase tracking-wide transition-colors ${advancedProductPreview ? "border-[#0099FF] bg-[#0099FF]/20 text-white" : "border-white/10 text-white/60 hover:bg-white/10 hover:text-white"}`}
-                  >
-                    {advancedProductPreview ? "ADVANCED MODE ON" : "ADVANCED CUSTOMIZATION"}
-                  </button>
+                <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 sm:border-l sm:border-white/10 sm:pl-3">
                   <button
                     onClick={handleUndo}
                     disabled={historyIndex <= 0}
                     title="Undo"
+                    aria-label="Undo"
                     className="p-2 rounded-full text-white/60 hover:text-white hover:bg-white/10 disabled:opacity-30"
                   >
                     <Undo2 className="h-4 w-4" />
@@ -4082,6 +4161,7 @@ const BuildNovelty = () => {
                     onClick={handleRedo}
                     disabled={historyIndex >= history.length - 1}
                     title="Redo"
+                    aria-label="Redo"
                     className="p-2 rounded-full text-white/60 hover:text-white hover:bg-white/10 disabled:opacity-30"
                   >
                     <Redo2 className="h-4 w-4" />
@@ -4090,18 +4170,30 @@ const BuildNovelty = () => {
                   <button
                     onClick={() => handleApplyTemplate({ id: "blank" })}
                     title="Clear Canvas"
+                    aria-label="Clear Canvas"
                     className="p-2 rounded-full text-red-400 hover:text-red-300 hover:bg-red-500/20"
                   >
                     <Trash2 className="h-4 w-4" />
                   </button>
 
+                  <button
+                    onClick={() => setAdvancedProductPreview((current) => !current)}
+                    aria-pressed={advancedProductPreview}
+                    title="Edit the complete artwork placement and wrap on the selected novelty"
+                    className={`rounded-full border px-2.5 sm:px-3 py-1.5 text-[10px] font-bold uppercase tracking-wide transition-colors ${advancedProductPreview ? "border-[#0099FF] bg-[#0099FF]/20 text-white" : "border-white/10 text-white/65 hover:bg-white/10 hover:text-white"}`}
+                  >
+                    <span className="sm:hidden">{advancedProductPreview ? "WRAP ON" : "WRAP"}</span>
+                    <span className="hidden sm:inline">{advancedProductPreview ? "ADVANCED MODE ON" : "ADVANCED CUSTOMIZATION"}</span>
+                  </button>
+
                   {/* PROMINENT VIEW FULL SKETCH BUTTON */}
                   <button
-                  onClick={() => { if (advancedProductPreview) setAdvancedProductPreview(false); setIsFullSketchMode(true); }}
-                    className="ml-2 inline-flex items-center gap-1.5 rounded-full blue-gradient-bg px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-white shadow-[0_0_15px_rgba(0,153,255,0.4)] hover:brightness-110 hover:scale-105 transition-all"
+                    onClick={() => { if (advancedProductPreview) setAdvancedProductPreview(false); setIsFullSketchMode(true); }}
+                    className="inline-flex items-center gap-1.5 rounded-full blue-gradient-bg px-3 sm:px-4 py-1.5 text-[11px] sm:text-xs font-bold uppercase tracking-wider text-white shadow-[0_0_15px_rgba(0,153,255,0.4)] hover:brightness-110 transition-all"
                   >
                     <Maximize2 className="h-3.5 w-3.5" />
-                    <span>VIEW FULL SKETCH ↗</span>
+                    <span className="sm:hidden">FULL STUDIO</span>
+                    <span className="hidden sm:inline">VIEW FULL SKETCH ↗</span>
                   </button>
                 </div>
               </div>
@@ -4119,19 +4211,19 @@ const BuildNovelty = () => {
               </div>}
 
               {/* Main HTML5 Interactive Canvas Container */}
-              <div className="relative flex items-center justify-center rounded-[18px] bg-[#040b15] border border-white/10 overflow-hidden min-h-[380px] sm:min-h-[440px]">
-                {advancedProductPreview && <div className="absolute left-1/2 top-3 z-20 -translate-x-1/2 rounded-full border border-[#43b5ff]/35 bg-[#061426]/90 px-3 py-1.5 text-[9px] font-bold uppercase tracking-wider text-[#9ed6ff]">Wrapped on {selectedProduct.title} · drag to position</div>}
+              <div className="relative flex items-center justify-center rounded-[16px] sm:rounded-[18px] bg-[#040b15] border border-white/10 overflow-hidden min-h-[300px] sm:min-h-[420px] md:min-h-[440px]">
+                {advancedProductPreview && <div className="absolute left-1/2 top-2.5 z-20 max-w-[90%] -translate-x-1/2 truncate rounded-full border border-[#43b5ff]/35 bg-[#061426]/90 px-3 py-1 text-[9px] font-bold uppercase tracking-wider text-[#9ed6ff]">Wrapped on {selectedProduct.title} · drag to position</div>}
                 
                 {/* Vertical Brush & Eraser Size Slider on Left */}
-                {(tool === "brush" || tool === "eraser") && <div className="absolute left-4 top-1/2 -translate-y-1/2 z-20 flex flex-col items-center gap-2 rounded-full bg-[#050f1c]/90 p-2.5 border border-white/10 backdrop-blur-md">
-                  <span className="text-[9px] font-bold text-white/50">SIZE</span>
+                {(tool === "brush" || tool === "eraser") && <div className="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 z-20 flex flex-col items-center gap-1.5 sm:gap-2 rounded-full bg-[#050f1c]/90 p-1.5 sm:p-2.5 border border-white/10 backdrop-blur-md">
+                  <span className="text-[8px] sm:text-[9px] font-bold text-white/50">SIZE</span>
                   <input
                     type="range"
                     min="2"
                     max="32"
                     value={brushSize}
                     onChange={(e) => setBrushSize(Number(e.target.value))}
-                    className="h-32 w-2 accent-[#0099FF] cursor-pointer"
+                    className="h-24 sm:h-32 w-2 accent-[#0099FF] cursor-pointer"
                     style={{ writingMode: "vertical-lr", direction: "rtl" }}
                   />
                   <span className="text-[10px] font-bold text-[#0099FF]">{brushSize}</span>
@@ -4146,7 +4238,7 @@ const BuildNovelty = () => {
                   onPointerMove={advancedProductPreview ? moveSurfaceArtwork : (e) => draw(e, compactCanvasRef)}
                   onPointerUp={advancedProductPreview ? stopSurfaceDrag : stopDrawing}
                   onPointerCancel={advancedProductPreview ? stopSurfaceDrag : stopDrawing}
-                  className={`w-full max-w-[640px] h-[380px] sm:h-[440px] touch-none object-contain ${advancedProductPreview ? "cursor-grab active:cursor-grabbing" : selectedProductId === "sequence-pillows" && sequinDesign.swipeEnabled ? "cursor-crosshair" : tool === "select" ? "cursor-move" : "cursor-crosshair"}`}
+                  className={`w-full max-w-[640px] h-[300px] sm:h-[400px] md:h-[440px] touch-none object-contain ${advancedProductPreview ? "cursor-grab active:cursor-grabbing" : selectedProductId === "sequence-pillows" && sequinDesign.swipeEnabled ? "cursor-crosshair" : tool === "select" ? "cursor-move" : "cursor-crosshair"}`}
                 />
                 {renderProductViewControls()}
 
@@ -4207,17 +4299,22 @@ const BuildNovelty = () => {
             </div>
 
             {/* ================= 4. RESTORED UPLOAD SECTION ("OR UPLOAD YOUR PHOTO") ================= */}
-            <div>
-              <div className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#0099FF] mb-3">
-                OR UPLOAD YOUR PHOTO
+            <div className="order-5">
+              <div className="flex items-center gap-2 mb-3">
+                <span className="lg:hidden inline-flex h-5 items-center rounded-full bg-[#0099FF]/20 px-2 text-[10px] font-extrabold uppercase tracking-wider text-[#5ec1ff]">
+                  Step 3
+                </span>
+                <div className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#0099FF]">
+                  ADD PHOTOS, TEXT &amp; ART
+                </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              <div className="grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-4">
                 {/* 1. Upload Photo Button Card */}
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="group flex flex-col items-center justify-center gap-3 rounded-[20px] border-2 border-dashed border-white/20 bg-[#061426]/50 p-6 text-center transition-all duration-300 hover:border-[#0099FF] hover:bg-[#091b33]/80 hover:shadow-[0_0_24px_rgba(0,153,255,0.15)]"
+                  className="group flex flex-col items-center justify-center gap-2 sm:gap-3 rounded-[18px] sm:rounded-[20px] border-2 border-dashed border-white/20 bg-[#061426]/50 p-3.5 sm:p-6 text-center transition-all duration-300 hover:border-[#0099FF] hover:bg-[#091b33]/80 hover:shadow-[0_0_24px_rgba(0,153,255,0.15)]"
                 >
                   <div className="flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-white/5 transition-transform duration-300 group-hover:scale-110 group-hover:border-[#0099FF] group-hover:bg-[#0099FF]/20">
                     <Upload className="h-5 w-5 text-white/80 group-hover:text-[#0099FF]" />
@@ -4236,7 +4333,7 @@ const BuildNovelty = () => {
                 <button
                   type="button"
                   onClick={() => setShowCameraModal(true)}
-                  className="group flex flex-col items-center justify-center gap-3 rounded-[20px] border-2 border-dashed border-white/20 bg-[#061426]/50 p-6 text-center transition-all duration-300 hover:border-[#0099FF] hover:bg-[#091b33]/80 hover:shadow-[0_0_24px_rgba(0,153,255,0.15)]"
+                  className="group flex flex-col items-center justify-center gap-2 sm:gap-3 rounded-[18px] sm:rounded-[20px] border-2 border-dashed border-white/20 bg-[#061426]/50 p-3.5 sm:p-6 text-center transition-all duration-300 hover:border-[#0099FF] hover:bg-[#091b33]/80 hover:shadow-[0_0_24px_rgba(0,153,255,0.15)]"
                 >
                   <div className="flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-white/5 transition-transform duration-300 group-hover:scale-110 group-hover:border-[#0099FF] group-hover:bg-[#0099FF]/20">
                     <Camera className="h-5 w-5 text-white/80 group-hover:text-[#0099FF]" />
@@ -4255,7 +4352,7 @@ const BuildNovelty = () => {
                 <button
                   type="button"
                   onClick={() => setShowPhoneBridgeModal(true)}
-                  className="group flex flex-col items-center justify-center gap-3 rounded-[20px] border-2 border-dashed border-white/20 bg-[#061426]/50 p-6 text-center transition-all duration-300 hover:border-[#0099FF] hover:bg-[#091b33]/80 hover:shadow-[0_0_24px_rgba(0,153,255,0.15)]"
+                  className="group flex flex-col items-center justify-center gap-2 sm:gap-3 rounded-[18px] sm:rounded-[20px] border-2 border-dashed border-white/20 bg-[#061426]/50 p-3.5 sm:p-6 text-center transition-all duration-300 hover:border-[#0099FF] hover:bg-[#091b33]/80 hover:shadow-[0_0_24px_rgba(0,153,255,0.15)]"
                 >
                   <div className="flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-white/5 transition-transform duration-300 group-hover:scale-110 group-hover:border-[#0099FF] group-hover:bg-[#0099FF]/20">
                     <Smartphone className="h-5 w-5 text-white/80 group-hover:text-[#0099FF]" />
@@ -4274,7 +4371,7 @@ const BuildNovelty = () => {
                 {showHeadCutout && <button
                   type="button"
                   onClick={() => setShowHeadCutoutModal(true)}
-                  className="group flex flex-col items-center justify-center gap-3 rounded-[20px] border-2 border-dashed border-white/20 bg-[#061426]/50 p-6 text-center transition-all duration-300 hover:border-[#0099FF] hover:bg-[#091b33]/80 hover:shadow-[0_0_24px_rgba(0,153,255,0.15)]"
+                  className="group flex flex-col items-center justify-center gap-2 sm:gap-3 rounded-[18px] sm:rounded-[20px] border-2 border-dashed border-white/20 bg-[#061426]/50 p-3.5 sm:p-6 text-center transition-all duration-300 hover:border-[#0099FF] hover:bg-[#091b33]/80 hover:shadow-[0_0_24px_rgba(0,153,255,0.15)]"
                 >
                   <div className="flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-white/5 transition-transform duration-300 group-hover:scale-110 group-hover:border-[#0099FF] group-hover:bg-[#0099FF]/20">
                     <UserCheck className="h-5 w-5 text-white/80 group-hover:text-[#0099FF]" />
@@ -4293,7 +4390,7 @@ const BuildNovelty = () => {
                 <button
                   type="button"
                   onClick={() => setShowImageFusionModal(true)}
-                  className="group flex flex-col items-center justify-center gap-3 rounded-[20px] border-2 border-dashed border-white/20 bg-[#061426]/50 p-6 text-center transition-all duration-300 hover:border-[#0099FF] hover:bg-[#091b33]/80 hover:shadow-[0_0_24px_rgba(0,153,255,0.15)]"
+                  className="group flex flex-col items-center justify-center gap-2 sm:gap-3 rounded-[18px] sm:rounded-[20px] border-2 border-dashed border-white/20 bg-[#061426]/50 p-3.5 sm:p-6 text-center transition-all duration-300 hover:border-[#0099FF] hover:bg-[#091b33]/80 hover:shadow-[0_0_24px_rgba(0,153,255,0.15)]"
                 >
                   <div className="flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-white/5 transition-transform duration-300 group-hover:scale-110 group-hover:border-[#0099FF] group-hover:bg-[#0099FF]/20">
                     <Sparkles className="h-5 w-5 text-white/80 group-hover:text-[#0099FF]" />
@@ -4312,7 +4409,7 @@ const BuildNovelty = () => {
                 <button
                   type="button"
                   onClick={() => fuseInputRef.current?.click()}
-                  className="group flex flex-col items-center justify-center gap-3 rounded-[20px] border-2 border-dashed border-white/20 bg-[#061426]/50 p-6 text-center transition-all duration-300 hover:border-[#0099FF] hover:bg-[#091b33]/80 hover:shadow-[0_0_24px_rgba(0,153,255,0.15)]"
+                  className="group flex flex-col items-center justify-center gap-2 sm:gap-3 rounded-[18px] sm:rounded-[20px] border-2 border-dashed border-white/20 bg-[#061426]/50 p-3.5 sm:p-6 text-center transition-all duration-300 hover:border-[#0099FF] hover:bg-[#091b33]/80 hover:shadow-[0_0_24px_rgba(0,153,255,0.15)]"
                 >
                   <div className="flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-white/5 transition-transform duration-300 group-hover:scale-110 group-hover:border-[#0099FF] group-hover:bg-[#0099FF]/20">
                     <Layers className="h-5 w-5 text-white/80 group-hover:text-[#0099FF]" />
@@ -4335,7 +4432,7 @@ const BuildNovelty = () => {
                     setPendingTextCoords(null);
                     setShowRichTextModal(true);
                   }}
-                  className="group flex flex-col items-center justify-center gap-3 rounded-[20px] border-2 border-dashed border-white/20 bg-[#061426]/50 p-6 text-center transition-all duration-300 hover:border-[#0099FF] hover:bg-[#091b33]/80 hover:shadow-[0_0_24px_rgba(0,153,255,0.15)]"
+                  className="group flex flex-col items-center justify-center gap-2 sm:gap-3 rounded-[18px] sm:rounded-[20px] border-2 border-dashed border-white/20 bg-[#061426]/50 p-3.5 sm:p-6 text-center transition-all duration-300 hover:border-[#0099FF] hover:bg-[#091b33]/80 hover:shadow-[0_0_24px_rgba(0,153,255,0.15)]"
                 >
                   <div className="flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-white/5 transition-transform duration-300 group-hover:scale-110 group-hover:border-[#0099FF] group-hover:bg-[#0099FF]/20">
                     <Type className="h-5 w-5 text-white/80 group-hover:text-[#0099FF]" />
@@ -4354,7 +4451,7 @@ const BuildNovelty = () => {
                 <button
                   type="button"
                   onClick={() => openStudioLibrary("stencils")}
-                  className="group flex flex-col items-center justify-center gap-3 rounded-[20px] border-2 border-dashed border-white/20 bg-[#061426]/50 p-6 text-center transition-all duration-300 hover:border-[#0099FF] hover:bg-[#091b33]/80 hover:shadow-[0_0_24px_rgba(0,153,255,0.15)]"
+                  className="group flex flex-col items-center justify-center gap-2 sm:gap-3 rounded-[18px] sm:rounded-[20px] border-2 border-dashed border-white/20 bg-[#061426]/50 p-3.5 sm:p-6 text-center transition-all duration-300 hover:border-[#0099FF] hover:bg-[#091b33]/80 hover:shadow-[0_0_24px_rgba(0,153,255,0.15)]"
                 >
                   <div className="flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-white/5 transition-transform duration-300 group-hover:scale-110 group-hover:border-[#0099FF] group-hover:bg-[#0099FF]/20">
                     <Sparkles className="h-5 w-5 text-white/80 group-hover:text-[#0099FF]" />
@@ -4373,7 +4470,7 @@ const BuildNovelty = () => {
                 <button
                   type="button"
                   onClick={() => openStudioLibrary("letter-art")}
-                  className="group flex flex-col items-center justify-center gap-3 rounded-[20px] border-2 border-dashed border-white/20 bg-[#061426]/50 p-6 text-center transition-all duration-300 hover:border-[#0099FF] hover:bg-[#091b33]/80 hover:shadow-[0_0_24px_rgba(0,153,255,0.15)]"
+                  className="group flex flex-col items-center justify-center gap-2 sm:gap-3 rounded-[18px] sm:rounded-[20px] border-2 border-dashed border-white/20 bg-[#061426]/50 p-3.5 sm:p-6 text-center transition-all duration-300 hover:border-[#0099FF] hover:bg-[#091b33]/80 hover:shadow-[0_0_24px_rgba(0,153,255,0.15)]"
                 >
                   <div className="flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-white/5 transition-transform duration-300 group-hover:scale-110 group-hover:border-[#0099FF] group-hover:bg-[#0099FF]/20">
                     <ImageIcon className="h-5 w-5 text-white/80 group-hover:text-[#0099FF]" />
@@ -4391,62 +4488,69 @@ const BuildNovelty = () => {
             </div>
 
             {/* ================= 5. RESTORED PRODUCT DESCRIPTION ================= */}
-            <div className="flex flex-col gap-2">
-              <label className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#0099FF]">
-                DESCRIBE YOUR PRODUCT
-              </label>
+            <div className="order-6 flex flex-col gap-2">
+              <div className="flex items-center gap-2">
+                <span className="lg:hidden inline-flex h-5 items-center rounded-full bg-[#0099FF]/20 px-2 text-[10px] font-extrabold uppercase tracking-wider text-[#5ec1ff]">
+                  Step 4
+                </span>
+                <label className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#0099FF]">
+                  DESCRIBE YOUR PRODUCT
+                </label>
+              </div>
               <textarea
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder="Add details about your design, colors, text, or any special requests..."
-                rows={4}
-                className="w-full rounded-[20px] border border-white/15 bg-[#061426] p-5 text-sm text-white placeholder-white/40 focus:border-[#0099FF] focus:outline-none focus:ring-1 focus:ring-[#0099FF] transition-all resize-none"
+                rows={3}
+                className="w-full rounded-[18px] sm:rounded-[20px] border border-white/15 bg-[#061426] p-4 sm:p-5 text-sm text-white placeholder-white/40 focus:border-[#0099FF] focus:outline-none focus:ring-1 focus:ring-[#0099FF] transition-all resize-none"
               />
             </div>
 
             {/* ================= 6. PRODUCTION PRINT SUITE + GENERATE CTA ================= */}
-            <div className="rounded-[22px] border border-white/15 bg-[#061426] p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
-              <div className="flex flex-wrap items-center gap-2.5">
+            <div className="order-7 rounded-[20px] sm:rounded-[22px] border border-white/15 bg-[#061426] p-3.5 sm:p-5 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-between gap-3">
+              {/* Primary CTA first on mobile, right-aligned on desktop */}
+              <button
+                type="button"
+                onClick={handleGenerate}
+                className="order-1 sm:order-2 group inline-flex h-[52px] w-full sm:w-auto items-center justify-center gap-3 rounded-full blue-gradient-bg px-8 sm:px-9 text-xs font-bold uppercase tracking-[0.15em] text-white shadow-[0_0_30px_rgba(0,153,255,0.4)] transition-all duration-300 hover:brightness-110 hover:shadow-[0_0_50px_rgba(0,153,255,0.75)] sm:hover:scale-105"
+              >
+                GENERATE / SAVE →
+              </button>
+
+              <div className="order-2 sm:order-1 grid grid-cols-1 sm:flex sm:flex-wrap items-center gap-2 sm:gap-2.5">
                 {/* 1. Send to Event Print Queue (Ticket #) */}
                 <button
                   type="button"
                   disabled={isSendingToPrinter}
                   onClick={handleSendToPrinterQueue}
-                  className="inline-flex h-[50px] items-center justify-center gap-2 rounded-full bg-gradient-to-r from-amber-500 to-orange-600 px-6 text-xs font-extrabold uppercase tracking-wider text-white shadow-[0_0_24px_rgba(245,158,11,0.45)] transition-all hover:brightness-110 disabled:opacity-40"
+                  className="inline-flex h-[46px] sm:h-[50px] w-full sm:w-auto items-center justify-center gap-2 rounded-full bg-gradient-to-r from-amber-500 to-orange-600 px-5 sm:px-6 text-xs font-extrabold uppercase tracking-wider text-white shadow-[0_0_24px_rgba(245,158,11,0.45)] transition-all hover:brightness-110 disabled:opacity-40"
                 >
-                  <Printer className="h-4 w-4" />
+                  <Printer className="h-4 w-4 shrink-0" />
                   <span>{isSendingToPrinter ? "SENDING TO QUEUE…" : "SEND TO PRINTER (TICKET #)"}</span>
                 </button>
 
-                {/* 2. Edit & Print Production Studio */}
-                <button
-                  type="button"
-                  onClick={handleOpenPostDesignEditor}
-                  className="inline-flex h-[50px] items-center justify-center gap-2 rounded-full border border-emerald-400/45 bg-emerald-600/20 px-5 text-xs font-bold uppercase tracking-wider text-emerald-200 hover:bg-emerald-600/35"
-                >
-                  <SlidersHorizontal className="h-4 w-4" />
-                  <span>EDIT &amp; PRINT NOW</span>
-                </button>
+                <div className="grid grid-cols-2 sm:contents gap-2">
+                  {/* 2. Edit & Print Production Studio */}
+                  <button
+                    type="button"
+                    onClick={handleOpenPostDesignEditor}
+                    className="inline-flex h-[44px] sm:h-[50px] items-center justify-center gap-1.5 sm:gap-2 rounded-full border border-emerald-400/45 bg-emerald-600/20 px-3 sm:px-5 text-[11px] sm:text-xs font-bold uppercase tracking-wider text-emerald-200 hover:bg-emerald-600/35"
+                  >
+                    <SlidersHorizontal className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" />
+                    <span>EDIT &amp; PRINT</span>
+                  </button>
 
-                {/* 3. Multi-Up Print Sheet Composer (1/2/4/6/9) */}
-                <button
-                  type="button"
-                  onClick={() => handleOpenPrintSheetComposer()}
-                  className="inline-flex h-[50px] items-center justify-center gap-2 rounded-full border border-[#0099FF]/45 bg-[#0099FF]/15 px-5 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#0099FF]/25"
-                >
-                  <Grid className="h-4 w-4 text-[#63baff]" />
-                  <span>MULTI-UP PRINT SHEET</span>
-                </button>
+                  {/* 3. Multi-Up Print Sheet Composer (1/2/4/6/9) */}
+                  <button
+                    type="button"
+                    onClick={() => handleOpenPrintSheetComposer()}
+                    className="inline-flex h-[44px] sm:h-[50px] items-center justify-center gap-1.5 sm:gap-2 rounded-full border border-[#0099FF]/45 bg-[#0099FF]/15 px-3 sm:px-5 text-[11px] sm:text-xs font-bold uppercase tracking-wider text-white hover:bg-[#0099FF]/25"
+                  >
+                    <Grid className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0 text-[#63baff]" />
+                    <span>PRINT SHEET</span>
+                  </button>
+                </div>
               </div>
-
-              {/* 4. Original Generate / Quote / Dropship CTA */}
-              <button
-                type="button"
-                onClick={handleGenerate}
-                className="group inline-flex h-[52px] items-center justify-center gap-3 rounded-full blue-gradient-bg px-9 text-xs font-bold uppercase tracking-[0.15em] text-white shadow-[0_0_30px_rgba(0,153,255,0.4)] transition-all duration-300 hover:brightness-110 hover:shadow-[0_0_50px_rgba(0,153,255,0.75)] hover:scale-105"
-              >
-                GENERATE / SAVE →
-              </button>
             </div>
           </div>
         </div>
@@ -4454,39 +4558,38 @@ const BuildNovelty = () => {
 
       {/* ================= DEDICATED FULL SKETCH STUDIO MODE OVERLAY ================= */}
       {isFullSketchMode && (
-        <div className="fixed inset-0 z-50 flex h-dvh min-h-0 flex-col overflow-hidden bg-[#040c17] text-white animate-in fade-in duration-200">
+        <div className="fixed inset-0 z-[80] flex h-dvh min-h-0 flex-col overflow-hidden bg-[#040c17] text-white animate-in fade-in duration-200">
           
           {/* FULL SKETCH TOP TOOLBAR */}
-          <div className="h-16 border-b border-white/10 bg-[#061426] px-6 flex items-center justify-between shrink-0">
-            <div className="flex items-center gap-4">
+          <div className="min-h-14 sm:h-16 border-b border-white/10 bg-[#061426] px-3 sm:px-6 py-2 sm:py-0 flex items-center justify-between gap-2 shrink-0">
+            <div className="flex min-w-0 items-center gap-2 sm:gap-4">
               <button
                 onClick={() => setIsFullSketchMode(false)}
-                className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-2 text-xs font-bold uppercase tracking-wider text-white hover:bg-white/10 transition-colors"
+                className="inline-flex shrink-0 items-center gap-1.5 sm:gap-2 rounded-full border border-white/15 bg-white/5 px-3 sm:px-4 py-1.5 sm:py-2 text-[11px] sm:text-xs font-bold uppercase tracking-wider text-white hover:bg-white/10 transition-colors"
               >
                 <ArrowLeft className="h-4 w-4" />
-                <span>← BACK TO CUSTOMIZER</span>
+                <span className="hidden sm:inline">BACK TO CUSTOMIZER</span>
+                <span className="sm:hidden">BACK</span>
               </button>
 
               <div className="h-6 w-px bg-white/10 hidden sm:block" />
 
-              <div>
-                <span className="text-[10px] font-bold uppercase tracking-widest text-[#0099FF]">
+              <div className="min-w-0">
+                <span className="hidden sm:block text-[10px] font-bold uppercase tracking-widest text-[#0099FF]">
                   FULL SKETCH STUDIO
                 </span>
-                <h3 className="text-sm sm:text-base font-bold text-white leading-none">
+                <h3 className="truncate text-xs sm:text-base font-bold text-white leading-tight">
                   {selectedProduct.title}
                 </h3>
               </div>
             </div>
 
-
-
             {/* Right Quick Actions */}
-            <div className="flex items-center gap-2">
+            <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
               <button
                 onClick={handleUndo}
                 disabled={historyIndex <= 0}
-                className="p-2.5 rounded-full border border-white/10 bg-white/5 text-white/80 hover:bg-white/10 disabled:opacity-30"
+                className="p-2 sm:p-2.5 rounded-full border border-white/10 bg-white/5 text-white/80 hover:bg-white/10 disabled:opacity-30"
                 title="Undo"
               >
                 <Undo2 className="h-4 w-4" />
@@ -4495,7 +4598,7 @@ const BuildNovelty = () => {
               <button
                 onClick={handleRedo}
                 disabled={historyIndex >= history.length - 1}
-                className="p-2.5 rounded-full border border-white/10 bg-white/5 text-white/80 hover:bg-white/10 disabled:opacity-30"
+                className="p-2 sm:p-2.5 rounded-full border border-white/10 bg-white/5 text-white/80 hover:bg-white/10 disabled:opacity-30"
                 title="Redo"
               >
                 <Redo2 className="h-4 w-4" />
@@ -4503,7 +4606,7 @@ const BuildNovelty = () => {
 
               <button
                 onClick={() => handleApplyTemplate({ id: "blank" })}
-                className="p-2.5 rounded-full border border-red-500/30 bg-red-500/10 text-red-400 hover:bg-red-500/20"
+                className="hidden sm:inline-flex p-2.5 rounded-full border border-red-500/30 bg-red-500/10 text-red-400 hover:bg-red-500/20"
                 title="Clear Workspace"
               >
                 <Trash2 className="h-4 w-4" />
@@ -4512,7 +4615,7 @@ const BuildNovelty = () => {
               <button
                 type="button"
                 onClick={handleOpenPostDesignEditor}
-                className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/40 bg-emerald-500/15 px-4 py-2 text-xs font-bold uppercase tracking-wider text-emerald-200 hover:bg-emerald-500/25"
+                className="hidden lg:inline-flex items-center gap-1.5 rounded-full border border-emerald-400/40 bg-emerald-500/15 px-4 py-2 text-xs font-bold uppercase tracking-wider text-emerald-200 hover:bg-emerald-500/25"
               >
                 <Printer className="h-3.5 w-3.5" />
                 <span>Edit &amp; Print</span>
@@ -4521,7 +4624,7 @@ const BuildNovelty = () => {
               <button
                 type="button"
                 onClick={handleSendToPrinterQueue}
-                className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-amber-500 to-orange-600 px-4 py-2 text-xs font-bold uppercase tracking-wider text-white hover:brightness-110"
+                className="hidden lg:inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-amber-500 to-orange-600 px-4 py-2 text-xs font-bold uppercase tracking-wider text-white hover:brightness-110"
               >
                 <Printer className="h-3.5 w-3.5" />
                 <span>Send to Queue</span>
@@ -4529,19 +4632,20 @@ const BuildNovelty = () => {
 
               <button
                 onClick={() => setIsFullSketchMode(false)}
-                className="inline-flex items-center gap-2 rounded-full blue-gradient-bg px-5 py-2 text-xs font-bold uppercase tracking-wider text-white shadow-[0_0_20px_rgba(0,153,255,0.4)] hover:brightness-110"
+                className="inline-flex items-center gap-1.5 sm:gap-2 rounded-full blue-gradient-bg px-3.5 sm:px-5 py-1.5 sm:py-2 text-[11px] sm:text-xs font-bold uppercase tracking-wider text-white shadow-[0_0_20px_rgba(0,153,255,0.4)] hover:brightness-110"
               >
                 <CheckCircle2 className="h-4 w-4" />
-                <span>SAVE SKETCH</span>
+                <span className="sm:hidden">DONE</span>
+                <span className="hidden sm:inline">SAVE SKETCH</span>
               </button>
             </div>
           </div>
 
-          {/* MAIN FULL SKETCH WORKSPACE BODY */}
-          <div className="flex min-h-0 flex-1 overflow-hidden">
+          {/* MAIN FULL SKETCH WORKSPACE BODY (Vertical stacked Canvas + Tabbed Drawer on Mobile, 3-Column Studio on Desktop) */}
+          <div className="flex min-h-0 flex-1 flex-col lg:flex-row overflow-hidden">
             
-            {/* LEFT TOOLBOX SIDEBAR */}
-            <div className="custom-scrollbar flex min-h-0 w-64 shrink-0 flex-col gap-6 overflow-y-auto overscroll-contain border-r border-white/10 bg-[#061222] p-4">
+            {/* LEFT TOOLBOX SIDEBAR (Desktop: always visible left column; Mobile: shown when 'tools' tab active) */}
+            <div className={`${fullSketchMobileTab === "tools" ? "flex" : "hidden lg:flex"} order-3 lg:order-1 custom-scrollbar min-h-0 flex-1 lg:flex-none w-full lg:w-64 shrink-0 flex-col gap-5 sm:gap-6 overflow-y-auto overscroll-contain border-t lg:border-t-0 lg:border-r border-white/10 bg-[#061222] p-4`}>
               {/* Tool Selector */}
               <div>
                 <span className="text-[10px] font-bold uppercase tracking-widest text-white/50 block mb-2">
@@ -4702,9 +4806,9 @@ const BuildNovelty = () => {
               </div>
             </div>
 
-            {/* CENTER FULL CANVAS AREA */}
-            <div className="custom-scrollbar relative flex min-h-0 min-w-0 flex-1 flex-col items-center overflow-y-auto overscroll-contain bg-[#030912] p-6">
-              <div className="relative rounded-2xl border border-white/15 bg-[#070e1b] p-4 shadow-2xl">
+            {/* CENTER FULL CANVAS AREA (Always visible on top on mobile, center column on desktop) */}
+            <div className="order-1 lg:order-2 custom-scrollbar relative flex shrink-0 lg:shrink lg:min-h-0 min-w-0 lg:flex-1 flex-col items-center lg:overflow-y-auto overscroll-contain bg-[#030912] p-2.5 sm:p-4 lg:p-6">
+              <div className="relative w-full lg:w-auto flex items-center justify-center rounded-2xl border border-white/15 bg-[#070e1b] p-2 sm:p-4 shadow-2xl">
                 <canvas
                   ref={fullCanvasRef}
                   width={640}
@@ -4713,16 +4817,49 @@ const BuildNovelty = () => {
                   onPointerMove={advancedProductPreview ? undefined : (e) => draw(e, fullCanvasRef)}
                   onPointerUp={advancedProductPreview ? undefined : stopDrawing}
                   onPointerCancel={advancedProductPreview ? undefined : stopDrawing}
-                  className={`w-[800px] h-[540px] touch-none object-contain max-w-full max-h-[70vh] ${advancedProductPreview ? "cursor-default" : selectedProductId === "sequence-pillows" && sequinDesign.swipeEnabled ? "cursor-crosshair" : tool === "select" ? "cursor-move" : "cursor-crosshair"}`}
+                  className={`w-full lg:w-[800px] h-[235px] sm:h-[320px] lg:h-[540px] touch-none object-contain max-w-full lg:max-h-[70vh] ${advancedProductPreview ? "cursor-default" : selectedProductId === "sequence-pillows" && sequinDesign.swipeEnabled ? "cursor-crosshair" : tool === "select" ? "cursor-move" : "cursor-crosshair"}`}
                 />
                 {renderProductViewControls()}
               </div>
 
-              {renderStickerStrip("Sticker collection")}
+              <div className="hidden lg:block w-full">
+                {renderStickerStrip("Sticker collection")}
+              </div>
             </div>
 
-            {/* RIGHT SIDEBAR (Teammate Product Options + Layers + Quick Actions) */}
-            <div className="custom-scrollbar flex min-h-0 w-72 shrink-0 flex-col gap-5 overflow-y-auto overscroll-contain border-l border-white/10 bg-[#061222] p-4">
+            {/* MOBILE-ONLY TAB BAR BELOW CANVAS (Easy switching between Options, Tools & Stickers) */}
+            <div className="order-2 lg:hidden grid grid-cols-3 border-y border-white/10 bg-[#061426] p-1.5 gap-1.5 shrink-0">
+              {[
+                { id: "options", label: "Product Options" },
+                { id: "tools", label: "Draw & Upload" },
+                { id: "stickers", label: "Stickers & Layers" },
+              ].map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setFullSketchMobileTab(tab.id)}
+                  className={`rounded-xl py-2 text-[11px] font-bold transition-colors ${
+                    fullSketchMobileTab === tab.id
+                      ? "bg-[#0099FF] text-white shadow-[0_0_12px_rgba(0,153,255,0.35)]"
+                      : "bg-white/5 text-white/65"
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+
+            {/* MOBILE-ONLY STICKERS & LAYERS TAB CONTENT */}
+            {fullSketchMobileTab === "stickers" && (
+              <div className="order-3 lg:hidden custom-scrollbar min-h-0 flex-1 overflow-y-auto overscroll-contain bg-[#061222] p-3.5 space-y-4">
+                {renderStickerStrip("Sticker collection")}
+                {renderLayersPanel()}
+                {renderObjectControls("full")}
+              </div>
+            )}
+
+            {/* RIGHT SIDEBAR (Desktop: always visible right column; Mobile: shown when 'options' tab active) */}
+            <div className={`${fullSketchMobileTab === "options" ? "flex" : "hidden lg:flex"} order-3 lg:order-3 custom-scrollbar min-h-0 flex-1 lg:flex-none w-full lg:w-72 shrink-0 flex-col gap-5 overflow-y-auto overscroll-contain lg:border-l border-white/10 bg-[#061222] p-4`}>
               <section className="rounded-2xl border border-[#168fff]/25 bg-[#061426] p-3" aria-label={`${selectedProduct.title} style options`}>
                 <h3 className="mb-3 text-[10px] font-bold uppercase tracking-widest text-[#38adff]">{selectedProduct.title} options</h3>
                 <div className="flex flex-wrap gap-1.5" role="tablist" aria-label={`${selectedProduct.title} style options`}>
@@ -4801,8 +4938,8 @@ const BuildNovelty = () => {
 
       {/* ================= GENERATE / SUBMISSION MODAL ================= */}
       {showModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-md">
-          <div className="relative max-w-lg w-full rounded-[24px] border border-white/20 bg-[#061426] p-6 sm:p-8 shadow-2xl">
+        <div className="fixed inset-0 z-[90] flex items-center justify-center bg-black/80 p-3 sm:p-4 backdrop-blur-md">
+          <div className="relative max-h-[90dvh] overflow-y-auto custom-scrollbar max-w-lg w-full rounded-[24px] border border-white/20 bg-[#061426] p-5 sm:p-8 shadow-2xl">
             <button
               onClick={() => setShowModal(false)}
               className="absolute top-5 right-5 text-white/50 hover:text-white"
