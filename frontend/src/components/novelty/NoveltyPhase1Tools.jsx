@@ -70,7 +70,7 @@ export const GOOGLE_FONTS_HREF =
   STUDIO_FONTS.map((f) => f.name.replace(/ /g, "+")).join("&family=") +
   "&display=swap";
 
-// Inject Google Fonts stylesheet and dialog scroll-containment rules once when BuildNovelty loads
+// Inject Google Fonts stylesheet, dialog scroll-containment, and blue studio scrollbar rules while BuildNovelty is mounted
 export function useStudioGoogleFonts() {
   useEffect(() => {
     const id = "nxtlvl-studio-41-fonts";
@@ -82,20 +82,69 @@ export function useStudioGoogleFonts() {
       document.head.appendChild(link);
     }
     const styleId = "nxtlvl-studio-dialog-rules";
-    if (!document.getElementById(styleId)) {
-      const style = document.createElement("style");
+    let style = document.getElementById(styleId);
+    if (!style) {
+      style = document.createElement("style");
       style.id = styleId;
-      style.textContent = `
-        dialog.studio-native-dialog:modal {
-          overscroll-behavior: contain;
-        }
-        dialog.studio-native-dialog::backdrop {
-          overflow: hidden;
-          overscroll-behavior: contain;
-        }
-      `;
       document.head.appendChild(style);
     }
+    style.textContent = `
+      dialog.studio-native-dialog:modal {
+        overscroll-behavior: contain;
+      }
+      dialog.studio-native-dialog::backdrop {
+        overflow: hidden;
+        overscroll-behavior: contain;
+      }
+      html.nxtlvl-studio-active::-webkit-scrollbar,
+      html.nxtlvl-studio-active *:not(.hide-scrollbar)::-webkit-scrollbar {
+        width: 10px;
+        height: 10px;
+      }
+      html.nxtlvl-studio-active::-webkit-scrollbar-track,
+      html.nxtlvl-studio-active *:not(.hide-scrollbar)::-webkit-scrollbar-track {
+        background: #061426;
+        border-radius: 9999px;
+        box-shadow: inset 0 0 0 1px rgba(56, 173, 255, 0.28);
+      }
+      html.nxtlvl-studio-active::-webkit-scrollbar-thumb,
+      html.nxtlvl-studio-active *:not(.hide-scrollbar)::-webkit-scrollbar-thumb {
+        background: linear-gradient(180deg, #38adff 0%, #0088ff 52%, #0066fd 100%);
+        border-radius: 9999px;
+        border: 2px solid #061426;
+        box-shadow: 0 0 8px rgba(0, 153, 255, 0.5);
+      }
+      html.nxtlvl-studio-active *:not(.hide-scrollbar)::-webkit-scrollbar-thumb:horizontal {
+        background: linear-gradient(90deg, #38adff 0%, #0088ff 52%, #0066fd 100%);
+      }
+      html.nxtlvl-studio-active::-webkit-scrollbar-thumb:hover,
+      html.nxtlvl-studio-active *:not(.hide-scrollbar)::-webkit-scrollbar-thumb:hover {
+        background: linear-gradient(180deg, #74c9ff 0%, #1ea2ff 52%, #007bff 100%);
+        box-shadow: 0 0 12px rgba(56, 173, 255, 0.78);
+      }
+      html.nxtlvl-studio-active *:not(.hide-scrollbar)::-webkit-scrollbar-thumb:horizontal:hover {
+        background: linear-gradient(90deg, #74c9ff 0%, #1ea2ff 52%, #007bff 100%);
+      }
+      html.nxtlvl-studio-active::-webkit-scrollbar-thumb:active,
+      html.nxtlvl-studio-active *:not(.hide-scrollbar)::-webkit-scrollbar-thumb:active {
+        background: #74c9ff;
+      }
+      html.nxtlvl-studio-active::-webkit-scrollbar-corner,
+      html.nxtlvl-studio-active *:not(.hide-scrollbar)::-webkit-scrollbar-corner {
+        background: #061426;
+      }
+      @supports not selector(::-webkit-scrollbar) {
+        html.nxtlvl-studio-active,
+        html.nxtlvl-studio-active *:not(.hide-scrollbar) {
+          scrollbar-width: auto;
+          scrollbar-color: #0099ff #061426;
+        }
+      }
+    `;
+    document.documentElement.classList.add("nxtlvl-studio-active");
+    return () => {
+      document.documentElement.classList.remove("nxtlvl-studio-active");
+    };
   }, []);
 }
 

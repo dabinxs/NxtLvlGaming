@@ -3991,7 +3991,7 @@ const BuildNovelty = () => {
                   Choose Product
                 </span>
               </div>
-              <span className="text-[10px] font-semibold text-white/45">
+              <span className={`text-[10px] font-semibold ${effectiveSectionLocked ? "text-amber-300/80" : "text-[#5ec1ff]"}`}>
                 {effectiveSectionLocked ? "Locked" : "Swipe to switch →"}
               </span>
             </div>
@@ -4041,9 +4041,13 @@ const BuildNovelty = () => {
               <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-white/50">
                 SELECT PRODUCT
               </span>
-              {effectiveSectionLocked && (
+              {effectiveSectionLocked ? (
                 <span className="inline-flex items-center gap-1 rounded-full border border-amber-400/40 bg-amber-500/15 px-2.5 py-0.5 text-[10px] font-bold text-amber-200">
                   <Lock className="h-3 w-3" aria-hidden="true" /> LOCKED
+                </span>
+              ) : (
+                <span className="text-[10px] font-semibold text-[#5ec1ff]">
+                  Scroll for more ↓
                 </span>
               )}
             </div>
