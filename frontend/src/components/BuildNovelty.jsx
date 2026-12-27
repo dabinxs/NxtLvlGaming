@@ -2631,6 +2631,9 @@ const BuildNovelty = () => {
   // Template / Sticker Button
   const handleApplyTemplate = (tmpl) => {
     if (tmpl.id === "blank") {
+      if (selectedProductId === "license-plate") {
+        setPlateDesign(current => ({ ...current, top: "", main: "", bottom: "" }));
+      }
       setBgImage(null);
       setUploadedImages([]);
       setLayers([]);
