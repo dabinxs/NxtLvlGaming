@@ -74,7 +74,7 @@ import { createDefaultRing, drawRing, drawRingGuides, getRingVisualBounds, ringS
 import PlushBagControls from "./novelty/PlushBagControls";
 import { createDefaultPlushBag, drawPlushBag } from "./novelty/plushBagCustomizer";
 import LicensePlateControls from "./novelty/LicensePlateControls";
-import { createDefaultPlate, drawLicensePlate, getPlateRatio, plateHolePoints, plateHoleOverlap } from "./novelty/licensePlateCustomizer";
+import { LICENSE_PLATE_PRINT_AREA, createDefaultPlate, drawLicensePlate, getPlateRatio } from "./novelty/licensePlateCustomizer";
 import PillowDollControls from "./novelty/PillowDollControls";
 import { PILLOW_DOLL_VIEW_IMAGES, createDefaultPillowDoll, drawPillowDollCustomization, getPillowDollPlacementCenter, normalizePillowDollView } from "./novelty/pillowDollCustomizer";
 import {
@@ -1872,7 +1872,7 @@ const BuildNovelty = () => {
           else if (selectedProductId === "laser-keychains") drawKeychain(ctx, productTemplateImg, productBounds, keychainDesign, keychainPhotoImages[keychainDesign.activeSide.toLowerCase()]);
           else if (selectedProductId === "stamped-rings") drawRing(ctx, productTemplateImg, productBounds, forPrintProduction ? { ...ringDesign, magnifyPreview: false } : ringDesign);
           else if (selectedProductId === "plush-bags") drawPlushBag(ctx, productTemplateImg, productBounds, plushBagDesign, plushArtImage);
-          else if (selectedProductId === "license-plate") drawLicensePlate(ctx, productTemplateImg, productBounds, plateDesign);
+          else if (selectedProductId === "license-plate") drawLicensePlate(ctx, productTemplateImg, productBounds, plateDesign, { forPrintProduction });
           else if (selectedProductId === "trucker-hats") drawHatColors(ctx, productTemplateImg, productBounds, activeView, hatColors);
           else if (selectedProductId === "hats-beanies") drawBeanieColors(ctx, productTemplateImg, productBounds, beanieColors);
           else if (selectedProductId === "custom-socks") drawSockCustomization(ctx, displayTemplate, productBounds, activeView, sockColors, sockPatterns, sockStyle);
@@ -1900,7 +1900,7 @@ const BuildNovelty = () => {
           "laser-keychains": [0.18, 0.12, 0.64, 0.76],
           "stamped-rings": [0.16, 0.25, 0.68, 0.5],
           "plush-bags": [0.12, 0.12, 0.76, 0.74],
-          "license-plate": [0.06, 0.14, 0.88, 0.72],
+          "license-plate": LICENSE_PLATE_PRINT_AREA,
         };
         const [left, top, areaWidth, areaHeight] = printAreas[selectedProductId] || [0.16, 0.16, 0.68, 0.68];
         surfaceArea = { x: x + width * left, y: y + height * top, width: width * areaWidth, height: height * areaHeight };
@@ -2012,7 +2012,7 @@ const BuildNovelty = () => {
           ctx.rotate((surfaceTransform.rotation * Math.PI) / 180);
           drawWrappedArtwork(ctx, artworkTexture, -mappedWidth / 2, -mappedHeight / 2, mappedWidth, mappedHeight, surfaceTransform.warp);
           ctx.restore();
-        } else if ((["trucker-hats", "hats-beanies", "custom-bracelets", "pillow-dolls", "sequence-pillows", "intention-bracelets"].includes(selectedProductId) || (selectedProductId === "custom-socks" && !sockSheetConfig.sheetMode)) && productTemplateImg) {
+        } else if ((["trucker-hats", "hats-beanies", "custom-bracelets", "pillow-dolls", "sequence-pillows", "intention-bracelets", "license-plate"].includes(selectedProductId) || (selectedProductId === "custom-socks" && !sockSheetConfig.sheetMode)) && productTemplateImg) {
           const hatWrapCanvas = document.createElement("canvas");
           hatWrapCanvas.width = w;
           hatWrapCanvas.height = h;
@@ -2026,6 +2026,13 @@ const BuildNovelty = () => {
             hctx.translate(productBounds.x, productBounds.y);
             hctx.scale(productBounds.width / 1024, productBounds.height / 682);
             hctx.clip(new Path2D(clipPath));
+            hctx.setTransform(1, 0, 0, 1, 0, 0);
+          } else if (selectedProductId === "license-plate") {
+            hctx.translate(productBounds.x, productBounds.y);
+            hctx.scale(productBounds.width / 1024, productBounds.height / 512);
+            hctx.beginPath();
+            hctx.roundRect(74.5, 89.5, 875, 334, 42);
+            hctx.clip();
             hctx.setTransform(1, 0, 0, 1, 0, 0);
           }
           hctx.translate(centerX, centerY);
@@ -3146,6 +3153,7 @@ const BuildNovelty = () => {
   };
 
   const renderProductViewControls = () => {
+    if (selectedProductId === "license-plate") return null;
     const isTwoViewProduct = ["pillow-dolls", "sequence-pillows", "intention-bracelets"].includes(selectedProductId);
     const views = isTwoViewProduct
       ? [["front", "Front"], ["back", "Back"]]

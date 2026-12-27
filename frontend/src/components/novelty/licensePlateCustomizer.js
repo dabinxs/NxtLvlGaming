@@ -1,6 +1,11 @@
-// Novelty License Plate Customizer — Upgraded with Modern US (All 50 States + DC),
-// Vintage US Retro, Worldwide International, and Custom Background/Text Colors
-// while preserving 100% of existing teammate exports and options.
+// Novelty License Plate Customizer — Calibrated to the exact 1024x512 transparent
+// brushed-chrome license plate template PNG (Front-only view).
+// Supports Modern US (All 50 States + DC), Vintage US Retro, Worldwide International,
+// Custom Background/Text Colors, 3D Embossing, Borders, Materials/Finishes, and exact
+// 4-slot / round mounting hardware with transparent cutouts.
+
+export const LICENSE_PLATE_IMAGE = "/novelty-templates/license-plate.png";
+export const LICENSE_PLATE_PRINT_AREA = [0.0796, 0.1895, 0.8408, 0.6230];
 
 export const US_STATES_PLATES = [
   { code: "NH", name: "New Hampshire", slogan: "LIVE FREE OR DIE", bgTop: "#1f5f3b", bgBottom: "#f4f7f5", text: "#14452b", bar: "#1f5f3b" },
@@ -119,7 +124,7 @@ export const createDefaultPlate = () => ({
   border: "Single line",
   borderColor: "#143b77",
   borderThickness: 5,
-  overlay: true,
+  overlay: false,
   quantity: 1,
   pair: false,
   template: "",
@@ -189,206 +194,459 @@ export function getPlateRatio(d) {
   );
 }
 
+// Exact calibrated geometry of the 1024x512 brushed-chrome license plate PNG
+const IMG_W = 1024;
+const IMG_H = 512;
+
+// Inner opening strictly inside the 3D brushed chrome frame (includes the 6px navy rim zone so custom borders replace it cleanly)
+const OPENING = { x: 74.5, y: 89.5, w: 875, h: 334, r: 42 };
+// Pure white printable face strictly inside the default navy rim
+const FACE = { x: 81.5, y: 97, w: 861, h: 319, r: 35 };
+
+// Exact centers & bezel bounds of the 4 real photographed slotted mounting holes on 1024x512
+const HOLE_SLOTS = [
+  { cx: 257, cy: 112.5, bx: 192, by: 95, bw: 130, bh: 36, r: 18 },
+  { cx: 766.5, cy: 112.5, bx: 702, by: 95, bw: 130, bh: 36, r: 18 },
+  { cx: 257.5, cy: 400, bx: 192, by: 382, bw: 130, bh: 36, r: 18 },
+  { cx: 766.5, cy: 400, bx: 702, by: 382, bw: 130, bh: 36, r: 18 },
+];
+
 export function plateHolePoints(b) {
-  const insetX = b.width * 0.19,
-    insetY = b.height * 0.13;
-  return [
-    [b.x + insetX, b.y + insetY],
-    [b.x + b.width - insetX, b.y + insetY],
-    [b.x + insetX, b.y + b.height - insetY],
-    [b.x + b.width - insetX, b.y + b.height - insetY],
-  ];
+  return HOLE_SLOTS.map((slot) => [
+    b.x + (slot.cx / IMG_W) * b.width,
+    b.y + (slot.cy / IMG_H) * b.height,
+  ]);
 }
 
 export function plateHoleOverlap(b, d) {
-  if (!b) return false;
-  const points = plateHolePoints(b, d);
-  const textRects = [
-    { x: b.x + b.width * 0.17, y: b.y + b.height * 0.36, w: b.width * 0.66, h: b.height * 0.3 },
-    { x: b.x + b.width * 0.2, y: b.y + b.height * 0.19, w: b.width * 0.6, h: b.height * 0.13 },
-    { x: b.x + b.width * 0.2, y: b.y + b.height * 0.68, w: b.width * 0.6, h: b.height * 0.13 },
-  ];
-  return points.some(([x, y]) =>
-    textRects.some((r) => x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h)
-  );
+  if (!b || !d?.holes) return false;
+  // Top/bottom text sits in the 360px corridor between left & right slots; flag only if left/right alignment pushes long top/bottom text into slot bezels
+  if (d.alignment !== "center" && ((d.top || "").trim().length > 0 || (d.bottom || "").trim().length > 0)) {
+    return true;
+  }
+  return false;
 }
 
-export function drawLicensePlate(ctx, img, b, d) {
+export const getLicensePlatePlacementCenter = (canvas) => ({
+  x: (canvas?.width || 640) / 2,
+  y: (canvas?.height || 440) / 2,
+});
+
+let plateBuffer = null;
+let holeScratch = null;
+const getBuf = (existing, w, h) => {
+  const c = existing || document.createElement("canvas");
+  if (c.width !== w || c.height !== h) {
+    c.width = w;
+    c.height = h;
+  }
+  return c;
+};
+
+function drawSlotBezelMask(ctx) {
+  ctx.beginPath();
+  HOLE_SLOTS.forEach((s) => {
+    ctx.roundRect(s.bx, s.by, s.bw, s.bh, s.r);
+  });
+}
+
+function drawMountingHardware(octx, sctx, img, d) {
+  if (!d.holes) return;
+
+  if (d.holeStyle === "Round") {
+    HOLE_SLOTS.forEach((slot) => {
+      const holeR = 13.5;
+      // 1. Punch clean transparent circular hole right through the plate
+      octx.save();
+      octx.globalCompositeOperation = "destination-out";
+      octx.beginPath();
+      octx.arc(slot.cx, slot.cy, holeR, 0, Math.PI * 2);
+      octx.fill();
+      octx.restore();
+
+      // 2. Crisp 3D metallic rim around the circular hole
+      octx.save();
+      const rimGrad = octx.createLinearGradient(slot.cx - 18, slot.cy - 18, slot.cx + 18, slot.cy + 18);
+      rimGrad.addColorStop(0, "#eef2f6");
+      rimGrad.addColorStop(0.5, "#6b7280");
+      rimGrad.addColorStop(1, "#e2e8f0");
+      octx.strokeStyle = rimGrad;
+      octx.lineWidth = d.grommets ? 6.5 : 4;
+      octx.beginPath();
+      octx.arc(slot.cx, slot.cy, holeR + (d.grommets ? 3 : 1.8), 0, Math.PI * 2);
+      octx.stroke();
+
+      if (d.grommets) {
+        octx.strokeStyle = "#334155";
+        octx.lineWidth = 1.5;
+        octx.beginPath();
+        octx.arc(slot.cx, slot.cy, holeR + 6.5, 0, Math.PI * 2);
+        octx.stroke();
+      }
+      octx.restore();
+
+      // 3. Optional 3D Bolt Cap covering the hole
+      if (d.boltCaps) {
+        drawBoltCap(octx, slot.cx, slot.cy, 19, d.borderColor || "#143b77");
+      }
+    });
+    return;
+  }
+
+  // Default "Slotted": composite the 4 real photographed 3D chrome hole bezels cleanly ON TOP
+  if (img) {
+    sctx.save();
+    sctx.globalCompositeOperation = "source-over";
+    sctx.globalAlpha = 1;
+    sctx.clearRect(0, 0, IMG_W, IMG_H);
+    drawSlotBezelMask(sctx);
+    sctx.clip();
+    sctx.drawImage(img, 0, 0, IMG_W, IMG_H);
+    sctx.restore();
+
+    // Erase plate face strictly inside the transparent slot cutouts (using PNG's exact slot alpha)
+    octx.save();
+    octx.globalCompositeOperation = "destination-out";
+    HOLE_SLOTS.forEach((slot) => {
+      octx.beginPath();
+      octx.roundRect(slot.cx - 51.5, slot.cy - 8.5, 103, 17, 8.5);
+      octx.fill();
+    });
+    octx.restore();
+
+    // Draw real 3D chrome slot bezels cleanly over the plate face
+    octx.drawImage(sctx.canvas, 0, 0);
+
+    // Ensure cutouts match PNG's exact anti-aliased alpha
+    octx.save();
+    octx.globalCompositeOperation = "destination-in";
+    octx.drawImage(img, 0, 0, IMG_W, IMG_H);
+    octx.restore();
+  }
+
+  // Optional Grommets (reinforced brushed steel collar around each slot bezel)
+  if (d.grommets) {
+    HOLE_SLOTS.forEach((slot) => {
+      octx.save();
+      const grad = octx.createLinearGradient(slot.bx, slot.by, slot.bx, slot.by + slot.bh);
+      grad.addColorStop(0, "#f8fafc");
+      grad.addColorStop(0.5, "#94a3b8");
+      grad.addColorStop(1, "#475569");
+      octx.strokeStyle = grad;
+      octx.lineWidth = 4;
+      octx.beginPath();
+      octx.roundRect(slot.bx + 2, slot.by + 2, slot.bw - 4, slot.bh - 4, slot.r - 1);
+      octx.stroke();
+      octx.restore();
+    });
+  }
+
+  // Optional Bolt Caps (domed color-matched caps centered in each slot)
+  if (d.boltCaps) {
+    HOLE_SLOTS.forEach((slot) => {
+      drawBoltCap(octx, slot.cx, slot.cy, 17, d.borderColor || "#143b77");
+    });
+  }
+}
+
+function drawBoltCap(ctx, cx, cy, r, color) {
   ctx.save();
-  const innerX = b.x + b.width * 0.04;
-  const innerY = b.y + b.height * 0.11;
-  const innerW = b.width * 0.92;
-  const innerH = b.height * 0.78;
-  const cornerR = Math.min(24, (d.radius || 20) * (b.height / 320));
+  ctx.shadowColor = "rgba(0,0,0,0.45)";
+  ctx.shadowBlur = 5;
+  ctx.shadowOffsetY = 2;
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  ctx.fillStyle = color;
+  ctx.fill();
+  ctx.shadowColor = "transparent";
 
-  // Base metallic template
-  if (img) ctx.drawImage(img, b.x, b.y, b.width, b.height);
+  // Metallic specular dome highlight
+  const dome = ctx.createRadialGradient(cx - r * 0.32, cy - r * 0.32, r * 0.1, cx, cy, r);
+  dome.addColorStop(0, "rgba(255,255,255,0.65)");
+  dome.addColorStop(0.55, "rgba(255,255,255,0.08)");
+  dome.addColorStop(1, "rgba(0,0,0,0.38)");
+  ctx.fillStyle = dome;
+  ctx.fill();
 
-  // Category-specific plate face rendering (Modern US / Vintage US / Worldwide / Custom BG)
-  let mainTextColor = d.customBgEnabled ? d.customTextColor : d.emboss ? "#59616a" : "#172b4d";
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = "rgba(255,255,255,0.5)";
+  ctx.stroke();
+  ctx.restore();
+}
+
+export function drawLicensePlate(ctx, img, b, d, options = {}) {
+  if (!b) return;
+  const forPrintProduction = Boolean(options?.forPrintProduction);
+
+  plateBuffer = getBuf(plateBuffer, IMG_W, IMG_H);
+  holeScratch = getBuf(holeScratch, IMG_W, IMG_H);
+  const octx = plateBuffer.getContext("2d");
+  const sctx = holeScratch.getContext("2d");
+
+  octx.save();
+  octx.globalCompositeOperation = "source-over";
+  octx.globalAlpha = 1;
+  octx.clearRect(0, 0, IMG_W, IMG_H);
+
+  // 1. Base photographed 3D brushed-chrome frame
+  if (img) {
+    octx.drawImage(img, 0, 0, IMG_W, IMG_H);
+  }
+
+  // 2. Render customized plate face STRICTLY inside the chrome frame opening
+  const userCornerR = Math.max(8, Math.min(44, (d.radius ?? 24) * 1.45));
+  let mainTextColor = d.customBgEnabled ? d.customTextColor : d.emboss ? "#1f2937" : "#172b4d";
   let leftShift = 0;
 
+  octx.save();
+  octx.beginPath();
+  octx.roundRect(OPENING.x, OPENING.y, OPENING.w, OPENING.h, OPENING.r);
+  octx.clip();
+
+  // Base face fill (replaces default white + navy rim cleanly so all categories & borders are exact)
   if (d.category === "Modern US (50 States)") {
     const st = US_STATES_PLATES.find((s) => s.code === d.usStateCode) || US_STATES_PLATES[0];
-    ctx.save();
-    ctx.beginPath();
-    ctx.roundRect(innerX, innerY, innerW, innerH, cornerR);
-    ctx.clip();
-    const grad = ctx.createLinearGradient(0, innerY, 0, innerY + innerH);
+    const grad = octx.createLinearGradient(0, OPENING.y, 0, OPENING.y + OPENING.h);
     grad.addColorStop(0, st.bgTop);
     grad.addColorStop(0.32, "#ffffff");
     grad.addColorStop(0.84, st.bgBottom);
     grad.addColorStop(1, st.bar);
-    ctx.fillStyle = grad;
-    ctx.fillRect(innerX, innerY, innerW, innerH);
-    // Top state header accent bar
-    ctx.fillStyle = st.bar;
-    ctx.globalAlpha = 0.18;
-    ctx.fillRect(innerX, innerY, innerW, innerH * 0.24);
-    ctx.restore();
+    octx.fillStyle = grad;
+    octx.fillRect(OPENING.x, OPENING.y, OPENING.w, OPENING.h);
+    // Subtle state top header band
+    octx.fillStyle = st.bar;
+    octx.globalAlpha = 0.16;
+    octx.fillRect(OPENING.x, OPENING.y, OPENING.w, OPENING.h * 0.22);
+    octx.globalAlpha = 1;
     mainTextColor = st.text;
   } else if (d.category === "Vintage US Classic") {
     const vp = VINTAGE_US_PLATES.find((v) => v.id === d.vintageId) || VINTAGE_US_PLATES[0];
-    ctx.save();
-    ctx.beginPath();
-    ctx.roundRect(innerX, innerY, innerW, innerH, cornerR);
-    ctx.fillStyle = vp.bg;
-    ctx.fill();
-    ctx.restore();
+    octx.fillStyle = vp.bg;
+    octx.fillRect(OPENING.x, OPENING.y, OPENING.w, OPENING.h);
     mainTextColor = vp.text;
   } else if (d.category === "Worldwide International") {
     const wp = WORLDWIDE_PLATES.find((w) => w.id === d.worldwideId) || WORLDWIDE_PLATES[0];
-    ctx.save();
-    ctx.beginPath();
-    ctx.roundRect(innerX, innerY, innerW, innerH, cornerR);
-    ctx.clip();
-    ctx.fillStyle = wp.bg;
-    ctx.fillRect(innerX, innerY, innerW, innerH);
+    octx.fillStyle = wp.bg;
+    octx.fillRect(OPENING.x, OPENING.y, OPENING.w, OPENING.h);
     if (wp.region === "EU" || wp.region === "UK") {
-      const stripW = innerW * 0.115;
-      ctx.fillStyle = wp.bandColor;
-      ctx.fillRect(innerX, innerY, stripW, innerH);
-      // 12 Euro gold stars circle + Country letter
-      ctx.strokeStyle = "#facc15";
-      ctx.lineWidth = Math.max(1.5, innerH * 0.02);
-      ctx.setLineDash([2, 2.5]);
-      ctx.beginPath();
-      ctx.arc(innerX + stripW / 2, innerY + innerH * 0.34, stripW * 0.27, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.setLineDash([]);
-      ctx.fillStyle = "#ffffff";
-      ctx.font = `900 ${Math.max(10, innerH * 0.22)}px Arial, sans-serif`;
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText(wp.countryCode, innerX + stripW / 2, innerY + innerH * 0.74);
-      leftShift = stripW * 0.45;
+      const stripW = FACE.w * 0.11;
+      octx.fillStyle = wp.bandColor;
+      octx.fillRect(OPENING.x, OPENING.y, stripW + (FACE.x - OPENING.x), OPENING.h);
+      // 12 Euro gold stars ring + Country code
+      const bandCx = FACE.x + stripW * 0.5;
+      octx.strokeStyle = "#facc15";
+      octx.lineWidth = 3.5;
+      octx.setLineDash([4, 6]);
+      octx.beginPath();
+      octx.arc(bandCx, FACE.y + FACE.h * 0.34, stripW * 0.27, 0, Math.PI * 2);
+      octx.stroke();
+      octx.setLineDash([]);
+      octx.fillStyle = "#ffffff";
+      octx.font = "900 44px Arial, sans-serif";
+      octx.textAlign = "center";
+      octx.textBaseline = "middle";
+      octx.fillText(wp.countryCode, bandCx, FACE.y + FACE.h * 0.72);
+      leftShift = stripW * 0.48;
     }
-    ctx.restore();
     mainTextColor = wp.text;
   } else if (d.customBgEnabled) {
-    ctx.save();
-    ctx.beginPath();
-    ctx.roundRect(innerX, innerY, innerW, innerH, cornerR);
-    ctx.fillStyle = d.customBgColor || "#f8fafc";
-    ctx.fill();
-    ctx.restore();
+    octx.fillStyle = d.customBgColor || "#f8fafc";
+    octx.fillRect(OPENING.x, OPENING.y, OPENING.w, OPENING.h);
+    mainTextColor = d.customTextColor || "#172b4d";
+  } else {
+    // Clean default crisp white plate face
+    octx.fillStyle = "#fbfbfc";
+    octx.fillRect(OPENING.x, OPENING.y, OPENING.w, OPENING.h);
   }
 
-  const color = d.material === "Acrylic" ? "#afd9f2" : d.material === "Composite" ? "#d8d9dc" : "#e9ecef";
-  if ((d.material !== "Aluminum" || d.finish === "Matte") && d.category === "Custom / Blank" && !d.customBgEnabled) {
-    ctx.globalCompositeOperation = "source-atop";
-    ctx.globalAlpha = 0.24;
-    ctx.fillStyle = color;
-    ctx.fillRect(b.x, b.y, b.width, b.height);
-    ctx.globalCompositeOperation = "source-over";
-    ctx.globalAlpha = 1;
-  }
-  if (d.finish === "Brushed metallic") {
-    ctx.globalAlpha = 0.16;
-    ctx.strokeStyle = "#4e5c69";
-    ctx.lineWidth = 1;
-    for (let y = innerY; y < innerY + innerH; y += 4) {
-      ctx.beginPath();
-      ctx.moveTo(innerX + 6, y);
-      ctx.lineTo(innerX + innerW - 6, y);
-      ctx.stroke();
+  // Material tint (Acrylic cool gloss / Composite subtle graphite tint / Aluminum crisp metal)
+  if (d.category === "Custom / Blank" && !d.customBgEnabled) {
+    if (d.material === "Acrylic") {
+      octx.fillStyle = "rgba(186, 224, 248, 0.24)";
+      octx.fillRect(OPENING.x, OPENING.y, OPENING.w, OPENING.h);
+    } else if (d.material === "Composite") {
+      octx.fillStyle = "rgba(195, 200, 208, 0.28)";
+      octx.fillRect(OPENING.x, OPENING.y, OPENING.w, OPENING.h);
     }
-    ctx.globalAlpha = 1;
   }
 
-  const cx = b.x + b.width / 2 + leftShift;
+  // Finish effect (Matte / Gloss / Brushed metallic / Protective)
+  if (d.finish === "Brushed metallic") {
+    octx.save();
+    octx.globalAlpha = 0.14;
+    octx.strokeStyle = "#475569";
+    octx.lineWidth = 1.2;
+    for (let y = OPENING.y; y < OPENING.y + OPENING.h; y += 5) {
+      octx.beginPath();
+      octx.moveTo(OPENING.x, y);
+      octx.lineTo(OPENING.x + OPENING.w, y);
+      octx.stroke();
+    }
+    octx.restore();
+  } else if (d.finish === "Gloss" || d.finish === "Protective") {
+    octx.save();
+    const sheen = octx.createLinearGradient(OPENING.x, OPENING.y, OPENING.x + OPENING.w * 0.7, OPENING.y + OPENING.h);
+    sheen.addColorStop(0, "rgba(255,255,255,0.22)");
+    sheen.addColorStop(0.35, "rgba(255,255,255,0.03)");
+    sheen.addColorStop(0.55, "rgba(255,255,255,0.12)");
+    sheen.addColorStop(1, "rgba(0,0,0,0.04)");
+    octx.fillStyle = sheen;
+    octx.fillRect(OPENING.x, OPENING.y, OPENING.w, OPENING.h);
+    octx.restore();
+  } else if (d.finish === "Matte") {
+    octx.fillStyle = "rgba(15, 23, 42, 0.06)";
+    octx.fillRect(OPENING.x, OPENING.y, OPENING.w, OPENING.h);
+  }
+
+  // 3. Border & Frame (replaces default navy pinstripe cleanly with user's style, color, thickness & corner radius!)
+  if (d.border !== "None" && d.borderThickness > 0) {
+    const strokeW = Math.max(2, d.borderThickness * 1.4);
+    const pad = strokeW / 2 + 2;
+    octx.save();
+    octx.strokeStyle = d.borderColor || "#143b77";
+    octx.lineWidth = strokeW;
+    octx.beginPath();
+    octx.roundRect(
+      OPENING.x + pad,
+      OPENING.y + pad,
+      OPENING.w - pad * 2,
+      OPENING.h - pad * 2,
+      Math.max(8, userCornerR)
+    );
+    octx.stroke();
+
+    if (d.border === "Double line") {
+      const innerPad = pad + strokeW + 3;
+      octx.lineWidth = Math.max(2, strokeW * 0.55);
+      octx.beginPath();
+      octx.roundRect(
+        OPENING.x + innerPad,
+        OPENING.y + innerPad,
+        OPENING.w - innerPad * 2,
+        OPENING.h - innerPad * 2,
+        Math.max(6, userCornerR - 6)
+      );
+      octx.stroke();
+    } else if (d.border === "Decorative") {
+      octx.lineWidth = 3;
+      octx.beginPath();
+      octx.moveTo(FACE.x + 115 + leftShift, 152);
+      octx.lineTo(FACE.x + FACE.w - 115, 152);
+      octx.moveTo(FACE.x + 115 + leftShift, 360);
+      octx.lineTo(FACE.x + FACE.w - 115, 360);
+      octx.stroke();
+    }
+    octx.restore();
+  }
+
+  // 4. Stamped / Embossed Plate Typography (calibrated strictly between the 4 mounting slots!)
   const font =
     d.font === "Serif"
-      ? "Georgia,serif"
+      ? "Georgia, serif"
       : d.font === "Monospace"
       ? "monospace"
       : ["Anton", "Bebas Neue", "Black Ops One", "Bungee"].includes(d.font)
-      ? `"${d.font}", Arial Black, sans-serif`
-      : "Arial Black,Arial,sans-serif";
-  ctx.textAlign = d.alignment;
-  ctx.textBaseline = "middle";
-  const textX =
-    d.alignment === "left"
-      ? b.x + b.width * 0.22 + leftShift
-      : d.alignment === "right"
-      ? b.x + b.width * 0.78
-      : cx;
-  const fit = (s, max) => Math.min(max, (b.width * 0.76) / Math.max(1, (s || "").length * 0.62));
+      ? `"${d.font}", "Arial Black", sans-serif`
+      : '"Arial Black", Arial, sans-serif';
+
+  const align = d.alignment || "center";
+  const centerX = IMG_W / 2 + leftShift;
+  const sideCorridorMaxW = d.holes ? 356 : 740;
+  const mainMaxW = 790 - leftShift * 1.4;
+
+  const topBottomX =
+    align === "left"
+      ? (d.holes ? 336 : FACE.x + 42) + leftShift
+      : align === "right"
+      ? d.holes ? 688 : FACE.x + FACE.w - 42
+      : centerX;
+
+  const mainX =
+    align === "left"
+      ? FACE.x + 42 + leftShift
+      : align === "right"
+      ? FACE.x + FACE.w - 42
+      : centerX;
+
+  const fitSize = (str, maxFont, maxWidth) => {
+    const len = Math.max(1, (str || "").length);
+    return Math.min(maxFont, maxWidth / (len * 0.64));
+  };
+
   const rows = [
-    [d.top, 0.27, fit(d.top, Math.max(10, b.height * 0.095))],
-    [d.main, 0.52, fit(d.main, Math.max(14, b.height * 0.27))],
-    [d.bottom, 0.77, fit(d.bottom, Math.max(9, b.height * 0.085))],
+    { str: d.top, x: topBottomX, y: 124, size: fitSize(d.top, 33, sideCorridorMaxW), maxW: sideCorridorMaxW },
+    { str: d.main, x: mainX, y: 256, size: fitSize(d.main, 128, mainMaxW), maxW: mainMaxW },
+    { str: d.bottom, x: topBottomX, y: 388, size: fitSize(d.bottom, 29, sideCorridorMaxW), maxW: sideCorridorMaxW },
   ];
-  rows.forEach(([str, ry, size]) => {
-    if (!str) return;
-    ctx.font = `${d.emboss ? "900" : "700"} ${size}px ${font}`;
-    ctx.letterSpacing = `${d.spacing}px`;
-    ctx.fillStyle = mainTextColor;
-    ctx.shadowColor = d.emboss ? "rgba(255,255,255,0.65)" : "transparent";
-    ctx.shadowBlur = d.emboss ? 2 : 0;
-    ctx.shadowOffsetY = d.emboss ? -1.5 : 0;
-    ctx.fillText(str.slice(0, 34), textX, b.y + b.height * ry, b.width * 0.74);
+
+  octx.save();
+  octx.textAlign = align;
+  octx.textBaseline = "middle";
+  rows.forEach(({ str, x, y, size, maxW }) => {
+    const text = (str || "").trim().slice(0, 34);
+    if (!text) return;
+    octx.font = `${d.emboss ? "900" : "700"} ${Math.round(size)}px ${font}`;
+    if ("letterSpacing" in octx) {
+      octx.letterSpacing = `${(d.spacing ?? 2) * 1.6}px`;
+    }
+    if (d.emboss) {
+      // Crisp stamped aluminum highlight bevel + drop shadow
+      octx.fillStyle = "rgba(255,255,255,0.7)";
+      octx.fillText(text, x, y - 2.2, maxW);
+      octx.shadowColor = "rgba(0,0,0,0.32)";
+      octx.shadowBlur = 3;
+      octx.shadowOffsetX = 1.5;
+      octx.shadowOffsetY = 2.5;
+    } else {
+      octx.shadowColor = "transparent";
+      octx.shadowBlur = 0;
+    }
+    octx.fillStyle = mainTextColor;
+    octx.fillText(text, x, y, maxW);
   });
+  octx.restore();
 
-  ctx.shadowColor = "transparent";
-  if (d.border !== "None" && d.borderThickness > 0) {
-    ctx.strokeStyle = d.borderColor;
-    ctx.lineWidth = d.borderThickness;
-    ctx.setLineDash(d.border === "Double line" ? [2, 2] : []);
-    ctx.beginPath();
-    ctx.roundRect(b.x + b.width * 0.065, b.y + b.height * 0.15, b.width * 0.87, b.height * 0.7, Math.max(4, cornerR * 0.7));
-    ctx.stroke();
-    ctx.setLineDash([]);
-    if (d.border === "Double line") {
-      ctx.beginPath();
-      ctx.roundRect(b.x + b.width * 0.085, b.y + b.height * 0.18, b.width * 0.83, b.height * 0.64, Math.max(3, cornerR * 0.55));
-      ctx.stroke();
+  // Inner subtle recessed drop-shadow from the chrome bezel onto the plate face
+  octx.save();
+  octx.strokeStyle = "rgba(0,0,0,0.28)";
+  octx.lineWidth = 6;
+  octx.beginPath();
+  octx.roundRect(OPENING.x - 1, OPENING.y - 1, OPENING.w + 2, OPENING.h + 2, OPENING.r);
+  octx.stroke();
+  octx.restore();
+
+  octx.restore(); // end OPENING clip
+
+  // 5. Composite exact 3D mounting holes / round holes / grommets / bolt caps
+  drawMountingHardware(octx, sctx, img, d);
+
+  // 6. Optional safe-zone overlay guides (hidden during print export)
+  if (d.overlay && !forPrintProduction) {
+    octx.save();
+    octx.strokeStyle = "rgba(56, 189, 248, 0.78)";
+    octx.lineWidth = 2.5;
+    octx.setLineDash([10, 7]);
+    octx.beginPath();
+    octx.roundRect(FACE.x + 12, FACE.y + 12, FACE.w - 24, FACE.h - 24, 24);
+    octx.stroke();
+    if (d.holes) {
+      octx.strokeStyle = "rgba(251, 191, 36, 0.85)";
+      octx.setLineDash([6, 5]);
+      HOLE_SLOTS.forEach((slot) => {
+        octx.beginPath();
+        if (d.holeStyle === "Round") {
+          octx.arc(slot.cx, slot.cy, 24, 0, Math.PI * 2);
+        } else {
+          octx.roundRect(slot.bx - 6, slot.by - 6, slot.bw + 12, slot.bh + 12, slot.r + 4);
+        }
+        octx.stroke();
+      });
     }
-    if (d.border === "Decorative") {
-      ctx.strokeStyle = d.borderColor;
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(b.x + b.width * 0.18, b.y + b.height * 0.33);
-      ctx.lineTo(b.x + b.width * 0.82, b.y + b.height * 0.33);
-      ctx.moveTo(b.x + b.width * 0.18, b.y + b.height * 0.69);
-      ctx.lineTo(b.x + b.width * 0.82, b.y + b.height * 0.69);
-      ctx.stroke();
-    }
+    octx.restore();
   }
 
-  if (d.holes) {
-    plateHolePoints(b, d).forEach(([x, y]) => {
-      ctx.beginPath();
-      if (d.holeStyle === "Round") ctx.arc(x, y, Math.max(3, b.height * 0.025), 0, Math.PI * 2);
-      else ctx.roundRect(x - b.width * 0.045, y - b.height * 0.026, b.width * 0.09, b.height * 0.052, 5);
-      ctx.fillStyle = "#07101c";
-      ctx.fill();
-      if (d.grommets || d.boltCaps) {
-        ctx.strokeStyle = d.boltCaps ? d.borderColor : "#c6cbd0";
-        ctx.lineWidth = Math.max(2, b.height * 0.012);
-        ctx.stroke();
-      }
-    });
-  }
-  ctx.restore();
+  octx.restore();
+
+  // Draw final high-res plate buffer cleanly onto the display canvas
+  ctx.drawImage(plateBuffer, b.x, b.y, b.width, b.height);
 }
