@@ -1436,6 +1436,8 @@ const BuildNovelty = () => {
     setBgImage(null);
     setSelectedLayerId(null);
     setDescription("");
+    setDesignTitle("");
+    setDesignError("");
     setPreviewDataUrl("");
     setSavedDesign(null);
     setIsSubmitted(false);
