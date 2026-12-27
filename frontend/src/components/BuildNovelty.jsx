@@ -1,3 +1,4 @@
+import "./novelty/mobileStudio.css";
 import React, { useState, useRef, useEffect, useCallback } from "react";
 import { useSearchParams, useNavigate } from "react-router-dom";
 import {
@@ -1765,8 +1766,10 @@ const BuildNovelty = () => {
     (canvas, includeSelection = true, forPrintProduction = false, designOnly = false) => {
       if (!canvas) return;
       let ctx = canvas.getContext("2d");
-      const w = canvas.width;
-      const h = canvas.height;
+      const w = 640;
+      const h = 440;
+      ctx.setTransform(canvas.width / w, 0, 0, canvas.height / h, 0, 0);
+      ctx.imageSmoothingQuality = "high";
 
       // Print exports keep the customer's artwork and leave the mockup behind.
       ctx.clearRect(0, 0, w, h);
@@ -1913,18 +1916,20 @@ const BuildNovelty = () => {
         const [left, top, areaWidth, areaHeight] = printAreas[selectedProductId] || [0.16, 0.16, 0.68, 0.68];
         surfaceArea = { x: x + width * left, y: y + height * top, width: width * areaWidth, height: height * areaHeight };
         artworkCanvas = document.createElement("canvas");
-        artworkCanvas.width = w;
-        artworkCanvas.height = h;
+        artworkCanvas.width = canvas.width;
+        artworkCanvas.height = canvas.height;
         ctx = artworkCanvas.getContext("2d");
+        ctx.setTransform(canvas.width / w, 0, 0, canvas.height / h, 0, 0);
         ctx.clearRect(0, 0, w, h);
       }
 
       // 3. Draw Fused Background Image if present
       if (selectedProductId === "laser-keychains" && productBounds && !advancedProductPreview) {
         const keychainArtwork = document.createElement("canvas");
-        keychainArtwork.width = w;
-        keychainArtwork.height = h;
+        keychainArtwork.width = canvas.width;
+        keychainArtwork.height = canvas.height;
         ctx = keychainArtwork.getContext("2d");
+        ctx.setTransform(canvas.width / w, 0, 0, canvas.height / h, 0, 0);
         ctx.save(); keychainSafeArea(ctx, productBounds, keychainDesign); ctx.clip();
       }
       if (selectedProductId === "stamped-rings" && productBounds && !advancedProductPreview) {
@@ -2001,7 +2006,7 @@ const BuildNovelty = () => {
         ctx = outputContext;
         ctx.save(); keychainSafeArea(ctx, productBounds, keychainDesign); ctx.clip();
         ctx.globalAlpha = .3 + keychainDesign[keychainDesign.activeSide.toLowerCase()].contrast / 140;
-        ctx.drawImage(keychainArtwork, 0, 0);
+        ctx.drawImage(keychainArtwork, 0, 0, w, h);
         ctx.restore();
       }
       if (selectedProductId === "stamped-rings" && productBounds && !advancedProductPreview) ctx.restore();
@@ -2135,16 +2140,7 @@ const BuildNovelty = () => {
       const timer = setTimeout(() => {
         if (fullCanvasRef.current) {
           redrawCanvasOnTarget(fullCanvasRef.current);
-          if (compactCanvasRef.current) {
-            const ctx = fullCanvasRef.current.getContext("2d");
-            ctx.drawImage(
-              compactCanvasRef.current,
-              0,
-              0,
-              fullCanvasRef.current.width,
-              fullCanvasRef.current.height
-            );
-          }
+
         }
       }, 50);
       return () => {
@@ -2792,8 +2788,9 @@ const BuildNovelty = () => {
     const canvas = getActiveCanvas() || compactCanvasRef.current;
     if (!canvas) return "";
     const exportCanvas = document.createElement("canvas");
-    exportCanvas.width = canvas.width;
-    exportCanvas.height = canvas.height;
+    const scale = forPrintProduction ? 6 : 1;
+    exportCanvas.width = canvas.width * scale;
+    exportCanvas.height = canvas.height * scale;
     redrawCanvasOnTarget(exportCanvas, false, forPrintProduction, designOnly);
     if (!designOnly) return exportCanvas.toDataURL("image/png");
 
@@ -3405,7 +3402,7 @@ const BuildNovelty = () => {
       ? "rounded-xl border border-white/10 bg-[#050f1c] p-4"
       : "rounded-xl border border-white/10 bg-[#040c18] p-3.5";
     return (
-      <section className={controlClass} aria-label="Selected object controls">
+      <section className={`novelty-adjust ${controlClass}`} aria-label="Selected object controls">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <p className="text-[10px] font-bold uppercase tracking-widest text-[#38adff]">Selected {isImage ? "image" : selectedDesignObject.type}</p>
@@ -4774,7 +4771,7 @@ const BuildNovelty = () => {
 
       {/* ================= DEDICATED FULL SKETCH STUDIO MODE OVERLAY ================= */}
       {isFullSketchMode && (
-        <div className="fixed inset-0 z-[80] flex h-dvh min-h-0 flex-col overflow-hidden bg-[#040c17] text-white animate-in fade-in duration-200">
+        <div className="novelty-workspace fixed inset-0 z-[80] flex h-dvh min-h-0 flex-col overflow-hidden bg-[#040c17] text-white animate-in fade-in duration-200">
           
           {/* FULL SKETCH TOP TOOLBAR */}
           <div className="min-h-14 sm:h-16 border-b border-white/10 bg-[#061426] px-3 sm:px-6 py-2 sm:py-0 flex items-center justify-between gap-2 shrink-0">
@@ -5041,7 +5038,7 @@ const BuildNovelty = () => {
                   onPointerMove={advancedProductPreview ? undefined : (e) => draw(e, fullCanvasRef)}
                   onPointerUp={advancedProductPreview ? undefined : stopDrawing}
                   onPointerCancel={advancedProductPreview ? undefined : stopDrawing}
-                  className={`w-full lg:w-[800px] h-[235px] sm:h-[320px] lg:h-[540px] touch-none object-contain max-w-full lg:max-h-[70vh] ${advancedProductPreview ? "cursor-default" : selectedProductId === "sequence-pillows" && sequinDesign.swipeEnabled ? "cursor-crosshair" : tool === "select" ? "cursor-move" : "cursor-crosshair"}`}
+                  className={`w-full lg:w-[800px] h-[min(31dvh,65vw)] lg:h-[540px] touch-none object-contain max-w-full lg:max-h-[70vh] ${advancedProductPreview ? "cursor-default" : selectedProductId === "sequence-pillows" && sequinDesign.swipeEnabled ? "cursor-crosshair" : tool === "select" ? "cursor-move" : "cursor-crosshair"}`}
                 />
                 {renderProductViewControls()}
               </div>
@@ -5052,11 +5049,12 @@ const BuildNovelty = () => {
             </div>
 
             {/* MOBILE-ONLY TAB BAR BELOW CANVAS (Easy switching between Options, Tools & Stickers) */}
-            <div role="tablist" aria-label="Studio controls" className="order-2 lg:hidden grid grid-cols-3 border-y border-white/10 bg-[#061426] p-1.5 gap-1.5 shrink-0">
+            <div role="tablist" aria-label="Studio controls" className="order-2 lg:hidden grid grid-cols-4 border-y border-white/10 bg-[#061426] p-1.5 gap-1.5 shrink-0">
               {[
-                { id: "options", label: "Product Options" },
-                { id: "tools", label: "Draw & Upload" },
-                { id: "stickers", label: "Stickers & Layers" },
+                { id: "options", label: "Product" },
+                { id: "tools", label: "Create" },
+                { id: "stickers", label: "Layers" },
+                { id: "edit", label: "Adjust" },
               ].map((tab) => (
                 <button
                   key={tab.id}
@@ -5064,7 +5062,7 @@ const BuildNovelty = () => {
                   role="tab"
                   aria-selected={fullSketchMobileTab === tab.id}
                   onClick={() => setFullSketchMobileTab(tab.id)}
-                  className={`rounded-xl py-2 text-[11px] font-bold transition-colors ${
+                  className={`rounded-xl min-h-11 py-2 text-xs font-bold transition-colors ${
                     fullSketchMobileTab === tab.id
                       ? "bg-[#0099FF] text-white shadow-[0_0_12px_rgba(0,153,255,0.35)]"
                       : "bg-white/5 text-white/65"
@@ -5080,7 +5078,14 @@ const BuildNovelty = () => {
               <div className="order-3 lg:hidden custom-scrollbar min-h-0 flex-1 overflow-y-auto overscroll-contain bg-[#061222] p-3.5 space-y-4">
                 {renderStickerStrip("Sticker collection")}
                 {renderLayersPanel()}
-                {renderObjectControls("full")}
+              </div>
+            )}
+
+            {fullSketchMobileTab === "edit" && (
+              <div className="order-3 lg:hidden min-h-0 flex-1 overflow-y-auto overscroll-contain bg-[#061222] p-3">
+                {renderObjectControls("full") || (
+                  <button className="w-full rounded-xl bg-sky-600 p-3 text-sm font-bold" onClick={() => setFullSketchMobileTab("stickers")}>Choose a layer to adjust</button>
+                )}
               </div>
             )}
 
@@ -5094,8 +5099,7 @@ const BuildNovelty = () => {
               </section>
               {renderStyleTabPanel()}
               
-              {renderLayersPanel()}
-              {renderObjectControls("full")}
+              <div className="hidden lg:block space-y-4">{renderLayersPanel()}{renderObjectControls("full")}</div>
 
               {/* 3. BOTTOM CARD: Quick Actions (Matching user reference photo 5) */}
               <div className="rounded-2xl border border-white/10 bg-[#040c18] p-3.5 shadow-lg flex flex-col gap-2">

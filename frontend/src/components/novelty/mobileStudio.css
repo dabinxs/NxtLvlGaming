@@ -1,0 +1,49 @@
+@media (max-width: 1023px) {
+  .novelty-workspace .order-3 {
+    padding-bottom: calc(1rem + env(safe-area-inset-bottom));
+    overflow-x: hidden;
+  }
+
+  .novelty-workspace .order-3 > * {
+    flex-shrink: 0;
+    max-width: 100%;
+  }
+
+  .novelty-adjust,
+  .novelty-adjust *,
+  .novelty-workspace .order-3 :is(div, section, label, input, select, button) {
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  .novelty-adjust button,
+  .novelty-workspace .order-3 button {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    min-height: 42px;
+  }
+
+  :is(.novelty-adjust, .novelty-workspace .order-3) :is(input, select, textarea) {
+    font-size: 16px;
+    min-height: 42px;
+  }
+
+  :is(.novelty-adjust, .novelty-workspace .order-3) input[type="range"] {
+    width: 100%;
+    margin-inline: 0;
+    touch-action: pan-y;
+    accent-color: #0099ff;
+  }
+
+  .novelty-workspace [aria-label$="style options"] {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 6px;
+  }
+
+  .novelty-workspace [aria-label$="style options"] button {
+    flex: none;
+    white-space: nowrap;
+  }
+}

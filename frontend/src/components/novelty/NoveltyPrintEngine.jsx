@@ -127,7 +127,7 @@ async function prepareQueueUploadBlob(imageDataUrl) {
   });
   const w = img.naturalWidth || img.width || 1200;
   const h = img.naturalHeight || img.height || 900;
-  const scale = Math.min(1, 1600 / Math.max(w, h));
+  const scale = Math.min(1, 3840 / Math.max(w, h));
   const c = document.createElement("canvas");
   c.width = Math.max(1, Math.round(w * scale));
   c.height = Math.max(1, Math.round(h * scale));
@@ -135,7 +135,12 @@ async function prepareQueueUploadBlob(imageDataUrl) {
   ctx.fillStyle = "#ffffff";
   ctx.fillRect(0, 0, c.width, c.height);
   ctx.drawImage(img, 0, 0, c.width, c.height);
-  const jpegBlob = await new Promise((resolve) => c.toBlob((b) => resolve(b), "image/jpeg", 0.9));
+  let jpegBlob;
+  for (const quality of [0.98, 0.93, 0.85]) {
+    jpegBlob = await new Promise(resolve => c.toBlob(resolve, "image/jpeg", quality));
+    if (jpegBlob && jpegBlob.size <= 4_200_000) break;
+  }
+  if (!jpegBlob) throw new Error("Could not encode print artwork");
   return { blob: jpegBlob, contentType: "image/jpeg", ext: ".jpg" };
 }
 
@@ -627,7 +632,7 @@ export const PostDesignEditorModal = ({
     const srcW = sourceImg.naturalWidth || sourceImg.width;
     const srcH = sourceImg.naturalHeight || sourceImg.height;
     const preset = CROP_PRESETS.find((c) => c.id === cropPreset);
-    const outBase = 1200;
+    const outBase = Math.min(3840, Math.max(1200, srcW, srcH));
     let outW = srcW;
     let outH = srcH;
     if (preset?.ratio) {
@@ -1271,7 +1276,7 @@ export const PrintSheetComposerModal = ({
     e.target.value = "";
   };
 
-  const buildAllSheetPageUrls = (mime = "image/png", quality = 0.94, dpi = 240) => {
+  const buildAllSheetPageUrls = (mime = "image/png", quality = 0.94, dpi = 300) => {
     const pageUrls = [];
     for (let p = 0; p < totalPages; p++) {
       const hiRes = document.createElement("canvas");
@@ -1282,7 +1287,7 @@ export const PrintSheetComposerModal = ({
   };
 
   const handlePrintAllPages = () => {
-    const pageUrls = buildAllSheetPageUrls("image/png", 0.95, 240);
+    const pageUrls = buildAllSheetPageUrls("image/png", 0.95, 300);
     triggerZeroMarginHardwarePrint(pageUrls, {
       paperId,
       orientation,
@@ -1294,7 +1299,7 @@ export const PrintSheetComposerModal = ({
   const handleDownloadTruePdf = async () => {
     setIsExportingPdf(true);
     try {
-      const pageJpegs = buildAllSheetPageUrls("image/jpeg", 0.93, 240);
+      const pageJpegs = buildAllSheetPageUrls("image/jpeg", 0.93, 300);
       await downloadMultiPagePdf(pageJpegs, {
         paperId,
         orientation,
@@ -1308,7 +1313,7 @@ export const PrintSheetComposerModal = ({
 
   const handleExportCurrentSheetPng = () => {
     const hiRes = document.createElement("canvas");
-    renderPageToCanvas(hiRes, activePage, 240);
+    renderPageToCanvas(hiRes, activePage, 300);
     const a = document.createElement("a");
     a.href = hiRes.toDataURL("image/png");
     a.download = `novelty-print-sheet-${paperId}-${slotsPerPage}up-p${activePage + 1}.png`;
