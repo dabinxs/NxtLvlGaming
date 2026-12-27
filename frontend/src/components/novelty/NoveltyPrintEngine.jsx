@@ -1627,10 +1627,11 @@ export const PrintStationModal = ({
   products,
   onOpenBatchInComposer,
   onEditQueuedJob,
+  onQueueCountChange,
 }) => {
   const [activeTab, setActiveTab] = useState("queue");
   const [stationFilter, setStationFilter] = useState("all");
-  const [jobs, setJobs] = useState([]);
+  const [jobs, setJobs] = useState(() => loadLocalPrintQueue());
   const [selectedIds, setSelectedIds] = useState([]);
   const [autoPrint, setAutoPrint] = useState(false);
   const [mirrorEvent, setMirrorEvent] = useState(false);
@@ -1760,7 +1761,8 @@ export const PrintStationModal = ({
       (a, b) => (b.ticketNumber || 0) - (a.ticketNumber || 0)
     );
     setJobs(mergedList);
-  }, [products]);
+    onQueueCountChange?.(mergedList.filter((j) => j.status !== "printed").length);
+  }, [products, onQueueCountChange]);
 
   // Live 3-second polling loop while Print Station is open (matches nextleveltattoos.org 3000ms loop!)
   useEffect(() => {
@@ -1774,6 +1776,7 @@ export const PrintStationModal = ({
     setJobs((curr) => {
       const updated = curr.map((j) => (ids.includes(j.id) ? { ...j, status: nextStatus } : j));
       saveLocalPrintQueue(updated);
+      onQueueCountChange?.(updated.filter((j) => j.status !== "printed").length);
       return updated;
     });
     if (nextStatus === "printed") {
@@ -1785,7 +1788,7 @@ export const PrintStationModal = ({
     } catch {
       // Local + storage beacon already updated
     }
-  }, []);
+  }, [onQueueCountChange]);
 
   const handlePrintSingleJob = useCallback(
     (job) => {

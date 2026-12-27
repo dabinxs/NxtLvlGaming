@@ -89,6 +89,9 @@ export function useStudioGoogleFonts() {
       document.head.appendChild(style);
     }
     style.textContent = `
+      html.nxtlvl-studio-active .cms-access-button {
+        display: none;
+      }
       dialog.studio-native-dialog:modal {
         overscroll-behavior: contain;
       }
@@ -179,16 +182,20 @@ export const StudioModalDialog = ({ isOpen, onClose, titleId, title, subtitle, m
     <dialog
       ref={dialogRef}
       aria-labelledby={titleId}
-      className={`studio-native-dialog w-full ${maxWidth} rounded-[24px] border border-white/20 bg-[#061426] p-0 text-white shadow-[0_25px_70px_rgba(0,0,0,0.85)] backdrop:bg-black/80 backdrop:backdrop-blur-md`}
+      onCancel={(e) => {
+        e.preventDefault();
+        onClose?.();
+      }}
+      className={`studio-native-dialog m-auto w-[calc(100vw-1rem)] sm:w-full ${maxWidth} max-h-[92dvh] open:flex open:flex-col overflow-hidden rounded-[22px] sm:rounded-[24px] border border-white/20 bg-[#061426] p-0 text-white shadow-[0_25px_70px_rgba(0,0,0,0.85)] backdrop:bg-black/80 backdrop:backdrop-blur-md`}
     >
-      <div className="flex items-center justify-between border-b border-white/10 px-6 py-4">
-        <div>
-          <h1 id={titleId} className="text-lg font-bold text-white font-serif">
+      <div className="flex shrink-0 items-center justify-between gap-3 border-b border-white/10 px-4 py-3 sm:px-6 sm:py-4">
+        <div className="min-w-0">
+          <h1 id={titleId} className="truncate text-base sm:text-lg font-bold text-white font-serif">
             {title}
           </h1>
-          {subtitle && <p className="mt-0.5 text-xs text-white/55">{subtitle}</p>}
+          {subtitle && <p className="mt-0.5 line-clamp-2 text-[11px] sm:text-xs text-white/55">{subtitle}</p>}
         </div>
-        <form method="dialog">
+        <form method="dialog" className="shrink-0">
           <button
             type="submit"
             value="cancel"
@@ -199,7 +206,7 @@ export const StudioModalDialog = ({ isOpen, onClose, titleId, title, subtitle, m
           </button>
         </form>
       </div>
-      <div className="p-6 max-h-[80vh] overflow-y-auto custom-scrollbar">{children}</div>
+      <div className="min-h-0 flex-1 overflow-y-auto p-3.5 sm:p-6 custom-scrollbar">{children}</div>
     </dialog>
   );
 };
@@ -1735,7 +1742,7 @@ export const RichTextStudioModal = ({
             })}
           </div>
 
-          <div className="pt-3 border-t border-white/10 flex justify-end gap-2">
+          <div className="sticky bottom-0 z-10 -mx-3.5 sm:mx-0 mt-1 flex items-center justify-end gap-2 border-t border-white/10 bg-[#061426]/95 px-3.5 py-3 sm:px-0 sm:py-0 sm:pt-3 backdrop-blur-sm">
             <button
               type="button"
               onClick={onClose}

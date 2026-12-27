@@ -4,6 +4,7 @@ import {
   applyPlateTemplate,
   createDefaultPlate,
   plateHoleOverlap,
+  setPlateFormat,
 } from "./licensePlateCustomizer";
 
 export default function LicensePlateControls({ design, setDesign, bounds, activeSection }) {
@@ -96,7 +97,18 @@ export default function LicensePlateControls({ design, setDesign, bounds, active
           </div>
         )}
 
-        {show("Plate Format") && select("Format", "format", PLATE_OPTIONS.formats)}
+        {show("Plate Format") && (
+          <label className="flex items-center justify-between gap-2 text-xs text-white/75">
+            <span>Format</span>
+            <select
+              value={design.format}
+              onChange={(event) => setDesign((current) => setPlateFormat(current, event.target.value))}
+              className="max-w-44 rounded-lg border border-white/15 bg-[#040c18] px-2 py-1.5 text-white"
+            >
+              {PLATE_OPTIONS.formats.map((format) => <option key={format}>{format}</option>)}
+            </select>
+          </label>
+        )}
         {show("Material & Finish") && (
           <>
             {select("Material", "material", PLATE_OPTIONS.materials)}

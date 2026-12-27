@@ -59,7 +59,6 @@ import {
   RichTextStudioModal,
   drawStudioRichTextLayer,
 } from "./novelty/NoveltyPhase1Tools";
-import Navbar from "./Navbar";
 import Footer from "./Footer";
 import BraceletControls from "./novelty/BraceletControls";
 import { BRACELET_VIEW_IMAGES, createDefaultBracelet, drawBraceletCustomization, getBraceletViewPlacementCenter, getBraceletViewPrintArea } from "./novelty/braceletCustomizer";
@@ -1260,6 +1259,7 @@ const BuildNovelty = () => {
   const [showGuestTicketModal, setShowGuestTicketModal] = useState(false);
   const [isSendingToPrinter, setIsSendingToPrinter] = useState(false);
   const [waitingQueueCount, setWaitingQueueCount] = useState(() => loadLocalPrintQueue().filter((j) => j.status !== "printed").length);
+  const [designTitle, setDesignTitle] = useState("");
 
   const openStudioLibrary = (tab = "gallery") => {
     setStudioLibraryTab(tab);
@@ -1880,6 +1880,12 @@ const BuildNovelty = () => {
           else ctx.drawImage(displayTemplate, drawX, drawY, drawW, drawH);
         }
         ctx.restore();
+      }
+
+      // Plate lettering is part of the printable design even when the user also
+      // adds a photo or drawing. Keep the metal mockup and hardware out of exports.
+      if (designOnly && selectedProductId === "license-plate" && productBounds) {
+        drawLicensePlate(ctx, productTemplateImg, productBounds, plateDesign, { forPrintProduction: true, artworkOnly: true });
       }
 
       // Advanced mode first composes the artwork separately, then projects that
@@ -2828,8 +2834,15 @@ const BuildNovelty = () => {
 
   // Open Post-Design Production Editor (/editor/:id equivalent)
   const handleOpenPostDesignEditor = () => {
-    const url = exportCleanDesignDataUrl(true, true);
-    if (!url) return;
+    let url = exportCleanDesignDataUrl(true, true);
+    if (!url && selectedProductId !== "license-plate") {
+      url = exportCleanDesignDataUrl(true, false);
+    }
+    if (!url) {
+      setDesignError("Add text, a photo, drawing, or sticker first before opening Edit & Print.");
+      return;
+    }
+    setDesignError("");
     setEditingQueuedJob(null);
     setPreviewDataUrl(url);
     setShowPostEditorModal(true);
@@ -2879,10 +2892,16 @@ const BuildNovelty = () => {
 
   // 1-Click Send to Printer Queue (/print-station & /thank-you Ticket # workflow)
   const handleSendToPrinterQueue = async () => {
+    let url = exportCleanDesignDataUrl(true, true);
+    if (!url && selectedProductId !== "license-plate") {
+      url = exportCleanDesignDataUrl(true, false);
+    }
+    if (!url) {
+      setDesignError("Add text, a photo, drawing, or sticker first before sending to the printer queue.");
+      return;
+    }
     const allowed = await checkAndConsumeGuestCreationQuota();
     if (!allowed) return;
-    const url = exportCleanDesignDataUrl(true, true);
-    if (!url) return;
     setIsSendingToPrinter(true);
     setDesignError("");
     try {
@@ -2890,6 +2909,7 @@ const BuildNovelty = () => {
         imageDataUrl: url,
         productId: selectedProduct.id,
         productTitle: selectedProduct.title,
+        title: designTitle.trim() || undefined,
         mirror: selectedProductId === "custom-socks" ? sockSheetConfig.mirrorMode : false,
         notes: description,
       });
@@ -3816,7 +3836,225 @@ const BuildNovelty = () => {
 
   return (
     <div className="min-h-screen bg-[#040c17] text-white font-sans selection:bg-[#0099FF] selection:text-white flex flex-col justify-between">
-      <Navbar topOnly />
+      {/* Dedicated compact studio app bar (no marketing header or overlapping bottom mobile dock) */}
+      <header className="sticky top-0 z-50 border-b border-white/10 bg-[#061426]/95 backdrop-blur-md">
+        <div className="mx-auto flex h-14 max-w-[1520px] items-center justify-between gap-2 px-3 sm:px-6 lg:px-10">
+          <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
+            <a
+              href="/novelties"
+              aria-label="Back to Novelties"
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white/80 hover:border-[#0099FF] hover:text-white"
+            >
+              <ArrowLeft className="h-4 w-4" />
+            </a>
+            <div className="min-w-0 flex-1 md:flex-none">
+              <label htmlFor="studio-product-switcher" className="sr-only">
+                Choose novelty product
+              </label>
+              <select
+                id="studio-product-switcher"
+                value={selectedProductId}
+                disabled={effectiveSectionLocked}
+                onChange={(e) => handleSelectProduct(e.target.value)}
+                className="h-9 w-full max-w-[175px] sm:max-w-[260px] truncate rounded-full border border-[#0099FF]/35 bg-[#040c18] px-2 sm:px-3 text-xs font-bold text-white focus:border-[#0099FF] focus:outline-none disabled:opacity-75"
+              >
+                {NOVELTY_PRODUCTS.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.title}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+            {/* Mobile primary jump into pinned full-screen editor */}
+            <button
+              type="button"
+              onClick={() => { if (advancedProductPreview) setAdvancedProductPreview(false); setIsFullSketchMode(true); }}
+              className="md:hidden inline-flex h-9 items-center gap-1.5 rounded-full blue-gradient-bg px-3 text-[11px] font-bold uppercase tracking-wide text-white shadow-[0_0_16px_rgba(0,153,255,0.4)]"
+            >
+              <Maximize2 className="h-3.5 w-3.5" />
+              <span>Edit</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setShowMobileStudioTools((curr) => !curr)}
+              aria-expanded={showMobileStudioTools}
+              className="md:hidden inline-flex h-9 items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3 text-[11px] font-bold text-white"
+            >
+              <SlidersHorizontal className="h-3.5 w-3.5 text-[#38adff]" />
+              <span>Tools</span>
+              {!isGuestQrMode && waitingQueueCount > 0 && (
+                <span className="rounded-full bg-amber-500 px-1.5 py-0.5 text-[9px] font-extrabold text-white">
+                  {waitingQueueCount}
+                </span>
+              )}
+            </button>
+
+            {/* Desktop compact top controls */}
+            <div className="hidden md:flex items-center gap-2">
+              <button
+                type="button"
+                onClick={handleToggleSectionLock}
+                title="Lock or unlock kiosk station with Operator PIN"
+                className={`inline-flex h-9 items-center gap-1.5 rounded-full border px-3 text-xs font-bold transition-all ${
+                  effectiveSectionLocked
+                    ? "border-amber-400 bg-amber-500/20 text-amber-200"
+                    : "border-white/15 bg-white/5 text-white/75 hover:bg-white/10"
+                }`}
+              >
+                {effectiveSectionLocked ? <Lock className="h-3.5 w-3.5" /> : <Unlock className="h-3.5 w-3.5" />}
+                <span>{isGuestQrMode ? "Guest Mode" : effectiveSectionLocked ? "Locked" : "Lock"}</span>
+              </button>
+
+              {!isGuestQrMode && (
+                <button
+                  type="button"
+                  onClick={handleToggleKioskLimitMode}
+                  title="Switch between Unlimited Creations and 1 Creation Per Guest Event Mode"
+                  className={`inline-flex h-9 items-center gap-1.5 rounded-full border px-3 text-xs font-bold transition-all ${
+                    kioskLimitMode === "unlimited"
+                      ? "border-emerald-400/40 bg-emerald-500/15 text-emerald-200"
+                      : "border-amber-400/40 bg-amber-500/15 text-amber-200"
+                  }`}
+                >
+                  <span>{kioskLimitMode === "unlimited" ? "Unlimited" : "1/Guest"}</span>
+                </button>
+              )}
+
+              <button
+                type="button"
+                onClick={() => setShowPhoneBridgeModal(true)}
+                aria-label="Phone QR upload"
+                className="inline-flex h-9 items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3 text-xs font-bold text-white/85 hover:border-[#0099FF] hover:bg-[#0099FF]/15"
+              >
+                <Smartphone className="h-3.5 w-3.5 text-[#38adff]" />
+                <span className="hidden xl:inline">Phone QR</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => openStudioLibrary("gallery")}
+                aria-label="Studio library"
+                className="inline-flex h-9 items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3 text-xs font-bold text-white/85 hover:border-[#0099FF] hover:bg-[#0099FF]/15"
+              >
+                <ImageIcon className="h-3.5 w-3.5 text-[#38adff]" />
+                <span className="hidden xl:inline">Library</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setShowQRModal(true)}
+                aria-label="QR poster and decal"
+                className="inline-flex h-9 items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3 text-xs font-bold text-white/85 hover:border-[#0099FF] hover:bg-[#0099FF]/15"
+              >
+                <QrCode className="h-3.5 w-3.5 text-[#38adff]" />
+                <span className="hidden xl:inline">QR Poster</span>
+              </button>
+
+              {!isGuestQrMode && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => handleOpenPrintSheetComposer()}
+                    aria-label="Print sheet"
+                    className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[#0099FF]/45 bg-[#0099FF]/15 px-3 text-xs font-bold text-white hover:bg-[#0099FF]/25"
+                  >
+                    <Grid className="h-3.5 w-3.5 text-[#63baff]" />
+                    <span className="hidden lg:inline">Sheet</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={handleOpenPrintStation}
+                    className="inline-flex h-9 items-center gap-1.5 rounded-full bg-gradient-to-r from-amber-500 to-orange-600 px-3.5 text-xs font-bold uppercase tracking-wider text-white shadow-[0_0_20px_rgba(245,158,11,0.35)] hover:brightness-110"
+                  >
+                    <Printer className="h-3.5 w-3.5" />
+                    <span>Print Station ({waitingQueueCount})</span>
+                  </button>
+                </>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* Mobile expandable studio tools drawer */}
+        {showMobileStudioTools && (
+          <div className="md:hidden border-t border-white/10 bg-[#040c18] px-3 py-3 flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={handleToggleSectionLock}
+              className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-2 text-xs font-bold ${
+                effectiveSectionLocked
+                  ? "border-amber-400 bg-amber-500/20 text-amber-200"
+                  : "border-white/15 bg-white/5 text-white/80"
+              }`}
+            >
+              {effectiveSectionLocked ? <Lock className="h-3.5 w-3.5" /> : <Unlock className="h-3.5 w-3.5" />}
+              <span>{isGuestQrMode ? "Guest Table Mode" : effectiveSectionLocked ? "Locked" : "Lock Station"}</span>
+            </button>
+            {!isGuestQrMode && (
+              <button
+                type="button"
+                onClick={handleToggleKioskLimitMode}
+                className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-2 text-xs font-bold ${
+                  kioskLimitMode === "unlimited"
+                    ? "border-emerald-400/40 bg-emerald-500/15 text-emerald-200"
+                    : "border-amber-400/40 bg-amber-500/15 text-amber-200"
+                }`}
+              >
+                <span>{kioskLimitMode === "unlimited" ? "Unlimited Mode" : "Limited (1/Guest)"}</span>
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => { setShowMobileStudioTools(false); setShowPhoneBridgeModal(true); }}
+              className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3 py-2 text-xs font-bold text-white/85"
+            >
+              <Smartphone className="h-3.5 w-3.5 text-[#38adff]" />
+              <span>Phone QR Upload</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => { setShowMobileStudioTools(false); openStudioLibrary("gallery"); }}
+              className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3 py-2 text-xs font-bold text-white/85"
+            >
+              <ImageIcon className="h-3.5 w-3.5 text-[#38adff]" />
+              <span>Studio Library</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => { setShowMobileStudioTools(false); setShowQRModal(true); }}
+              className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3 py-2 text-xs font-bold text-white/85"
+            >
+              <QrCode className="h-3.5 w-3.5 text-[#38adff]" />
+              <span>QR Decal &amp; Poster</span>
+            </button>
+            {!isGuestQrMode && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => { setShowMobileStudioTools(false); handleOpenPrintSheetComposer(); }}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[#0099FF]/45 bg-[#0099FF]/15 px-3 py-2 text-xs font-bold text-white"
+                >
+                  <Grid className="h-3.5 w-3.5 text-[#63baff]" />
+                  <span>Print Sheet</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => { setShowMobileStudioTools(false); handleOpenPrintStation(); }}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-amber-500 to-orange-600 px-3.5 py-2 text-xs font-bold uppercase tracking-wider text-white"
+                >
+                  <Printer className="h-3.5 w-3.5" />
+                  <span>Print Station ({waitingQueueCount})</span>
+                </button>
+              </>
+            )}
+          </div>
+        )}
+      </header>
 
       {/* Hidden File Inputs */}
       <input
@@ -3835,126 +4073,7 @@ const BuildNovelty = () => {
       />
       <input type="file" ref={sockPatternInputRef} onChange={handleSockPatternUpload} accept="image/png,image/jpeg,image/webp" className="hidden" aria-label="Upload sock pattern image" />
 
-      <main className="pt-24 sm:pt-28 pb-32 lg:pb-20 px-3.5 sm:px-6 lg:px-10 max-w-[1520px] mx-auto w-full flex-1 overflow-x-clip">
-        
-        {/* Top Breadcrumb & Title */}
-        <div className="mb-5 sm:mb-8 flex flex-col md:flex-row md:flex-wrap md:items-center md:justify-between gap-3 sm:gap-4 border-b border-white/10 pb-4 sm:pb-5">
-          <div className="flex items-start justify-between gap-3">
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.16em] sm:tracking-[0.2em] text-[#0099FF]">
-                <a href="/novelties" className="hover:underline flex items-center gap-1">
-                  <ArrowLeft className="h-3.5 w-3.5" /> NOVELTIES
-                </a>
-                <span className="text-white/30">/</span>
-                <span className="text-white/70">CUSTOMIZER</span>
-              </div>
-              <h1 className="mt-1.5 sm:mt-2 text-xl sm:text-3xl font-extrabold tracking-tight text-white font-serif leading-tight">
-                Creative Studio Customizer
-              </h1>
-            </div>
-
-            {/* Mobile-only compact toggle for operator / print station tools so canvas stays immediately reachable */}
-            <button
-              type="button"
-              onClick={() => setShowMobileStudioTools((curr) => !curr)}
-              aria-expanded={showMobileStudioTools}
-              className="md:hidden shrink-0 inline-flex items-center gap-1.5 rounded-full border border-[#0099FF]/40 bg-[#0099FF]/15 px-3 py-2 text-[11px] font-bold text-white"
-            >
-              <SlidersHorizontal className="h-3.5 w-3.5 text-[#38adff]" />
-              <span>{showMobileStudioTools ? "Hide Tools" : "Studio Tools"}</span>
-              {!isGuestQrMode && waitingQueueCount > 0 && (
-                <span className="rounded-full bg-amber-500 px-1.5 py-0.5 text-[9px] font-extrabold text-white">
-                  {waitingQueueCount}
-                </span>
-              )}
-            </button>
-          </div>
-
-          <div className={`${showMobileStudioTools ? "flex" : "hidden md:flex"} flex-wrap items-center gap-2 pt-1 md:pt-0`}>
-            {/* Section Lock Toggle (PIN-Gated Kiosk Header matching nextleveltattoos.org) */}
-            <button
-              type="button"
-              onClick={handleToggleSectionLock}
-              title="Lock or unlock kiosk station with Operator PIN"
-              className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-bold transition-all ${
-                effectiveSectionLocked
-                  ? "border-amber-400 bg-amber-500/20 text-amber-200"
-                  : "border-white/15 bg-white/5 text-white/75 hover:bg-white/10"
-              }`}
-            >
-              {effectiveSectionLocked ? <Lock className="h-3.5 w-3.5" /> : <Unlock className="h-3.5 w-3.5" />}
-              <span>{isGuestQrMode ? "Guest Table Mode" : effectiveSectionLocked ? "Section Locked" : "Lock Station"}</span>
-            </button>
-
-            {!isGuestQrMode && (
-              <button
-                type="button"
-                onClick={handleToggleKioskLimitMode}
-                title="Switch between Unlimited Creations and 1 Creation Per Guest Event Mode"
-                className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-bold transition-all ${
-                  kioskLimitMode === "unlimited"
-                    ? "border-emerald-400/40 bg-emerald-500/15 text-emerald-200"
-                    : "border-amber-400/40 bg-amber-500/15 text-amber-200"
-                }`}
-              >
-                <span>{kioskLimitMode === "unlimited" ? "Unlimited Mode" : "Limited (1/Guest)"}</span>
-              </button>
-            )}
-
-            {/* Send Photo From Phone QR Bridge */}
-            <button
-              type="button"
-              onClick={() => setShowPhoneBridgeModal(true)}
-              className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3.5 py-2 text-xs font-bold text-white/85 hover:border-[#0099FF] hover:bg-[#0099FF]/15"
-            >
-              <Smartphone className="h-3.5 w-3.5 text-[#38adff]" />
-              <span>Phone QR Upload</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => openStudioLibrary("gallery")}
-              className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3.5 py-2 text-xs font-bold text-white/85 hover:border-[#0099FF] hover:bg-[#0099FF]/15"
-            >
-              <ImageIcon className="h-3.5 w-3.5 text-[#38adff]" />
-              <span>Studio Library</span>
-            </button>
-
-            {/* Designer 2x2 QR Decal & Station QR Poster */}
-            <button
-              type="button"
-              onClick={() => setShowQRModal(true)}
-              className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3.5 py-2 text-xs font-bold text-white/85 hover:border-[#0099FF] hover:bg-[#0099FF]/15"
-            >
-              <QrCode className="h-3.5 w-3.5 text-[#38adff]" />
-              <span>QR Decal &amp; Poster</span>
-            </button>
-
-            {!isGuestQrMode && (
-              <>
-                {/* Multi-Up Print Sheet Composer */}
-                <button
-                  type="button"
-                  onClick={() => handleOpenPrintSheetComposer()}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-[#0099FF]/45 bg-[#0099FF]/15 px-3.5 py-2 text-xs font-bold text-white hover:bg-[#0099FF]/25"
-                >
-                  <Grid className="h-3.5 w-3.5 text-[#63baff]" />
-                  <span>Print Sheet</span>
-                </button>
-
-                {/* Live Operator Print Station & Multi-Queue Dashboard */}
-                <button
-                  type="button"
-                  onClick={handleOpenPrintStation}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-amber-500 to-orange-600 px-4 py-2 text-xs font-bold uppercase tracking-wider text-white shadow-[0_0_20px_rgba(245,158,11,0.35)] hover:brightness-110"
-                >
-                  <Printer className="h-3.5 w-3.5" />
-                  <span>Print Station ({waitingQueueCount})</span>
-                </button>
-              </>
-            )}
-          </div>
-        </div>
+      <main className="pt-4 sm:pt-6 pb-20 lg:pb-16 px-3.5 sm:px-6 lg:px-10 max-w-[1520px] mx-auto w-full flex-1 overflow-x-clip">
 
         {/* Visible Studio Alert / Kiosk Status Banner (never hidden below the fold) */}
         {designError && (
@@ -3988,23 +4107,18 @@ const BuildNovelty = () => {
         {/* ================= MAIN 2-COLUMN WORKSPACE (RESPONSIVE MOBILE + DESKTOP) ================= */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-start">
 
-          {/* ================= 1A. MOBILE STEP 1 — COMPACT HORIZONTAL PRODUCT PICKER (NO STICKY OVERLAP) ================= */}
-          <section className="lg:hidden rounded-[20px] border border-white/10 bg-[#061426]/85 p-3.5" aria-label="Select novelty product">
-            <div className="mb-2.5 flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <span className="inline-flex h-5 items-center rounded-full bg-[#0099FF]/20 px-2 text-[10px] font-extrabold uppercase tracking-wider text-[#5ec1ff]">
-                  Step 1
-                </span>
-                <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-white/80">
-                  Choose Product
-                </span>
-              </div>
+          {/* ================= 1A. MOBILE STEP 1 — COMPACT SINGLE-ROW PRODUCT PILL SWITCHER ================= */}
+          <section className="lg:hidden" aria-label="Select novelty product">
+            <div className="mb-1.5 flex items-center justify-between gap-2 px-0.5">
+              <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-white/60">
+                Quick Switch
+              </span>
               <span className={`text-[10px] font-semibold ${effectiveSectionLocked ? "text-amber-300/80" : "text-[#5ec1ff]"}`}>
                 {effectiveSectionLocked ? "Locked" : "Swipe to switch →"}
               </span>
             </div>
 
-            <div className="flex items-stretch gap-2.5 overflow-x-auto pb-1.5 snap-x snap-mandatory custom-scrollbar">
+            <div className="flex items-center gap-2 overflow-x-auto pb-1.5 snap-x snap-mandatory custom-scrollbar">
               {[selectedProduct, ...NOVELTY_PRODUCTS.filter((p) => p.id !== selectedProductId)].map((item) => {
                 const isSelected = item.id === selectedProductId;
                 return (
@@ -4013,30 +4127,18 @@ const BuildNovelty = () => {
                     type="button"
                     onClick={() => handleSelectProduct(item.id)}
                     aria-pressed={isSelected}
-                    className={`relative flex w-[132px] shrink-0 snap-start flex-col overflow-hidden rounded-2xl border p-2 text-left transition-all ${
+                    className={`inline-flex shrink-0 snap-start items-center gap-2 rounded-full border pl-1.5 pr-3 py-1 text-left transition-all ${
                       isSelected
-                        ? "border-2 border-[#0099FF] bg-gradient-to-b from-[#0c2648] to-[#051427] shadow-[0_0_20px_rgba(0,153,255,0.28)]"
-                        : "border-white/10 bg-[#040c18]/90 opacity-80 active:opacity-100"
+                        ? "border-[#0099FF] bg-[#0099FF]/20 text-white shadow-[0_0_14px_rgba(0,153,255,0.3)]"
+                        : "border-white/10 bg-[#061426]/90 text-white/75"
                     }`}
                   >
-                    {isSelected && (
-                      <span className="absolute right-2.5 top-2.5 z-10 inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#0099FF] text-white shadow">
-                        <Check className="h-3 w-3" />
-                      </span>
-                    )}
-                    <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-[#07111f]">
-                      <img
-                        src={item.image}
-                        alt={item.title}
-                        className="h-full w-full object-contain p-1"
-                      />
-                    </div>
-                    <span className={`mt-1.5 block truncate text-[9px] font-bold uppercase tracking-wider ${isSelected ? "text-[#38adff]" : "text-white/45"}`}>
-                      {item.tag}
-                    </span>
-                    <span className="mt-0.5 line-clamp-2 text-[11px] font-bold leading-tight text-white">
-                      {item.title}
-                    </span>
+                    <img
+                      src={item.image}
+                      alt=""
+                      className="h-7 w-7 rounded-full bg-[#040c18] object-contain p-0.5"
+                    />
+                    <span className="whitespace-nowrap text-[11px] font-bold">{item.title}</span>
                   </button>
                 );
               })}
@@ -4044,7 +4146,7 @@ const BuildNovelty = () => {
           </section>
 
           {/* ================= 1B. DESKTOP LEFT SIDEBAR — NOVELTY PRODUCTS (STICKY ONLY ON LG+) ================= */}
-          <div className="hidden lg:flex lg:col-span-4 xl:col-span-3 flex-col gap-5 lg:sticky lg:top-28">
+          <div className="hidden lg:flex lg:col-span-4 xl:col-span-3 flex-col gap-5 lg:sticky lg:top-[72px]">
             <div className="flex items-center justify-between gap-2 px-1">
               <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-white/50">
                 SELECT PRODUCT
@@ -4133,8 +4235,8 @@ const BuildNovelty = () => {
               </p>
             </div>
 
-            {/* 2. STYLE SECTION (Below live canvas on mobile so edits show immediately above your thumb; above canvas on desktop) */}
-            <div className="order-3 lg:order-2 flex flex-col gap-2.5 sm:gap-3">
+            {/* 2. STYLE SECTION (Single-row scroll strip on mobile, always directly below live canvas on both mobile & desktop) */}
+            <div className="order-3 flex flex-col gap-2.5 sm:gap-3">
               <div className="flex items-center gap-2">
                 <span className="lg:hidden inline-flex h-5 items-center rounded-full bg-[#0099FF]/20 px-2 text-[10px] font-extrabold uppercase tracking-wider text-[#5ec1ff]">
                   Step 2
@@ -4144,7 +4246,7 @@ const BuildNovelty = () => {
                 </h3>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2 sm:gap-3" role="tablist" aria-label={`${selectedProduct.title} style options`}>
+              <div className="flex flex-nowrap sm:flex-wrap items-center gap-2 sm:gap-2.5 overflow-x-auto pb-1.5 sm:pb-0 custom-scrollbar" role="tablist" aria-label={`${selectedProduct.title} style options`}>
                 {selectedProduct.styles.map((stylePill) => {
                   const isSelected = activeStyleTab === stylePill;
                   return (
@@ -4154,9 +4256,9 @@ const BuildNovelty = () => {
                       role="tab"
                       aria-selected={isSelected}
                       onClick={() => togglePill(stylePill)}
-                      className={`h-9 sm:h-11 px-4 sm:px-7 rounded-full text-xs sm:text-sm font-semibold tracking-wide transition-all duration-200 border-none select-none ${
+                      className={`shrink-0 h-9 sm:h-10 px-4 sm:px-6 rounded-full text-xs sm:text-sm font-semibold tracking-wide transition-all duration-200 border-none select-none ${
                         isSelected
-                          ? "bg-[#0099FF] text-white shadow-[0_0_20px_rgba(0,153,255,0.45)] sm:scale-105"
+                          ? "bg-[#0099FF] text-white shadow-[0_0_20px_rgba(0,153,255,0.45)]"
                           : "bg-[#717b88] text-white/90 hover:bg-[#8691a0] hover:text-white"
                       }`}
                     >
@@ -4167,12 +4269,12 @@ const BuildNovelty = () => {
               </div>
             </div>
 
-            <div className="order-4 lg:order-3 min-w-0">
+            <div className="order-4 min-w-0">
               {renderStyleTabPanel()}
             </div>
 
-            {/* 3. SKETCH PAD / DESIGN CANVAS STUDIO BOX (Immediately visible below title on mobile!) */}
-            <div className="order-2 lg:order-4 relative rounded-[20px] sm:rounded-[24px] border border-white/15 bg-[#091424] p-3 sm:p-6 shadow-2xl overflow-hidden">
+            {/* 3. SKETCH PAD / DESIGN CANVAS STUDIO BOX (Always visible right below title on BOTH mobile & desktop!) */}
+            <div className="order-2 relative rounded-[20px] sm:rounded-[24px] border border-white/15 bg-[#091424] p-3 sm:p-6 shadow-2xl overflow-hidden">
               
               {/* Floating Top Tool Bar inside Canvas Box with VIEW FULL SKETCH Button */}
               <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3 mb-3 sm:mb-4 rounded-2xl sm:rounded-full border border-white/10 bg-[#050f1c]/90 px-3 sm:px-4 py-2 backdrop-blur-md">
@@ -4579,23 +4681,40 @@ const BuildNovelty = () => {
               </div>
             </div>
 
-            {/* ================= 5. RESTORED PRODUCT DESCRIPTION ================= */}
-            <div className="order-6 flex flex-col gap-2">
-              <div className="flex items-center gap-2">
-                <span className="lg:hidden inline-flex h-5 items-center rounded-full bg-[#0099FF]/20 px-2 text-[10px] font-extrabold uppercase tracking-wider text-[#5ec1ff]">
-                  Step 4
-                </span>
-                <label className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#0099FF]">
-                  DESCRIBE YOUR PRODUCT
+            {/* ================= 5. NAME YOUR DESIGN & PRODUCT NOTES ================= */}
+            <div className="order-6 flex flex-col gap-3">
+              <div className="flex flex-col gap-1.5">
+                <label htmlFor="studio-design-title" className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#0099FF]">
+                  NAME YOUR DESIGN (OPTIONAL)
                 </label>
+                <input
+                  id="studio-design-title"
+                  type="text"
+                  maxLength={40}
+                  value={designTitle}
+                  onChange={(e) => setDesignTitle(e.target.value)}
+                  placeholder={`e.g. Alex's ${selectedProduct.title}`}
+                  className="w-full rounded-[14px] border border-white/15 bg-[#061426] px-4 py-3 text-sm text-white placeholder-white/40 focus:border-[#0099FF] focus:outline-none focus:ring-1 focus:ring-[#0099FF] transition-all"
+                />
               </div>
-              <textarea
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-                placeholder="Add details about your design, colors, text, or any special requests..."
-                rows={3}
-                className="w-full rounded-[18px] sm:rounded-[20px] border border-white/15 bg-[#061426] p-4 sm:p-5 text-sm text-white placeholder-white/40 focus:border-[#0099FF] focus:outline-none focus:ring-1 focus:ring-[#0099FF] transition-all resize-none"
-              />
+
+              <div className="flex flex-col gap-2">
+                <div className="flex items-center gap-2">
+                  <span className="lg:hidden inline-flex h-5 items-center rounded-full bg-[#0099FF]/20 px-2 text-[10px] font-extrabold uppercase tracking-wider text-[#5ec1ff]">
+                    Step 4
+                  </span>
+                  <label className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#0099FF]">
+                    DESCRIBE YOUR PRODUCT
+                  </label>
+                </div>
+                <textarea
+                  value={description}
+                  onChange={(e) => setDescription(e.target.value)}
+                  placeholder="Add details about your design, colors, text, or any special requests..."
+                  rows={3}
+                  className="w-full rounded-[18px] sm:rounded-[20px] border border-white/15 bg-[#061426] p-4 sm:p-5 text-sm text-white placeholder-white/40 focus:border-[#0099FF] focus:outline-none focus:ring-1 focus:ring-[#0099FF] transition-all resize-none"
+                />
+              </div>
             </div>
 
             {/* ================= 6. PRODUCTION PRINT SUITE + GENERATE CTA ================= */}
@@ -4865,7 +4984,15 @@ const BuildNovelty = () => {
                   className="w-full flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/5 p-2.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-white/10"
                 >
                   <ImageIcon className="h-4 w-4 text-[#0099FF]" />
-                  <span>Stencils &amp; Letter Art</span>
+                  <span>Library &amp; Stencils</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowQRModal(true)}
+                  className="w-full flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/5 p-2.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-white/10"
+                >
+                  <QrCode className="h-4 w-4 text-[#0099FF]" />
+                  <span>QR Decal &amp; Poster</span>
                 </button>
                 {showHeadCutout && <button
                   type="button"
@@ -4920,7 +5047,7 @@ const BuildNovelty = () => {
             </div>
 
             {/* MOBILE-ONLY TAB BAR BELOW CANVAS (Easy switching between Options, Tools & Stickers) */}
-            <div className="order-2 lg:hidden grid grid-cols-3 border-y border-white/10 bg-[#061426] p-1.5 gap-1.5 shrink-0">
+            <div role="tablist" aria-label="Studio controls" className="order-2 lg:hidden grid grid-cols-3 border-y border-white/10 bg-[#061426] p-1.5 gap-1.5 shrink-0">
               {[
                 { id: "options", label: "Product Options" },
                 { id: "tools", label: "Draw & Upload" },
@@ -4929,6 +5056,8 @@ const BuildNovelty = () => {
                 <button
                   key={tab.id}
                   type="button"
+                  role="tab"
+                  aria-selected={fullSketchMobileTab === tab.id}
                   onClick={() => setFullSketchMobileTab(tab.id)}
                   className={`rounded-xl py-2 text-[11px] font-bold transition-colors ${
                     fullSketchMobileTab === tab.id
@@ -5024,6 +5153,28 @@ const BuildNovelty = () => {
               </div>
 
             </div>
+          </div>
+
+          {/* MOBILE STICKY ACTION BAR INSIDE FULL STUDIO (send to printer / edit without leaving editor) */}
+          {designError && <p role="alert" className="lg:hidden shrink-0 bg-[#061426] px-3 pt-2 text-xs text-amber-200">{designError}</p>}
+          <div className="lg:hidden shrink-0 border-t border-white/10 bg-[#061426] px-3 py-2.5 flex items-center gap-2">
+            <button
+              type="button"
+              disabled={isSendingToPrinter}
+              onClick={handleSendToPrinterQueue}
+              className="flex-1 inline-flex h-10 items-center justify-center gap-1.5 rounded-full bg-gradient-to-r from-amber-500 to-orange-600 px-3 text-[11px] font-extrabold uppercase tracking-wider text-white shadow-[0_0_16px_rgba(245,158,11,0.35)] disabled:opacity-40"
+            >
+              <Printer className="h-3.5 w-3.5 shrink-0" />
+              <span>{isSendingToPrinter ? "Sending…" : "Send to Printer"}</span>
+            </button>
+            <button
+              type="button"
+              onClick={handleOpenPostDesignEditor}
+              className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-full border border-emerald-400/45 bg-emerald-500/15 px-3.5 text-[11px] font-bold uppercase tracking-wider text-emerald-200"
+            >
+              <SlidersHorizontal className="h-3.5 w-3.5" />
+              <span>Edit/Print</span>
+            </button>
           </div>
         </div>
       )}
@@ -5211,6 +5362,7 @@ const BuildNovelty = () => {
           const count = await fetchCrossDeviceWaitingQueueCount();
           setWaitingQueueCount(count);
         }}
+        onQueueCountChange={setWaitingQueueCount}
         products={NOVELTY_PRODUCTS}
         onOpenBatchInComposer={(batchList) => handleOpenPrintSheetComposer(null, batchList)}
         onEditQueuedJob={(job) => {
