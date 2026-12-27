@@ -134,7 +134,7 @@ export const createDefaultPlate = () => ({
 export function applyPlateTemplate(d, t) {
   const samples = {
     "Gaming & esports": { category: "Custom / Blank", main: "PLAYER ONE", top: "GAME ON", bottom: "LVL 99", borderColor: "#14a6ff" },
-    "Vintage & retro": { category: "Vintage US Classic", vintageId: "ca-1963", main: "ROAD TRIP", top: "EST. 1984", bottom: "CLASSIC", finish: "Brushed metallic" },
+    "Vintage & retro": { category: "Custom / Blank", customBgEnabled: true, customBgColor: "#141619", customTextColor: "#f59e0b", borderColor: "#f59e0b", main: "ROAD TRIP", top: "EST. 1984", bottom: "CLASSIC", finish: "Brushed metallic" },
     "Birthday & events": { category: "Custom / Blank", main: "HAPPY BDAY", top: "CELEBRATE", bottom: "2026" },
     "Business branding": { category: "Custom / Blank", main: "YOUR BRAND", top: "COMPANY", bottom: "YOURCITY" },
     "Personalized name": { category: "Custom / Blank", main: "YOUR NAME", top: "PERSONALIZED", bottom: "CUSTOM" },
