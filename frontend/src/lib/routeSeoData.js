@@ -113,9 +113,9 @@ const ROUTE_SEO = {
     ],
   },
   "/gaming-events": {
-    title: "Video Game Event Production, Tournaments & Arcade Rentals",
+    title: "Video Game Event Production | Esports & Arcade Rentals",
     description:
-      "Turnkey video game event production, competition & tournament management, bulk esports & arcade game rentals (16–64+ players) across NH, Boston MA, CT, NC & FL.",
+      "Rent gaming consoles for a private party or host an esports tournament for 16–64+ players. Our crew brings screens, controllers and brackets in NH, MA, CT, NC and FL.",
     keywords:
       "video game event production, video gaming event management, video game competition production, video gaming competition production, video gaming tournament production, video gaming tournament event production, arcade video game rentals boston ma, video gaming convention production, esports convention production, private gaming party, video game event planner, event planning equipment for gamers, live gaming events, next level fec attraction, gaming events, real life gaming experience, gaming event, video game event, video game events, video gaming events, video game events near me, esports tournaments near me, esports screening, video game event management, video game convention management, video gaming tournament event management, video gaming competition production, video game tournament event production, esports rental company, bulk esports rental, party planning equipment for gamers, esports rental, next level gaming ct, new england gaming, gaming events this weekend, next level gaming, nxt level gaming, video game tournaments, gaming event rental, gaming event planning, boston gaming events, gaming events Boston MA, college gaming events Boston, video game party rental Manchester NH, gaming events Hudson NH, gaming events Portsmouth NH, video gaming event rental New Hampshire, Connecticut gaming events, gaming event rentals Charlotte NC, mobile video game party Raleigh NC, esports tournament production NH MA CT NC, Super Smash Bros tournament rental, Mario Kart event rental Boston MA Charlotte NC",
     image: `${SITE_URL}/gaming-events-experience-1.jpg`,
@@ -402,7 +402,7 @@ const ROUTE_SEO = {
   "/photo-booth": {
     title: "New Hampshire Photo Booth Rental | 360 & Magic Mirror Booths",
     description:
-      "Book a 360 slow-motion video booth or Magic Mirror photo booth rental in NH, MA, NC & Orlando FL. Includes VIP red carpet, custom overlays, props & attendant.",
+      "Choose slow-motion 360 videos or instant Magic Mirror prints for your NH event. Both rentals include an attendant, props, custom overlays and a red carpet.",
     keywords:
       "new hampshire photo booth rental, photo booth rental new hampshire, nh photo booth rental, photo booth nh, 360 photo booth rental, photo booth rental, mirror photo booth rental, mirror photobooth rental, photo booth rental NH, manchester nh photo booth rental, nashua nh photo booth rental, hudson nh photo booth rental, concord nh photo booth rental, dover nh photo booth rental, salem nh photo booth rental, 360 video booth rental NH, photo booth rental Boston MA, 360 photo booth rental Charlotte NC, photo booth rental Raleigh NC, interactive photo booth, wedding photo booth rental, corporate holiday party photo booth rental",
     image: `${SITE_URL}/experience-360-video-booth.jpg`,
