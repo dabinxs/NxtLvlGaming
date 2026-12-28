@@ -96,6 +96,177 @@ export const PLATE_OPTIONS = {
   ],
 };
 
+export const PLATE_BACKGROUNDS = [
+  {
+    id: "none",
+    name: "Clean Classic",
+    tag: "Default",
+    color1: "#f8fafc",
+    color2: "#e5e9f0",
+    accent: "#143b77",
+    textColor: "#172b4d",
+    borderColor: "#143b77",
+    angle: 180,
+    opacity: 0.9,
+    scale: 1,
+    preview: "linear-gradient(135deg, #ffffff 0%, #e2e8f0 100%)",
+  },
+  {
+    id: "cyber-grid",
+    name: "Cyber Neon Grid",
+    tag: "Gaming",
+    color1: "#070b1e",
+    color2: "#240b4c",
+    accent: "#00e5ff",
+    textColor: "#ffffff",
+    borderColor: "#00e5ff",
+    angle: 180,
+    opacity: 0.9,
+    scale: 1,
+    preview: "linear-gradient(135deg, #070b1e 0%, #240b4c 65%, #00e5ff 100%)",
+  },
+  {
+    id: "sunset-wave",
+    name: "Retro Sunset",
+    tag: "Retro",
+    color1: "#ff6b6b",
+    color2: "#3b1d5e",
+    accent: "#ffd166",
+    textColor: "#fff8e7",
+    borderColor: "#ffd166",
+    angle: 180,
+    opacity: 0.92,
+    scale: 1,
+    preview: "linear-gradient(135deg, #ffd166 0%, #ff6b6b 50%, #3b1d5e 100%)",
+  },
+  {
+    id: "checkered",
+    name: "Racing Checkered",
+    tag: "Motorsport",
+    color1: "#f8fafc",
+    color2: "#e2e8f0",
+    accent: "#dc2626",
+    textColor: "#0f172a",
+    borderColor: "#dc2626",
+    angle: 180,
+    opacity: 0.9,
+    scale: 1,
+    preview: "linear-gradient(135deg, #0f172a 0%, #f8fafc 45%, #dc2626 100%)",
+  },
+  {
+    id: "carbon",
+    name: "Carbon Fiber",
+    tag: "Sport",
+    color1: "#111827",
+    color2: "#1f2937",
+    accent: "#38bdf8",
+    textColor: "#f8fafc",
+    borderColor: "#38bdf8",
+    angle: 135,
+    opacity: 0.9,
+    scale: 1,
+    preview: "linear-gradient(135deg, #090d16 0%, #273244 70%, #38bdf8 100%)",
+  },
+  {
+    id: "usa-flag",
+    name: "Stars & Stripes",
+    tag: "Patriotic",
+    color1: "#1e3a8a",
+    color2: "#f8fafc",
+    accent: "#dc2626",
+    textColor: "#0f172a",
+    borderColor: "#1e3a8a",
+    angle: 180,
+    opacity: 0.38,
+    scale: 1,
+    preview: "linear-gradient(135deg, #1e3a8a 0%, #f8fafc 50%, #dc2626 100%)",
+  },
+  {
+    id: "mountains",
+    name: "Mountain Skyline",
+    tag: "Scenic",
+    color1: "#bae6fd",
+    color2: "#fef3c7",
+    accent: "#1e3a5f",
+    textColor: "#0f172a",
+    borderColor: "#1e3a5f",
+    angle: 180,
+    opacity: 0.85,
+    scale: 1,
+    preview: "linear-gradient(180deg, #7dd3fc 0%, #fef3c7 58%, #1e3a5f 100%)",
+  },
+  {
+    id: "ocean-wave",
+    name: "Coastal Wave",
+    tag: "Beach",
+    color1: "#e0f2fe",
+    color2: "#0284c7",
+    accent: "#0ea5e9",
+    textColor: "#0c4a6e",
+    borderColor: "#0284c7",
+    angle: 180,
+    opacity: 0.85,
+    scale: 1,
+    preview: "linear-gradient(180deg, #e0f2fe 0%, #38bdf8 55%, #0369a1 100%)",
+  },
+  {
+    id: "galaxy",
+    name: "Galaxy Nebula",
+    tag: "Cosmic",
+    color1: "#09061a",
+    color2: "#31105f",
+    accent: "#ec4899",
+    textColor: "#ffffff",
+    borderColor: "#a855f7",
+    angle: 135,
+    opacity: 0.92,
+    scale: 1,
+    preview: "linear-gradient(135deg, #09061a 0%, #4c1d95 55%, #ec4899 100%)",
+  },
+  {
+    id: "flames",
+    name: "Hot Rod Flames",
+    tag: "Classic",
+    color1: "#111114",
+    color2: "#450a0a",
+    accent: "#f97316",
+    textColor: "#fef08a",
+    borderColor: "#f97316",
+    angle: 180,
+    opacity: 0.92,
+    scale: 1,
+    preview: "linear-gradient(180deg, #111114 0%, #991b1b 55%, #facc15 100%)",
+  },
+  {
+    id: "camo",
+    name: "Tactical Camo",
+    tag: "Outdoor",
+    color1: "#3f4f3c",
+    color2: "#263125",
+    accent: "#8a795d",
+    textColor: "#f8fafc",
+    borderColor: "#a3b18a",
+    angle: 135,
+    opacity: 0.88,
+    scale: 1,
+    preview: "linear-gradient(135deg, #263125 0%, #4f6148 50%, #8a795d 100%)",
+  },
+  {
+    id: "gold-marble",
+    name: "Luxury Gold Marble",
+    tag: "VIP",
+    color1: "#11131a",
+    color2: "#1e222d",
+    accent: "#f5c542",
+    textColor: "#fde68a",
+    borderColor: "#f5c542",
+    angle: 135,
+    opacity: 0.9,
+    scale: 1,
+    preview: "linear-gradient(135deg, #11131a 0%, #2a2f3d 65%, #f5c542 100%)",
+  },
+];
+
 export const createDefaultPlate = () => ({
   category: "Custom / Blank",
   usStateCode: "NH",
@@ -104,6 +275,14 @@ export const createDefaultPlate = () => ({
   customBgEnabled: false,
   customBgColor: "#f8fafc",
   customTextColor: "#172b4d",
+  bgPreset: "none",
+  bgColor1: "#f8fafc",
+  bgColor2: "#e5e9f0",
+  bgAccentColor: "#143b77",
+  bgOpacity: 0.9,
+  bgAngle: 180,
+  bgScale: 1,
+  bgFlip: false,
   format: "Standard 12×6",
   width: 12,
   height: 6,
@@ -131,15 +310,45 @@ export const createDefaultPlate = () => ({
   view: "Front",
 });
 
+export function applyPlateBackground(d, presetId) {
+  const preset = PLATE_BACKGROUNDS.find((p) => p.id === presetId) || PLATE_BACKGROUNDS[0];
+  if (preset.id === "none") {
+    return {
+      ...d,
+      category: "Custom / Blank",
+      bgPreset: "none",
+      customBgEnabled: false,
+      customBgColor: "#f8fafc",
+      customTextColor: "#172b4d",
+      borderColor: "#143b77",
+    };
+  }
+  return {
+    ...d,
+    category: "Custom / Blank",
+    bgPreset: preset.id,
+    bgColor1: preset.color1,
+    bgColor2: preset.color2,
+    bgAccentColor: preset.accent,
+    bgAngle: preset.angle,
+    bgOpacity: preset.opacity,
+    bgScale: preset.scale,
+    bgFlip: false,
+    customBgEnabled: false,
+    customTextColor: preset.textColor,
+    borderColor: preset.borderColor,
+  };
+}
+
 export function applyPlateTemplate(d, t) {
   const samples = {
-    "Gaming & esports": { category: "Custom / Blank", main: "PLAYER ONE", top: "GAME ON", bottom: "LVL 99", borderColor: "#14a6ff" },
-    "Vintage & retro": { category: "Custom / Blank", customBgEnabled: true, customBgColor: "#141619", customTextColor: "#f59e0b", borderColor: "#f59e0b", main: "ROAD TRIP", top: "EST. 1984", bottom: "CLASSIC", finish: "Brushed metallic" },
-    "Birthday & events": { category: "Custom / Blank", main: "HAPPY BDAY", top: "CELEBRATE", bottom: "2026" },
-    "Business branding": { category: "Custom / Blank", main: "YOUR BRAND", top: "COMPANY", bottom: "YOURCITY" },
-    "Personalized name": { category: "Custom / Blank", main: "YOUR NAME", top: "PERSONALIZED", bottom: "CUSTOM" },
+    "Gaming & esports": { ...applyPlateBackground(d, "cyber-grid"), main: "PLAYER ONE", top: "GAME ON", bottom: "LVL 99" },
+    "Vintage & retro": { ...applyPlateBackground(d, "sunset-wave"), main: "ROAD TRIP", top: "EST. 1984", bottom: "CLASSIC", finish: "Brushed metallic" },
+    "Birthday & events": { ...applyPlateBackground(d, "galaxy"), main: "HAPPY BDAY", top: "CELEBRATE", bottom: "2026" },
+    "Business branding": { ...applyPlateBackground(d, "carbon"), main: "YOUR BRAND", top: "COMPANY", bottom: "YOURCITY" },
+    "Personalized name": { ...applyPlateBackground(d, "mountains"), main: "YOUR NAME", top: "PERSONALIZED", bottom: "CUSTOM" },
   };
-  return { ...d, ...samples[t], template: t };
+  return { ...d, ...(samples[t] || {}), template: t };
 }
 
 export function applyUsStatePlate(d, stateCode) {
@@ -373,6 +582,359 @@ function drawBoltCap(ctx, cx, cy, r, color) {
   ctx.restore();
 }
 
+function makeAngledGradient(ctx, fx, fy, fw, fh, angleDeg, c1, c2) {
+  const rad = ((angleDeg ?? 180) - 90) * (Math.PI / 180);
+  const cx = fx + fw / 2;
+  const cy = fy + fh / 2;
+  const dx = Math.cos(rad) * (fw * 0.55);
+  const dy = Math.sin(rad) * (fh * 0.55);
+  const grad = ctx.createLinearGradient(cx - dx, cy - dy, cx + dx, cy + dy);
+  grad.addColorStop(0, c1);
+  grad.addColorStop(1, c2);
+  return grad;
+}
+
+function drawPreDesignedBackground(ctx, fx, fy, fw, fh, d) {
+  const preset = PLATE_BACKGROUNDS.find((p) => p.id === d.bgPreset);
+  if (!preset || preset.id === "none") return;
+
+  const c1 = d.bgColor1 || preset.color1;
+  const c2 = d.bgColor2 || preset.color2;
+  const accent = d.bgAccentColor || preset.accent;
+  const alpha = Math.max(0.1, Math.min(1, d.bgOpacity ?? preset.opacity ?? 0.9));
+  const scale = Math.max(0.5, Math.min(2, d.bgScale ?? 1));
+  const angle = d.bgAngle ?? preset.angle ?? 180;
+
+  ctx.save();
+  // Base editable gradient
+  ctx.fillStyle = makeAngledGradient(ctx, fx, fy, fw, fh, angle, c1, c2);
+  ctx.fillRect(fx, fy, fw, fh);
+
+  if (d.bgFlip) {
+    ctx.translate(fx + fw / 2, fy + fh / 2);
+    ctx.scale(-1, 1);
+    ctx.translate(-(fx + fw / 2), -(fy + fh / 2));
+  }
+
+  ctx.globalAlpha = alpha;
+
+  if (preset.id === "cyber-grid") {
+    const horizonY = fy + fh * 0.56;
+    // Neon horizon glow
+    const glow = ctx.createRadialGradient(fx + fw * 0.5, horizonY, fh * 0.04, fx + fw * 0.5, horizonY, fw * 0.55);
+    glow.addColorStop(0, accent);
+    glow.addColorStop(1, "transparent");
+    ctx.save();
+    ctx.globalAlpha = alpha * 0.35;
+    ctx.fillStyle = glow;
+    ctx.fillRect(fx, fy, fw, fh);
+    ctx.restore();
+
+    // Perspective synthwave grid below horizon
+    ctx.strokeStyle = accent;
+    ctx.lineWidth = Math.max(1.2, fh * 0.005);
+    const rows = Math.max(4, Math.round(7 * scale));
+    for (let i = 0; i <= rows; i += 1) {
+      const t = (i / rows) ** 1.65;
+      const y = horizonY + t * (fy + fh - horizonY);
+      ctx.beginPath();
+      ctx.moveTo(fx, y);
+      ctx.lineTo(fx + fw, y);
+      ctx.stroke();
+    }
+    const cols = Math.max(6, Math.round(12 * scale));
+    for (let j = -cols; j <= cols; j += 1) {
+      const topX = fx + fw * 0.5 + (j / cols) * fw * 0.45;
+      const botX = fx + fw * 0.5 + (j / cols) * fw * 1.45;
+      ctx.beginPath();
+      ctx.moveTo(topX, horizonY);
+      ctx.lineTo(botX, fy + fh);
+      ctx.stroke();
+    }
+    // Crisp top neon accent streaks
+    ctx.save();
+    ctx.globalAlpha = alpha * 0.45;
+    ctx.lineWidth = Math.max(2, fh * 0.008);
+    ctx.beginPath();
+    ctx.moveTo(fx + fw * 0.06, fy + fh * 0.14);
+    ctx.lineTo(fx + fw * 0.32, fy + fh * 0.14);
+    ctx.moveTo(fx + fw * 0.68, fy + fh * 0.14);
+    ctx.lineTo(fx + fw * 0.94, fy + fh * 0.14);
+    ctx.stroke();
+    ctx.restore();
+  } else if (preset.id === "sunset-wave") {
+    // Striped retro sun centered behind plate text
+    const sunR = fh * 0.31 * scale;
+    const sunX = fx + fw * 0.5;
+    const sunY = fy + fh * 0.46;
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(sunX, sunY, sunR, 0, Math.PI * 2);
+    ctx.clip();
+    const sunGrad = ctx.createLinearGradient(sunX, sunY - sunR, sunX, sunY + sunR);
+    sunGrad.addColorStop(0, accent);
+    sunGrad.addColorStop(1, c1);
+    ctx.fillStyle = sunGrad;
+    ctx.fillRect(sunX - sunR, sunY - sunR, sunR * 2, sunR * 2);
+    // Horizontal retro sun cutouts
+    ctx.fillStyle = c2;
+    for (let k = 0; k < 5; k += 1) {
+      const sy = sunY + sunR * (0.08 + k * 0.18);
+      const sh = sunR * (0.04 + k * 0.018);
+      ctx.fillRect(sunX - sunR, sy, sunR * 2, sh);
+    }
+    ctx.restore();
+
+    // Horizon silhouettes
+    ctx.fillStyle = c2;
+    ctx.beginPath();
+    ctx.moveTo(fx, fy + fh);
+    ctx.lineTo(fx, fy + fh * 0.72);
+    ctx.quadraticCurveTo(fx + fw * 0.25, fy + fh * 0.62, fx + fw * 0.5, fy + fh * 0.72);
+    ctx.quadraticCurveTo(fx + fw * 0.75, fy + fh * 0.82, fx + fw, fy + fh * 0.68);
+    ctx.lineTo(fx + fw, fy + fh);
+    ctx.closePath();
+    ctx.fill();
+  } else if (preset.id === "checkered") {
+    // Bold racing checkered columns on left & right + diagonal speed stripe
+    const cell = Math.max(12, Math.round((fh * 0.095) / scale));
+    const stripCols = 3;
+    const stripW = cell * stripCols;
+    const rows = Math.ceil(fh / cell);
+    for (let r = 0; r < rows; r += 1) {
+      for (let c = 0; c < stripCols; c += 1) {
+        ctx.fillStyle = (r + c) % 2 === 0 ? "#0f172a" : "#ffffff";
+        ctx.fillRect(fx + c * cell, fy + r * cell, cell, cell);
+        ctx.fillRect(fx + fw - stripW + c * cell, fy + r * cell, cell, cell);
+      }
+    }
+    // Dual racing stripes inside the checkerboard borders
+    ctx.fillStyle = accent;
+    ctx.fillRect(fx + stripW, fy, Math.max(5, fw * 0.012), fh);
+    ctx.fillRect(fx + fw - stripW - Math.max(5, fw * 0.012), fy, Math.max(5, fw * 0.012), fh);
+    // Subtle center horizontal speed bands
+    ctx.globalAlpha = alpha * 0.18;
+    ctx.fillRect(fx + stripW, fy + fh * 0.18, fw - stripW * 2, fh * 0.04);
+    ctx.fillRect(fx + stripW, fy + fh * 0.78, fw - stripW * 2, fh * 0.04);
+  } else if (preset.id === "carbon") {
+    // Woven carbon-fiber weave pattern + twin accent racing bars
+    const step = Math.max(10, Math.round((fh * 0.06) / scale));
+    for (let y = fy; y < fy + fh; y += step) {
+      for (let x = fx; x < fx + fw; x += step) {
+        const even = ((Math.floor((x - fx) / step) + Math.floor((y - fy) / step)) % 2) === 0;
+        ctx.fillStyle = even ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.28)";
+        ctx.fillRect(x, y, step * 0.86, step * 0.45);
+        ctx.fillStyle = even ? "rgba(0,0,0,0.24)" : "rgba(255,255,255,0.05)";
+        ctx.fillRect(x + step * 0.12, y + step * 0.5, step * 0.82, step * 0.44);
+      }
+    }
+    // Sport accent stripes
+    ctx.fillStyle = accent;
+    ctx.globalAlpha = alpha * 0.85;
+    ctx.fillRect(fx, fy + fh * 0.08, fw, Math.max(4, fh * 0.022));
+    ctx.fillRect(fx, fy + fh * 0.90, fw, Math.max(4, fh * 0.022));
+  } else if (preset.id === "usa-flag") {
+    // 13 subtle patriotic stripes + star canton on upper-left
+    const stripeH = fh / 13;
+    for (let i = 0; i < 13; i += 1) {
+      if (i % 2 === 0) {
+        ctx.fillStyle = accent;
+        ctx.fillRect(fx, fy + i * stripeH, fw, stripeH);
+      }
+    }
+    const cantonW = fw * 0.38;
+    const cantonH = stripeH * 7;
+    ctx.fillStyle = c1;
+    ctx.fillRect(fx, fy, cantonW, cantonH);
+    ctx.fillStyle = "#ffffff";
+    const cols = Math.max(4, Math.round(6 * scale));
+    const rows = Math.max(3, Math.round(4 * scale));
+    const starR = Math.max(2.5, (cantonH / (rows * 3.8)));
+    for (let r = 0; r < rows; r += 1) {
+      for (let c = 0; c < cols; c += 1) {
+        const sx = fx + (c + 0.5) * (cantonW / cols);
+        const sy = fy + (r + 0.5) * (cantonH / rows);
+        ctx.beginPath();
+        ctx.arc(sx, sy, starR, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+  } else if (preset.id === "mountains") {
+    // Distant translucent mountain range
+    ctx.fillStyle = accent;
+    ctx.globalAlpha = alpha * 0.35;
+    ctx.beginPath();
+    ctx.moveTo(fx, fy + fh);
+    ctx.lineTo(fx, fy + fh * 0.76);
+    ctx.lineTo(fx + fw * 0.16, fy + fh * (0.52 / scale + 0.1));
+    ctx.lineTo(fx + fw * 0.34, fy + fh * 0.7);
+    ctx.lineTo(fx + fw * 0.56, fy + fh * (0.44 / scale + 0.1));
+    ctx.lineTo(fx + fw * 0.78, fy + fh * 0.68);
+    ctx.lineTo(fx + fw * 0.92, fy + fh * (0.5 / scale + 0.1));
+    ctx.lineTo(fx + fw, fy + fh * 0.66);
+    ctx.lineTo(fx + fw, fy + fh);
+    ctx.closePath();
+    ctx.fill();
+
+    // Foreground sharper ridge along bottom edge
+    ctx.globalAlpha = alpha * 0.78;
+    ctx.beginPath();
+    ctx.moveTo(fx, fy + fh);
+    ctx.lineTo(fx, fy + fh * 0.84);
+    ctx.lineTo(fx + fw * 0.22, fy + fh * 0.66);
+    ctx.lineTo(fx + fw * 0.42, fy + fh * 0.82);
+    ctx.lineTo(fx + fw * 0.68, fy + fh * 0.64);
+    ctx.lineTo(fx + fw * 0.86, fy + fh * 0.8);
+    ctx.lineTo(fx + fw, fy + fh * 0.72);
+    ctx.lineTo(fx + fw, fy + fh);
+    ctx.closePath();
+    ctx.fill();
+  } else if (preset.id === "ocean-wave") {
+    // Three smooth layered coastal waves
+    const waves = [
+      { y: 0.60, amp: 0.08 * scale, a: 0.35, color: accent },
+      { y: 0.72, amp: 0.07 * scale, a: 0.58, color: accent },
+      { y: 0.84, amp: 0.06 * scale, a: 0.85, color: c2 },
+    ];
+    waves.forEach((w, idx) => {
+      ctx.save();
+      ctx.globalAlpha = alpha * w.a;
+      ctx.fillStyle = w.color;
+      ctx.beginPath();
+      ctx.moveTo(fx, fy + fh);
+      ctx.lineTo(fx, fy + fh * w.y);
+      const steps = 40;
+      for (let i = 0; i <= steps; i += 1) {
+        const t = i / steps;
+        const wx = fx + t * fw;
+        const wy = fy + fh * w.y + Math.sin(t * Math.PI * (2.6 + idx * 0.8) * scale + idx) * (fh * w.amp);
+        ctx.lineTo(wx, wy);
+      }
+      ctx.lineTo(fx + fw, fy + fh);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    });
+  } else if (preset.id === "galaxy") {
+    // Glowing nebula clouds
+    [
+      [0.24, 0.32, 0.32, accent, 0.42],
+      [0.76, 0.68, 0.36, accent, 0.34],
+      [0.54, 0.48, 0.28, c2, 0.45],
+    ].forEach(([rx, ry, rr, col, op]) => {
+      const g = ctx.createRadialGradient(fx + fw * rx, fy + fh * ry, 2, fx + fw * rx, fy + fh * ry, fw * rr * scale);
+      g.addColorStop(0, col);
+      g.addColorStop(1, "transparent");
+      ctx.save();
+      ctx.globalAlpha = alpha * op;
+      ctx.fillStyle = g;
+      ctx.fillRect(fx, fy, fw, fh);
+      ctx.restore();
+    });
+    // Deterministic cosmic starfield
+    const count = Math.round(58 * scale);
+    ctx.fillStyle = "#ffffff";
+    for (let i = 0; i < count; i += 1) {
+      const sx = fx + (((i * 73 + 19) % 97) / 97) * fw;
+      const sy = fy + (((i * 41 + 11) % 89) / 89) * fh;
+      const sr = ((i % 4) === 0 ? 2.4 : 1.3) * (fh / 320);
+      ctx.globalAlpha = alpha * (0.4 + ((i * 29) % 60) / 100);
+      ctx.beginPath();
+      ctx.arc(sx, sy, Math.max(0.8, sr), 0, Math.PI * 2);
+      ctx.fill();
+    }
+  } else if (preset.id === "flames") {
+    // Stylized hot-rod flames sweeping across the bottom & sides
+    const drawFlameLayer = (baseY, heightScale, color, layerAlpha, offset) => {
+      ctx.save();
+      ctx.globalAlpha = alpha * layerAlpha;
+      ctx.fillStyle = color;
+      const tongues = Math.max(5, Math.round(8 * scale));
+      const segW = fw / tongues;
+      ctx.beginPath();
+      ctx.moveTo(fx, fy + fh);
+      ctx.lineTo(fx, fy + fh * baseY);
+      for (let i = 0; i < tongues; i += 1) {
+        const x0 = fx + i * segW;
+        const peakH = fh * heightScale * (0.72 + ((i * 37 + offset) % 35) / 100);
+        ctx.quadraticCurveTo(x0 + segW * 0.25, fy + fh * baseY - peakH, x0 + segW * 0.5, fy + fh * baseY - peakH * 0.92);
+        ctx.quadraticCurveTo(x0 + segW * 0.72, fy + fh * baseY - peakH * 0.2, x0 + segW, fy + fh * baseY);
+      }
+      ctx.lineTo(fx + fw, fy + fh);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    };
+    drawFlameLayer(0.88, 0.42, accent, 0.85, 3);
+    drawFlameLayer(0.92, 0.25, "#fef08a", 0.65, 11);
+  } else if (preset.id === "camo") {
+    // Geometric multi-tone camo patches
+    const patches = [
+      [0.08, 0.14, 0.22, 0.28, accent],
+      [0.34, 0.08, 0.25, 0.24, c2],
+      [0.68, 0.16, 0.24, 0.30, accent],
+      [0.18, 0.58, 0.28, 0.28, c2],
+      [0.52, 0.52, 0.26, 0.32, accent],
+      [0.82, 0.64, 0.20, 0.28, c2],
+      [0.02, 0.72, 0.18, 0.24, accent],
+      [0.44, 0.28, 0.20, 0.22, c1],
+    ];
+    patches.forEach(([rx, ry, rw, rh, col], idx) => {
+      ctx.save();
+      ctx.fillStyle = col;
+      ctx.globalAlpha = alpha * (idx % 2 === 0 ? 0.65 : 0.78);
+      const px = fx + rx * fw;
+      const py = fy + ry * fh;
+      const pw = rw * fw * scale;
+      const ph = rh * fh * scale;
+      ctx.beginPath();
+      ctx.moveTo(px, py + ph * 0.35);
+      ctx.lineTo(px + pw * 0.35, py);
+      ctx.lineTo(px + pw, py + ph * 0.22);
+      ctx.lineTo(px + pw * 0.82, py + ph);
+      ctx.lineTo(px + pw * 0.18, py + ph * 0.88);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    });
+  } else if (preset.id === "gold-marble") {
+    // Soft marble clouds
+    [
+      [0.2, 0.3, 0.35],
+      [0.75, 0.65, 0.4],
+    ].forEach(([rx, ry, rr]) => {
+      const g = ctx.createRadialGradient(fx + fw * rx, fy + fh * ry, 2, fx + fw * rx, fy + fh * ry, fw * rr);
+      g.addColorStop(0, "rgba(255,255,255,0.10)");
+      g.addColorStop(1, "transparent");
+      ctx.fillStyle = g;
+      ctx.fillRect(fx, fy, fw, fh);
+    });
+    // Diagonal metallic gold foil veins
+    const veins = Math.max(3, Math.round(5 * scale));
+    for (let i = 0; i < veins; i += 1) {
+      ctx.save();
+      ctx.strokeStyle = accent;
+      ctx.globalAlpha = alpha * (i % 2 === 0 ? 0.65 : 0.32);
+      ctx.lineWidth = (i % 2 === 0 ? 3.2 : 1.6) * (fh / 320);
+      const startX = fx + (i / veins) * fw * 0.85 - fw * 0.08;
+      ctx.beginPath();
+      ctx.moveTo(startX, fy);
+      ctx.bezierCurveTo(
+        startX + fw * 0.14,
+        fy + fh * 0.34,
+        startX + fw * 0.08,
+        fy + fh * 0.66,
+        startX + fw * 0.26,
+        fy + fh
+      );
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  ctx.restore();
+}
+
 export function drawLicensePlate(ctx, _img, b, d, options = {}) {
   if (!b) return;
   const forPrintProduction = Boolean(options?.forPrintProduction);
@@ -393,7 +955,8 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
   octx.globalAlpha = 1;
   octx.clearRect(0, 0, bw, bh);
 
-  let mainTextColor = d.customBgEnabled ? d.customTextColor : d.emboss ? "#1f2937" : "#0f172a";
+  const hasBgPreset = Boolean(d.bgPreset && d.bgPreset !== "none");
+  let mainTextColor = (d.customBgEnabled || hasBgPreset) ? (d.customTextColor || "#ffffff") : d.emboss ? "#1f2937" : "#0f172a";
   let leftShift = 0;
 
   const inset = Math.max(3, Math.min(pw, ph) * 0.008);
@@ -475,6 +1038,9 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
       leftShift = stripW * 0.48;
     }
     mainTextColor = wp.text;
+  } else if (hasBgPreset) {
+    drawPreDesignedBackground(octx, fx, fy, fw, fh, d);
+    mainTextColor = d.customTextColor || "#ffffff";
   } else if (d.customBgEnabled) {
     octx.fillStyle = d.customBgColor || "#f8fafc";
     octx.fillRect(fx, fy, fw, fh);
@@ -491,7 +1057,7 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
   }
 
   // Material tint (when using default blank surface)
-  if (d.category === "Custom / Blank" && !d.customBgEnabled) {
+  if (d.category === "Custom / Blank" && !d.customBgEnabled && !hasBgPreset) {
     if (d.material === "Acrylic") {
       octx.fillStyle = "rgba(186, 224, 248, 0.18)";
       octx.fillRect(fx, fy, fw, fh);

@@ -1,16 +1,21 @@
 import React from "react";
 import {
+  PLATE_BACKGROUNDS,
   PLATE_OPTIONS,
+  applyPlateBackground,
   applyPlateTemplate,
   createDefaultPlate,
   plateHoleOverlap,
-  setPlateFormat,
 } from "./licensePlateCustomizer";
 
 export default function LicensePlateControls({ design, setDesign, bounds, activeSection }) {
   const showAll = !activeSection;
   const show = (...sections) => showAll || sections.includes(activeSection);
   const set = (key, value) => setDesign((current) => ({ ...current, [key]: value }));
+  const activeBgPreset =
+    PLATE_BACKGROUNDS.find((bg) => bg.id === (design.bgPreset || "none")) || PLATE_BACKGROUNDS[0];
+  const hasCustomPresetBg = activeBgPreset.id !== "none";
+
   const select = (label, key, options) => (
     <label className="flex items-center justify-between gap-2 text-xs text-white/75">
       <span>{label}</span>
@@ -55,21 +60,27 @@ export default function LicensePlateControls({ design, setDesign, bounds, active
         </button>
       </div>
       <p className="my-2 text-[11px] text-white/55">
-        Novelty/display plate · customize plate face colors, format, text, borders, and mounting hardware.
+        Novelty/display plate · customize plate face colors, pre-designed backgrounds, format, text, borders, and mounting hardware.
       </p>
 
       <div className="grid gap-3">
-        {show("Plate Format", "Templates") && (
+        {show("Plate Format") && (
           <div className="rounded-xl border border-white/10 bg-[#040c18] p-3">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <label className="flex items-center gap-2 text-xs text-white/80 cursor-pointer">
                 <input
                   type="checkbox"
                   checked={Boolean(design.customBgEnabled)}
-                  onChange={(e) => set("customBgEnabled", e.target.checked)}
+                  onChange={(e) =>
+                    setDesign((current) => ({
+                      ...current,
+                      customBgEnabled: e.target.checked,
+                      bgPreset: e.target.checked ? "none" : current.bgPreset,
+                    }))
+                  }
                   className="accent-[#0099FF]"
                 />
-                Custom Plate Face &amp; Text Colors
+                Custom Solid Plate Face &amp; Text Colors
               </label>
               {design.customBgEnabled && (
                 <div className="flex items-center gap-2 text-xs">
@@ -97,18 +108,7 @@ export default function LicensePlateControls({ design, setDesign, bounds, active
           </div>
         )}
 
-        {show("Plate Format") && (
-          <label className="flex items-center justify-between gap-2 text-xs text-white/75">
-            <span>Format</span>
-            <select
-              value={design.format}
-              onChange={(event) => setDesign((current) => setPlateFormat(current, event.target.value))}
-              className="max-w-44 rounded-lg border border-white/15 bg-[#040c18] px-2 py-1.5 text-white"
-            >
-              {PLATE_OPTIONS.formats.map((format) => <option key={format}>{format}</option>)}
-            </select>
-          </label>
-        )}
+        {show("Plate Format") && select("Format", "format", PLATE_OPTIONS.formats)}
         {show("Material & Finish") && (
           <>
             {select("Material", "material", PLATE_OPTIONS.materials)}
@@ -228,22 +228,226 @@ export default function LicensePlateControls({ design, setDesign, bounds, active
           </>
         )}
         {show("Templates") && (
-          <div className="grid gap-2">
-            <p className="text-xs font-bold uppercase">Quick Event Templates</p>
-            {PLATE_OPTIONS.templates.map((template) => (
-              <button
-                type="button"
-                key={template}
-                onClick={() => setDesign((current) => applyPlateTemplate(current, template))}
-                className={`rounded-lg border px-3 py-2 text-left text-xs ${
-                  design.template === template
-                    ? "border-[#0099FF] bg-[#0099FF]/15 text-white"
-                    : "border-white/10 bg-white/5 text-white/75 hover:border-[#0099FF]/50"
-                }`}
-              >
-                {template}
-              </button>
-            ))}
+          <div className="grid gap-3">
+            {/* 1. Pre-Designed Editable Plate Backgrounds */}
+            <div className="rounded-xl border border-white/10 bg-[#040c18] p-3 space-y-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[10px] font-bold uppercase tracking-widest text-[#63baff]">
+                  Pre-Designed Backgrounds
+                </span>
+                <span className="text-[10px] text-white/45">
+                  {PLATE_BACKGROUNDS.length} editable styles
+                </span>
+              </div>
+              <div className="grid max-h-[260px] grid-cols-2 sm:grid-cols-3 gap-2 overflow-y-auto pr-1 custom-scrollbar">
+                {PLATE_BACKGROUNDS.map((bg) => {
+                  const isActive = (design.bgPreset || "none") === bg.id;
+                  return (
+                    <button
+                      key={bg.id}
+                      type="button"
+                      onClick={() => setDesign((current) => applyPlateBackground(current, bg.id))}
+                      className={`group flex flex-col overflow-hidden rounded-xl border p-1.5 text-left transition-all ${
+                        isActive
+                          ? "border-[#0099FF] bg-[#0099FF]/20 shadow-[0_0_14px_rgba(0,153,255,0.28)]"
+                          : "border-white/10 bg-white/[0.03] hover:border-[#0099FF]/50 hover:bg-white/[0.06]"
+                      }`}
+                    >
+                      <span
+                        className="mb-1.5 block h-8 w-full rounded-lg border border-white/15"
+                        style={{ background: bg.preview }}
+                      />
+                      <span className="truncate text-[11px] font-bold text-white leading-tight">
+                        {bg.name}
+                      </span>
+                      <span className="text-[9px] font-semibold uppercase tracking-wider text-white/45">
+                        {bg.tag}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* 2. Live Background Editor (colors, intensity, angle, scale, mirror) */}
+            {hasCustomPresetBg ? (
+              <div className="rounded-xl border border-[#0099FF]/30 bg-[#040c18] p-3 space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[10px] font-bold uppercase tracking-widest text-[#63baff]">
+                    Edit Background · {activeBgPreset.name}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setDesign((current) => applyPlateBackground(current, activeBgPreset.id))
+                    }
+                    className="text-[10px] font-semibold text-[#62baff] hover:text-white"
+                  >
+                    Reset colors
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px]">
+                  <label className="flex items-center justify-between gap-1.5 rounded-lg border border-white/10 bg-white/[0.03] px-2 py-1.5 text-white/80">
+                    <span>Primary</span>
+                    <input
+                      type="color"
+                      value={design.bgColor1 || activeBgPreset.color1}
+                      onChange={(e) => set("bgColor1", e.target.value)}
+                      className="h-5 w-6 cursor-pointer bg-transparent border-0"
+                    />
+                  </label>
+                  <label className="flex items-center justify-between gap-1.5 rounded-lg border border-white/10 bg-white/[0.03] px-2 py-1.5 text-white/80">
+                    <span>Secondary</span>
+                    <input
+                      type="color"
+                      value={design.bgColor2 || activeBgPreset.color2}
+                      onChange={(e) => set("bgColor2", e.target.value)}
+                      className="h-5 w-6 cursor-pointer bg-transparent border-0"
+                    />
+                  </label>
+                  <label className="flex items-center justify-between gap-1.5 rounded-lg border border-white/10 bg-white/[0.03] px-2 py-1.5 text-white/80">
+                    <span>Accent</span>
+                    <input
+                      type="color"
+                      value={design.bgAccentColor || activeBgPreset.accent}
+                      onChange={(e) => set("bgAccentColor", e.target.value)}
+                      className="h-5 w-6 cursor-pointer bg-transparent border-0"
+                    />
+                  </label>
+                  <label className="flex items-center justify-between gap-1.5 rounded-lg border border-white/10 bg-white/[0.03] px-2 py-1.5 text-white/80">
+                    <span>Text</span>
+                    <input
+                      type="color"
+                      value={design.customTextColor || activeBgPreset.textColor}
+                      onChange={(e) => set("customTextColor", e.target.value)}
+                      className="h-5 w-6 cursor-pointer bg-transparent border-0"
+                    />
+                  </label>
+                </div>
+
+                <div className="grid gap-2.5 sm:grid-cols-3">
+                  <label className="grid gap-1 text-[11px] text-white/70">
+                    <span className="flex justify-between">
+                      <span>Pattern intensity</span>
+                      <span className="text-[#63baff]">
+                        {Math.round((design.bgOpacity ?? activeBgPreset.opacity) * 100)}%
+                      </span>
+                    </span>
+                    <input
+                      type="range"
+                      min="0.15"
+                      max="1"
+                      step="0.05"
+                      value={design.bgOpacity ?? activeBgPreset.opacity}
+                      onChange={(e) => set("bgOpacity", Number(e.target.value))}
+                      className="w-full accent-[#0099FF]"
+                    />
+                  </label>
+                  <label className="grid gap-1 text-[11px] text-white/70">
+                    <span className="flex justify-between">
+                      <span>Gradient angle</span>
+                      <span className="text-[#63baff]">
+                        {Math.round(design.bgAngle ?? activeBgPreset.angle)}°
+                      </span>
+                    </span>
+                    <input
+                      type="range"
+                      min="0"
+                      max="360"
+                      step="5"
+                      value={design.bgAngle ?? activeBgPreset.angle}
+                      onChange={(e) => set("bgAngle", Number(e.target.value))}
+                      className="w-full accent-[#0099FF]"
+                    />
+                  </label>
+                  <label className="grid gap-1 text-[11px] text-white/70">
+                    <span className="flex justify-between">
+                      <span>Pattern scale</span>
+                      <span className="text-[#63baff]">
+                        {(design.bgScale ?? 1).toFixed(2)}×
+                      </span>
+                    </span>
+                    <input
+                      type="range"
+                      min="0.6"
+                      max="1.8"
+                      step="0.05"
+                      value={design.bgScale ?? 1}
+                      onChange={(e) => set("bgScale", Number(e.target.value))}
+                      className="w-full accent-[#0099FF]"
+                    />
+                  </label>
+                </div>
+
+                <label className="flex items-center gap-2 text-xs text-white/80 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={Boolean(design.bgFlip)}
+                    onChange={(e) => set("bgFlip", e.target.checked)}
+                    className="accent-[#0099FF]"
+                  />
+                  Mirror / flip background artwork
+                </label>
+              </div>
+            ) : (
+              <div className="rounded-xl border border-white/10 bg-[#040c18] p-3">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <label className="flex items-center gap-2 text-xs text-white/80 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={Boolean(design.customBgEnabled)}
+                      onChange={(e) => set("customBgEnabled", e.target.checked)}
+                      className="accent-[#0099FF]"
+                    />
+                    Custom Solid Plate Face &amp; Text Colors
+                  </label>
+                  {design.customBgEnabled && (
+                    <div className="flex items-center gap-2 text-xs">
+                      <label className="flex items-center gap-1">
+                        BG
+                        <input
+                          type="color"
+                          value={design.customBgColor || "#f8fafc"}
+                          onChange={(e) => set("customBgColor", e.target.value)}
+                          className="h-6 w-7 cursor-pointer bg-transparent border-0"
+                        />
+                      </label>
+                      <label className="flex items-center gap-1">
+                        Text
+                        <input
+                          type="color"
+                          value={design.customTextColor || "#172b4d"}
+                          onChange={(e) => set("customTextColor", e.target.value)}
+                          className="h-6 w-7 cursor-pointer bg-transparent border-0"
+                        />
+                      </label>
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {/* 3. Quick Event Templates */}
+            <div className="grid gap-2">
+              <p className="text-xs font-bold uppercase">Quick Event Templates</p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                {PLATE_OPTIONS.templates.map((template) => (
+                  <button
+                    type="button"
+                    key={template}
+                    onClick={() => setDesign((current) => applyPlateTemplate(current, template))}
+                    className={`rounded-lg border px-3 py-2 text-left text-xs ${
+                      design.template === template
+                        ? "border-[#0099FF] bg-[#0099FF]/15 text-white"
+                        : "border-white/10 bg-white/5 text-white/75 hover:border-[#0099FF]/50"
+                    }`}
+                  >
+                    {template}
+                  </button>
+                ))}
+              </div>
+            </div>
           </div>
         )}
       </div>
