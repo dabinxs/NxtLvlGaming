@@ -74,7 +74,7 @@ import { createDefaultRing, drawRing, drawRingGuides, getRingVisualBounds, ringS
 import PlushBagControls from "./novelty/PlushBagControls";
 import { createDefaultPlushBag, drawPlushBag } from "./novelty/plushBagCustomizer";
 import LicensePlateControls from "./novelty/LicensePlateControls";
-import { LICENSE_PLATE_PRINT_AREA, createDefaultPlate, drawLicensePlate, getPlateRatio } from "./novelty/licensePlateCustomizer";
+import { LICENSE_PLATE_PRINT_AREA, createDefaultPlate, drawLicensePlate, getPlateRatio, hitTestLicensePlateText } from "./novelty/licensePlateCustomizer";
 import PillowDollControls from "./novelty/PillowDollControls";
 import { PILLOW_DOLL_VIEW_IMAGES, createDefaultPillowDoll, drawPillowDollCustomization, getPillowDollPlacementCenter, normalizePillowDollView } from "./novelty/pillowDollCustomizer";
 import {
@@ -1287,6 +1287,8 @@ const BuildNovelty = () => {
   const [ringDesign, setRingDesign] = useState(createDefaultRing);
   const [plushBagDesign, setPlushBagDesign] = useState(createDefaultPlushBag);
   const [plateDesign, setPlateDesign] = useState(createDefaultPlate);
+  const [activePlateTextKey, setActivePlateTextKey] = useState(null);
+  const plateTextDragRef = useRef(null);
   const [plushArtImage, setPlushArtImage] = useState(null);
   const uploadPlushArt = (file) => { if(!file||!file.type.startsWith("image/"))return;const reader=new FileReader();reader.onload=()=>{const img=new Image();img.onload=()=>setPlushArtImage(img);img.src=reader.result;setPlushBagDesign(c=>({...c,customArt:reader.result,customArtName:file.name}));};reader.readAsDataURL(file); };
   const [keychainPhotoImages, setKeychainPhotoImages] = useState({ front: null, back: null });
@@ -1877,7 +1879,7 @@ const BuildNovelty = () => {
           else if (selectedProductId === "laser-keychains") drawKeychain(ctx, productTemplateImg, productBounds, keychainDesign, keychainPhotoImages[keychainDesign.activeSide.toLowerCase()]);
           else if (selectedProductId === "stamped-rings") drawRing(ctx, productTemplateImg, productBounds, forPrintProduction ? { ...ringDesign, magnifyPreview: false } : ringDesign);
           else if (selectedProductId === "plush-bags") drawPlushBag(ctx, productTemplateImg, productBounds, plushBagDesign, plushArtImage);
-          else if (selectedProductId === "license-plate") drawLicensePlate(ctx, productTemplateImg, productBounds, plateDesign, { forPrintProduction });
+          else if (selectedProductId === "license-plate") drawLicensePlate(ctx, productTemplateImg, productBounds, plateDesign, { forPrintProduction, activeTextKey: includeSelection && !advancedProductPreview ? activePlateTextKey : null });
           else if (selectedProductId === "trucker-hats") drawHatColors(ctx, productTemplateImg, productBounds, activeView, hatColors);
           else if (selectedProductId === "hats-beanies") drawBeanieColors(ctx, productTemplateImg, productBounds, beanieColors);
           else if (selectedProductId === "custom-socks") drawSockCustomization(ctx, displayTemplate, productBounds, activeView, sockColors, sockPatterns, sockStyle);
@@ -2116,7 +2118,7 @@ const BuildNovelty = () => {
 
 
     },
-    [getDrawingLayerCanvas, productTemplateImg, bgImage, uploadedImages, layers, selectedDesignObject, tool, advancedProductPreview, selectedProductId, surfaceTransform, dollBodySize, pillowDollDesign, sockSheetConfig, activeView, hatColors, beanieColors, sockColors, sockPatterns, sockStyle, braceletDesign, sequinDesign, intentionDesign, keychainDesign, keychainPhotoImages, ringDesign, plushBagDesign, plushArtImage, plateDesign]
+    [getDrawingLayerCanvas, productTemplateImg, bgImage, uploadedImages, layers, selectedDesignObject, tool, advancedProductPreview, selectedProductId, surfaceTransform, dollBodySize, pillowDollDesign, sockSheetConfig, activeView, hatColors, beanieColors, sockColors, sockPatterns, sockStyle, braceletDesign, sequinDesign, intentionDesign, keychainDesign, keychainPhotoImages, ringDesign, plushBagDesign, plushArtImage, plateDesign, activePlateTextKey]
   );
 
   const redrawCanvas = useCallback(() => {
@@ -2212,7 +2214,31 @@ const BuildNovelty = () => {
       const hitBackground = bgImage?.imgObj && bgImage.visible !== false && pointInsideDesignObject(point, bgImage, getDesignObjectBounds(bgImage, ctx)) ? bgImage : null;
       const hit = selectedHandleMode ? selectedDesignObject : hitDesignObject || hitBackground || null;
       setSelectedLayerId(hit?.id || null);
-      if (!hit) { dragRef.current = null; return; }
+      if (!hit) {
+        dragRef.current = null;
+        if (selectedProductId === "license-plate" && !advancedProductPreview) {
+          const ratio = getPlateRatio(plateDesign);
+          const plateW = Math.min(canvas.width * 0.86, canvas.height * 0.82 * ratio);
+          const plateH = plateW / ratio;
+          const plateBounds = { x: (canvas.width - plateW) / 2, y: (canvas.height - plateH) / 2, width: plateW, height: plateH };
+          const hitKey = hitTestLicensePlateText(point, plateBounds, plateDesign);
+          setActivePlateTextKey(hitKey);
+          if (hitKey) {
+            plateTextDragRef.current = {
+              pointerId: e.pointerId,
+              key: hitKey,
+              startX: x,
+              startY: y,
+              originX: plateDesign[`${hitKey}X`] || 0,
+              originY: plateDesign[`${hitKey}Y`] || 0,
+              plateW,
+              plateH,
+            };
+          }
+        }
+        return;
+      }
+      if (activePlateTextKey) setActivePlateTextKey(null);
 
       const bounds = getDesignObjectBounds(hit, ctx);
       const centerX = bounds.x + bounds.width / 2;
@@ -2270,6 +2296,15 @@ const BuildNovelty = () => {
   const draw = (e, canvasRefTarget) => {
     const canvas = canvasRefTarget.current;
     if (!canvas) return;
+    if (plateTextDragRef.current?.pointerId === e.pointerId) {
+      const drag = plateTextDragRef.current;
+      const point = getCanvasPoint(e, canvas);
+      const nextX = Math.max(-0.38, Math.min(0.38, drag.originX + (point.x - drag.startX) / drag.plateW));
+      const nextY = Math.max(-0.38, Math.min(0.38, drag.originY + (point.y - drag.startY) / drag.plateH));
+      setPlateDesign((current) => ({ ...current, [`${drag.key}X`]: nextX, [`${drag.key}Y`]: nextY }));
+      if (e.cancelable) e.preventDefault();
+      return;
+    }
     if (sequinTextDragRef.current === e.pointerId) {
       const point = getCanvasPoint(e, canvas);
       const bounds = getSequinPillowBounds(canvas.width, canvas.height, productTemplateImg, sequinDesign);
@@ -2361,6 +2396,11 @@ const BuildNovelty = () => {
   };
 
   const stopDrawing = () => {
+    if (plateTextDragRef.current !== null) {
+      plateTextDragRef.current = null;
+      setTimeout(() => saveCanvasStateRef.current?.(), 60);
+      return;
+    }
     if (sequinTextDragRef.current !== null) {
       sequinTextDragRef.current = null;
       setSequinTextPlacementMode(false);
@@ -3172,6 +3212,91 @@ const BuildNovelty = () => {
     } catch (error) {
       setDesignError("Could not load the saved hat draft. Its data may be incomplete.");
     }
+  };
+
+  const renderPlateInlineTextBar = () => {
+    if (selectedProductId !== "license-plate" || !activePlateTextKey || advancedProductPreview) return null;
+    const key = activePlateTextKey;
+    const sizeKey = `${key}Size`;
+    const colorKey = `${key}Color`;
+    const currentSize = plateDesign[sizeKey] ?? 1;
+    const currentColor = plateDesign[colorKey] || plateDesign.customTextColor || "#ffffff";
+    return (
+      <div
+        onPointerDown={(e) => e.stopPropagation()}
+        className="mb-3 flex flex-wrap items-center gap-2 rounded-2xl border border-[#0099FF]/50 bg-[#051224]/95 px-3 py-2 shadow-[0_10px_28px_rgba(0,153,255,0.22)]"
+      >
+        <div className="flex items-center gap-1 rounded-full bg-white/5 p-0.5">
+          {[
+            ["top", "Top"],
+            ["main", "Main"],
+            ["bottom", "Bottom"],
+          ].map(([k, label]) => (
+            <button
+              key={k}
+              type="button"
+              onClick={() => setActivePlateTextKey(k)}
+              className={`rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider transition-colors ${
+                key === k ? "bg-[#0099FF] text-white" : "text-white/60 hover:text-white"
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        <input
+          type="text"
+          autoFocus
+          maxLength={key === "main" ? 14 : 28}
+          value={plateDesign[key] || ""}
+          onChange={(e) => setPlateDesign((current) => ({ ...current, [key]: e.target.value.toUpperCase() }))}
+          placeholder={key === "main" ? "Main plate text…" : key === "top" ? "Top header…" : "Bottom text…"}
+          className="min-w-[140px] flex-1 rounded-lg border border-white/15 bg-[#030a14] px-3 py-1.5 text-xs font-bold text-white focus:border-[#0099FF] focus:outline-none"
+        />
+        <label className="inline-flex items-center gap-1 rounded-lg border border-white/10 bg-white/5 px-2 py-1 text-[10px] font-bold text-white/75" title="Text color">
+          <span>Color</span>
+          <input
+            type="color"
+            value={currentColor}
+            onChange={(e) => setPlateDesign((current) => ({ ...current, [colorKey]: e.target.value }))}
+            className="h-5 w-5 cursor-pointer bg-transparent border-0"
+          />
+        </label>
+        <div className="inline-flex items-center gap-1 rounded-lg border border-white/10 bg-white/5 px-1.5 py-1 text-[10px] font-bold text-white/80">
+          <button
+            type="button"
+            onClick={() => setPlateDesign((current) => ({ ...current, [sizeKey]: Math.max(0.55, Number(((current[sizeKey] ?? 1) - 0.1).toFixed(2))) }))}
+            className="rounded px-1.5 py-0.5 hover:bg-white/10"
+            title="Smaller text"
+          >
+            A−
+          </button>
+          <span className="min-w-[34px] text-center text-[#63baff]">{Math.round(currentSize * 100)}%</span>
+          <button
+            type="button"
+            onClick={() => setPlateDesign((current) => ({ ...current, [sizeKey]: Math.min(1.5, Number(((current[sizeKey] ?? 1) + 0.1).toFixed(2))) }))}
+            className="rounded px-1.5 py-0.5 hover:bg-white/10"
+            title="Larger text"
+          >
+            A+
+          </button>
+        </div>
+        <button
+          type="button"
+          onClick={() => setPlateDesign((current) => ({ ...current, [key]: "" }))}
+          className="rounded-lg border border-red-400/30 bg-red-500/15 px-2.5 py-1 text-[10px] font-bold uppercase text-red-200 hover:bg-red-500/25"
+        >
+          Clear
+        </button>
+        <button
+          type="button"
+          onClick={() => setActivePlateTextKey(null)}
+          className="rounded-full bg-[#0099FF] px-3 py-1 text-[10px] font-bold uppercase text-white hover:brightness-110"
+        >
+          Done
+        </button>
+      </div>
+    );
   };
 
   const renderProductViewControls = () => {
@@ -4406,6 +4531,8 @@ const BuildNovelty = () => {
                 <label className="grid gap-1.5 text-[10px] font-semibold text-white/65">Vertical placement <span className="text-[#62baff]">{Math.round(surfaceTransform.y)} px</span><input type="range" min="-160" max="160" step="1" value={surfaceTransform.y} onChange={(event) => setSurfaceTransform((current) => ({ ...current, y: Number(event.target.value) }))} className="w-full accent-[#0099FF]" /></label>
               </div>}
 
+              {renderPlateInlineTextBar()}
+
               {/* Main HTML5 Interactive Canvas Container */}
               <div className="relative flex items-center justify-center rounded-[16px] sm:rounded-[18px] bg-[#040b15] border border-white/10 overflow-hidden min-h-[300px] sm:min-h-[420px] md:min-h-[440px]">
                 {advancedProductPreview && <div className="absolute left-1/2 top-2.5 z-20 max-w-[90%] -translate-x-1/2 truncate rounded-full border border-[#43b5ff]/35 bg-[#061426]/90 px-3 py-1 text-[9px] font-bold uppercase tracking-wider text-[#9ed6ff]">Wrapped on {selectedProduct.title} · drag to position</div>}
@@ -5029,6 +5156,7 @@ const BuildNovelty = () => {
 
             {/* CENTER FULL CANVAS AREA (Always visible on top on mobile, center column on desktop) */}
             <div className="order-1 lg:order-2 custom-scrollbar relative flex shrink-0 lg:shrink lg:min-h-0 min-w-0 lg:flex-1 flex-col items-center lg:overflow-y-auto overscroll-contain bg-[#030912] p-2.5 sm:p-4 lg:p-6">
+              <div className="w-full max-w-[820px]">{renderPlateInlineTextBar()}</div>
               <div className="relative w-full lg:w-auto flex items-center justify-center rounded-2xl border border-white/15 bg-[#070e1b] p-2 sm:p-4 shadow-2xl">
                 <canvas
                   ref={fullCanvasRef}

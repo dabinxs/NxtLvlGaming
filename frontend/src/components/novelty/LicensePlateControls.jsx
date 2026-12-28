@@ -30,19 +30,35 @@ export default function LicensePlateControls({ design, setDesign, bounds, active
       </select>
     </label>
   );
-  const field = (key, label) => (
+
+  const field = (key, label, placeholder = label) => (
     <label className="grid gap-1 text-xs text-white/75">
-      {label}
-      <input
-        maxLength={key === "main" ? 12 : 28}
-        value={design[key]}
-        onChange={(event) => set(key, event.target.value.toUpperCase())}
-        placeholder={label}
-        className="rounded-lg border border-white/15 bg-[#040c18] px-3 py-2 text-white"
-      />
+      <span>{label}</span>
+      <div className="flex items-center gap-1.5">
+        <input
+          maxLength={key === "main" ? 14 : 28}
+          value={design[key] || ""}
+          onChange={(event) => set(key, event.target.value.toUpperCase())}
+          placeholder={placeholder}
+          className="min-w-0 flex-1 rounded-lg border border-white/15 bg-[#040c18] px-3 py-2 text-white focus:border-[#0099FF] focus:outline-none"
+        />
+        {Boolean(design[key]) && (
+          <button
+            type="button"
+            onClick={() => set(key, "")}
+            title={`Clear ${label}`}
+            className="shrink-0 rounded-lg border border-white/10 bg-white/5 px-2.5 py-2 text-[11px] font-bold text-white/60 hover:bg-red-500/20 hover:text-red-200"
+          >
+            ×
+          </button>
+        )}
+      </div>
     </label>
   );
+
   const overlap = design.holes && plateHoleOverlap(bounds, design);
+  const hasMovedText =
+    design.topX || design.topY || design.mainX || design.mainY || design.bottomX || design.bottomY;
 
   return (
     <section
@@ -60,7 +76,7 @@ export default function LicensePlateControls({ design, setDesign, bounds, active
         </button>
       </div>
       <p className="my-2 text-[11px] text-white/55">
-        Novelty/display plate · customize plate face colors, pre-designed backgrounds, format, text, borders, and mounting hardware.
+        Novelty/display plate · click any text on the plate to edit or drag it directly, or customize below.
       </p>
 
       <div className="grid gap-3">
@@ -117,8 +133,90 @@ export default function LicensePlateControls({ design, setDesign, bounds, active
         )}
         {show("Text") && (
           <>
+            {field("top", "Top header text", "e.g. COMPANY / GAME ON")}
+            {field("main", "Main plate text (up to 14 chars)", "e.g. YOUR BRAND")}
+            {field("bottom", "Bottom slogan / tagline", "e.g. YOURCITY / 2026")}
             {select("Font", "font", PLATE_OPTIONS.fonts)}
             {select("Alignment", "alignment", ["left", "center", "right"])}
+            <div className="grid grid-cols-2 gap-2">
+              <label className="flex items-center justify-between gap-2 rounded-lg border border-white/10 bg-[#040c18] px-2.5 py-1.5 text-xs text-white/80">
+                <span>Text color</span>
+                <input
+                  type="color"
+                  value={design.customTextColor || "#172b4d"}
+                  onChange={(e) =>
+                    setDesign((current) => ({
+                      ...current,
+                      customTextColor: e.target.value,
+                      customBgEnabled:
+                        current.bgPreset && current.bgPreset !== "none"
+                          ? current.customBgEnabled
+                          : true,
+                      topColor: "",
+                      mainColor: "",
+                      bottomColor: "",
+                    }))
+                  }
+                  className="h-5 w-7 cursor-pointer bg-transparent border-0"
+                />
+              </label>
+              <label className="flex items-center gap-2 rounded-lg border border-white/10 bg-[#040c18] px-2.5 py-1.5 text-xs text-white/80 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={Boolean(design.emboss)}
+                  onChange={(e) => set("emboss", e.target.checked)}
+                  className="accent-[#0099FF]"
+                />
+                3D Emboss
+              </label>
+            </div>
+            <label className="grid gap-1 text-xs text-white/70">
+              <span className="flex justify-between">
+                <span>Main text size</span>
+                <span className="text-[#63baff]">{Math.round((design.mainSize ?? 1) * 100)}%</span>
+              </span>
+              <input
+                type="range"
+                min="0.55"
+                max="1.35"
+                step="0.05"
+                value={design.mainSize ?? 1}
+                onChange={(event) => set("mainSize", Number(event.target.value))}
+                className="w-full accent-[#0099FF]"
+              />
+            </label>
+            <div className="grid grid-cols-2 gap-2.5">
+              <label className="grid gap-1 text-xs text-white/70">
+                <span className="flex justify-between">
+                  <span>Top size</span>
+                  <span className="text-[#63baff]">{Math.round((design.topSize ?? 1) * 100)}%</span>
+                </span>
+                <input
+                  type="range"
+                  min="0.6"
+                  max="1.5"
+                  step="0.05"
+                  value={design.topSize ?? 1}
+                  onChange={(event) => set("topSize", Number(event.target.value))}
+                  className="w-full accent-[#0099FF]"
+                />
+              </label>
+              <label className="grid gap-1 text-xs text-white/70">
+                <span className="flex justify-between">
+                  <span>Bottom size</span>
+                  <span className="text-[#63baff]">{Math.round((design.bottomSize ?? 1) * 100)}%</span>
+                </span>
+                <input
+                  type="range"
+                  min="0.6"
+                  max="1.5"
+                  step="0.05"
+                  value={design.bottomSize ?? 1}
+                  onChange={(event) => set("bottomSize", Number(event.target.value))}
+                  className="w-full accent-[#0099FF]"
+                />
+              </label>
+            </div>
             <label className="grid gap-1 text-xs text-white/70">
               <span className="flex justify-between">
                 <span>Letter spacing</span>
@@ -133,18 +231,25 @@ export default function LicensePlateControls({ design, setDesign, bounds, active
                 className="w-full accent-[#0099FF]"
               />
             </label>
-            <label className="flex items-center gap-2 text-xs text-white/80">
-              <input
-                type="checkbox"
-                checked={Boolean(design.emboss)}
-                onChange={(e) => set("emboss", e.target.checked)}
-                className="accent-[#0099FF]"
-              />
-              3D Embossed Stamped Relief
-            </label>
-            {field("top", "Top header / State name")}
-            {field("main", "Main plate text (up to 12 chars)")}
-            {field("bottom", "Bottom slogan / Tagline")}
+            {hasMovedText && (
+              <button
+                type="button"
+                onClick={() =>
+                  setDesign((current) => ({
+                    ...current,
+                    topX: 0,
+                    topY: 0,
+                    mainX: 0,
+                    mainY: 0,
+                    bottomX: 0,
+                    bottomY: 0,
+                  }))
+                }
+                className="rounded-lg border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-semibold text-[#63baff] hover:bg-white/10"
+              >
+                Re-center Plate Text Positions
+              </button>
+            )}
           </>
         )}
         {show("Mounting") && (
@@ -320,7 +425,15 @@ export default function LicensePlateControls({ design, setDesign, bounds, active
                     <input
                       type="color"
                       value={design.customTextColor || activeBgPreset.textColor}
-                      onChange={(e) => set("customTextColor", e.target.value)}
+                      onChange={(e) =>
+                        setDesign((current) => ({
+                          ...current,
+                          customTextColor: e.target.value,
+                          topColor: "",
+                          mainColor: "",
+                          bottomColor: "",
+                        }))
+                      }
                       className="h-5 w-6 cursor-pointer bg-transparent border-0"
                     />
                   </label>
@@ -446,6 +559,37 @@ export default function LicensePlateControls({ design, setDesign, bounds, active
                     {template}
                   </button>
                 ))}
+              </div>
+            </div>
+
+            {/* 4. Instant Editable Plate Text (right inside Templates so COMPANY / YOUR BRAND / YOURCITY are immediately editable!) */}
+            <div className="rounded-xl border border-[#0099FF]/30 bg-[#040c18] p-3 space-y-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[10px] font-bold uppercase tracking-widest text-[#63baff]">
+                  Edit Template Text
+                </span>
+                <span className="text-[10px] text-white/45">Or tap text on plate</span>
+              </div>
+              {field("top", "Top Text", "e.g. COMPANY")}
+              {field("main", "Main Plate Text", "e.g. YOUR BRAND")}
+              {field("bottom", "Bottom Text", "e.g. YOURCITY")}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-0.5">
+                {select("Font", "font", PLATE_OPTIONS.fonts)}
+                <label className="grid gap-1 text-[11px] text-white/70">
+                  <span className="flex justify-between">
+                    <span>Main size</span>
+                    <span className="text-[#63baff]">{Math.round((design.mainSize ?? 1) * 100)}%</span>
+                  </span>
+                  <input
+                    type="range"
+                    min="0.55"
+                    max="1.35"
+                    step="0.05"
+                    value={design.mainSize ?? 1}
+                    onChange={(event) => set("mainSize", Number(event.target.value))}
+                    className="w-full accent-[#0099FF]"
+                  />
+                </label>
               </div>
             </div>
           </div>

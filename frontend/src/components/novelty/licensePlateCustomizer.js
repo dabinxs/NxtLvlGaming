@@ -292,6 +292,18 @@ export const createDefaultPlate = () => ({
   main: "",
   top: "",
   bottom: "",
+  topSize: 1,
+  mainSize: 1,
+  bottomSize: 1,
+  topX: 0,
+  topY: 0,
+  mainX: 0,
+  mainY: 0,
+  bottomX: 0,
+  bottomY: 0,
+  topColor: "",
+  mainColor: "",
+  bottomColor: "",
   font: "Block",
   alignment: "center",
   spacing: 2,
@@ -935,6 +947,80 @@ function drawPreDesignedBackground(ctx, fx, fy, fw, fh, d) {
   ctx.restore();
 }
 
+export function getLicensePlateTextBoxes(b, d) {
+  if (!b || !d) return [];
+  const { px, py, pw, ph, isEuro } = getPlateMetrics(b, d);
+  const inset = Math.max(2, Math.min(pw, ph) * 0.008);
+  const fx = px + inset;
+  const fy = py + inset;
+  const fw = pw - inset * 2;
+  const fh = ph - inset * 2;
+  const sideCorridorMaxW = d.holes && !isEuro ? fw * 0.42 : fw * 0.82;
+  const mainMaxW = fw * 0.88;
+  const align = d.alignment || "center";
+  const centerX = fx + fw / 2;
+  const topBottomX =
+    align === "left"
+      ? d.holes && !isEuro ? fx + fw * 0.30 : fx + fw * 0.08
+      : align === "right"
+      ? d.holes && !isEuro ? fx + fw * 0.70 : fx + fw * 0.92
+      : centerX;
+  const mainBaseX =
+    align === "left" ? fx + fw * 0.07 : align === "right" ? fx + fw * 0.93 : centerX;
+
+  const defs = [
+    {
+      key: "top",
+      str: (d.top || "").trim(),
+      cx: topBottomX + (d.topX || 0) * fw,
+      cy: fy + fh * 0.125 + (d.topY || 0) * fh,
+      w: Math.min(sideCorridorMaxW, Math.max(fw * 0.24, (d.top || "").trim().length * fh * 0.068 * (d.topSize ?? 1))),
+      h: Math.max(18, fh * 0.14 * (d.topSize ?? 1)),
+    },
+    {
+      key: "main",
+      str: (d.main || "").trim(),
+      cx: mainBaseX + (d.mainX || 0) * fw,
+      cy: fy + fh * 0.515 + (d.mainY || 0) * fh,
+      w: Math.min(mainMaxW, Math.max(fw * 0.38, (d.main || "").trim().length * fh * 0.22 * (d.mainSize ?? 1))),
+      h: Math.max(28, fh * 0.36 * (d.mainSize ?? 1)),
+    },
+    {
+      key: "bottom",
+      str: (d.bottom || "").trim(),
+      cx: topBottomX + (d.bottomX || 0) * fw,
+      cy: fy + fh * 0.885 + (d.bottomY || 0) * fh,
+      w: Math.min(sideCorridorMaxW, Math.max(fw * 0.24, (d.bottom || "").trim().length * fh * 0.062 * (d.bottomSize ?? 1))),
+      h: Math.max(18, fh * 0.13 * (d.bottomSize ?? 1)),
+    },
+  ];
+
+  return defs
+    .filter((item) => item.str.length > 0)
+    .map((item) => ({
+      ...item,
+      x: align === "left" ? item.cx : align === "right" ? item.cx - item.w : item.cx - item.w / 2,
+      y: item.cy - item.h / 2,
+    }));
+}
+
+export function hitTestLicensePlateText(point, b, d) {
+  if (!point || !b || !d) return null;
+  const boxes = getLicensePlateTextBoxes(b, d);
+  for (let i = 0; i < boxes.length; i += 1) {
+    const box = boxes[i];
+    if (
+      point.x >= box.x - 8 &&
+      point.x <= box.x + box.w + 8 &&
+      point.y >= box.y - 6 &&
+      point.y <= box.y + box.h + 6
+    ) {
+      return box.key;
+    }
+  }
+  return null;
+}
+
 export function drawLicensePlate(ctx, _img, b, d, options = {}) {
   if (!b) return;
   const forPrintProduction = Boolean(options?.forPrintProduction);
@@ -1183,16 +1269,45 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
     return Math.min(maxFont, maxWidth / (len * 0.63));
   };
 
+  const activeTextKey = !forPrintProduction && !artworkOnly ? options?.activeTextKey || null : null;
+  const topScale = Math.max(0.55, Math.min(1.6, d.topSize ?? 1));
+  const mainScale = Math.max(0.5, Math.min(1.4, d.mainSize ?? 1));
+  const bottomScale = Math.max(0.55, Math.min(1.6, d.bottomSize ?? 1));
+
   const rows = [
-    { str: d.top, x: topBottomX, y: fy + fh * 0.125, size: fitSize(d.top, fh * 0.09, sideCorridorMaxW), maxW: sideCorridorMaxW },
-    { str: d.main, x: mainX, y: fy + fh * 0.515, size: fitSize(d.main, fh * 0.35, mainMaxW), maxW: mainMaxW },
-    { str: d.bottom, x: topBottomX, y: fy + fh * 0.885, size: fitSize(d.bottom, fh * 0.078, sideCorridorMaxW), maxW: sideCorridorMaxW },
+    {
+      key: "top",
+      str: d.top,
+      x: topBottomX + (d.topX || 0) * fw,
+      y: fy + fh * 0.125 + (d.topY || 0) * fh,
+      size: fitSize(d.top, fh * 0.09 * topScale, sideCorridorMaxW),
+      maxW: sideCorridorMaxW,
+      color: d.topColor || mainTextColor,
+    },
+    {
+      key: "main",
+      str: d.main,
+      x: mainX + (d.mainX || 0) * fw,
+      y: fy + fh * 0.515 + (d.mainY || 0) * fh,
+      size: fitSize(d.main, fh * 0.35 * mainScale, mainMaxW),
+      maxW: mainMaxW,
+      color: d.mainColor || mainTextColor,
+    },
+    {
+      key: "bottom",
+      str: d.bottom,
+      x: topBottomX + (d.bottomX || 0) * fw,
+      y: fy + fh * 0.885 + (d.bottomY || 0) * fh,
+      size: fitSize(d.bottom, fh * 0.078 * bottomScale, sideCorridorMaxW),
+      maxW: sideCorridorMaxW,
+      color: d.bottomColor || mainTextColor,
+    },
   ];
 
   octx.save();
   octx.textAlign = align;
   octx.textBaseline = "middle";
-  rows.forEach(({ str, x, y, size, maxW }) => {
+  rows.forEach(({ key, str, x, y, size, maxW, color }) => {
     const text = (str || "").trim().slice(0, 34);
     if (!text) return;
     octx.font = `${d.emboss ? "900" : "700"} ${Math.round(size)}px ${font}`;
@@ -1210,8 +1325,23 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
       octx.shadowColor = "transparent";
       octx.shadowBlur = 0;
     }
-    octx.fillStyle = mainTextColor;
+    octx.fillStyle = color;
     octx.fillText(text, x, y, maxW);
+
+    if (activeTextKey === key) {
+      const measuredW = Math.min(maxW, octx.measureText(text).width) + 22;
+      const boxH = size * 1.18 + 14;
+      const boxX = align === "left" ? x - 11 : align === "right" ? x - measuredW + 11 : x - measuredW / 2;
+      octx.save();
+      octx.shadowColor = "transparent";
+      octx.strokeStyle = "#38bdf8";
+      octx.lineWidth = 3;
+      octx.setLineDash([10, 6]);
+      octx.beginPath();
+      octx.roundRect(boxX, y - boxH / 2, measuredW, boxH, 10);
+      octx.stroke();
+      octx.restore();
+    }
   });
   octx.restore();
 
