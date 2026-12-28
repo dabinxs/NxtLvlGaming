@@ -310,8 +310,6 @@ export const createDefaultPlate = () => ({
   emboss: true,
   holes: true,
   holeStyle: "Slotted",
-  grommets: false,
-  boltCaps: false,
   border: "Single line",
   borderColor: "#143b77",
   borderThickness: 5,
@@ -512,24 +510,7 @@ function drawPlateSlots(octx, slots, d) {
       octx.beginPath();
       octx.arc(slot.cx, slot.cy, holeR + 1, 0, Math.PI * 2);
       octx.stroke();
-
-      if (d.grommets) {
-        octx.strokeStyle = "#cbd5e1";
-        octx.lineWidth = Math.max(4, holeR * 0.34);
-        octx.beginPath();
-        octx.arc(slot.cx, slot.cy, holeR + 4, 0, Math.PI * 2);
-        octx.stroke();
-        octx.strokeStyle = "#475569";
-        octx.lineWidth = 1.5;
-        octx.beginPath();
-        octx.arc(slot.cx, slot.cy, holeR + 6.5, 0, Math.PI * 2);
-        octx.stroke();
-      }
       octx.restore();
-
-      if (d.boltCaps) {
-        drawBoltCap(octx, slot.cx, slot.cy, holeR * 1.25, d.borderColor || "#143b77");
-      }
       return;
     }
 
@@ -554,44 +535,8 @@ function drawPlateSlots(octx, slots, d) {
     octx.beginPath();
     octx.roundRect(slot.cx - slot.w / 2 - 0.5, slot.cy - slot.h / 2 - 0.5, slot.w + 1, slot.h + 1, slot.r + 0.5);
     octx.stroke();
-
-    if (d.grommets) {
-      octx.strokeStyle = "#94a3b8";
-      octx.lineWidth = Math.max(3, slot.h * 0.22);
-      octx.beginPath();
-      octx.roundRect(slot.cx - slot.w / 2 - 3, slot.cy - slot.h / 2 - 3, slot.w + 6, slot.h + 6, slot.r + 3);
-      octx.stroke();
-    }
     octx.restore();
-
-    if (d.boltCaps) {
-      drawBoltCap(octx, slot.cx, slot.cy, slot.h * 0.82, d.borderColor || "#143b77");
-    }
   });
-}
-
-function drawBoltCap(ctx, cx, cy, r, color) {
-  ctx.save();
-  ctx.shadowColor = "rgba(0,0,0,0.45)";
-  ctx.shadowBlur = 5;
-  ctx.shadowOffsetY = 2;
-  ctx.beginPath();
-  ctx.arc(cx, cy, r, 0, Math.PI * 2);
-  ctx.fillStyle = color;
-  ctx.fill();
-  ctx.shadowColor = "transparent";
-
-  const dome = ctx.createRadialGradient(cx - r * 0.32, cy - r * 0.32, r * 0.1, cx, cy, r);
-  dome.addColorStop(0, "rgba(255,255,255,0.68)");
-  dome.addColorStop(0.55, "rgba(255,255,255,0.08)");
-  dome.addColorStop(1, "rgba(0,0,0,0.38)");
-  ctx.fillStyle = dome;
-  ctx.fill();
-
-  ctx.lineWidth = 1.8;
-  ctx.strokeStyle = "rgba(255,255,255,0.5)";
-  ctx.stroke();
-  ctx.restore();
 }
 
 function makeAngledGradient(ctx, fx, fy, fw, fh, angleDeg, c1, c2) {

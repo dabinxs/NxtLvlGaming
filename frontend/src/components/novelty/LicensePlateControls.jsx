@@ -257,8 +257,6 @@ export default function LicensePlateControls({ design, setDesign, bounds, active
             <div className="flex flex-wrap gap-3 text-xs">
               {[
                 ["holes", "Mounting holes"],
-                ["grommets", "Grommets"],
-                ["boltCaps", "Bolt caps"],
                 ["overlay", "Show safe zones"],
               ].map(([key, label]) => (
                 <label key={key}>
