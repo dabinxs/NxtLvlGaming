@@ -80,57 +80,7 @@ export default function LicensePlateControls({ design, setDesign, bounds, active
       </p>
 
       <div className="grid gap-3">
-        {show("Plate Format") && (
-          <div className="rounded-xl border border-white/10 bg-[#040c18] p-3">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <label className="flex items-center gap-2 text-xs text-white/80 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={Boolean(design.customBgEnabled)}
-                  onChange={(e) =>
-                    setDesign((current) => ({
-                      ...current,
-                      customBgEnabled: e.target.checked,
-                      bgPreset: e.target.checked ? "none" : current.bgPreset,
-                    }))
-                  }
-                  className="accent-[#0099FF]"
-                />
-                Custom Solid Plate Face &amp; Text Colors
-              </label>
-              {design.customBgEnabled && (
-                <div className="flex items-center gap-2 text-xs">
-                  <label className="flex items-center gap-1">
-                    BG
-                    <input
-                      type="color"
-                      value={design.customBgColor || "#f8fafc"}
-                      onChange={(e) => set("customBgColor", e.target.value)}
-                      className="h-6 w-7 cursor-pointer bg-transparent border-0"
-                    />
-                  </label>
-                  <label className="flex items-center gap-1">
-                    Text
-                    <input
-                      type="color"
-                      value={design.customTextColor || "#172b4d"}
-                      onChange={(e) => set("customTextColor", e.target.value)}
-                      className="h-6 w-7 cursor-pointer bg-transparent border-0"
-                    />
-                  </label>
-                </div>
-              )}
-            </div>
-          </div>
-        )}
 
-        {show("Plate Format") && select("Format", "format", PLATE_OPTIONS.formats)}
-        {show("Material & Finish") && (
-          <>
-            {select("Material", "material", PLATE_OPTIONS.materials)}
-            {select("Finish", "finish", PLATE_OPTIONS.finishes)}
-          </>
-        )}
         {show("Text") && (
           <>
             {field("top", "Top header text", "e.g. COMPANY / GAME ON")}

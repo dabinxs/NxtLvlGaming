@@ -265,6 +265,146 @@ export const PLATE_BACKGROUNDS = [
     scale: 1,
     preview: "linear-gradient(135deg, #11131a 0%, #2a2f3d 65%, #f5c542 100%)",
   },
+  {
+    id: "tie-dye",
+    name: "Tie-Dye Rainbow",
+    tag: "Festival",
+    color1: "#ff4d94",
+    color2: "#00c2ff",
+    accent: "#ffe047",
+    textColor: "#ffffff",
+    borderColor: "#ffffff",
+    angle: 135,
+    opacity: 0.9,
+    scale: 1,
+    preview: "linear-gradient(135deg, #ff4d94 0%, #ffe047 35%, #22c55e 68%, #00c2ff 100%)",
+  },
+  {
+    id: "neon-arcade",
+    name: "Neon Arcade 80s",
+    tag: "Arcade",
+    color1: "#090418",
+    color2: "#1a093b",
+    accent: "#f43f5e",
+    textColor: "#38f9ff",
+    borderColor: "#f43f5e",
+    angle: 180,
+    opacity: 0.92,
+    scale: 1,
+    preview: "linear-gradient(135deg, #090418 0%, #f43f5e 52%, #38f9ff 100%)",
+  },
+  {
+    id: "graffiti",
+    name: "Graffiti Splatter",
+    tag: "Street",
+    color1: "#18181b",
+    color2: "#27272a",
+    accent: "#a3e635",
+    textColor: "#ffffff",
+    borderColor: "#a3e635",
+    angle: 135,
+    opacity: 0.9,
+    scale: 1,
+    preview: "linear-gradient(135deg, #18181b 0%, #ec4899 48%, #a3e635 100%)",
+  },
+  {
+    id: "tropical",
+    name: "Tropical Palms",
+    tag: "Island",
+    color1: "#fb923c",
+    color2: "#be185d",
+    accent: "#1e1b4b",
+    textColor: "#fffbeb",
+    borderColor: "#fde047",
+    angle: 180,
+    opacity: 0.9,
+    scale: 1,
+    preview: "linear-gradient(180deg, #fde047 0%, #fb923c 45%, #be185d 100%)",
+  },
+  {
+    id: "desert",
+    name: "Desert Canyon",
+    tag: "Southwest",
+    color1: "#fed7aa",
+    color2: "#ea580c",
+    accent: "#7c2d12",
+    textColor: "#431407",
+    borderColor: "#9a3412",
+    angle: 180,
+    opacity: 0.88,
+    scale: 1,
+    preview: "linear-gradient(180deg, #fef3c7 0%, #fb923c 55%, #7c2d12 100%)",
+  },
+  {
+    id: "lightning",
+    name: "Electric Storm",
+    tag: "Energy",
+    color1: "#020617",
+    color2: "#1e3a8a",
+    accent: "#38bdf8",
+    textColor: "#f0f9ff",
+    borderColor: "#38bdf8",
+    angle: 160,
+    opacity: 0.95,
+    scale: 1,
+    preview: "linear-gradient(135deg, #020617 0%, #1d4ed8 60%, #7dd3fc 100%)",
+  },
+  {
+    id: "holo-prism",
+    name: "Holographic Prism",
+    tag: "Iridescent",
+    color1: "#c4b5fd",
+    color2: "#67e8f9",
+    accent: "#f9a8d4",
+    textColor: "#0f172a",
+    borderColor: "#818cf8",
+    angle: 120,
+    opacity: 0.88,
+    scale: 1,
+    preview: "linear-gradient(135deg, #f9a8d4 0%, #c4b5fd 35%, #67e8f9 70%, #fef08a 100%)",
+  },
+  {
+    id: "floral",
+    name: "Floral Botanical",
+    tag: "Botanical",
+    color1: "#fdf2f8",
+    color2: "#fce7f3",
+    accent: "#db2777",
+    textColor: "#831843",
+    borderColor: "#db2777",
+    angle: 180,
+    opacity: 0.85,
+    scale: 1,
+    preview: "linear-gradient(135deg, #fdf2f8 0%, #fbcfe8 55%, #db2777 100%)",
+  },
+  {
+    id: "comic-pop",
+    name: "Comic Pop Burst",
+    tag: "Comic",
+    color1: "#facc15",
+    color2: "#ef4444",
+    accent: "#2563eb",
+    textColor: "#ffffff",
+    borderColor: "#0f172a",
+    angle: 180,
+    opacity: 0.9,
+    scale: 1,
+    preview: "linear-gradient(135deg, #facc15 0%, #ef4444 55%, #2563eb 100%)",
+  },
+  {
+    id: "court-wood",
+    name: "Hardwood Court",
+    tag: "Basketball",
+    color1: "#d99b52",
+    color2: "#b46f2b",
+    accent: "#ffffff",
+    textColor: "#1c1917",
+    borderColor: "#1c1917",
+    angle: 180,
+    opacity: 0.88,
+    scale: 1,
+    preview: "linear-gradient(180deg, #e7b26d 0%, #c68139 55%, #9a571c 100%)",
+  },
 ];
 
 export const createDefaultPlate = () => ({
@@ -901,6 +1041,319 @@ function drawPreDesignedBackground(ctx, fx, fy, fw, fh, d) {
       ctx.stroke();
       ctx.restore();
     }
+  } else if (preset.id === "tie-dye") {
+    const cx = fx + fw * 0.5;
+    const cy = fy + fh * 0.5;
+    const bands = [c1, accent, "#22c55e", c2, "#a855f7", c1, accent];
+    const maxR = Math.hypot(fw, fh) * 0.62;
+    const rings = Math.max(8, Math.round(14 * scale));
+    for (let i = rings; i >= 1; i -= 1) {
+      ctx.save();
+      ctx.fillStyle = bands[i % bands.length];
+      ctx.globalAlpha = alpha * 0.34;
+      ctx.beginPath();
+      const baseR = (i / rings) * maxR;
+      for (let a = 0; a <= 48; a += 1) {
+        const theta = (a / 48) * Math.PI * 2;
+        const wobble = 1 + Math.sin(theta * 5 + i * 0.8) * 0.1;
+        const px = cx + Math.cos(theta) * baseR * wobble;
+        const py = cy + Math.sin(theta) * baseR * wobble * 0.72;
+        if (a === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+  } else if (preset.id === "neon-arcade") {
+    // 80s glowing neon chevrons + floating wireframe triangles
+    ctx.strokeStyle = accent;
+    ctx.lineWidth = Math.max(2, fh * 0.01);
+    const cols = Math.max(4, Math.round(6 * scale));
+    const segW = fw / cols;
+    for (let i = -1; i <= cols; i += 1) {
+      ctx.save();
+      ctx.globalAlpha = alpha * 0.55;
+      ctx.beginPath();
+      ctx.moveTo(fx + i * segW, fy + fh * 0.84);
+      ctx.lineTo(fx + (i + 0.5) * segW, fy + fh * 0.64);
+      ctx.lineTo(fx + (i + 1) * segW, fy + fh * 0.84);
+      ctx.stroke();
+      ctx.restore();
+    }
+    // Floating geometric triangles
+    [
+      [0.14, 0.28, 0.14, "#38f9ff"],
+      [0.86, 0.30, 0.15, accent],
+      [0.50, 0.24, 0.11, "#facc15"],
+    ].forEach(([rx, ry, rs, col]) => {
+      const tx = fx + fw * rx;
+      const ty = fy + fh * ry;
+      const tr = fh * rs * scale;
+      ctx.save();
+      ctx.strokeStyle = col;
+      ctx.lineWidth = Math.max(2, fh * 0.01);
+      ctx.globalAlpha = alpha * 0.72;
+      ctx.beginPath();
+      ctx.moveTo(tx, ty - tr);
+      ctx.lineTo(tx + tr * 0.9, ty + tr * 0.7);
+      ctx.lineTo(tx - tr * 0.9, ty + tr * 0.7);
+      ctx.closePath();
+      ctx.stroke();
+      ctx.restore();
+    });
+  } else if (preset.id === "graffiti") {
+    // Street-art paint drips from top + vibrant spray splatters
+    const dripCols = [accent, "#ec4899", "#38bdf8", "#facc15"];
+    const drips = Math.max(8, Math.round(14 * scale));
+    for (let i = 0; i < drips; i += 1) {
+      const dx = fx + ((i + 0.4) / drips) * fw;
+      const dh = fh * (0.14 + ((i * 29) % 24) / 100) * scale;
+      const dw = Math.max(8, (fw / drips) * 0.36);
+      ctx.save();
+      ctx.fillStyle = dripCols[i % dripCols.length];
+      ctx.globalAlpha = alpha * 0.52;
+      ctx.beginPath();
+      ctx.roundRect(dx - dw / 2, fy - 4, dw, dh, dw / 2);
+      ctx.fill();
+      ctx.restore();
+    }
+    for (let j = 0; j < 26; j += 1) {
+      const sx = fx + (((j * 67 + 13) % 97) / 97) * fw;
+      const sy = fy + (((j * 43 + 19) % 89) / 89) * fh;
+      const sr = (4 + (j % 5) * 3.5) * (fh / 320) * scale;
+      ctx.save();
+      ctx.fillStyle = dripCols[j % dripCols.length];
+      ctx.globalAlpha = alpha * 0.42;
+      ctx.beginPath();
+      ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  } else if (preset.id === "tropical") {
+    // Glowing tropical sun + silhouetted palm fronds framing left & right edges
+    const sunR = fh * 0.28 * scale;
+    const g = ctx.createRadialGradient(fx + fw * 0.5, fy + fh * 0.45, 2, fx + fw * 0.5, fy + fh * 0.45, sunR * 1.4);
+    g.addColorStop(0, "#fef08a");
+    g.addColorStop(0.65, "rgba(254, 240, 138, 0.35)");
+    g.addColorStop(1, "transparent");
+    ctx.fillStyle = g;
+    ctx.fillRect(fx, fy, fw, fh);
+
+    const drawPalm = (trunkBaseX, leanDir) => {
+      ctx.save();
+      ctx.fillStyle = accent;
+      ctx.strokeStyle = accent;
+      ctx.globalAlpha = alpha * 0.82;
+      const topX = trunkBaseX + leanDir * fw * 0.08;
+      const topY = fy + fh * 0.26;
+      ctx.lineWidth = Math.max(6, fw * 0.016);
+      ctx.beginPath();
+      ctx.moveTo(trunkBaseX, fy + fh);
+      ctx.quadraticCurveTo(trunkBaseX + leanDir * fw * 0.02, fy + fh * 0.62, topX, topY);
+      ctx.stroke();
+      // Palm fronds radiating from crown
+      const frondAngles = [-2.5, -1.9, -1.2, -0.5, 0.2, 0.8];
+      frondAngles.forEach((ang) => {
+        const len = fh * 0.34 * scale;
+        const ex = topX + Math.cos(ang) * len;
+        const ey = topY + Math.sin(ang) * len * 0.72 + fh * 0.08;
+        ctx.lineWidth = Math.max(4, fh * 0.022);
+        ctx.beginPath();
+        ctx.moveTo(topX, topY);
+        ctx.quadraticCurveTo((topX + ex) / 2, topY - fh * 0.06, ex, ey);
+        ctx.stroke();
+      });
+      ctx.restore();
+    };
+    drawPalm(fx + fw * 0.04, 1);
+    drawPalm(fx + fw * 0.96, -1);
+  } else if (preset.id === "desert") {
+    // Desert sun + stepped canyon mesa silhouette
+    ctx.save();
+    ctx.fillStyle = "#fff7ed";
+    ctx.globalAlpha = alpha * 0.75;
+    ctx.beginPath();
+    ctx.arc(fx + fw * 0.5, fy + fh * 0.34, fh * 0.18 * scale, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    ctx.fillStyle = accent;
+    ctx.globalAlpha = alpha * 0.45;
+    ctx.beginPath();
+    ctx.moveTo(fx, fy + fh);
+    ctx.lineTo(fx, fy + fh * 0.68);
+    ctx.lineTo(fx + fw * 0.12, fy + fh * 0.56);
+    ctx.lineTo(fx + fw * 0.26, fy + fh * 0.56);
+    ctx.lineTo(fx + fw * 0.32, fy + fh * 0.72);
+    ctx.lineTo(fx + fw * 0.66, fy + fh * 0.72);
+    ctx.lineTo(fx + fw * 0.72, fy + fh * 0.54);
+    ctx.lineTo(fx + fw * 0.88, fy + fh * 0.54);
+    ctx.lineTo(fx + fw, fy + fh * 0.68);
+    ctx.lineTo(fx + fw, fy + fh);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.globalAlpha = alpha * 0.82;
+    ctx.beginPath();
+    ctx.moveTo(fx, fy + fh);
+    ctx.lineTo(fx, fy + fh * 0.82);
+    ctx.quadraticCurveTo(fx + fw * 0.32, fy + fh * 0.74, fx + fw * 0.55, fy + fh * 0.84);
+    ctx.quadraticCurveTo(fx + fw * 0.78, fy + fh * 0.92, fx + fw, fy + fh * 0.78);
+    ctx.lineTo(fx + fw, fy + fh);
+    ctx.closePath();
+    ctx.fill();
+  } else if (preset.id === "lightning") {
+    // Glowing electric storm bolts
+    const bolts = [
+      [[0.14, 0], [0.19, 0.32], [0.12, 0.48], [0.22, 0.78], [0.16, 1]],
+      [[0.84, 0], [0.78, 0.28], [0.87, 0.46], [0.76, 0.76], [0.83, 1]],
+      [[0.52, 0], [0.46, 0.22], [0.55, 0.36], [0.48, 0.58]],
+    ];
+    bolts.forEach((pts, idx) => {
+      ctx.save();
+      ctx.strokeStyle = accent;
+      ctx.shadowColor = accent;
+      ctx.shadowBlur = 14 * scale;
+      ctx.lineWidth = (idx === 2 ? 2.5 : 4) * (fh / 320) * scale;
+      ctx.globalAlpha = alpha * (idx === 2 ? 0.5 : 0.85);
+      ctx.beginPath();
+      pts.forEach(([rx, ry], i) => {
+        const bx = fx + rx * fw;
+        const by = fy + ry * fh;
+        if (i === 0) ctx.moveTo(bx, by);
+        else ctx.lineTo(bx, by);
+      });
+      ctx.stroke();
+      // White hot core
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = Math.max(1, (fh / 320) * 1.4);
+      ctx.stroke();
+      ctx.restore();
+    });
+  } else if (preset.id === "holo-prism") {
+    // Iridescent diagonal prism facets
+    const facets = [
+      [0.0, 0.0, 0.32, 0.55, accent, 0.36],
+      [0.24, 0.0, 0.58, 0.45, "#ffffff", 0.28],
+      [0.54, 0.0, 0.92, 0.62, c1, 0.34],
+      [0.08, 0.45, 0.48, 1.0, c2, 0.36],
+      [0.44, 0.40, 0.85, 1.0, "#fef08a", 0.32],
+      [0.74, 0.28, 1.0, 1.0, accent, 0.34],
+    ];
+    facets.forEach(([x1, y1, x2, y2, col, op]) => {
+      ctx.save();
+      ctx.fillStyle = col;
+      ctx.globalAlpha = alpha * op;
+      ctx.beginPath();
+      ctx.moveTo(fx + x1 * fw, fy + y1 * fh);
+      ctx.lineTo(fx + x2 * fw, fy + y1 * fh);
+      ctx.lineTo(fx + ((x1 + x2) * 0.5 + 0.08 * scale) * fw, fy + y2 * fh);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    });
+  } else if (preset.id === "floral") {
+    // Botanical corner blossoms & leaves framing the plate
+    const corners = [
+      [0.08, 0.18],
+      [0.92, 0.18],
+      [0.08, 0.82],
+      [0.92, 0.82],
+    ];
+    corners.forEach(([rx, ry]) => {
+      const cx = fx + fw * rx;
+      const cy = fy + fh * ry;
+      const pr = fh * 0.11 * scale;
+      ctx.save();
+      ctx.globalAlpha = alpha * 0.55;
+      // 6 petals
+      ctx.fillStyle = accent;
+      for (let p = 0; p < 6; p += 1) {
+        const ang = (p * Math.PI) / 3;
+        ctx.beginPath();
+        ctx.ellipse(
+          cx + Math.cos(ang) * pr * 0.72,
+          cy + Math.sin(ang) * pr * 0.72,
+          pr * 0.55,
+          pr * 0.3,
+          ang,
+          0,
+          Math.PI * 2
+        );
+        ctx.fill();
+      }
+      ctx.fillStyle = "#fde047";
+      ctx.beginPath();
+      ctx.arc(cx, cy, pr * 0.28, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    });
+  } else if (preset.id === "comic-pop") {
+    // Radial superhero comic speedburst rays
+    const cx = fx + fw * 0.5;
+    const cy = fy + fh * 0.5;
+    const rays = Math.max(10, Math.round(16 * scale));
+    const maxR = Math.hypot(fw, fh);
+    for (let i = 0; i < rays; i += 1) {
+      if (i % 2 !== 0) continue;
+      const a1 = (i / rays) * Math.PI * 2;
+      const a2 = ((i + 0.75) / rays) * Math.PI * 2;
+      ctx.save();
+      ctx.fillStyle = accent;
+      ctx.globalAlpha = alpha * 0.28;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(cx + Math.cos(a1) * maxR, cy + Math.sin(a1) * maxR);
+      ctx.lineTo(cx + Math.cos(a2) * maxR, cy + Math.sin(a2) * maxR);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+    // Halftone dot border strip
+    const step = Math.max(14, Math.round((fh * 0.08) / scale));
+    ctx.fillStyle = "#0f172a";
+    ctx.globalAlpha = alpha * 0.22;
+    for (let x = fx + step * 0.5; x < fx + fw; x += step) {
+      ctx.beginPath();
+      ctx.arc(x, fy + fh * 0.07, step * 0.2, 0, Math.PI * 2);
+      ctx.arc(x, fy + fh * 0.93, step * 0.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  } else if (preset.id === "court-wood") {
+    // Basketball arena hardwood plank lines + painted court markings
+    const planks = Math.max(6, Math.round(10 * scale));
+    const plankH = fh / planks;
+    for (let i = 0; i < planks; i += 1) {
+      ctx.fillStyle = i % 2 === 0 ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.08)";
+      ctx.fillRect(fx, fy + i * plankH, fw, plankH);
+      ctx.strokeStyle = "rgba(67, 20, 7, 0.24)";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(fx, fy + i * plankH);
+      ctx.lineTo(fx + fw, fy + i * plankH);
+      ctx.stroke();
+    }
+    // Crisp painted court center circle & 3-point arcs
+    ctx.save();
+    ctx.strokeStyle = accent;
+    ctx.lineWidth = Math.max(3, fh * 0.014);
+    ctx.globalAlpha = alpha * 0.65;
+    ctx.beginPath();
+    ctx.arc(fx + fw * 0.5, fy + fh * 0.5, fh * 0.34, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(fx + fw * 0.5, fy);
+    ctx.lineTo(fx + fw * 0.5, fy + fh);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(fx, fy + fh * 0.5, fh * 0.42, -Math.PI / 2, Math.PI / 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(fx + fw, fy + fh * 0.5, fh * 0.42, Math.PI / 2, Math.PI * 1.5);
+    ctx.stroke();
+    ctx.restore();
   }
 
   ctx.restore();
