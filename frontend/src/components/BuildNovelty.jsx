@@ -74,7 +74,7 @@ import { createDefaultRing, drawRing, drawRingGuides, getRingVisualBounds, ringS
 import PlushBagControls from "./novelty/PlushBagControls";
 import { createDefaultPlushBag, drawPlushBag } from "./novelty/plushBagCustomizer";
 import LicensePlateControls from "./novelty/LicensePlateControls";
-import { LICENSE_PLATE_PRINT_AREA, createDefaultPlate, drawLicensePlate, getPlateRatio, hitTestLicensePlateText } from "./novelty/licensePlateCustomizer";
+import { LICENSE_PLATE_PRINT_AREA, PLATE_OPTIONS, createDefaultPlate, drawLicensePlate, getPlateRatio, hitTestLicensePlateText, hitTestLicensePlateTextHandle } from "./novelty/licensePlateCustomizer";
 import PillowDollControls from "./novelty/PillowDollControls";
 import { PILLOW_DOLL_VIEW_IMAGES, createDefaultPillowDoll, drawPillowDollCustomization, getPillowDollPlacementCenter, normalizePillowDollView } from "./novelty/pillowDollCustomizer";
 import {
@@ -1288,6 +1288,7 @@ const BuildNovelty = () => {
   const [plushBagDesign, setPlushBagDesign] = useState(createDefaultPlushBag);
   const [plateDesign, setPlateDesign] = useState(createDefaultPlate);
   const [activePlateTextKey, setActivePlateTextKey] = useState(null);
+  const [hoveredPlateTextKey, setHoveredPlateTextKey] = useState(null);
   const plateTextDragRef = useRef(null);
   const [plushArtImage, setPlushArtImage] = useState(null);
   const uploadPlushArt = (file) => { if(!file||!file.type.startsWith("image/"))return;const reader=new FileReader();reader.onload=()=>{const img=new Image();img.onload=()=>setPlushArtImage(img);img.src=reader.result;setPlushBagDesign(c=>({...c,customArt:reader.result,customArtName:file.name}));};reader.readAsDataURL(file); };
@@ -1879,7 +1880,7 @@ const BuildNovelty = () => {
           else if (selectedProductId === "laser-keychains") drawKeychain(ctx, productTemplateImg, productBounds, keychainDesign, keychainPhotoImages[keychainDesign.activeSide.toLowerCase()]);
           else if (selectedProductId === "stamped-rings") drawRing(ctx, productTemplateImg, productBounds, forPrintProduction ? { ...ringDesign, magnifyPreview: false } : ringDesign);
           else if (selectedProductId === "plush-bags") drawPlushBag(ctx, productTemplateImg, productBounds, plushBagDesign, plushArtImage);
-          else if (selectedProductId === "license-plate") drawLicensePlate(ctx, productTemplateImg, productBounds, plateDesign, { forPrintProduction, activeTextKey: includeSelection && !advancedProductPreview ? activePlateTextKey : null });
+          else if (selectedProductId === "license-plate") drawLicensePlate(ctx, productTemplateImg, productBounds, plateDesign, { forPrintProduction, activeTextKey: includeSelection && !advancedProductPreview ? activePlateTextKey : null, hoveredTextKey: includeSelection && !advancedProductPreview ? hoveredPlateTextKey : null });
           else if (selectedProductId === "trucker-hats") drawHatColors(ctx, productTemplateImg, productBounds, activeView, hatColors);
           else if (selectedProductId === "hats-beanies") drawBeanieColors(ctx, productTemplateImg, productBounds, beanieColors);
           else if (selectedProductId === "custom-socks") drawSockCustomization(ctx, displayTemplate, productBounds, activeView, sockColors, sockPatterns, sockStyle);
@@ -2118,7 +2119,7 @@ const BuildNovelty = () => {
 
 
     },
-    [getDrawingLayerCanvas, productTemplateImg, bgImage, uploadedImages, layers, selectedDesignObject, tool, advancedProductPreview, selectedProductId, surfaceTransform, dollBodySize, pillowDollDesign, sockSheetConfig, activeView, hatColors, beanieColors, sockColors, sockPatterns, sockStyle, braceletDesign, sequinDesign, intentionDesign, keychainDesign, keychainPhotoImages, ringDesign, plushBagDesign, plushArtImage, plateDesign, activePlateTextKey]
+    [getDrawingLayerCanvas, productTemplateImg, bgImage, uploadedImages, layers, selectedDesignObject, tool, advancedProductPreview, selectedProductId, surfaceTransform, dollBodySize, pillowDollDesign, sockSheetConfig, activeView, hatColors, beanieColors, sockColors, sockPatterns, sockStyle, braceletDesign, sequinDesign, intentionDesign, keychainDesign, keychainPhotoImages, ringDesign, plushBagDesign, plushArtImage, plateDesign, activePlateTextKey, hoveredPlateTextKey]
   );
 
   const redrawCanvas = useCallback(() => {
@@ -2221,11 +2222,28 @@ const BuildNovelty = () => {
           const plateW = Math.min(canvas.width * 0.86, canvas.height * 0.82 * ratio);
           const plateH = plateW / ratio;
           const plateBounds = { x: (canvas.width - plateW) / 2, y: (canvas.height - plateH) / 2, width: plateW, height: plateH };
+          const cornerHit = hitTestLicensePlateTextHandle(point, plateBounds, plateDesign, activePlateTextKey);
+          if (cornerHit) {
+            plateTextDragRef.current = {
+              pointerId: e.pointerId,
+              mode: "resize",
+              key: activePlateTextKey,
+              startX: x,
+              startY: y,
+              centerX: cornerHit.box.x + cornerHit.box.w / 2,
+              centerY: cornerHit.box.y + cornerHit.box.h / 2,
+              startDist: Math.max(12, Math.hypot(x - (cornerHit.box.x + cornerHit.box.w / 2), y - (cornerHit.box.y + cornerHit.box.h / 2))),
+              originSize: plateDesign[`${activePlateTextKey}Size`] ?? 1,
+              moved: false,
+            };
+            return;
+          }
           const hitKey = hitTestLicensePlateText(point, plateBounds, plateDesign);
           setActivePlateTextKey(hitKey);
           if (hitKey) {
             plateTextDragRef.current = {
               pointerId: e.pointerId,
+              mode: "move",
               key: hitKey,
               startX: x,
               startY: y,
@@ -2233,6 +2251,7 @@ const BuildNovelty = () => {
               originY: plateDesign[`${hitKey}Y`] || 0,
               plateW,
               plateH,
+              moved: false,
             };
           }
         }
@@ -2299,11 +2318,31 @@ const BuildNovelty = () => {
     if (plateTextDragRef.current?.pointerId === e.pointerId) {
       const drag = plateTextDragRef.current;
       const point = getCanvasPoint(e, canvas);
-      const nextX = Math.max(-0.38, Math.min(0.38, drag.originX + (point.x - drag.startX) / drag.plateW));
-      const nextY = Math.max(-0.38, Math.min(0.38, drag.originY + (point.y - drag.startY) / drag.plateH));
-      setPlateDesign((current) => ({ ...current, [`${drag.key}X`]: nextX, [`${drag.key}Y`]: nextY }));
+      if (drag.mode === "resize") {
+        const dist = Math.max(8, Math.hypot(point.x - drag.centerX, point.y - drag.centerY));
+        const nextSize = Math.max(0.55, Math.min(1.55, Number((drag.originSize * (dist / drag.startDist)).toFixed(2))));
+        drag.moved = true;
+        setPlateDesign((current) => ({ ...current, [`${drag.key}Size`]: nextSize }));
+      } else {
+        if (!drag.moved && Math.hypot(point.x - drag.startX, point.y - drag.startY) < 5) {
+          return;
+        }
+        drag.moved = true;
+        const nextX = Math.max(-0.38, Math.min(0.38, drag.originX + (point.x - drag.startX) / drag.plateW));
+        const nextY = Math.max(-0.38, Math.min(0.38, drag.originY + (point.y - drag.startY) / drag.plateH));
+        setPlateDesign((current) => ({ ...current, [`${drag.key}X`]: nextX, [`${drag.key}Y`]: nextY }));
+      }
       if (e.cancelable) e.preventDefault();
       return;
+    }
+    if (!isDrawing && !dragRef.current && tool === "select" && selectedProductId === "license-plate" && !advancedProductPreview) {
+      const point = getCanvasPoint(e, canvas);
+      const ratio = getPlateRatio(plateDesign);
+      const plateW = Math.min(canvas.width * 0.86, canvas.height * 0.82 * ratio);
+      const plateH = plateW / ratio;
+      const plateBounds = { x: (canvas.width - plateW) / 2, y: (canvas.height - plateH) / 2, width: plateW, height: plateH };
+      const hoverKey = hitTestLicensePlateText(point, plateBounds, plateDesign);
+      if (hoverKey !== hoveredPlateTextKey) setHoveredPlateTextKey(hoverKey);
     }
     if (sequinTextDragRef.current === e.pointerId) {
       const point = getCanvasPoint(e, canvas);
@@ -3215,86 +3254,189 @@ const BuildNovelty = () => {
   };
 
   const renderPlateInlineTextBar = () => {
-    if (selectedProductId !== "license-plate" || !activePlateTextKey || advancedProductPreview) return null;
+    if (selectedProductId !== "license-plate" || advancedProductPreview) return null;
+    const populatedRows = [
+      ["top", "Top", plateDesign.top],
+      ["main", "Main", plateDesign.main],
+      ["bottom", "Bottom", plateDesign.bottom],
+    ].filter(([, , val]) => Boolean((val || "").trim()));
+
+    // Clear discoverability bar before clicking so users immediately know every plate text is clickable & editable!
+    if (!activePlateTextKey) {
+      if (!populatedRows.length) return null;
+      return (
+        <div
+          onPointerDown={(e) => e.stopPropagation()}
+          className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#0099FF]/30 bg-[#051224]/90 px-3 py-2"
+        >
+          <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#7dd3fc]">
+            <Type className="h-3.5 w-3.5 shrink-0" />
+            <span>Click any text on the plate to edit:</span>
+          </span>
+          <div className="flex flex-wrap items-center gap-1.5">
+            {populatedRows.map(([k, label, val]) => (
+              <button
+                key={k}
+                type="button"
+                onClick={() => setActivePlateTextKey(k)}
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#0099FF]/40 bg-[#0099FF]/15 px-3 py-1 text-[11px] font-bold text-white transition-colors hover:bg-[#0099FF]/30"
+              >
+                <span className="text-[9px] uppercase tracking-wider text-[#7dd3fc]">{label}:</span>
+                <span className="max-w-[110px] truncate">{val}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      );
+    }
+
     const key = activePlateTextKey;
     const sizeKey = `${key}Size`;
     const colorKey = `${key}Color`;
+    const xKey = `${key}X`;
+    const yKey = `${key}Y`;
     const currentSize = plateDesign[sizeKey] ?? 1;
     const currentColor = plateDesign[colorKey] || plateDesign.customTextColor || "#ffffff";
+    const isOffset = Boolean(plateDesign[xKey] || plateDesign[yKey]);
+
     return (
       <div
         onPointerDown={(e) => e.stopPropagation()}
-        className="mb-3 flex flex-wrap items-center gap-2 rounded-2xl border border-[#0099FF]/50 bg-[#051224]/95 px-3 py-2 shadow-[0_10px_28px_rgba(0,153,255,0.22)]"
+        className="mb-3 flex flex-col gap-2.5 rounded-2xl border-2 border-[#0099FF] bg-[#051224]/95 p-3 shadow-[0_12px_34px_rgba(0,153,255,0.28)]"
       >
-        <div className="flex items-center gap-1 rounded-full bg-white/5 p-0.5">
-          {[
-            ["top", "Top"],
-            ["main", "Main"],
-            ["bottom", "Bottom"],
-          ].map(([k, label]) => (
-            <button
-              key={k}
-              type="button"
-              onClick={() => setActivePlateTextKey(k)}
-              className={`rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider transition-colors ${
-                key === k ? "bg-[#0099FF] text-white" : "text-white/60 hover:text-white"
-              }`}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-        <input
-          type="text"
-          autoFocus
-          maxLength={key === "main" ? 14 : 28}
-          value={plateDesign[key] || ""}
-          onChange={(e) => setPlateDesign((current) => ({ ...current, [key]: e.target.value.toUpperCase() }))}
-          placeholder={key === "main" ? "Main plate text…" : key === "top" ? "Top header…" : "Bottom text…"}
-          className="min-w-[140px] flex-1 rounded-lg border border-white/15 bg-[#030a14] px-3 py-1.5 text-xs font-bold text-white focus:border-[#0099FF] focus:outline-none"
-        />
-        <label className="inline-flex items-center gap-1 rounded-lg border border-white/10 bg-white/5 px-2 py-1 text-[10px] font-bold text-white/75" title="Text color">
-          <span>Color</span>
+        {/* Row 1: Line selector + Live Text Input + Done */}
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="flex items-center gap-1 rounded-full bg-white/5 p-0.5">
+            {[
+              ["top", "Top"],
+              ["main", "Main"],
+              ["bottom", "Bottom"],
+            ].map(([k, label]) => (
+              <button
+                key={k}
+                type="button"
+                onClick={() => setActivePlateTextKey(k)}
+                className={`rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider transition-colors ${
+                  key === k ? "bg-[#0099FF] text-white" : "text-white/60 hover:text-white"
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+
           <input
-            type="color"
-            value={currentColor}
-            onChange={(e) => setPlateDesign((current) => ({ ...current, [colorKey]: e.target.value }))}
-            className="h-5 w-5 cursor-pointer bg-transparent border-0"
+            type="text"
+            autoFocus
+            maxLength={key === "main" ? 14 : 28}
+            value={plateDesign[key] || ""}
+            onChange={(e) => setPlateDesign((current) => ({ ...current, [key]: e.target.value.toUpperCase() }))}
+            placeholder={key === "main" ? "Type main plate text…" : key === "top" ? "Type top header…" : "Type bottom text…"}
+            className="min-w-[160px] flex-1 rounded-xl border border-[#0099FF]/50 bg-[#030a14] px-3 py-2 text-xs sm:text-sm font-bold text-white focus:border-[#38bdf8] focus:outline-none"
           />
-        </label>
-        <div className="inline-flex items-center gap-1 rounded-lg border border-white/10 bg-white/5 px-1.5 py-1 text-[10px] font-bold text-white/80">
+
           <button
             type="button"
-            onClick={() => setPlateDesign((current) => ({ ...current, [sizeKey]: Math.max(0.55, Number(((current[sizeKey] ?? 1) - 0.1).toFixed(2))) }))}
-            className="rounded px-1.5 py-0.5 hover:bg-white/10"
-            title="Smaller text"
+            onClick={() => setActivePlateTextKey(null)}
+            className="rounded-full bg-[#0099FF] px-4 py-2 text-[11px] font-bold uppercase tracking-wider text-white shadow hover:brightness-110"
           >
-            A−
-          </button>
-          <span className="min-w-[34px] text-center text-[#63baff]">{Math.round(currentSize * 100)}%</span>
-          <button
-            type="button"
-            onClick={() => setPlateDesign((current) => ({ ...current, [sizeKey]: Math.min(1.5, Number(((current[sizeKey] ?? 1) + 0.1).toFixed(2))) }))}
-            className="rounded px-1.5 py-0.5 hover:bg-white/10"
-            title="Larger text"
-          >
-            A+
+            Done
           </button>
         </div>
-        <button
-          type="button"
-          onClick={() => setPlateDesign((current) => ({ ...current, [key]: "" }))}
-          className="rounded-lg border border-red-400/30 bg-red-500/15 px-2.5 py-1 text-[10px] font-bold uppercase text-red-200 hover:bg-red-500/25"
-        >
-          Clear
-        </button>
-        <button
-          type="button"
-          onClick={() => setActivePlateTextKey(null)}
-          className="rounded-full bg-[#0099FF] px-3 py-1 text-[10px] font-bold uppercase text-white hover:brightness-110"
-        >
-          Done
-        </button>
+
+        {/* Row 2: Full Styling Controls (Font, Color, Size Slider, Align, 3D Emboss, Center, Clear) */}
+        <div className="flex flex-wrap items-center gap-2 border-t border-white/10 pt-2">
+          <select
+            aria-label="Plate font"
+            value={plateDesign.font}
+            onChange={(e) => setPlateDesign((current) => ({ ...current, font: e.target.value }))}
+            className="rounded-lg border border-white/15 bg-[#030a14] px-2.5 py-1.5 text-[11px] font-semibold text-white"
+          >
+            {PLATE_OPTIONS.fonts.map((f) => (
+              <option key={f} value={f}>{f}</option>
+            ))}
+          </select>
+
+          <label className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-[#030a14] px-2.5 py-1 text-[11px] font-semibold text-white/80 cursor-pointer" title="Text color">
+            <span>Color</span>
+            <input
+              type="color"
+              value={currentColor}
+              onChange={(e) => setPlateDesign((current) => ({ ...current, [colorKey]: e.target.value }))}
+              className="h-5 w-5 cursor-pointer bg-transparent border-0"
+            />
+          </label>
+
+          <div className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-[#030a14] px-2 py-1 text-[11px] font-bold text-white/80">
+            <button
+              type="button"
+              onClick={() => setPlateDesign((current) => ({ ...current, [sizeKey]: Math.max(0.55, Number(((current[sizeKey] ?? 1) - 0.1).toFixed(2))) }))}
+              className="rounded px-1.5 py-0.5 hover:bg-white/10"
+              title="Smaller text"
+            >
+              A−
+            </button>
+            <input
+              type="range"
+              min="0.55"
+              max="1.5"
+              step="0.05"
+              value={currentSize}
+              onChange={(e) => setPlateDesign((current) => ({ ...current, [sizeKey]: Number(e.target.value) }))}
+              className="w-16 sm:w-20 accent-[#0099FF]"
+            />
+            <span className="min-w-[34px] text-center text-[10px] text-[#63baff]">{Math.round(currentSize * 100)}%</span>
+            <button
+              type="button"
+              onClick={() => setPlateDesign((current) => ({ ...current, [sizeKey]: Math.min(1.5, Number(((current[sizeKey] ?? 1) + 0.1).toFixed(2))) }))}
+              className="rounded px-1.5 py-0.5 hover:bg-white/10"
+              title="Larger text"
+            >
+              A+
+            </button>
+          </div>
+
+          <div className="inline-flex items-center gap-0.5 rounded-lg border border-white/15 bg-[#030a14] p-0.5 text-[10px] font-bold">
+            {["left", "center", "right"].map((al) => (
+              <button
+                key={al}
+                type="button"
+                onClick={() => setPlateDesign((current) => ({ ...current, alignment: al }))}
+                className={`rounded-md px-2 py-1 uppercase ${plateDesign.alignment === al ? "bg-[#0099FF] text-white" : "text-white/60 hover:text-white"}`}
+              >
+                {al[0]}
+              </button>
+            ))}
+          </div>
+
+          <label className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-[#030a14] px-2.5 py-1.5 text-[11px] font-semibold text-white/80 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={Boolean(plateDesign.emboss)}
+              onChange={(e) => setPlateDesign((current) => ({ ...current, emboss: e.target.checked }))}
+              className="accent-[#0099FF]"
+            />
+            <span>3D</span>
+          </label>
+
+          {isOffset && (
+            <button
+              type="button"
+              onClick={() => setPlateDesign((current) => ({ ...current, [xKey]: 0, [yKey]: 0 }))}
+              className="rounded-lg border border-[#0099FF]/40 bg-[#0099FF]/15 px-2.5 py-1.5 text-[10px] font-bold uppercase text-[#7dd3fc] hover:bg-[#0099FF]/25"
+            >
+              Re-center
+            </button>
+          )}
+
+          <button
+            type="button"
+            onClick={() => setPlateDesign((current) => ({ ...current, [key]: "" }))}
+            className="ml-auto rounded-lg border border-red-400/30 bg-red-500/15 px-2.5 py-1.5 text-[10px] font-bold uppercase text-red-200 hover:bg-red-500/25"
+          >
+            Delete
+          </button>
+        </div>
       </div>
     );
   };
@@ -4561,7 +4703,8 @@ const BuildNovelty = () => {
                   onPointerMove={advancedProductPreview ? moveSurfaceArtwork : (e) => draw(e, compactCanvasRef)}
                   onPointerUp={advancedProductPreview ? stopSurfaceDrag : stopDrawing}
                   onPointerCancel={advancedProductPreview ? stopSurfaceDrag : stopDrawing}
-                  className={`w-full max-w-[640px] h-[300px] sm:h-[400px] md:h-[440px] touch-none object-contain ${advancedProductPreview ? "cursor-grab active:cursor-grabbing" : selectedProductId === "sequence-pillows" && sequinDesign.swipeEnabled ? "cursor-crosshair" : tool === "select" ? "cursor-move" : "cursor-crosshair"}`}
+                  onPointerLeave={() => { if (hoveredPlateTextKey) setHoveredPlateTextKey(null); }}
+                  className={`w-full max-w-[640px] h-[300px] sm:h-[400px] md:h-[440px] touch-none object-contain ${advancedProductPreview ? "cursor-grab active:cursor-grabbing" : selectedProductId === "sequence-pillows" && sequinDesign.swipeEnabled ? "cursor-crosshair" : hoveredPlateTextKey ? "cursor-pointer" : tool === "select" ? "cursor-move" : "cursor-crosshair"}`}
                 />
                 {renderProductViewControls()}
 
@@ -5166,7 +5309,8 @@ const BuildNovelty = () => {
                   onPointerMove={advancedProductPreview ? undefined : (e) => draw(e, fullCanvasRef)}
                   onPointerUp={advancedProductPreview ? undefined : stopDrawing}
                   onPointerCancel={advancedProductPreview ? undefined : stopDrawing}
-                  className={`w-full lg:w-[800px] h-[min(31dvh,65vw)] lg:h-[540px] touch-none object-contain max-w-full lg:max-h-[70vh] ${advancedProductPreview ? "cursor-default" : selectedProductId === "sequence-pillows" && sequinDesign.swipeEnabled ? "cursor-crosshair" : tool === "select" ? "cursor-move" : "cursor-crosshair"}`}
+                  onPointerLeave={() => { if (hoveredPlateTextKey) setHoveredPlateTextKey(null); }}
+                  className={`w-full lg:w-[800px] h-[min(31dvh,65vw)] lg:h-[540px] touch-none object-contain max-w-full lg:max-h-[70vh] ${advancedProductPreview ? "cursor-default" : selectedProductId === "sequence-pillows" && sequinDesign.swipeEnabled ? "cursor-crosshair" : hoveredPlateTextKey ? "cursor-pointer" : tool === "select" ? "cursor-move" : "cursor-crosshair"}`}
                 />
                 {renderProductViewControls()}
               </div>

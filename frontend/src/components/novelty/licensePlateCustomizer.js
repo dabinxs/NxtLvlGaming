@@ -351,12 +351,26 @@ export function applyPlateBackground(d, presetId) {
 }
 
 export function applyPlateTemplate(d, t) {
+  const resetTextLayout = {
+    topSize: 1,
+    mainSize: 1,
+    bottomSize: 1,
+    topX: 0,
+    topY: 0,
+    mainX: 0,
+    mainY: 0,
+    bottomX: 0,
+    bottomY: 0,
+    topColor: "",
+    mainColor: "",
+    bottomColor: "",
+  };
   const samples = {
-    "Gaming & esports": { ...applyPlateBackground(d, "cyber-grid"), main: "PLAYER ONE", top: "GAME ON", bottom: "LVL 99" },
-    "Vintage & retro": { ...applyPlateBackground(d, "sunset-wave"), main: "ROAD TRIP", top: "EST. 1984", bottom: "CLASSIC", finish: "Brushed metallic" },
-    "Birthday & events": { ...applyPlateBackground(d, "galaxy"), main: "HAPPY BDAY", top: "CELEBRATE", bottom: "2026" },
-    "Business branding": { ...applyPlateBackground(d, "carbon"), main: "YOUR BRAND", top: "COMPANY", bottom: "YOURCITY" },
-    "Personalized name": { ...applyPlateBackground(d, "mountains"), main: "YOUR NAME", top: "PERSONALIZED", bottom: "CUSTOM" },
+    "Gaming & esports": { ...applyPlateBackground(d, "cyber-grid"), ...resetTextLayout, main: "PLAYER ONE", top: "GAME ON", bottom: "LVL 99" },
+    "Vintage & retro": { ...applyPlateBackground(d, "sunset-wave"), ...resetTextLayout, main: "ROAD TRIP", top: "EST. 1984", bottom: "CLASSIC", finish: "Brushed metallic" },
+    "Birthday & events": { ...applyPlateBackground(d, "galaxy"), ...resetTextLayout, main: "HAPPY BDAY", top: "CELEBRATE", bottom: "2026" },
+    "Business branding": { ...applyPlateBackground(d, "carbon"), ...resetTextLayout, main: "YOUR BRAND", top: "COMPANY", bottom: "YOURCITY" },
+    "Personalized name": { ...applyPlateBackground(d, "mountains"), ...resetTextLayout, main: "YOUR NAME", top: "PERSONALIZED", bottom: "CUSTOM" },
   };
   return { ...d, ...(samples[t] || {}), template: t };
 }
@@ -949,11 +963,30 @@ export function getLicensePlateTextBoxes(b, d) {
     }));
 }
 
+export function hitTestLicensePlateTextHandle(point, b, d, activeKey) {
+  if (!point || !b || !d || !activeKey) return null;
+  const box = getLicensePlateTextBoxes(b, d).find((item) => item.key === activeKey);
+  if (!box) return null;
+  const corners = [
+    { name: "nw", x: box.x, y: box.y },
+    { name: "ne", x: box.x + box.w, y: box.y },
+    { name: "sw", x: box.x, y: box.y + box.h },
+    { name: "se", x: box.x + box.w, y: box.y + box.h },
+  ];
+  const hit = corners.find((c) => Math.hypot(point.x - c.x, point.y - c.y) <= 13);
+  return hit ? { handle: hit.name, box } : null;
+}
+
 export function hitTestLicensePlateText(point, b, d) {
   if (!point || !b || !d) return null;
   const boxes = getLicensePlateTextBoxes(b, d);
-  for (let i = 0; i < boxes.length; i += 1) {
-    const box = boxes[i];
+  // Check top/bottom before main if user clicks directly on smaller header/footer text
+  const ordered = [
+    ...boxes.filter((item) => item.key !== "main"),
+    ...boxes.filter((item) => item.key === "main"),
+  ];
+  for (let i = 0; i < ordered.length; i += 1) {
+    const box = ordered[i];
     if (
       point.x >= box.x - 8 &&
       point.x <= box.x + box.w + 8 &&
@@ -1215,6 +1248,8 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
   };
 
   const activeTextKey = !forPrintProduction && !artworkOnly ? options?.activeTextKey || null : null;
+  const hoveredTextKey = !forPrintProduction && !artworkOnly ? options?.hoveredTextKey || null : null;
+  const textOverlayBoxes = [];
   const topScale = Math.max(0.55, Math.min(1.6, d.topSize ?? 1));
   const mainScale = Math.max(0.5, Math.min(1.4, d.mainSize ?? 1));
   const bottomScale = Math.max(0.55, Math.min(1.6, d.bottomSize ?? 1));
@@ -1273,19 +1308,18 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
     octx.fillStyle = color;
     octx.fillText(text, x, y, maxW);
 
-    if (activeTextKey === key) {
-      const measuredW = Math.min(maxW, octx.measureText(text).width) + 22;
-      const boxH = size * 1.18 + 14;
-      const boxX = align === "left" ? x - 11 : align === "right" ? x - measuredW + 11 : x - measuredW / 2;
-      octx.save();
-      octx.shadowColor = "transparent";
-      octx.strokeStyle = "#38bdf8";
-      octx.lineWidth = 3;
-      octx.setLineDash([10, 6]);
-      octx.beginPath();
-      octx.roundRect(boxX, y - boxH / 2, measuredW, boxH, 10);
-      octx.stroke();
-      octx.restore();
+    if (activeTextKey === key || hoveredTextKey === key) {
+      const measuredW = Math.min(maxW, octx.measureText(text).width) + 26;
+      const boxH = size * 1.18 + 16;
+      const boxX = align === "left" ? x - 13 : align === "right" ? x - measuredW + 13 : x - measuredW / 2;
+      textOverlayBoxes.push({
+        key,
+        isActive: activeTextKey === key,
+        x: boxX,
+        y: y - boxH / 2,
+        w: measuredW,
+        h: boxH,
+      });
     }
   });
   octx.restore();
@@ -1316,8 +1350,63 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
   octx.stroke();
   octx.restore();
 
-  // 7. Punch exact US DMV transparent mounting slots / round holes / grommets / bolt caps
+  // 7. Punch exact US DMV transparent mounting slots / round holes
   drawPlateSlots(octx, slots, d);
+
+  // 7b. Interactive hover cue & Canva-style active text selection box with 4 corner resize handles
+  if (textOverlayBoxes.length && !forPrintProduction && !artworkOnly) {
+    textOverlayBoxes.forEach((box) => {
+      octx.save();
+      octx.shadowColor = "transparent";
+      octx.fillStyle = box.isActive ? "rgba(0, 153, 255, 0.10)" : "rgba(56, 189, 248, 0.08)";
+      octx.strokeStyle = box.isActive ? "#38bdf8" : "rgba(125, 211, 252, 0.85)";
+      octx.lineWidth = box.isActive ? 3.5 : 2.5;
+      octx.setLineDash(box.isActive ? [10, 6] : [6, 5]);
+      octx.beginPath();
+      octx.roundRect(box.x, box.y, box.w, box.h, 10);
+      octx.fill();
+      octx.stroke();
+      octx.setLineDash([]);
+
+      // Pill badge ("✎ CLICK TO EDIT" on hover, "✎ EDITING · DRAG" when active)
+      const label = box.isActive ? "✎ EDITING · DRAG" : "✎ CLICK TO EDIT";
+      octx.font = "800 18px Inter, Arial, sans-serif";
+      const badgeW = octx.measureText(label).width + 24;
+      const badgeH = 30;
+      const badgeX = Math.max(8, Math.min(bw - badgeW - 8, box.x + (box.w - badgeW) / 2));
+      const badgeY = box.y > badgeH + 10 ? box.y - badgeH - 8 : box.y + box.h + 8;
+      octx.fillStyle = box.isActive ? "#0099FF" : "rgba(5, 18, 36, 0.94)";
+      octx.strokeStyle = "#38bdf8";
+      octx.lineWidth = 2;
+      octx.beginPath();
+      octx.roundRect(badgeX, badgeY, badgeW, badgeH, 15);
+      octx.fill();
+      octx.stroke();
+      octx.fillStyle = "#ffffff";
+      octx.textAlign = "center";
+      octx.textBaseline = "middle";
+      octx.fillText(label, badgeX + badgeW / 2, badgeY + badgeH / 2 + 1);
+
+      // 4 white circular corner resize handles when selected
+      if (box.isActive) {
+        [
+          [box.x, box.y],
+          [box.x + box.w, box.y],
+          [box.x, box.y + box.h],
+          [box.x + box.w, box.y + box.h],
+        ].forEach(([hx, hy]) => {
+          octx.beginPath();
+          octx.arc(hx, hy, 9, 0, Math.PI * 2);
+          octx.fillStyle = "#ffffff";
+          octx.fill();
+          octx.lineWidth = 3;
+          octx.strokeStyle = "#0099FF";
+          octx.stroke();
+        });
+      }
+      octx.restore();
+    });
+  }
 
   // 8. Optional safe-zone overlay guides (hidden during print export)
   if (d.overlay && !forPrintProduction) {
