@@ -1439,14 +1439,14 @@ export function hitTestLicensePlateTextHandle(point, b, d, activeKey) {
     { name: "sw", x: box.x, y: box.y + box.h },
     { name: "se", x: box.x + box.w, y: box.y + box.h },
   ];
-  const hit = corners.find((c) => Math.hypot(point.x - c.x, point.y - c.y) <= 13);
+  const hit = corners.find((c) => Math.hypot(point.x - c.x, point.y - c.y) <= 20);
   return hit ? { handle: hit.name, box } : null;
 }
 
 export function hitTestLicensePlateText(point, b, d) {
   if (!point || !b || !d) return null;
   const boxes = getLicensePlateTextBoxes(b, d);
-  // Check top/bottom before main if user clicks directly on smaller header/footer text
+  // 1. Check exact text boxes with generous touch/mouse padding (top/bottom prioritized over main)
   const ordered = [
     ...boxes.filter((item) => item.key !== "main"),
     ...boxes.filter((item) => item.key === "main"),
@@ -1454,13 +1454,21 @@ export function hitTestLicensePlateText(point, b, d) {
   for (let i = 0; i < ordered.length; i += 1) {
     const box = ordered[i];
     if (
-      point.x >= box.x - 8 &&
-      point.x <= box.x + box.w + 8 &&
-      point.y >= box.y - 6 &&
-      point.y <= box.y + box.h + 6
+      point.x >= box.x - 22 &&
+      point.x <= box.x + box.w + 22 &&
+      point.y >= box.y - 14 &&
+      point.y <= box.y + box.h + 14
     ) {
       return box.key;
     }
+  }
+  // 2. If click is anywhere inside the plate face, select the corresponding vertical zone on 1st click
+  const { px, py, pw, ph } = getPlateMetrics(b, d);
+  if (point.x >= px && point.x <= px + pw && point.y >= py && point.y <= py + ph) {
+    const relY = (point.y - py) / Math.max(1, ph);
+    if (relY < 0.28) return "top";
+    if (relY > 0.72) return "bottom";
+    return "main";
   }
   return null;
 }

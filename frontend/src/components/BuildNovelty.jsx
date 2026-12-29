@@ -2182,7 +2182,7 @@ const BuildNovelty = () => {
 
   useEffect(() => {
     redrawCanvas();
-    if (dragRef.current || surfaceDragRef.current) return () => clearTimeout(historyCaptureTimerRef.current);
+    if (dragRef.current || surfaceDragRef.current || plateTextDragRef.current) return () => clearTimeout(historyCaptureTimerRef.current);
     historyCaptureTimerRef.current = setTimeout(() => {
       if (skipNextHistoryCaptureRef.current) {
         skipNextHistoryCaptureRef.current = false;
@@ -2290,8 +2290,8 @@ const BuildNovelty = () => {
             return;
           }
           const hitKey = hitTestLicensePlateText(point, plateBounds, plateDesign);
-          setActivePlateTextKey(hitKey);
           if (hitKey) {
+            setActivePlateTextKey(hitKey);
             plateTextDragRef.current = {
               pointerId: e.pointerId,
               mode: "move",
@@ -2304,6 +2304,9 @@ const BuildNovelty = () => {
               plateH,
               moved: false,
             };
+          } else {
+            // Clicked well outside the plate margin — hide canvas handles while keeping bottom editor ready
+            setActivePlateTextKey(null);
           }
         }
         return;
@@ -3306,42 +3309,7 @@ const BuildNovelty = () => {
 
   const renderPlateInlineTextBar = () => {
     if (selectedProductId !== "license-plate" || advancedProductPreview) return null;
-    const populatedRows = [
-      ["top", "Top", plateDesign.top],
-      ["main", "Main", plateDesign.main],
-      ["bottom", "Bottom", plateDesign.bottom],
-    ].filter(([, , val]) => Boolean((val || "").trim()));
-
-    // Clear discoverability bar before clicking so users immediately know every plate text is clickable & editable!
-    if (!activePlateTextKey) {
-      if (!populatedRows.length) return null;
-      return (
-        <div
-          onPointerDown={(e) => e.stopPropagation()}
-          className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#0099FF]/30 bg-[#051224]/90 px-3 py-2"
-        >
-          <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#7dd3fc]">
-            <Type className="h-3.5 w-3.5 shrink-0" />
-            <span>Click any text on the plate to edit:</span>
-          </span>
-          <div className="flex flex-wrap items-center gap-1.5">
-            {populatedRows.map(([k, label, val]) => (
-              <button
-                key={k}
-                type="button"
-                onClick={() => setActivePlateTextKey(k)}
-                className="inline-flex items-center gap-1.5 rounded-full border border-[#0099FF]/40 bg-[#0099FF]/15 px-3 py-1 text-[11px] font-bold text-white transition-colors hover:bg-[#0099FF]/30"
-              >
-                <span className="text-[9px] uppercase tracking-wider text-[#7dd3fc]">{label}:</span>
-                <span className="max-w-[110px] truncate">{val}</span>
-              </button>
-            ))}
-          </div>
-        </div>
-      );
-    }
-
-    const key = activePlateTextKey;
+    const key = activePlateTextKey || "main";
     const sizeKey = `${key}Size`;
     const colorKey = `${key}Color`;
     const xKey = `${key}X`;
@@ -3349,13 +3317,18 @@ const BuildNovelty = () => {
     const currentSize = plateDesign[sizeKey] ?? 1;
     const currentColor = plateDesign[colorKey] || plateDesign.customTextColor || "#ffffff";
     const isOffset = Boolean(plateDesign[xKey] || plateDesign[yKey]);
+    const isCanvasSelected = Boolean(activePlateTextKey);
 
     return (
       <div
         onPointerDown={(e) => e.stopPropagation()}
-        className="mb-3 flex flex-col gap-2.5 rounded-2xl border-2 border-[#0099FF] bg-[#051224]/95 p-3 shadow-[0_12px_34px_rgba(0,153,255,0.28)]"
+        className={`mt-3 flex flex-col gap-2.5 rounded-2xl border p-3 transition-colors ${
+          isCanvasSelected
+            ? "border-[#0099FF] bg-[#051224]/95 shadow-[0_8px_28px_rgba(0,153,255,0.22)]"
+            : "border-[#0099FF]/30 bg-[#051224]/90"
+        }`}
       >
-        {/* Row 1: Line selector + Live Text Input + Done */}
+        {/* Row 1: Effortless 1-Tap Line Tabs + Live Text Input (Stays Below Canvas -> Zero Jump!) */}
         <div className="flex flex-wrap items-center gap-2">
           <div className="flex items-center gap-1 rounded-full bg-white/5 p-0.5">
             {[
@@ -3367,8 +3340,8 @@ const BuildNovelty = () => {
                 key={k}
                 type="button"
                 onClick={() => setActivePlateTextKey(k)}
-                className={`rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider transition-colors ${
-                  key === k ? "bg-[#0099FF] text-white" : "text-white/60 hover:text-white"
+                className={`rounded-full px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider transition-colors ${
+                  key === k ? "bg-[#0099FF] text-white shadow" : "text-white/65 hover:text-white"
                 }`}
               >
                 {label}
@@ -3378,24 +3351,30 @@ const BuildNovelty = () => {
 
           <input
             type="text"
-            autoFocus
             maxLength={key === "main" ? 14 : 28}
             value={plateDesign[key] || ""}
-            onChange={(e) => setPlateDesign((current) => ({ ...current, [key]: e.target.value.toUpperCase() }))}
-            placeholder={key === "main" ? "Type main plate text…" : key === "top" ? "Type top header…" : "Type bottom text…"}
-            className="min-w-[160px] flex-1 rounded-xl border border-[#0099FF]/50 bg-[#030a14] px-3 py-2 text-xs sm:text-sm font-bold text-white focus:border-[#38bdf8] focus:outline-none"
+            onFocus={() => { if (!activePlateTextKey) setActivePlateTextKey(key); }}
+            onChange={(e) => {
+              if (!activePlateTextKey) setActivePlateTextKey(key);
+              setPlateDesign((current) => ({ ...current, [key]: e.target.value.toUpperCase() }));
+            }}
+            placeholder={key === "main" ? "Type main plate text…" : key === "top" ? "Type top header…" : "Type bottom slogan…"}
+            className="min-w-[160px] flex-1 rounded-xl border border-[#0099FF]/45 bg-[#030a14] px-3 py-2 text-xs sm:text-sm font-bold text-white focus:border-[#38bdf8] focus:outline-none"
           />
 
-          <button
-            type="button"
-            onClick={() => setActivePlateTextKey(null)}
-            className="rounded-full bg-[#0099FF] px-4 py-2 text-[11px] font-bold uppercase tracking-wider text-white shadow hover:brightness-110"
-          >
-            Done
-          </button>
+          {isCanvasSelected && (
+            <button
+              type="button"
+              onClick={() => setActivePlateTextKey(null)}
+              className="rounded-full border border-white/15 bg-white/10 px-3.5 py-2 text-[10px] font-bold uppercase tracking-wider text-white/85 hover:bg-white/15"
+              title="Hide selection box on plate"
+            >
+              Done
+            </button>
+          )}
         </div>
 
-        {/* Row 2: Full Styling Controls (Font, Color, Size Slider, Align, 3D Emboss, Center, Clear) */}
+        {/* Row 2: Full Styling Controls (Always Ready for Both Pre-Designed & US 50 States!) */}
         <div className="flex flex-wrap items-center gap-2 border-t border-white/10 pt-2">
           <select
             aria-label="Plate font"
@@ -3485,7 +3464,7 @@ const BuildNovelty = () => {
             onClick={() => setPlateDesign((current) => ({ ...current, [key]: "" }))}
             className="ml-auto rounded-lg border border-red-400/30 bg-red-500/15 px-2.5 py-1.5 text-[10px] font-bold uppercase text-red-200 hover:bg-red-500/25"
           >
-            Delete
+            Clear
           </button>
         </div>
       </div>
@@ -4724,8 +4703,6 @@ const BuildNovelty = () => {
                 <label className="grid gap-1.5 text-[10px] font-semibold text-white/65">Vertical placement <span className="text-[#62baff]">{Math.round(surfaceTransform.y)} px</span><input type="range" min="-160" max="160" step="1" value={surfaceTransform.y} onChange={(event) => setSurfaceTransform((current) => ({ ...current, y: Number(event.target.value) }))} className="w-full accent-[#0099FF]" /></label>
               </div>}
 
-              {renderPlateInlineTextBar()}
-
               {/* Main HTML5 Interactive Canvas Container */}
               <div className="relative flex items-center justify-center rounded-[16px] sm:rounded-[18px] bg-[#040b15] border border-white/10 overflow-hidden min-h-[300px] sm:min-h-[420px] md:min-h-[440px]">
                 {advancedProductPreview && <div className="absolute left-1/2 top-2.5 z-20 max-w-[90%] -translate-x-1/2 truncate rounded-full border border-[#43b5ff]/35 bg-[#061426]/90 px-3 py-1 text-[9px] font-bold uppercase tracking-wider text-[#9ed6ff]">Wrapped on {selectedProduct.title} · drag to position</div>}
@@ -4804,6 +4781,8 @@ const BuildNovelty = () => {
                   </div>
                 </div>}
               </div>
+
+              {renderPlateInlineTextBar()}
 
               {/* RESTORED: Selected Object Controls Panel Directly Below Main Canvas! */}
               {selectedDesignObject && !["Position", "Size", "Placement"].includes(activeStyleTab) && (
@@ -5350,7 +5329,6 @@ const BuildNovelty = () => {
 
             {/* CENTER FULL CANVAS AREA (Always visible on top on mobile, center column on desktop) */}
             <div className="order-1 lg:order-2 custom-scrollbar relative flex shrink-0 lg:shrink lg:min-h-0 min-w-0 lg:flex-1 flex-col items-center lg:overflow-y-auto overscroll-contain bg-[#030912] p-2.5 sm:p-4 lg:p-6">
-              <div className="w-full max-w-[820px]">{renderPlateInlineTextBar()}</div>
               <div className="relative w-full lg:w-auto flex items-center justify-center rounded-2xl border border-white/15 bg-[#070e1b] p-2 sm:p-4 shadow-2xl">
                 <canvas
                   ref={fullCanvasRef}
@@ -5365,6 +5343,8 @@ const BuildNovelty = () => {
                 />
                 {renderProductViewControls()}
               </div>
+
+              <div className="hidden lg:block w-full max-w-[820px]">{renderPlateInlineTextBar()}</div>
 
               <div className="hidden lg:block w-full">
                 {renderStickerStrip("Sticker collection")}
@@ -5405,10 +5385,11 @@ const BuildNovelty = () => {
             )}
 
             {fullSketchMobileTab === "edit" && (
-              <div className="order-3 lg:hidden min-h-0 flex-1 overflow-y-auto overscroll-contain bg-[#061222] p-3">
-                {renderObjectControls("full") || (
+              <div className="order-3 lg:hidden min-h-0 flex-1 overflow-y-auto overscroll-contain bg-[#061222] p-3 space-y-3">
+                {selectedProductId === "license-plate" && renderPlateInlineTextBar()}
+                {renderObjectControls("full") || (selectedProductId !== "license-plate" && (
                   <button className="w-full rounded-xl bg-sky-600 p-3 text-sm font-bold" onClick={() => setFullSketchMobileTab("stickers")}>Choose a layer to adjust</button>
-                )}
+                ))}
               </div>
             )}
 
