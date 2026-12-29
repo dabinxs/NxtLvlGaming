@@ -1,3 +1,63 @@
+// Authentic New Hampshire Moose Conservation artwork loader + ready listeners
+let nhMooseImg = null;
+let nhMooseLoaded = false;
+const stateArtReadyListeners = new Set();
+
+export function onStateArtReady(cb) {
+  if (typeof cb !== "function") return () => {};
+  stateArtReadyListeners.add(cb);
+  return () => stateArtReadyListeners.delete(cb);
+}
+
+function notifyStateArtReady() {
+  stateArtReadyListeners.forEach((fn) => {
+    try { fn(); } catch {}
+  });
+}
+
+function ensureNhMooseLoaded() {
+  if (typeof window === "undefined" || nhMooseImg) return;
+  nhMooseImg = new window.Image();
+  nhMooseImg.crossOrigin = "anonymous";
+  nhMooseImg.onload = () => {
+    nhMooseLoaded = true;
+    notifyStateArtReady();
+  };
+  nhMooseImg.src = "/novelty-templates/nh-moose-art.png";
+}
+
+if (typeof window !== "undefined") {
+  ensureNhMooseLoaded();
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => notifyStateArtReady()).catch(() => {});
+  }
+}
+
+function drawStampedAluminumRim(ctx, fx, fy, fw, fh, alpha = 1) {
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  // Soft recessed outer metallic channel + raised inner bead (matches real DMV stamped aluminum plates)
+  const r = Math.min(fw, fh) * 0.055;
+  ctx.strokeStyle = "rgba(148, 163, 184, 0.55)";
+  ctx.lineWidth = Math.max(4, fh * 0.022);
+  ctx.beginPath();
+  ctx.roundRect(fx + fw * 0.012, fy + fh * 0.024, fw * 0.976, fh * 0.952, r);
+  ctx.stroke();
+
+  ctx.strokeStyle = "rgba(255, 255, 255, 0.85)";
+  ctx.lineWidth = Math.max(2, fh * 0.009);
+  ctx.beginPath();
+  ctx.roundRect(fx + fw * 0.019, fy + fh * 0.036, fw * 0.962, fh * 0.928, Math.max(4, r * 0.82));
+  ctx.stroke();
+
+  ctx.strokeStyle = "rgba(100, 116, 139, 0.34)";
+  ctx.lineWidth = Math.max(1.5, fh * 0.006);
+  ctx.beginPath();
+  ctx.roundRect(fx + fw * 0.025, fy + fh * 0.048, fw * 0.95, fh * 0.904, Math.max(3, r * 0.72));
+  ctx.stroke();
+  ctx.restore();
+}
+
 // Bespoke, high-detail, "what you see is what you get" Canvas 2D artwork for all
 // 50 US States + Washington, D.C. Every state has its own authentic skyline, landmark,
 // botanical/wildlife emblem, horizon gradient, and decorative trim — zero generic fallbacks.
@@ -586,13 +646,74 @@ export function drawDetailedUsStateBackground(ctx, fx, fy, fw, fh, d, st) {
     }
 
     case "CA": {
-      // California — Iconic Golden Gate Bridge silhouette + Pacific sun + swaying palms + crimson header pinstripe
-      drawSunburst(ctx, fx + fw * 0.5, fy + fh * 0.66, fh * 0.45 * scale, "#fde047", alpha * 0.55, 16);
-      drawSuspensionBridge(ctx, fx, fy, fw, fh, "#dc2626", alpha * 0.28, { deckY: 0.78, towerTop: 0.3, t1: 0.24, t2: 0.76 });
-      drawWaveBand(ctx, fx, fy, fw, fh, 0.84, 0.022, 4, 0.3, "#0284c7", alpha * 0.28);
-      drawPalmTree(ctx, fx + fw * 0.08, fy + fh * 0.94, fh * 0.52 * scale, fw * 0.032, "#1e3a8a", alpha * 0.32);
-      drawPalmTree(ctx, fx + fw * 0.92, fy + fh * 0.94, fh * 0.48 * scale, -fw * 0.032, "#1e3a8a", alpha * 0.32);
-      drawAuthenticHeaderTrim(ctx, fx, fy, fw, fh, "#dc2626", alpha * 0.55, "line");
+      // California — Authentic pearlescent stamped aluminum + MAR navy month decal + teal 2026 registration decal
+      const caGrad = ctx.createLinearGradient(fx, fy, fx, fy + fh);
+      caGrad.addColorStop(0, c1);
+      caGrad.addColorStop(0.5, "#f7f8fa");
+      caGrad.addColorStop(1, c2);
+      ctx.fillStyle = caGrad;
+      ctx.fillRect(fx, fy, fw, fh);
+
+      // Subtle reflective pearlescent micro-grain
+      ctx.save();
+      ctx.fillStyle = "rgba(148, 163, 184, 0.08)";
+      for (let i = 0; i < 60; i += 1) {
+        const gx = fx + ((i * 73) % 98) * 0.01 * fw;
+        const gy = fy + ((i * 41) % 96) * 0.01 * fh;
+        ctx.fillRect(gx, gy, 2, 2);
+      }
+      ctx.restore();
+
+      drawStampedAluminumRim(ctx, fx, fy, fw, fh, alpha * 0.95);
+
+      // Top-left white MAR month decal
+      ctx.save();
+      const mx = fx + fw * 0.036;
+      const my = fy + fh * 0.082;
+      const mw = fw * 0.142;
+      const mh = fh * 0.178;
+      ctx.fillStyle = "#f8fafc";
+      ctx.strokeStyle = "rgba(100, 116, 139, 0.55)";
+      ctx.lineWidth = Math.max(1.2, fh * 0.004);
+      ctx.fillRect(mx, my, mw, mh);
+      ctx.strokeRect(mx, my, mw, mh);
+      // Slight stacked decal edge on right
+      ctx.strokeStyle = "rgba(185, 28, 28, 0.35)";
+      ctx.beginPath();
+      ctx.moveTo(mx + mw + 2, my + 1);
+      ctx.lineTo(mx + mw + 2, my + mh - 1);
+      ctx.stroke();
+      ctx.fillStyle = "#163b8c";
+      ctx.font = `700 ${Math.round(mh * 0.78)}px "Oswald", "Arial Narrow", sans-serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("MAR", mx + mw * 0.5, my + mh * 0.54, mw * 0.9);
+      ctx.restore();
+
+      // Top-right iconic teal CA year registration decal
+      ctx.save();
+      const yx = fx + fw * 0.816;
+      const yy = fy + fh * 0.082;
+      const yw = fw * 0.148;
+      const yh = fh * 0.178;
+      const tealG = ctx.createLinearGradient(yx, yy, yx + yw, yy + yh);
+      tealG.addColorStop(0, "#14b8a6");
+      tealG.addColorStop(1, "#0d9488");
+      ctx.fillStyle = tealG;
+      ctx.strokeStyle = "#0f766e";
+      ctx.lineWidth = Math.max(1.2, fh * 0.004);
+      ctx.fillRect(yx, yy, yw, yh);
+      ctx.strokeRect(yx, yy, yw, yh);
+      ctx.fillStyle = "#0f172a";
+      ctx.font = `700 ${Math.round(yh * 0.48)}px "Oswald", Arial, sans-serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("2026", yx + yw * 0.53, yy + yh * 0.42, yw * 0.74);
+      ctx.font = `700 ${Math.round(yh * 0.19)}px Arial, sans-serif`;
+      ctx.fillText("CA", yx + yw * 0.13, yy + yh * 0.38);
+      ctx.font = `600 ${Math.round(yh * 0.21)}px monospace`;
+      ctx.fillText("D 2539135", yx + yw * 0.5, yy + yh * 0.8);
+      ctx.restore();
       break;
     }
 
@@ -1041,37 +1162,64 @@ export function drawDetailedUsStateBackground(ctx, fx, fy, fw, fh, d, st) {
     }
 
     case "MA": {
-      // Massachusetts — Crisp Spirit of America colonial navy & crimson pinstripe + Zakim Bridge cable-stayed silhouette & harbor horizon
-      // Iconic Boston Zakim cable-stayed bridge watermark
+      // Massachusetts — Authentic Spirit of America pearlescent white aluminum + center wavy security thread + red FEB + yellow registration decal
+      const maGrad = ctx.createLinearGradient(fx, fy, fx, fy + fh);
+      maGrad.addColorStop(0, c1);
+      maGrad.addColorStop(0.5, "#f9fafb");
+      maGrad.addColorStop(1, c2);
+      ctx.fillStyle = maGrad;
+      ctx.fillRect(fx, fy, fw, fh);
+
+      drawStampedAluminumRim(ctx, fx, fy, fw, fh, alpha * 0.95);
+
+      // Authentic Massachusetts vertical wavy security thread running down the center
       ctx.save();
-      ctx.strokeStyle = "#1e3a8a";
-      ctx.globalAlpha = alpha * 0.2;
-      const zx = fx + fw * 0.16;
-      const zyTop = fy + fh * 0.28;
-      const zyBase = fy + fh * 0.84;
-      ctx.lineWidth = Math.max(2.5, fh * 0.012);
-      ctx.beginPath();
-      ctx.moveTo(zx - fw * 0.04, zyBase);
-      ctx.lineTo(zx, zyTop);
-      ctx.lineTo(zx + fw * 0.04, zyBase);
-      ctx.stroke();
-      ctx.lineWidth = Math.max(1.2, fh * 0.005);
-      for (let k = 1; k <= 6; k += 1) {
+      const tx = fx + fw * 0.488;
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.36)";
+      ctx.lineWidth = Math.max(1.5, fw * 0.004);
+      for (let strand = 0; strand < 2; strand += 1) {
         ctx.beginPath();
-        ctx.moveTo(zx, zyTop + k * fh * 0.035);
-        ctx.lineTo(zx - fw * (0.04 + k * 0.025), zyBase);
-        ctx.moveTo(zx, zyTop + k * fh * 0.035);
-        ctx.lineTo(zx + fw * (0.04 + k * 0.025), zyBase);
+        for (let i = 0; i <= 40; i += 1) {
+          const t = i / 40;
+          const sy = fy + fh * (0.02 + t * 0.96);
+          const sx = tx + Math.sin(t * Math.PI * 10 + strand * Math.PI) * fw * 0.011;
+          if (i === 0) ctx.moveTo(sx, sy);
+          else ctx.lineTo(sx, sy);
+        }
         ctx.stroke();
       }
-      // Subtle maritime compass star on right
-      ctx.fillStyle = accent;
-      ctx.globalAlpha = alpha * 0.16;
-      drawStar(ctx, fx + fw * 0.86, fy + fh * 0.54, fh * 0.16 * scale, fh * 0.045 * scale, 8);
-      ctx.fill();
       ctx.restore();
-      drawWaveBand(ctx, fx, fy, fw, fh, 0.88, 0.015, 3, 0.4, "#1e3a8a", alpha * 0.16);
-      drawAuthenticHeaderTrim(ctx, fx, fy, fw, fh, bar, alpha * 0.65, "double");
+
+      // Top-left crimson FEB month text printed directly on plate
+      ctx.save();
+      ctx.fillStyle = "#b8141a";
+      ctx.font = `700 ${Math.round(fh * 0.135)}px "Inter", Arial, sans-serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("FEB", fx + fw * 0.12, fy + fh * 0.145, fw * 0.15);
+      ctx.restore();
+
+      // Top-right golden-yellow slightly tilted Massachusetts registration sticker
+      ctx.save();
+      const sx = fx + fw * 0.892;
+      const sy = fy + fh * 0.15;
+      const sw = fw * 0.128;
+      const sh = fh * 0.22;
+      ctx.translate(sx, sy);
+      ctx.rotate(0.065);
+      ctx.fillStyle = "#d9ad07";
+      ctx.shadowColor = "rgba(0,0,0,0.16)";
+      ctx.shadowBlur = 4;
+      ctx.fillRect(-sw / 2, -sh / 2, sw, sh);
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = "#111827";
+      ctx.font = `700 ${Math.round(sh * 0.14)}px Arial, sans-serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("Massachusetts", 0, -sh * 0.3, sw * 0.9);
+      ctx.font = `800 ${Math.round(sh * 0.56)}px "Oswald", Arial, sans-serif`;
+      ctx.fillText("26", 0, sh * 0.15, sw * 0.85);
+      ctx.restore();
       break;
     }
 
@@ -1196,32 +1344,119 @@ export function drawDetailedUsStateBackground(ctx, fx, fy, fw, fh, d, st) {
     }
 
     case "NH": {
-      // New Hampshire — Iconic Old Man of the Mountain granite profile silhouette over misty White Mountains
-      drawMountainRange(
-        ctx, fx, fy, fw, fh,
-        [[0, 0.84], [0.22, 0.58], [0.46, 0.76], [0.68, 0.46], [0.88, 0.68], [1, 0.8]],
-        accent, alpha * 0.24, "#ffffff"
-      );
-      // Iconic Old Man of the Mountain cliff profile on left
+      // New Hampshire — Authentic Moose Conservation plate: sunlit cream-blue sky, sky-blue White Mountains ridge,
+      // misty icy lake foreground, authentic painted NH Moose on mossy rocks, bottom-left month & bottom-right year decals!
+      ensureNhMooseLoaded();
+      const nhSky = ctx.createLinearGradient(fx, fy, fx, fy + fh);
+      nhSky.addColorStop(0, c1);
+      nhSky.addColorStop(0.24, "#eef5fa");
+      nhSky.addColorStop(0.55, c2);
+      nhSky.addColorStop(1, "#c7dfee");
+      ctx.fillStyle = nhSky;
+      ctx.fillRect(fx, fy, fw, fh);
+
+      // Soft warm sunrise clouds along top sky
       ctx.save();
-      ctx.fillStyle = accent;
-      ctx.globalAlpha = alpha * 0.34;
+      const cloudG = ctx.createLinearGradient(fx, fy, fx + fw, fy + fh * 0.28);
+      cloudG.addColorStop(0, "rgba(254, 243, 199, 0.55)");
+      cloudG.addColorStop(0.5, "rgba(255, 255, 255, 0.65)");
+      cloudG.addColorStop(1, "rgba(254, 215, 170, 0.5)");
+      ctx.fillStyle = cloudG;
+      ctx.fillRect(fx, fy, fw, fh * 0.25);
+      ctx.restore();
+
+      // Iconic sky-blue White Mountains & distant lake horizon band
+      ctx.save();
+      ctx.fillStyle = "#7ab6e6";
+      ctx.globalAlpha = alpha * 0.78;
       ctx.beginPath();
-      ctx.moveTo(fx, fy + fh * 0.24);
-      ctx.lineTo(fx + fw * 0.13, fy + fh * 0.28);
-      ctx.lineTo(fx + fw * 0.16, fy + fh * 0.36); // forehead
-      ctx.lineTo(fx + fw * 0.145, fy + fh * 0.41); // brow
-      ctx.lineTo(fx + fw * 0.19, fy + fh * 0.49); // nose
-      ctx.lineTo(fx + fw * 0.15, fy + fh * 0.55); // upper lip
-      ctx.lineTo(fx + fw * 0.17, fy + fh * 0.62); // chin
-      ctx.lineTo(fx + fw * 0.12, fy + fh * 0.76);
-      ctx.lineTo(fx, fy + fh * 0.84);
+      ctx.moveTo(fx, fy + fh * 0.34);
+      ctx.lineTo(fx, fy + fh * 0.14);
+      ctx.lineTo(fx + fw * 0.12, fy + fh * 0.09);
+      ctx.lineTo(fx + fw * 0.26, fy + fh * 0.22);
+      ctx.lineTo(fx + fw * 0.38, fy + fh * 0.15);
+      ctx.lineTo(fx + fw * 0.53, fy + fh * 0.16);
+      ctx.lineTo(fx + fw * 0.68, fy + fh * 0.2);
+      ctx.lineTo(fx + fw * 0.8, fy + fh * 0.18);
+      ctx.lineTo(fx + fw * 0.92, fy + fh * 0.22);
+      ctx.lineTo(fx + fw, fy + fh * 0.2);
+      ctx.lineTo(fx + fw, fy + fh * 0.34);
       ctx.closePath();
       ctx.fill();
+
+      // Pale misty lake surface shimmer bands
+      ctx.fillStyle = "rgba(255, 255, 255, 0.55)";
+      ctx.fillRect(fx, fy + fh * 0.34, fw, fh * 0.22);
+      ctx.fillStyle = "rgba(186, 224, 245, 0.4)";
+      ctx.fillRect(fx, fy + fh * 0.56, fw, fh * 0.16);
       ctx.restore();
-      for (let i = 0; i < 5; i += 1) {
-        drawPineTree(ctx, fx + fw * (0.76 + i * 0.05), fy + fh * 0.96, fh * (0.24 + (i % 2) * 0.07), "#14532d", alpha * 0.4);
+
+      // Authentic illustrated New Hampshire Moose on mossy rocky shoreline (left flank)
+      if (nhMooseImg && nhMooseLoaded && nhMooseImg.naturalWidth > 0) {
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, alpha + 0.08);
+        ctx.drawImage(
+          nhMooseImg,
+          fx + fw * 0.014,
+          fy + fh * 0.135,
+          fw * 0.278 * Math.min(1.15, scale),
+          fh * 0.635 * Math.min(1.15, scale)
+        );
+        ctx.restore();
+      } else {
+        // Clean instant fallback silhouette before image resolves
+        ctx.save();
+        ctx.fillStyle = "#7c5c3e";
+        ctx.globalAlpha = alpha * 0.72;
+        ctx.beginPath();
+        ctx.ellipse(fx + fw * 0.12, fy + fh * 0.42, fw * 0.08, fh * 0.12, -0.1, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
       }
+
+      drawStampedAluminumRim(ctx, fx, fy, fw, fh, alpha * 0.92);
+
+      // Bottom-left white month decal ("2" NEW HAMPSHIRE)
+      ctx.save();
+      const mlX = fx + fw * 0.044;
+      const mlY = fy + fh * 0.755;
+      const mlW = fw * 0.086;
+      const mlH = fh * 0.18;
+      ctx.fillStyle = "#f8fafc";
+      ctx.strokeStyle = "rgba(100, 116, 139, 0.45)";
+      ctx.lineWidth = Math.max(1, fh * 0.004);
+      ctx.fillRect(mlX, mlY, mlW, mlH);
+      ctx.strokeRect(mlX, mlY, mlW, mlH);
+      ctx.fillStyle = "#275d38";
+      ctx.font = `800 ${Math.round(mlH * 0.62)}px "Inter", Arial, sans-serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("2", mlX + mlW * 0.5, mlY + mlH * 0.52);
+      ctx.font = `700 ${Math.round(mlH * 0.13)}px Arial, sans-serif`;
+      ctx.fillText("NEW HAMPSHIRE", mlX + mlW * 0.5, mlY + mlH * 0.89, mlW * 0.9);
+      ctx.restore();
+
+      // Bottom-right golden-amber year decal (NEW HAMPSHIRE 2026)
+      ctx.save();
+      const yrX = fx + fw * 0.864;
+      const yrY = fy + fh * 0.745;
+      const yrW = fw * 0.092;
+      const yrH = fh * 0.185;
+      ctx.fillStyle = "#dfc053";
+      ctx.strokeStyle = "rgba(146, 64, 14, 0.38)";
+      ctx.lineWidth = Math.max(1, fh * 0.004);
+      ctx.fillRect(yrX, yrY, yrW, yrH);
+      ctx.strokeRect(yrX, yrY, yrW, yrH);
+      ctx.fillStyle = "#292524";
+      ctx.font = `700 ${Math.round(yrH * 0.13)}px Arial, sans-serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("NEW HAMPSHIRE", yrX + yrW * 0.5, yrY + yrH * 0.16, yrW * 0.9);
+      ctx.font = `700 ${Math.round(yrH * 0.45)}px "Oswald", Arial, sans-serif`;
+      ctx.fillText("2026", yrX + yrW * 0.5, yrY + yrH * 0.52, yrW * 0.86);
+      ctx.font = `600 ${Math.round(yrH * 0.16)}px monospace`;
+      ctx.fillText("0122325", yrX + yrW * 0.5, yrY + yrH * 0.84, yrW * 0.88);
+      ctx.restore();
       break;
     }
 
@@ -1765,8 +2000,10 @@ export function drawDetailedUsStateBackground(ctx, fx, fy, fw, fh, d, st) {
     }
   }
 
-  // Subtle authentic registration corner tab accent & center readability sheen
-  drawCornerRegistrationTab(ctx, fx, fy, fw, fh, st?.text || accent, alpha * 0.2);
+  // Subtle authentic registration corner tab accent (CA, MA, NH draw their own exact photo-authentic decals)
+  if (!["CA", "MA", "NH"].includes(code)) {
+    drawCornerRegistrationTab(ctx, fx, fy, fw, fh, st?.text || accent, alpha * 0.2);
+  }
 
   // Subtle metallic stamped sheen across the enamel so every state plate feels physically printed
   const sheen = ctx.createLinearGradient(fx, fy, fx + fw * 0.4, fy + fh);

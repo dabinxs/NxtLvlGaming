@@ -74,7 +74,7 @@ import { createDefaultRing, drawRing, drawRingGuides, getRingVisualBounds, ringS
 import PlushBagControls from "./novelty/PlushBagControls";
 import { createDefaultPlushBag, drawPlushBag } from "./novelty/plushBagCustomizer";
 import LicensePlateControls from "./novelty/LicensePlateControls";
-import { LICENSE_PLATE_PRINT_AREA, PLATE_OPTIONS, createDefaultPlate, drawLicensePlate, getPlateRatio, hitTestLicensePlateText, hitTestLicensePlateTextHandle } from "./novelty/licensePlateCustomizer";
+import { LICENSE_PLATE_PRINT_AREA, PLATE_OPTIONS, createDefaultPlate, drawLicensePlate, getPlateRatio, hitTestLicensePlateText, hitTestLicensePlateTextHandle, onStateArtReady } from "./novelty/licensePlateCustomizer";
 import PillowDollControls from "./novelty/PillowDollControls";
 import { PILLOW_DOLL_VIEW_IMAGES, createDefaultPillowDoll, drawPillowDollCustomization, getPillowDollPlacementCenter, normalizePillowDollView } from "./novelty/pillowDollCustomizer";
 import {
@@ -2181,6 +2181,10 @@ const BuildNovelty = () => {
   const redrawCanvasLatestRef = useRef(redrawCanvas);
   redrawCanvasLatestRef.current = redrawCanvas;
 
+  useEffect(() => onStateArtReady(() => {
+    redrawCanvasLatestRef.current?.();
+  }), []);
+
   useEffect(() => {
     redrawCanvas();
     if (dragRef.current || surfaceDragRef.current || plateTextDragRef.current) return () => clearTimeout(historyCaptureTimerRef.current);
@@ -3450,7 +3454,7 @@ const BuildNovelty = () => {
             aria-label={`Edit ${zoneLabel}`}
             maxLength={key === "main" ? 14 : 28}
             value={plateDesign[key] || ""}
-            onChange={(e) => setPlateDesign((current) => ({ ...current, [key]: e.target.value.toUpperCase() }))}
+            onChange={(e) => setPlateDesign((current) => ({ ...current, [key]: key === "main" ? e.target.value.toUpperCase() : e.target.value }))}
             placeholder={key === "main" ? "Type main plate text…" : key === "top" ? "Type top header…" : "Type bottom slogan…"}
             className="min-w-[160px] flex-1 rounded-xl border border-[#38bdf8]/65 bg-[#030a14] px-3 py-2 text-xs sm:text-sm font-bold text-white focus:border-[#38bdf8] focus:outline-none focus:ring-2 focus:ring-[#0099FF]/40"
           />

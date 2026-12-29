@@ -1,4 +1,5 @@
-import { drawDetailedUsStateBackground } from "./usStatePlateArt";
+import { drawDetailedUsStateBackground, onStateArtReady } from "./usStatePlateArt";
+export { onStateArtReady };
 import { MODERN_EXTRA_BACKGROUNDS, drawModernExtraBackground } from "./modernPlateBackgrounds";
 
 // Novelty License Plate Customizer — Authentic stamped 12"x6" aluminum plate geometry
@@ -11,9 +12,9 @@ export const LICENSE_PLATE_IMAGE = "/novelty-templates/license-plate.png";
 export const LICENSE_PLATE_PRINT_AREA = [0.055, 0.065, 0.89, 0.87];
 
 export const US_STATES_PLATES = [
-  { code: "NH", name: "New Hampshire", slogan: "LIVE FREE OR DIE", bgTop: "#d1fae5", bgBottom: "#f8fafc", accent: "#166534", text: "#14532d", topColor: "#14532d", bottomColor: "#14532d", bar: "#166534", landmark: "Old Man of the Mountain" },
-  { code: "MA", name: "Massachusetts", slogan: "THE SPIRIT OF AMERICA", bgTop: "#eff6ff", bgBottom: "#ffffff", accent: "#b91c1c", text: "#b91c1c", topColor: "#1e3a8a", bottomColor: "#1e3a8a", bar: "#1e3a8a", landmark: "Zakim Bridge & Harbor" },
-  { code: "CA", name: "California", slogan: "GOLDEN STATE", bgTop: "#ffffff", bgBottom: "#fffbeb", accent: "#dc2626", text: "#1e3a8a", topColor: "#dc2626", bottomColor: "#dc2626", bar: "#dc2626", landmark: "Golden Gate Bridge" },
+  { code: "NH", name: "New Hampshire", slogan: "LIVE FREE OR DIE", topText: "LIVE FREE OR DIE", bottomText: "New Hampshire", sampleMain: "50H04", bgTop: "#eef4f8", bgBottom: "#d8eaf5", accent: "#275d38", text: "#0d8c57", topColor: "#275d38", bottomColor: "#2b6447", bar: "#275d38", landmark: "Moose Conservation Plate", authenticPlate: true, defaultMainX: 0.135, defaultMainY: -0.04, defaultMainSize: 0.96, topScaleMult: 1.08, bottomScaleMult: 1.35, noBorder: true },
+  { code: "MA", name: "Massachusetts", slogan: "The Spirit of America", topText: "Massachusetts", bottomText: "The Spirit of America", sampleMain: "99N K92", bgTop: "#f1f3f6", bgBottom: "#e5e8ed", accent: "#b8141a", text: "#b8141a", topColor: "#0057b8", bottomColor: "#0057b8", bar: "#0057b8", landmark: "The Spirit of America", authenticPlate: true, topScaleMult: 1.62, bottomScaleMult: 1.36, noBorder: true },
+  { code: "CA", name: "California", slogan: "Golden State", topText: "California", bottomText: "", sampleMain: "6MBV006", bgTop: "#eff1f4", bgBottom: "#e4e7ec", accent: "#c61d14", text: "#0d2864", topColor: "#c61d14", bottomColor: "#0d2864", bar: "#0d2864", landmark: "Classic Red Script Plate", authenticPlate: true, defaultMainY: 0.08, topScaleMult: 2.0, noBorder: true },
   { code: "NY", name: "New York", slogan: "EXCELSIOR", bgTop: "#f8fafc", bgBottom: "#e2e8f0", accent: "#0f2859", text: "#0f2859", topColor: "#facc15", bottomColor: "#facc15", bar: "#0f2859", landmark: "NYC Skyline & Empire Gold" },
   { code: "FL", name: "Florida", slogan: "SUNSHINE STATE", bgTop: "#ecfdf5", bgBottom: "#fff7ed", accent: "#f97316", text: "#047857", topColor: "#047857", bottomColor: "#ea580c", bar: "#f97316", landmark: "Florida Citrus & Blossoms" },
   { code: "TX", name: "Texas", slogan: "THE LONE STAR STATE", bgTop: "#f8fafc", bgBottom: "#f1f5f9", accent: "#1e3a8a", text: "#0f172a", topColor: "#1e3a8a", bottomColor: "#b91c1c", bar: "#dc2626", landmark: "Lone Star Heritage" },
@@ -89,7 +90,7 @@ export const PLATE_OPTIONS = {
   finishes: ["Matte", "Gloss", "Brushed metallic", "Protective"],
   holeStyles: ["Slotted", "Round"],
   borderStyles: ["None", "Single line", "Double line", "Decorative"],
-  fonts: ["Block", "Sans", "Serif", "Monospace", "Anton", "Bebas Neue", "Black Ops One", "Bungee"],
+  fonts: ["State Authentic", "Oswald", "Kaushan Script", "Playfair Display", "Block", "Sans", "Serif", "Monospace", "Anton", "Bebas Neue", "Black Ops One", "Bungee"],
   templates: [
     "Gaming & esports",
     "Vintage & retro",
@@ -479,6 +480,7 @@ const ALL_SAMPLE_MAINS = new Set([
   "",
   "NLG 2026",
   ...PLATE_BACKGROUNDS.map((p) => p.sampleMain).filter(Boolean),
+  ...US_STATES_PLATES.map((s) => s.sampleMain).filter(Boolean),
 ]);
 const ALL_SAMPLE_TOPS = new Set([
   "",
@@ -575,15 +577,26 @@ export function applyUsStatePlate(d, stateCode) {
     bgColor2: st.bgBottom,
     bgAccentColor: st.accent || st.bar,
     bgAngle: 180,
-    bgOpacity: 0.9,
+    bgOpacity: 0.95,
     bgScale: 1,
     bgFlip: false,
-    top: st.name.toUpperCase(),
-    main: shouldAutoMain ? `${st.code} 2026` : d.main,
-    bottom: st.slogan,
+    top: st.topText !== undefined ? st.topText : st.name.toUpperCase(),
+    main: shouldAutoMain ? (st.sampleMain || `${st.code} 2026`) : d.main,
+    bottom: st.bottomText !== undefined ? st.bottomText : st.slogan,
     topColor: st.topColor || "",
     mainColor: "",
     bottomColor: st.bottomColor || "",
+    topX: 0,
+    topY: 0,
+    mainX: st.defaultMainX || 0,
+    mainY: st.defaultMainY || 0,
+    bottomX: 0,
+    bottomY: 0,
+    topSize: 1,
+    mainSize: st.defaultMainSize || 1,
+    bottomSize: 1,
+    font: st.authenticPlate ? "State Authentic" : (d.font === "State Authentic" ? "Block" : d.font),
+    border: st.noBorder ? "None" : d.border,
     borderColor: st.bar,
     customTextColor: st.text,
   };
@@ -1760,10 +1773,21 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
     if (plate.region === "EU" || plate.region === "UK") leftShift = fw * 0.105 * 0.48;
   }
 
-  // 6. Stamped / Embossed Plate Typography (calibrated strictly between the 4 US DMV slots)
+  // 6. Stamped / Embossed Plate Typography (with authentic state-specific fonts for CA, MA, NH!)
+  const activeStateObj =
+    d.category === "Modern US (50 States)"
+      ? US_STATES_PLATES.find((s) => s.code === d.usStateCode) || US_STATES_PLATES[0]
+      : null;
+  const useAuthenticStateFonts =
+    Boolean(activeStateObj?.authenticPlate) && (!d.font || d.font === "State Authentic");
+
   const font =
-    d.font === "Serif"
-      ? "Georgia, serif"
+    d.font === "Serif" || d.font === "Playfair Display"
+      ? '"Playfair Display", Georgia, serif'
+      : d.font === "Kaushan Script"
+      ? '"Kaushan Script", "Brush Script MT", cursive'
+      : d.font === "Oswald"
+      ? '"Oswald", "Arial Narrow", Arial, sans-serif'
       : d.font === "Monospace"
       ? "monospace"
       : ["Anton", "Bebas Neue", "Black Ops One", "Bungee"].includes(d.font)
@@ -1772,8 +1796,15 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
 
   const align = d.alignment || "center";
   const centerX = fx + fw / 2 + leftShift;
-  const sideCorridorMaxW = d.holes && !isEuro ? fw * 0.42 : fw * 0.82;
-  const mainMaxW = fw * 0.88 - leftShift * 1.4;
+  const sideCorridorMaxW = useAuthenticStateFonts
+    ? fw * 0.58
+    : d.holes && !isEuro
+    ? fw * 0.44
+    : fw * 0.82;
+  const mainMaxW =
+    useAuthenticStateFonts && activeStateObj?.code === "NH"
+      ? fw * 0.64
+      : fw * 0.88 - leftShift * 1.4;
 
   const topBottomX =
     align === "left"
@@ -1789,9 +1820,9 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
       ? fx + fw * 0.93
       : centerX;
 
-  const fitSize = (str, maxFont, maxWidth) => {
+  const fitSize = (str, maxFont, maxWidth, charRatio = 0.63) => {
     const len = Math.max(1, (str || "").length);
-    return Math.min(maxFont, maxWidth / (len * 0.63));
+    return Math.min(maxFont, maxWidth / (len * charRatio));
   };
 
   const activeTextKey = !forPrintProduction && !artworkOnly ? options?.activeTextKey || null : null;
@@ -1801,13 +1832,44 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
   const mainScale = Math.max(0.5, Math.min(1.4, d.mainSize ?? 1));
   const bottomScale = Math.max(0.55, Math.min(1.6, d.bottomSize ?? 1));
 
+  const stCode = activeStateObj?.code;
+  const topMult = useAuthenticStateFonts ? (activeStateObj?.topScaleMult || 1) : 1;
+  const botMult = useAuthenticStateFonts ? (activeStateObj?.bottomScaleMult || 1) : 1;
+  const topBaseY =
+    useAuthenticStateFonts && stCode === "CA"
+      ? 0.175
+      : useAuthenticStateFonts && stCode === "MA"
+      ? 0.145
+      : useAuthenticStateFonts && stCode === "NH"
+      ? 0.112
+      : 0.125;
+  const mainBaseY =
+    useAuthenticStateFonts && stCode === "CA"
+      ? 0.56
+      : useAuthenticStateFonts && stCode === "MA"
+      ? 0.52
+      : useAuthenticStateFonts && stCode === "NH"
+      ? 0.495
+      : 0.515;
+  const bottomBaseY =
+    useAuthenticStateFonts && stCode === "NH"
+      ? 0.875
+      : useAuthenticStateFonts && stCode === "MA"
+      ? 0.875
+      : 0.885;
+
   const rows = [
     {
       key: "top",
       str: d.top,
       x: topBottomX + (d.topX || 0) * fw,
-      y: fy + fh * 0.125 + (d.topY || 0) * fh,
-      size: fitSize(d.top, fh * 0.09 * topScale, sideCorridorMaxW),
+      y: fy + fh * topBaseY + (d.topY || 0) * fh,
+      size: fitSize(
+        d.top,
+        fh * 0.095 * topMult * topScale,
+        sideCorridorMaxW,
+        useAuthenticStateFonts && (stCode === "CA" || stCode === "MA") ? 0.5 : 0.62
+      ),
       maxW: sideCorridorMaxW,
       color: d.topColor || mainTextColor,
     },
@@ -1815,8 +1877,13 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
       key: "main",
       str: d.main,
       x: mainX + (d.mainX || 0) * fw,
-      y: fy + fh * 0.515 + (d.mainY || 0) * fh,
-      size: fitSize(d.main, fh * 0.35 * mainScale, mainMaxW),
+      y: fy + fh * mainBaseY + (d.mainY || 0) * fh,
+      size: fitSize(
+        d.main,
+        fh * (useAuthenticStateFonts ? 0.48 : 0.35) * mainScale,
+        mainMaxW,
+        useAuthenticStateFonts ? 0.46 : 0.63
+      ),
       maxW: mainMaxW,
       color: d.mainColor || mainTextColor,
     },
@@ -1824,12 +1891,38 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
       key: "bottom",
       str: d.bottom,
       x: topBottomX + (d.bottomX || 0) * fw,
-      y: fy + fh * 0.885 + (d.bottomY || 0) * fh,
-      size: fitSize(d.bottom, fh * 0.078 * bottomScale, sideCorridorMaxW),
+      y: fy + fh * bottomBaseY + (d.bottomY || 0) * fh,
+      size: fitSize(
+        d.bottom,
+        fh * 0.08 * botMult * bottomScale,
+        sideCorridorMaxW,
+        useAuthenticStateFonts ? 0.48 : 0.62
+      ),
       maxW: sideCorridorMaxW,
       color: d.bottomColor || mainTextColor,
     },
   ];
+
+  const getRowFontSpec = (key, size) => {
+    const px = Math.round(size);
+    if (useAuthenticStateFonts) {
+      if (stCode === "CA") {
+        if (key === "top") return `700 ${px}px "Kaushan Script", "Brush Script MT", cursive`;
+        if (key === "main") return `600 ${px}px "Oswald", "Arial Narrow", sans-serif`;
+        return `700 ${px}px "Oswald", Arial, sans-serif`;
+      }
+      if (stCode === "MA") {
+        if (key === "top" || key === "bottom") return `italic 700 ${px}px "Playfair Display", Georgia, serif`;
+        return `600 ${px}px "Oswald", "Arial Narrow", sans-serif`;
+      }
+      if (stCode === "NH") {
+        if (key === "top") return `700 ${px}px "Inter", Arial, sans-serif`;
+        if (key === "main") return `600 ${px}px "Oswald", "Arial Narrow", sans-serif`;
+        return `700 ${px}px "Playfair Display", Georgia, serif`;
+      }
+    }
+    return `${d.emboss ? "900" : "700"} ${px}px ${font}`;
+  };
 
   octx.save();
   octx.textAlign = align;
@@ -1852,14 +1945,68 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
       }
       return;
     }
-    octx.font = `${d.emboss ? "900" : "700"} ${Math.round(size)}px ${font}`;
-    if ("letterSpacing" in octx) {
-      octx.letterSpacing = `${(d.spacing ?? 2) * (fw / 560)}px`;
+
+    // Authentic stacked "New" (script) + "HAMPSHIRE" (classic serif) signature lockup for New Hampshire!
+    if (useAuthenticStateFonts && stCode === "NH" && key === "bottom" && /^new\s+hampshire$/i.test(text)) {
+      const hampSize = Math.round(size * 1.08);
+      const newSize = Math.round(size * 1.18);
+      if ("letterSpacing" in octx) octx.letterSpacing = "0px";
+      octx.shadowColor = "transparent";
+      octx.shadowBlur = 0;
+      octx.fillStyle = color;
+      octx.font = `700 ${newSize}px "Kaushan Script", "Brush Script MT", cursive`;
+      octx.fillText("New", x - fw * 0.01, y - hampSize * 0.86, maxW);
+      if ("letterSpacing" in octx) octx.letterSpacing = `${Math.max(1, fw * 0.004)}px`;
+      octx.font = `700 ${hampSize}px "Playfair Display", Georgia, serif`;
+      octx.fillText("HAMPSHIRE", x, y + hampSize * 0.06, maxW);
+
+      if (activeTextKey === key || hoveredTextKey === key) {
+        const measuredW = Math.min(maxW, octx.measureText("HAMPSHIRE").width) + 28;
+        const boxH = hampSize * 2.15;
+        const boxX = align === "left" ? x - 14 : align === "right" ? x - measuredW + 14 : x - measuredW / 2;
+        textOverlayBoxes.push({
+          key,
+          isActive: activeTextKey === key,
+          x: boxX,
+          y: y - boxH * 0.68,
+          w: measuredW,
+          h: boxH,
+        });
+      }
+      return;
     }
-    if (d.emboss) {
+
+    octx.font = getRowFontSpec(key, size);
+    if ("letterSpacing" in octx) {
+      const sp =
+        useAuthenticStateFonts && stCode === "NH" && key === "top"
+          ? 5.5 * (fw / 560)
+          : useAuthenticStateFonts && key === "main"
+          ? 4.5 * (fw / 560)
+          : useAuthenticStateFonts && (stCode === "CA" || stCode === "MA") && key !== "main"
+          ? 0.5 * (fw / 560)
+          : (d.spacing ?? 2) * (fw / 560);
+      octx.letterSpacing = `${sp}px`;
+    }
+
+    const shouldEmbossRow = d.emboss && (!useAuthenticStateFonts || key === "main");
+    if (shouldEmbossRow) {
+      // Realistic raised stamped aluminum emboss rim around DMV characters
+      if (useAuthenticStateFonts && key === "main") {
+        octx.save();
+        octx.lineWidth = Math.max(4, size * 0.065);
+        octx.lineJoin = "round";
+        octx.strokeStyle = "rgba(255,255,255,0.88)";
+        octx.shadowColor = "rgba(15,23,42,0.28)";
+        octx.shadowBlur = 5;
+        octx.shadowOffsetX = 2.5;
+        octx.shadowOffsetY = 3.5;
+        octx.strokeText(text, x, y, maxW);
+        octx.restore();
+      }
       octx.fillStyle = "rgba(255,255,255,0.68)";
-      octx.fillText(text, x, y - Math.max(1.5, size * 0.03), maxW);
-      octx.shadowColor = "rgba(0,0,0,0.3)";
+      octx.fillText(text, x, y - Math.max(1.5, size * 0.025), maxW);
+      octx.shadowColor = "rgba(0,0,0,0.32)";
       octx.shadowBlur = 3;
       octx.shadowOffsetX = 1.5;
       octx.shadowOffsetY = 2.5;
@@ -2003,6 +2150,9 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
 
 // Cached WYSIWYG miniature plate thumbnail renderer (220x110 real canvas output)
 const plateThumbCache = new Map();
+onStateArtReady(() => {
+  plateThumbCache.clear();
+});
 
 export function getPlateThumbnailDataUrl(mode, id) {
   const cacheKey = `${mode}:${id}`;

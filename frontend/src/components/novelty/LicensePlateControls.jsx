@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
   PLATE_BACKGROUNDS,
   PLATE_OPTIONS,
@@ -8,13 +8,14 @@ import {
   applyUsStatePlate,
   createDefaultPlate,
   getPlateThumbnailDataUrl,
+  onStateArtReady,
   plateHoleOverlap,
 } from "./licensePlateCustomizer";
 
 const BG_GROUPS = ["All", "Cyber & Neon", "Luxury & Street", "Scenic & Vibe", "Sport & Pop"];
 
-const PlateThumb = ({ mode, id, fallback, alt }) => {
-  const src = useMemo(() => getPlateThumbnailDataUrl(mode, id), [mode, id]);
+const PlateThumb = ({ mode, id, fallback, alt, rev }) => {
+  const src = useMemo(() => (rev >= 0 ? getPlateThumbnailDataUrl(mode, id) : ""), [mode, id, rev]);
   if (src) {
     return (
       <img
@@ -40,6 +41,9 @@ export default function LicensePlateControls({ design, setDesign, bounds, active
   );
   const [bgGroupFilter, setBgGroupFilter] = useState("All");
   const [stateSearch, setStateSearch] = useState("");
+  const [thumbRev, setThumbRev] = useState(0);
+
+  useEffect(() => onStateArtReady(() => setThumbRev((v) => v + 1)), []);
 
   const showAll = !activeSection;
   const show = (...sections) => showAll || sections.includes(activeSection);
@@ -420,7 +424,7 @@ export default function LicensePlateControls({ design, setDesign, bounds, active
                               : "border-white/10 bg-white/[0.03] hover:border-[#0099FF]/50 hover:bg-white/[0.06]"
                           }`}
                         >
-                          <PlateThumb mode="bg" id={bg.id} fallback={bg.preview} alt={bg.name} />
+                          <PlateThumb mode="bg" id={bg.id} fallback={bg.preview} alt={bg.name} rev={thumbRev} />
                           <span className="truncate text-[11px] font-bold text-white leading-tight">
                             {bg.name}
                           </span>
@@ -464,7 +468,7 @@ export default function LicensePlateControls({ design, setDesign, bounds, active
                               : "border-white/10 bg-white/[0.03] hover:border-[#0099FF]/50 hover:bg-white/[0.06]"
                           }`}
                         >
-                          <PlateThumb mode="state" id={st.code} fallback={swatch} alt={`${st.name} License Plate`} />
+                          <PlateThumb mode="state" id={st.code} fallback={swatch} alt={`${st.name} License Plate`} rev={thumbRev} />
                           <span className="truncate text-[11px] font-bold text-white leading-tight">
                             {st.name}
                           </span>
