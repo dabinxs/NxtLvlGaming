@@ -1374,7 +1374,10 @@ function drawPreDesignedBackground(ctx, fx, fy, fw, fh, d) {
 
 export function getLicensePlateTextBoxes(b, d) {
   if (!b || !d) return [];
-  const { px, py, pw, ph, isEuro } = getPlateMetrics(b, d);
+  const metrics = getPlateMetrics(b, d);
+  const px = (b.x || 0) + metrics.px;
+  const py = (b.y || 0) + metrics.py;
+  const { pw, ph, isEuro } = metrics;
   const inset = Math.max(2, Math.min(pw, ph) * 0.008);
   const fx = px + inset;
   const fy = py + inset;
@@ -1439,14 +1442,14 @@ export function hitTestLicensePlateTextHandle(point, b, d, activeKey) {
     { name: "sw", x: box.x, y: box.y + box.h },
     { name: "se", x: box.x + box.w, y: box.y + box.h },
   ];
-  const hit = corners.find((c) => Math.hypot(point.x - c.x, point.y - c.y) <= 20);
+  const hit = corners.find((c) => Math.hypot(point.x - c.x, point.y - c.y) <= 15);
   return hit ? { handle: hit.name, box } : null;
 }
 
 export function hitTestLicensePlateText(point, b, d) {
   if (!point || !b || !d) return null;
   const boxes = getLicensePlateTextBoxes(b, d);
-  // 1. Check exact text boxes with generous touch/mouse padding (top/bottom prioritized over main)
+  // 1. Check exact text boxes (in true canvas coordinates) with generous padding; top & bottom checked first
   const ordered = [
     ...boxes.filter((item) => item.key !== "main"),
     ...boxes.filter((item) => item.key === "main"),
@@ -1454,20 +1457,23 @@ export function hitTestLicensePlateText(point, b, d) {
   for (let i = 0; i < ordered.length; i += 1) {
     const box = ordered[i];
     if (
-      point.x >= box.x - 22 &&
-      point.x <= box.x + box.w + 22 &&
+      point.x >= box.x - 24 &&
+      point.x <= box.x + box.w + 24 &&
       point.y >= box.y - 14 &&
       point.y <= box.y + box.h + 14
     ) {
       return box.key;
     }
   }
-  // 2. If click is anywhere inside the plate face, select the corresponding vertical zone on 1st click
-  const { px, py, pw, ph } = getPlateMetrics(b, d);
-  if (point.x >= px && point.x <= px + pw && point.y >= py && point.y <= py + ph) {
+  // 2. Anywhere on the plate face (+ forgiving 10px edge margin) selects Top / Main / Bottom on 1st click
+  const metrics = getPlateMetrics(b, d);
+  const px = (b.x || 0) + metrics.px;
+  const py = (b.y || 0) + metrics.py;
+  const { pw, ph } = metrics;
+  if (point.x >= px - 10 && point.x <= px + pw + 10 && point.y >= py - 10 && point.y <= py + ph + 10) {
     const relY = (point.y - py) / Math.max(1, ph);
-    if (relY < 0.28) return "top";
-    if (relY > 0.72) return "bottom";
+    if (relY < 0.3) return "top";
+    if (relY > 0.7) return "bottom";
     return "main";
   }
   return null;
@@ -2093,7 +2099,22 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
   octx.textBaseline = "middle";
   rows.forEach(({ key, str, x, y, size, maxW, color }) => {
     const text = (str || "").trim().slice(0, 34);
-    if (!text) return;
+    if (!text) {
+      if (activeTextKey === key) {
+        const placeholderW = Math.min(maxW, key === "main" ? fw * 0.54 : fw * 0.42);
+        const boxH = Math.max(36, size * 1.18 + 16);
+        const boxX = align === "left" ? x - 13 : align === "right" ? x - placeholderW + 13 : x - placeholderW / 2;
+        textOverlayBoxes.push({
+          key,
+          isActive: true,
+          x: boxX,
+          y: y - boxH / 2,
+          w: placeholderW,
+          h: boxH,
+        });
+      }
+      return;
+    }
     octx.font = `${d.emboss ? "900" : "700"} ${Math.round(size)}px ${font}`;
     if ("letterSpacing" in octx) {
       octx.letterSpacing = `${(d.spacing ?? 2) * (fw / 560)}px`;
@@ -2172,8 +2193,9 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
       octx.stroke();
       octx.setLineDash([]);
 
-      // Pill badge ("✎ CLICK TO EDIT" on hover, "✎ EDITING · DRAG" when active)
-      const label = box.isActive ? "✎ EDITING · DRAG" : "✎ CLICK TO EDIT";
+      // Pill badge naming Top / Main / Bottom explicitly
+      const zoneTitle = box.key === "top" ? "TOP" : box.key === "bottom" ? "BOTTOM" : "MAIN";
+      const label = box.isActive ? `✎ EDITING ${zoneTitle} · DRAG` : `✎ CLICK TO EDIT ${zoneTitle}`;
       octx.font = "800 18px Inter, Arial, sans-serif";
       const badgeW = octx.measureText(label).width + 24;
       const badgeH = 30;

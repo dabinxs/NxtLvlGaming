@@ -1341,6 +1341,7 @@ const BuildNovelty = () => {
   const [activePlateTextKey, setActivePlateTextKey] = useState(null);
   const [hoveredPlateTextKey, setHoveredPlateTextKey] = useState(null);
   const plateTextDragRef = useRef(null);
+  const plateInlineInputRef = useRef(null);
   const [plushArtImage, setPlushArtImage] = useState(null);
   const uploadPlushArt = (file) => { if(!file||!file.type.startsWith("image/"))return;const reader=new FileReader();reader.onload=()=>{const img=new Image();img.onload=()=>setPlushArtImage(img);img.src=reader.result;setPlushBagDesign(c=>({...c,customArt:reader.result,customArtName:file.name}));};reader.readAsDataURL(file); };
   const [keychainPhotoImages, setKeychainPhotoImages] = useState({ front: null, back: null });
@@ -2292,6 +2293,7 @@ const BuildNovelty = () => {
           const hitKey = hitTestLicensePlateText(point, plateBounds, plateDesign);
           if (hitKey) {
             setActivePlateTextKey(hitKey);
+            if (isFullSketchMode) setFullSketchMobileTab("edit");
             plateTextDragRef.current = {
               pointerId: e.pointerId,
               mode: "move",
@@ -2305,7 +2307,7 @@ const BuildNovelty = () => {
               moved: false,
             };
           } else {
-            // Clicked well outside the plate margin — hide canvas handles while keeping bottom editor ready
+            // Clicked outside the plate — close active editing phase
             setActivePlateTextKey(null);
           }
         }
@@ -2344,6 +2346,20 @@ const BuildNovelty = () => {
     }
 
     if (tool === "text") {
+      if (selectedProductId === "license-plate" && !advancedProductPreview) {
+        const ratio = getPlateRatio(plateDesign);
+        const plateW = Math.min(canvas.width * 0.86, canvas.height * 0.82 * ratio);
+        const plateH = plateW / ratio;
+        const plateBounds = { x: (canvas.width - plateW) / 2, y: (canvas.height - plateH) / 2, width: plateW, height: plateH };
+        const hitKey = hitTestLicensePlateText({ x, y }, plateBounds, plateDesign);
+        if (hitKey) {
+          setTool("select");
+          setActivePlateTextKey(hitKey);
+          if (isFullSketchMode) setFullSketchMobileTab("edit");
+          setTimeout(() => { plateInlineInputRef.current?.focus({ preventScroll: true }); }, 35);
+          return;
+        }
+      }
       setEditingTextLayer(null);
       setPendingTextCoords({ x, y });
       setShowRichTextModal(true);
@@ -2490,8 +2506,15 @@ const BuildNovelty = () => {
 
   const stopDrawing = () => {
     if (plateTextDragRef.current !== null) {
+      const finishedDrag = plateTextDragRef.current;
       plateTextDragRef.current = null;
-      setTimeout(() => saveCanvasStateRef.current?.(), 60);
+      if (!finishedDrag.moved) {
+        setTimeout(() => {
+          plateInlineInputRef.current?.focus({ preventScroll: true });
+        }, 35);
+      } else {
+        setTimeout(() => saveCanvasStateRef.current?.(), 60);
+      }
       return;
     }
     if (sequinTextDragRef.current !== null) {
@@ -3307,9 +3330,83 @@ const BuildNovelty = () => {
     }
   };
 
+  const renderPlateCanvasOverlayBanner = () => {
+    if (selectedProductId !== "license-plate" || advancedProductPreview) return null;
+    if (!activePlateTextKey) {
+      return (
+        <div
+          onPointerDown={(e) => e.stopPropagation()}
+          className="pointer-events-none absolute left-1/2 top-2 z-20 flex max-w-[94%] -translate-x-1/2 items-center gap-1.5 rounded-full border border-[#0099FF]/35 bg-[#051224]/88 px-3 py-1 text-[10px] font-bold text-[#93c5fd] shadow-lg backdrop-blur-md"
+        >
+          <Type className="h-3 w-3 shrink-0 text-[#38bdf8]" />
+          <span className="truncate">Click any text on the plate (Top, Main, or Bottom) to edit</span>
+        </div>
+      );
+    }
+    const zoneLabel =
+      activePlateTextKey === "top"
+        ? "Top Text"
+        : activePlateTextKey === "bottom"
+        ? "Bottom Text"
+        : "Main Plate Text";
+    return (
+      <div
+        onPointerDown={(e) => e.stopPropagation()}
+        className="absolute left-1/2 top-2 z-20 flex max-w-[95%] -translate-x-1/2 items-center gap-2 rounded-full border border-[#38bdf8] bg-[#0099FF]/92 px-3 py-1 text-[10px] font-extrabold text-white shadow-[0_6px_22px_rgba(0,153,255,0.45)] backdrop-blur-md"
+      >
+        <span className="truncate">✎ Editing {zoneLabel} · Drag on plate to move</span>
+        <button
+          type="button"
+          onClick={() => setActivePlateTextKey(null)}
+          className="shrink-0 rounded-full bg-[#051224]/85 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-white hover:bg-[#051224]"
+        >
+          Done
+        </button>
+      </div>
+    );
+  };
+
   const renderPlateInlineTextBar = () => {
     if (selectedProductId !== "license-plate" || advancedProductPreview) return null;
-    const key = activePlateTextKey || "main";
+
+    // Clean 1-tap quick picker before clicking any word on the plate
+    if (!activePlateTextKey) {
+      const quickRows = [
+        ["top", "Top", plateDesign.top || "Add top text"],
+        ["main", "Main", plateDesign.main || "Add main text"],
+        ["bottom", "Bottom", plateDesign.bottom || "Add bottom text"],
+      ];
+      return (
+        <div
+          onPointerDown={(e) => e.stopPropagation()}
+          className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#0099FF]/30 bg-[#051224]/90 px-3 py-2.5"
+        >
+          <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#7dd3fc]">
+            <Type className="h-3.5 w-3.5 shrink-0" />
+            <span>Click a word on the plate or pick a line to edit:</span>
+          </span>
+          <div className="flex flex-wrap items-center gap-1.5">
+            {quickRows.map(([k, label, val]) => (
+              <button
+                key={k}
+                type="button"
+                onClick={() => {
+                  setActivePlateTextKey(k);
+                  setTimeout(() => plateInlineInputRef.current?.focus({ preventScroll: true }), 35);
+                }}
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#0099FF]/45 bg-[#0099FF]/15 px-3 py-1 text-[11px] font-bold text-white transition-colors hover:bg-[#0099FF]/30"
+              >
+                <span className="text-[9px] uppercase tracking-wider text-[#7dd3fc]">{label}:</span>
+                <span className="max-w-[120px] truncate">{val}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      );
+    }
+
+    const key = activePlateTextKey;
+    const zoneLabel = key === "top" ? "Top Header" : key === "bottom" ? "Bottom Slogan" : "Main Plate Text";
     const sizeKey = `${key}Size`;
     const colorKey = `${key}Color`;
     const xKey = `${key}X`;
@@ -3317,18 +3414,13 @@ const BuildNovelty = () => {
     const currentSize = plateDesign[sizeKey] ?? 1;
     const currentColor = plateDesign[colorKey] || plateDesign.customTextColor || "#ffffff";
     const isOffset = Boolean(plateDesign[xKey] || plateDesign[yKey]);
-    const isCanvasSelected = Boolean(activePlateTextKey);
 
     return (
       <div
         onPointerDown={(e) => e.stopPropagation()}
-        className={`mt-3 flex flex-col gap-2.5 rounded-2xl border p-3 transition-colors ${
-          isCanvasSelected
-            ? "border-[#0099FF] bg-[#051224]/95 shadow-[0_8px_28px_rgba(0,153,255,0.22)]"
-            : "border-[#0099FF]/30 bg-[#051224]/90"
-        }`}
+        className="mt-3 flex flex-col gap-2.5 rounded-2xl border-2 border-[#0099FF] bg-[#051224]/95 p-3 shadow-[0_10px_30px_rgba(0,153,255,0.28)]"
       >
-        {/* Row 1: Effortless 1-Tap Line Tabs + Live Text Input (Stays Below Canvas -> Zero Jump!) */}
+        {/* Row 1: Line Switcher + Live Text Input (Stays Below Canvas -> Zero Jump!) */}
         <div className="flex flex-wrap items-center gap-2">
           <div className="flex items-center gap-1 rounded-full bg-white/5 p-0.5">
             {[
@@ -3339,7 +3431,10 @@ const BuildNovelty = () => {
               <button
                 key={k}
                 type="button"
-                onClick={() => setActivePlateTextKey(k)}
+                onClick={() => {
+                  setActivePlateTextKey(k);
+                  setTimeout(() => plateInlineInputRef.current?.focus({ preventScroll: true }), 25);
+                }}
                 className={`rounded-full px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider transition-colors ${
                   key === k ? "bg-[#0099FF] text-white shadow" : "text-white/65 hover:text-white"
                 }`}
@@ -3350,31 +3445,27 @@ const BuildNovelty = () => {
           </div>
 
           <input
+            ref={plateInlineInputRef}
             type="text"
+            aria-label={`Edit ${zoneLabel}`}
             maxLength={key === "main" ? 14 : 28}
             value={plateDesign[key] || ""}
-            onFocus={() => { if (!activePlateTextKey) setActivePlateTextKey(key); }}
-            onChange={(e) => {
-              if (!activePlateTextKey) setActivePlateTextKey(key);
-              setPlateDesign((current) => ({ ...current, [key]: e.target.value.toUpperCase() }));
-            }}
+            onChange={(e) => setPlateDesign((current) => ({ ...current, [key]: e.target.value.toUpperCase() }))}
             placeholder={key === "main" ? "Type main plate text…" : key === "top" ? "Type top header…" : "Type bottom slogan…"}
-            className="min-w-[160px] flex-1 rounded-xl border border-[#0099FF]/45 bg-[#030a14] px-3 py-2 text-xs sm:text-sm font-bold text-white focus:border-[#38bdf8] focus:outline-none"
+            className="min-w-[160px] flex-1 rounded-xl border border-[#38bdf8]/65 bg-[#030a14] px-3 py-2 text-xs sm:text-sm font-bold text-white focus:border-[#38bdf8] focus:outline-none focus:ring-2 focus:ring-[#0099FF]/40"
           />
 
-          {isCanvasSelected && (
-            <button
-              type="button"
-              onClick={() => setActivePlateTextKey(null)}
-              className="rounded-full border border-white/15 bg-white/10 px-3.5 py-2 text-[10px] font-bold uppercase tracking-wider text-white/85 hover:bg-white/15"
-              title="Hide selection box on plate"
-            >
-              Done
-            </button>
-          )}
+          <button
+            type="button"
+            onClick={() => setActivePlateTextKey(null)}
+            className="rounded-full border border-[#38bdf8]/40 bg-[#0099FF]/20 px-3.5 py-2 text-[10px] font-bold uppercase tracking-wider text-white hover:bg-[#0099FF]/35"
+            title="Finish editing this text"
+          >
+            Done
+          </button>
         </div>
 
-        {/* Row 2: Full Styling Controls (Always Ready for Both Pre-Designed & US 50 States!) */}
+        {/* Row 2: Full Styling Controls (Pre-Designed & US 50 States) */}
         <div className="flex flex-wrap items-center gap-2 border-t border-white/10 pt-2">
           <select
             aria-label="Plate font"
@@ -4722,6 +4813,8 @@ const BuildNovelty = () => {
                   <span className="text-[10px] font-bold text-[#0099FF]">{brushSize}</span>
                 </div>}
 
+                {renderPlateCanvasOverlayBanner()}
+
                 {/* Actual Interactive Compact Canvas */}
                 <canvas
                   ref={compactCanvasRef}
@@ -5330,6 +5423,7 @@ const BuildNovelty = () => {
             {/* CENTER FULL CANVAS AREA (Always visible on top on mobile, center column on desktop) */}
             <div className="order-1 lg:order-2 custom-scrollbar relative flex shrink-0 lg:shrink lg:min-h-0 min-w-0 lg:flex-1 flex-col items-center lg:overflow-y-auto overscroll-contain bg-[#030912] p-2.5 sm:p-4 lg:p-6">
               <div className="relative w-full lg:w-auto flex items-center justify-center rounded-2xl border border-white/15 bg-[#070e1b] p-2 sm:p-4 shadow-2xl">
+                {renderPlateCanvasOverlayBanner()}
                 <canvas
                   ref={fullCanvasRef}
                   width={640}
