@@ -1,3 +1,6 @@
+import { drawDetailedUsStateBackground } from "./usStatePlateArt";
+import { MODERN_EXTRA_BACKGROUNDS, drawModernExtraBackground } from "./modernPlateBackgrounds";
+
 // Novelty License Plate Customizer — Authentic stamped 12"x6" aluminum plate geometry
 // (zero chunky chrome picture frame). Renders crisp resolution-independent plates for every
 // format (Standard 12x6, Wide 14x8, Square 8x8, Compact 10x5, Euro Strip 20.5x4.5) with
@@ -8,57 +11,57 @@ export const LICENSE_PLATE_IMAGE = "/novelty-templates/license-plate.png";
 export const LICENSE_PLATE_PRINT_AREA = [0.055, 0.065, 0.89, 0.87];
 
 export const US_STATES_PLATES = [
-  { code: "NH", name: "New Hampshire", slogan: "LIVE FREE OR DIE", bgTop: "#d1fae5", bgBottom: "#f8fafc", accent: "#166534", text: "#14532d", bar: "#166534", motif: "alpine-peaks" },
-  { code: "MA", name: "Massachusetts", slogan: "THE SPIRIT OF AMERICA", bgTop: "#eff6ff", bgBottom: "#ffffff", accent: "#b91c1c", text: "#b91c1c", bar: "#1e3a8a", motif: "classic-heritage" },
-  { code: "NC", name: "North Carolina", slogan: "FIRST IN FLIGHT", bgTop: "#bae6fd", bgBottom: "#ffffff", accent: "#1d4ed8", text: "#1e3a8a", bar: "#b91c1c", motif: "flight-sky" },
-  { code: "FL", name: "Florida", slogan: "SUNSHINE STATE", bgTop: "#ecfdf5", bgBottom: "#fff7ed", accent: "#f97316", text: "#047857", bar: "#f97316", motif: "sunshine-citrus" },
-  { code: "NY", name: "New York", slogan: "EXCELSIOR", bgTop: "#fef08a", bgBottom: "#f8fafc", accent: "#0f2859", text: "#0f2859", bar: "#0f2859", motif: "empire-skyline" },
-  { code: "CA", name: "California", slogan: "GOLDEN STATE", bgTop: "#ffffff", bgBottom: "#fffbeb", accent: "#dc2626", text: "#1e3a8a", bar: "#dc2626", motif: "golden-state" },
-  { code: "TX", name: "Texas", slogan: "THE LONE STAR STATE", bgTop: "#f8fafc", bgBottom: "#e2e8f0", accent: "#1e3a8a", text: "#0f172a", bar: "#dc2626", motif: "lone-star" },
-  { code: "CT", name: "Connecticut", slogan: "CONSTITUTION STATE", bgTop: "#93c5fd", bgBottom: "#f8fafc", accent: "#1e40af", text: "#172554", bar: "#1e40af", motif: "coastal-waves" },
-  { code: "AL", name: "Alabama", slogan: "HEART OF DIXIE", bgTop: "#bae6fd", bgBottom: "#fef3c7", accent: "#0284c7", text: "#1e3a8a", bar: "#1d4ed8", motif: "coastal-waves" },
-  { code: "AK", name: "Alaska", slogan: "THE LAST FRONTIER", bgTop: "#fde047", bgBottom: "#f59e0b", accent: "#172554", text: "#172554", bar: "#1e3a8a", motif: "big-dipper" },
-  { code: "AZ", name: "Arizona", slogan: "GRAND CANYON STATE", bgTop: "#fed7aa", bgBottom: "#c4b5fd", accent: "#9a3412", text: "#4c1d95", bar: "#c2410c", motif: "canyon-sunset" },
-  { code: "AR", name: "Arkansas", slogan: "THE NATURAL STATE", bgTop: "#bfdbfe", bgBottom: "#f0fdf4", accent: "#15803d", text: "#991b1b", bar: "#1e40af", motif: "alpine-peaks" },
-  { code: "CO", name: "Colorado", slogan: "COLORFUL COLORADO", bgTop: "#dcfce7", bgBottom: "#ffffff", accent: "#166534", text: "#14532d", bar: "#166534", motif: "alpine-peaks" },
-  { code: "DE", name: "Delaware", slogan: "THE FIRST STATE", bgTop: "#0f172a", bgBottom: "#1e293b", accent: "#facc15", text: "#facc15", bar: "#ca8a04", motif: "classic-heritage" },
-  { code: "DC", name: "Washington, D.C.", slogan: "TAXATION WITHOUT REPRESENTATION", bgTop: "#ffffff", bgBottom: "#f8fafc", accent: "#dc2626", text: "#1e3a8a", bar: "#dc2626", motif: "dc-flag" },
-  { code: "GA", name: "Georgia", slogan: "PEACH STATE", bgTop: "#ffedd5", bgBottom: "#fefce8", accent: "#ea580c", text: "#0f172a", bar: "#ea580c", motif: "sunshine-citrus" },
-  { code: "HI", name: "Hawaii", slogan: "ALOHA STATE", bgTop: "#ffffff", bgBottom: "#fefce8", accent: "#ef4444", text: "#0f172a", bar: "#0ea5e9", motif: "aloha-rainbow" },
-  { code: "ID", name: "Idaho", slogan: "SCENIC IDAHO", bgTop: "#fecaca", bgBottom: "#dbeafe", accent: "#1e3a8a", text: "#1e3a8a", bar: "#dc2626", motif: "alpine-peaks" },
-  { code: "IL", name: "Illinois", slogan: "LAND OF LINCOLN", bgTop: "#bfdbfe", bgBottom: "#ffffff", accent: "#1e3a8a", text: "#991b1b", bar: "#1e3a8a", motif: "empire-skyline" },
-  { code: "IN", name: "Indiana", slogan: "CROSSROADS OF AMERICA", bgTop: "#dbeafe", bgBottom: "#fef9c3", accent: "#1d4ed8", text: "#1e3a8a", bar: "#1e40af", motif: "golden-prairie" },
-  { code: "IA", name: "Iowa", slogan: "HAWKEYE STATE", bgTop: "#7dd3fc", bgBottom: "#ecfccb", accent: "#15803d", text: "#0f172a", bar: "#1d4ed8", motif: "golden-prairie" },
-  { code: "KS", name: "Kansas", slogan: "SUNFLOWER STATE", bgTop: "#7dd3fc", bgBottom: "#fef08a", accent: "#ca8a04", text: "#1e3a8a", bar: "#0284c7", motif: "golden-prairie" },
-  { code: "KY", name: "Kentucky", slogan: "UNBRIDLED SPIRIT", bgTop: "#bfdbfe", bgBottom: "#ffffff", accent: "#1d4ed8", text: "#1e3a8a", bar: "#1d4ed8", motif: "golden-prairie" },
-  { code: "LA", name: "Louisiana", slogan: "SPORTSMAN'S PARADISE", bgTop: "#eff6ff", bgBottom: "#fef3c7", accent: "#1d4ed8", text: "#1e3a8a", bar: "#dc2626", motif: "coastal-waves" },
-  { code: "ME", name: "Maine", slogan: "VACATIONLAND", bgTop: "#e0f2fe", bgBottom: "#dcfce7", accent: "#15803d", text: "#0f172a", bar: "#15803d", motif: "alpine-peaks" },
-  { code: "MD", name: "Maryland", slogan: "OLD LINE STATE", bgTop: "#fef08a", bgBottom: "#ffffff", accent: "#dc2626", text: "#0f172a", bar: "#dc2626", motif: "classic-heritage" },
-  { code: "MI", name: "Michigan", slogan: "PURE MICHIGAN", bgTop: "#bae6fd", bgBottom: "#ffffff", accent: "#0284c7", text: "#1e3a8a", bar: "#0284c7", motif: "coastal-waves" },
-  { code: "MN", name: "Minnesota", slogan: "10,000 LAKES", bgTop: "#bae6fd", bgBottom: "#f0fdf4", accent: "#0369a1", text: "#1e3a8a", bar: "#15803d", motif: "coastal-waves" },
-  { code: "MS", name: "Mississippi", slogan: "HOSPITALITY STATE", bgTop: "#dbeafe", bgBottom: "#fef3c7", accent: "#ca8a04", text: "#1e3a8a", bar: "#1e3a8a", motif: "golden-prairie" },
-  { code: "MO", name: "Missouri", slogan: "SHOW-ME STATE", bgTop: "#dbeafe", bgBottom: "#ffffff", accent: "#b91c1c", text: "#1e3a8a", bar: "#b91c1c", motif: "empire-skyline" },
-  { code: "MT", name: "Montana", slogan: "BIG SKY COUNTRY", bgTop: "#60a5fa", bgBottom: "#eff6ff", accent: "#1e3a8a", text: "#0f172a", bar: "#1e3a8a", motif: "alpine-peaks" },
-  { code: "NE", name: "Nebraska", slogan: "CORNHUSKER STATE", bgTop: "#e0f2fe", bgBottom: "#fef08a", accent: "#ca8a04", text: "#1e3a8a", bar: "#ca8a04", motif: "golden-prairie" },
-  { code: "NV", name: "Nevada", slogan: "HOME MEANS NEVADA", bgTop: "#7dd3fc", bgBottom: "#fed7aa", accent: "#0369a1", text: "#1e3a8a", bar: "#0369a1", motif: "canyon-sunset" },
-  { code: "NJ", name: "New Jersey", slogan: "GARDEN STATE", bgTop: "#fef08a", bgBottom: "#fefce8", accent: "#ca8a04", text: "#0f172a", bar: "#ca8a04", motif: "golden-prairie" },
-  { code: "NM", name: "New Mexico", slogan: "LAND OF ENCHANTMENT", bgTop: "#fde047", bgBottom: "#facc15", accent: "#b91c1c", text: "#b91c1c", bar: "#b91c1c", motif: "zia-sun" },
-  { code: "ND", name: "North Dakota", slogan: "PEACE GARDEN STATE", bgTop: "#7dd3fc", bgBottom: "#fde68a", accent: "#0369a1", text: "#0f172a", bar: "#0369a1", motif: "golden-prairie" },
-  { code: "OH", name: "Ohio", slogan: "BIRTHPLACE OF AVIATION", bgTop: "#dbeafe", bgBottom: "#fefce8", accent: "#dc2626", text: "#1e3a8a", bar: "#dc2626", motif: "flight-sky" },
-  { code: "OK", name: "Oklahoma", slogan: "NATIVE AMERICA", bgTop: "#38bdf8", bgBottom: "#e0f2fe", accent: "#0284c7", text: "#0f172a", bar: "#0284c7", motif: "golden-prairie" },
-  { code: "OR", name: "Oregon", slogan: "PACIFIC WONDERLAND", bgTop: "#bae6fd", bgBottom: "#dcfce7", accent: "#166534", text: "#1e3a8a", bar: "#166534", motif: "alpine-peaks" },
-  { code: "PA", name: "Pennsylvania", slogan: "KEYSTONE STATE", bgTop: "#dbeafe", bgBottom: "#fef9c3", accent: "#1e3a8a", text: "#1e3a8a", bar: "#eab308", motif: "keystone" },
-  { code: "RI", name: "Rhode Island", slogan: "OCEAN STATE", bgTop: "#e0f2fe", bgBottom: "#7dd3fc", accent: "#0369a1", text: "#1e3a8a", bar: "#0369a1", motif: "coastal-waves" },
-  { code: "SC", name: "South Carolina", slogan: "WHILE I BREATHE, I HOPE", bgTop: "#bfdbfe", bgBottom: "#ffedd5", accent: "#1e40af", text: "#1e3a8a", bar: "#1e40af", motif: "sunshine-citrus" },
-  { code: "SD", name: "South Dakota", slogan: "GREAT FACES, GREAT PLACES", bgTop: "#bae6fd", bgBottom: "#fef3c7", accent: "#92400e", text: "#1e3a8a", bar: "#b91c1c", motif: "alpine-peaks" },
-  { code: "TN", name: "Tennessee", slogan: "THE VOLUNTEER STATE", bgTop: "#1e3a8a", bgBottom: "#172554", accent: "#ef4444", text: "#ffffff", bar: "#f8fafc", motif: "tri-star" },
-  { code: "UT", name: "Utah", slogan: "LIFE ELEVATED", bgTop: "#93c5fd", bgBottom: "#fdba74", accent: "#c2410c", text: "#1e3a8a", bar: "#c2410c", motif: "canyon-sunset" },
-  { code: "VT", name: "Vermont", slogan: "GREEN MOUNTAIN STATE", bgTop: "#15803d", bgBottom: "#14532d", accent: "#86efac", text: "#ffffff", bar: "#f8fafc", motif: "alpine-peaks" },
-  { code: "VA", name: "Virginia", slogan: "VIRGINIA IS FOR LOVERS", bgTop: "#ffffff", bgBottom: "#eff6ff", accent: "#dc2626", text: "#1e3a8a", bar: "#dc2626", motif: "classic-heritage" },
-  { code: "WA", name: "Washington", slogan: "EVERGREEN STATE", bgTop: "#bae6fd", bgBottom: "#f8fafc", accent: "#15803d", text: "#1e3a8a", bar: "#15803d", motif: "alpine-peaks" },
-  { code: "WV", name: "West Virginia", slogan: "WILD, WONDERFUL", bgTop: "#dbeafe", bgBottom: "#fefce8", accent: "#1e3a8a", text: "#1e3a8a", bar: "#eab308", motif: "alpine-peaks" },
-  { code: "WI", name: "Wisconsin", slogan: "AMERICA'S DAIRYLAND", bgTop: "#e0f2fe", bgBottom: "#fef9c3", accent: "#b91c1c", text: "#0f172a", bar: "#b91c1c", motif: "golden-prairie" },
-  { code: "WY", name: "Wyoming", slogan: "EQUALITY STATE", bgTop: "#7dd3fc", bgBottom: "#fef3c7", accent: "#1e3a8a", text: "#1e3a8a", bar: "#1e3a8a", motif: "alpine-peaks" },
+  { code: "NH", name: "New Hampshire", slogan: "LIVE FREE OR DIE", bgTop: "#d1fae5", bgBottom: "#f8fafc", accent: "#166534", text: "#14532d", topColor: "#14532d", bottomColor: "#14532d", bar: "#166534", landmark: "Old Man of the Mountain" },
+  { code: "MA", name: "Massachusetts", slogan: "THE SPIRIT OF AMERICA", bgTop: "#eff6ff", bgBottom: "#ffffff", accent: "#b91c1c", text: "#b91c1c", topColor: "#1e3a8a", bottomColor: "#1e3a8a", bar: "#1e3a8a", landmark: "Zakim Bridge & Harbor" },
+  { code: "CA", name: "California", slogan: "GOLDEN STATE", bgTop: "#ffffff", bgBottom: "#fffbeb", accent: "#dc2626", text: "#1e3a8a", topColor: "#dc2626", bottomColor: "#dc2626", bar: "#dc2626", landmark: "Golden Gate Bridge" },
+  { code: "NY", name: "New York", slogan: "EXCELSIOR", bgTop: "#f8fafc", bgBottom: "#e2e8f0", accent: "#0f2859", text: "#0f2859", topColor: "#facc15", bottomColor: "#facc15", bar: "#0f2859", landmark: "NYC Skyline & Empire Gold" },
+  { code: "FL", name: "Florida", slogan: "SUNSHINE STATE", bgTop: "#ecfdf5", bgBottom: "#fff7ed", accent: "#f97316", text: "#047857", topColor: "#047857", bottomColor: "#ea580c", bar: "#f97316", landmark: "Florida Citrus & Blossoms" },
+  { code: "TX", name: "Texas", slogan: "THE LONE STAR STATE", bgTop: "#f8fafc", bgBottom: "#f1f5f9", accent: "#1e3a8a", text: "#0f172a", topColor: "#1e3a8a", bottomColor: "#b91c1c", bar: "#dc2626", landmark: "Lone Star Heritage" },
+  { code: "CO", name: "Colorado", slogan: "COLORFUL COLORADO", bgTop: "#dcfce7", bgBottom: "#ffffff", accent: "#166534", text: "#14532d", topColor: "#ffffff", bottomColor: "#14532d", bar: "#166534", landmark: "Rocky Mountain Peaks" },
+  { code: "AZ", name: "Arizona", slogan: "GRAND CANYON STATE", bgTop: "#fed7aa", bgBottom: "#c4b5fd", accent: "#9a3412", text: "#3b0764", topColor: "#7c2d12", bottomColor: "#fef08a", bar: "#c2410c", landmark: "Grand Canyon & Saguaro" },
+  { code: "HI", name: "Hawaii", slogan: "ALOHA STATE", bgTop: "#ffffff", bgBottom: "#fefce8", accent: "#ef4444", text: "#0f172a", topColor: "#0284c7", bottomColor: "#047857", bar: "#0ea5e9", landmark: "Aloha Rainbow & Palms" },
+  { code: "NC", name: "North Carolina", slogan: "FIRST IN FLIGHT", bgTop: "#bae6fd", bgBottom: "#ffffff", accent: "#1d4ed8", text: "#1e3a8a", topColor: "#b91c1c", bottomColor: "#1e3a8a", bar: "#b91c1c", landmark: "Wright Flyer Kitty Hawk" },
+  { code: "CT", name: "Connecticut", slogan: "CONSTITUTION STATE", bgTop: "#60a5fa", bgBottom: "#f8fafc", accent: "#1e40af", text: "#172554", topColor: "#ffffff", bottomColor: "#1e3a8a", bar: "#1e40af", landmark: "Charter Oak & Sound" },
+  { code: "AL", name: "Alabama", slogan: "SWEET HOME ALABAMA", bgTop: "#bae6fd", bgBottom: "#fef3c7", accent: "#0284c7", text: "#0c4a6e", topColor: "#1e3a8a", bottomColor: "#0c4a6e", bar: "#1d4ed8", landmark: "Gulf Coast Sunrise" },
+  { code: "AK", name: "Alaska", slogan: "THE LAST FRONTIER", bgTop: "#fde047", bgBottom: "#f59e0b", accent: "#172554", text: "#172554", topColor: "#172554", bottomColor: "#172554", bar: "#1e3a8a", landmark: "Aurora & Big Dipper" },
+  { code: "AR", name: "Arkansas", slogan: "THE NATURAL STATE", bgTop: "#bfdbfe", bgBottom: "#f0fdf4", accent: "#15803d", text: "#991b1b", topColor: "#1e3a8a", bottomColor: "#14532d", bar: "#1e40af", landmark: "Diamond & Ozarks" },
+  { code: "DE", name: "Delaware", slogan: "THE FIRST STATE", bgTop: "#0f172a", bgBottom: "#1e293b", accent: "#facc15", text: "#facc15", topColor: "#fef08a", bottomColor: "#fef08a", bar: "#ca8a04", landmark: "Colonial Gold & Lighthouse" },
+  { code: "DC", name: "Washington, D.C.", slogan: "TAXATION WITHOUT REPRESENTATION", bgTop: "#ffffff", bgBottom: "#f8fafc", accent: "#dc2626", text: "#1e3a8a", topColor: "#dc2626", bottomColor: "#1e3a8a", bar: "#dc2626", landmark: "Capitol Dome & DC Stars" },
+  { code: "GA", name: "Georgia", slogan: "PEACH STATE", bgTop: "#ffedd5", bgBottom: "#fefce8", accent: "#ea580c", text: "#0f172a", topColor: "#c2410c", bottomColor: "#14532d", bar: "#ea580c", landmark: "Georgia Peach & Pines" },
+  { code: "ID", name: "Idaho", slogan: "SCENIC IDAHO", bgTop: "#fecaca", bgBottom: "#dbeafe", accent: "#1e3a8a", text: "#1e3a8a", topColor: "#ffffff", bottomColor: "#ffffff", bar: "#dc2626", landmark: "Sawtooth Peaks Tri-Band" },
+  { code: "IL", name: "Illinois", slogan: "LAND OF LINCOLN", bgTop: "#93c5fd", bgBottom: "#ffffff", accent: "#1e3a8a", text: "#991b1b", topColor: "#1e3a8a", bottomColor: "#1e3a8a", bar: "#1e3a8a", landmark: "Chicago Skyline" },
+  { code: "IN", name: "Indiana", slogan: "CROSSROADS OF AMERICA", bgTop: "#dbeafe", bgBottom: "#fef9c3", accent: "#1d4ed8", text: "#1e3a8a", topColor: "#1e3a8a", bottomColor: "#1e3a8a", bar: "#1e40af", landmark: "Indy Checkered & Torch" },
+  { code: "IA", name: "Iowa", slogan: "HAWKEYE STATE", bgTop: "#7dd3fc", bgBottom: "#ecfccb", accent: "#15803d", text: "#0f172a", topColor: "#0c4a6e", bottomColor: "#ffffff", bar: "#1d4ed8", landmark: "Sunrise Barn & Windmill" },
+  { code: "KS", name: "Kansas", slogan: "SUNFLOWER STATE", bgTop: "#7dd3fc", bgBottom: "#fef08a", accent: "#ca8a04", text: "#1e3a8a", topColor: "#0c4a6e", bottomColor: "#713f12", bar: "#0284c7", landmark: "Golden Sunflower" },
+  { code: "KY", name: "Kentucky", slogan: "UNBRIDLED SPIRIT", bgTop: "#bfdbfe", bgBottom: "#ffffff", accent: "#1d4ed8", text: "#1e3a8a", topColor: "#1e3a8a", bottomColor: "#ffffff", bar: "#1d4ed8", landmark: "Bluegrass Twin Spires" },
+  { code: "LA", name: "Louisiana", slogan: "SPORTSMAN'S PARADISE", bgTop: "#eff6ff", bgBottom: "#fef3c7", accent: "#1d4ed8", text: "#1e3a8a", topColor: "#b91c1c", bottomColor: "#1e3a8a", bar: "#dc2626", landmark: "Gold Fleur-de-Lis" },
+  { code: "ME", name: "Maine", slogan: "VACATIONLAND", bgTop: "#e0f2fe", bgBottom: "#dcfce7", accent: "#15803d", text: "#0f172a", topColor: "#14532d", bottomColor: "#0c4a6e", bar: "#15803d", landmark: "Portland Lighthouse & Pine" },
+  { code: "MD", name: "Maryland", slogan: "OLD LINE STATE", bgTop: "#fefce8", bgBottom: "#ffffff", accent: "#dc2626", text: "#0f172a", topColor: "#b91c1c", bottomColor: "#0f172a", bar: "#dc2626", landmark: "Calvert & Crossland Heraldry" },
+  { code: "MI", name: "Michigan", slogan: "PURE MICHIGAN", bgTop: "#bae6fd", bgBottom: "#ffffff", accent: "#0284c7", text: "#1e3a8a", topColor: "#0369a1", bottomColor: "#ffffff", bar: "#0284c7", landmark: "Mackinac Bridge" },
+  { code: "MN", name: "Minnesota", slogan: "10,000 LAKES", bgTop: "#bae6fd", bgBottom: "#f0fdf4", accent: "#0369a1", text: "#1e3a8a", topColor: "#0369a1", bottomColor: "#ffffff", bar: "#15803d", landmark: "Northwoods Pine Lakes" },
+  { code: "MS", name: "Mississippi", slogan: "THE MAGNOLIA STATE", bgTop: "#dbeafe", bgBottom: "#fef3c7", accent: "#ca8a04", text: "#1e3a8a", topColor: "#1e3a8a", bottomColor: "#92400e", bar: "#1e3a8a", landmark: "Blooming Magnolia" },
+  { code: "MO", name: "Missouri", slogan: "SHOW-ME STATE", bgTop: "#dbeafe", bgBottom: "#ffffff", accent: "#b91c1c", text: "#1e3a8a", topColor: "#1e3a8a", bottomColor: "#ffffff", bar: "#b91c1c", landmark: "St. Louis Gateway Arch" },
+  { code: "MT", name: "Montana", slogan: "BIG SKY COUNTRY", bgTop: "#60a5fa", bgBottom: "#eff6ff", accent: "#1e3a8a", text: "#0f172a", topColor: "#ffffff", bottomColor: "#1e3a8a", bar: "#1e3a8a", landmark: "Glacier National Peaks" },
+  { code: "NE", name: "Nebraska", slogan: "CORNHUSKER STATE", bgTop: "#e0f2fe", bgBottom: "#fef08a", accent: "#ca8a04", text: "#1e3a8a", topColor: "#92400e", bottomColor: "#1e3a8a", bar: "#ca8a04", landmark: "Chimney Rock Sunrise" },
+  { code: "NV", name: "Nevada", slogan: "HOME MEANS NEVADA", bgTop: "#7dd3fc", bgBottom: "#fed7aa", accent: "#0369a1", text: "#0f172a", topColor: "#0c4a6e", bottomColor: "#ffffff", bar: "#0369a1", landmark: "Sierra Nevada Twilight" },
+  { code: "NJ", name: "New Jersey", slogan: "GARDEN STATE", bgTop: "#fde68a", bgBottom: "#fefce8", accent: "#ca8a04", text: "#0f172a", topColor: "#713f12", bottomColor: "#1e3a8a", bar: "#ca8a04", landmark: "Cape May Lighthouse" },
+  { code: "NM", name: "New Mexico", slogan: "LAND OF ENCHANTMENT", bgTop: "#fde047", bgBottom: "#facc15", accent: "#b91c1c", text: "#b91c1c", topColor: "#b91c1c", bottomColor: "#b91c1c", bar: "#b91c1c", landmark: "Zia Sun Symbol" },
+  { code: "ND", name: "North Dakota", slogan: "PEACE GARDEN STATE", bgTop: "#7dd3fc", bgBottom: "#fde68a", accent: "#b45309", text: "#0f172a", topColor: "#0c4a6e", bottomColor: "#78350f", bar: "#0369a1", landmark: "Badlands & Bison" },
+  { code: "OH", name: "Ohio", slogan: "BIRTHPLACE OF AVIATION", bgTop: "#dbeafe", bgBottom: "#fefce8", accent: "#dc2626", text: "#1e3a8a", topColor: "#ffffff", bottomColor: "#1e3a8a", bar: "#dc2626", landmark: "Ohio Burgee & Farmland" },
+  { code: "OK", name: "Oklahoma", slogan: "NATIVE AMERICA", bgTop: "#38bdf8", bgBottom: "#e0f2fe", accent: "#0284c7", text: "#0f172a", topColor: "#ffffff", bottomColor: "#7c2d12", bar: "#0284c7", landmark: "Scissor-Tailed Flycatcher" },
+  { code: "OR", name: "Oregon", slogan: "PACIFIC WONDERLAND", bgTop: "#bae6fd", bgBottom: "#dcfce7", accent: "#166534", text: "#1e3a8a", topColor: "#1e3a8a", bottomColor: "#14532d", bar: "#166534", landmark: "Douglas Fir & Mt. Hood" },
+  { code: "PA", name: "Pennsylvania", slogan: "KEYSTONE STATE", bgTop: "#ffffff", bgBottom: "#f8fafc", accent: "#1e3a8a", text: "#1e3a8a", topColor: "#ffffff", bottomColor: "#1e3a8a", bar: "#eab308", landmark: "Keystone Tricolor" },
+  { code: "RI", name: "Rhode Island", slogan: "OCEAN STATE", bgTop: "#e0f2fe", bgBottom: "#7dd3fc", accent: "#0369a1", text: "#0c4a6e", topColor: "#0369a1", bottomColor: "#ffffff", bar: "#0369a1", landmark: "Ocean Waves & Anchor" },
+  { code: "SC", name: "South Carolina", slogan: "WHILE I BREATHE, I HOPE", bgTop: "#93c5fd", bgBottom: "#fed7aa", accent: "#1e40af", text: "#1e3a8a", topColor: "#1e3a8a", bottomColor: "#1e3a8a", bar: "#1e40af", landmark: "Palmetto & Crescent Moon" },
+  { code: "SD", name: "South Dakota", slogan: "GREAT FACES, GREAT PLACES", bgTop: "#bae6fd", bgBottom: "#fef3c7", accent: "#92400e", text: "#1e3a8a", topColor: "#991b1b", bottomColor: "#1e3a8a", bar: "#b91c1c", landmark: "Mount Rushmore Ridge" },
+  { code: "TN", name: "Tennessee", slogan: "THE VOLUNTEER STATE", bgTop: "#1e3a8a", bgBottom: "#0f172a", accent: "#ef4444", text: "#ffffff", topColor: "#ffffff", bottomColor: "#e2e8f0", bar: "#f8fafc", landmark: "Smoky Mountains & Tri-Star" },
+  { code: "UT", name: "Utah", slogan: "LIFE ELEVATED", bgTop: "#93c5fd", bgBottom: "#fdba74", accent: "#c2410c", text: "#1e3a8a", topColor: "#1e3a8a", bottomColor: "#fef08a", bar: "#c2410c", landmark: "Moab Delicate Arch" },
+  { code: "VT", name: "Vermont", slogan: "GREEN MOUNTAIN STATE", bgTop: "#15803d", bgBottom: "#14532d", accent: "#86efac", text: "#ffffff", topColor: "#ffffff", bottomColor: "#fef08a", bar: "#f8fafc", landmark: "Green Mountains & Maple" },
+  { code: "VA", name: "Virginia", slogan: "VIRGINIA IS FOR LOVERS", bgTop: "#ffffff", bgBottom: "#eff6ff", accent: "#dc2626", text: "#1e3a8a", topColor: "#1e3a8a", bottomColor: "#dc2626", bar: "#dc2626", landmark: "Blue Ridge & Dogwood" },
+  { code: "WA", name: "Washington", slogan: "EVERGREEN STATE", bgTop: "#bae6fd", bgBottom: "#f8fafc", accent: "#15803d", text: "#1e3a8a", topColor: "#1e3a8a", bottomColor: "#14532d", bar: "#15803d", landmark: "Mount Rainier" },
+  { code: "WV", name: "West Virginia", slogan: "WILD, WONDERFUL", bgTop: "#f8fafc", bgBottom: "#fefce8", accent: "#1e3a8a", text: "#1e3a8a", topColor: "#facc15", bottomColor: "#1e3a8a", bar: "#eab308", landmark: "New River Gorge Bridge" },
+  { code: "WI", name: "Wisconsin", slogan: "AMERICA'S DAIRYLAND", bgTop: "#e0f2fe", bgBottom: "#fef9c3", accent: "#b91c1c", text: "#0f172a", topColor: "#b91c1c", bottomColor: "#1e3a8a", bar: "#b91c1c", landmark: "Red Barn & Sailboat" },
+  { code: "WY", name: "Wyoming", slogan: "EQUALITY STATE", bgTop: "#7dd3fc", bgBottom: "#fef3c7", accent: "#1e3a8a", text: "#1e3a8a", topColor: "#1e3a8a", bottomColor: "#78350f", bar: "#1e3a8a", landmark: "Grand Tetons & Bronco" },
 ];
 
 export const VINTAGE_US_PLATES = [
@@ -405,7 +408,19 @@ export const PLATE_BACKGROUNDS = [
     scale: 1,
     preview: "linear-gradient(180deg, #e7b26d 0%, #c68139 55%, #9a571c 100%)",
   },
-];
+  ...MODERN_EXTRA_BACKGROUNDS,
+].map((item) => ({
+  ...item,
+  group:
+    item.group ||
+    (["Gaming", "Arcade", "Cosmic", "Energy", "Iridescent"].includes(item.tag)
+      ? "Cyber & Neon"
+      : ["VIP", "Sport", "Street", "Outdoor", "Default"].includes(item.tag)
+      ? "Luxury & Street"
+      : ["Scenic", "Beach", "Island", "Southwest", "Botanical", "Retro"].includes(item.tag)
+      ? "Scenic & Vibe"
+      : "Sport & Pop"),
+}));
 
 export const createDefaultPlate = () => ({
   category: "Custom / Blank",
@@ -460,8 +475,30 @@ export const createDefaultPlate = () => ({
   view: "Front",
 });
 
+const ALL_SAMPLE_MAINS = new Set([
+  "",
+  "NLG 2026",
+  ...PLATE_BACKGROUNDS.map((p) => p.sampleMain).filter(Boolean),
+]);
+const ALL_SAMPLE_TOPS = new Set([
+  "",
+  "NEXT LEVEL",
+  ...PLATE_BACKGROUNDS.map((p) => p.sampleTop).filter(Boolean),
+  ...US_STATES_PLATES.map((s) => s.name.toUpperCase()),
+]);
+const ALL_SAMPLE_BOTTOMS = new Set([
+  "",
+  "CUSTOM SERIES",
+  ...PLATE_BACKGROUNDS.map((p) => p.sampleBottom).filter(Boolean),
+  ...US_STATES_PLATES.map((s) => s.slogan),
+]);
+
 export function applyPlateBackground(d, presetId) {
   const preset = PLATE_BACKGROUNDS.find((p) => p.id === presetId) || PLATE_BACKGROUNDS[0];
+  const isAutoMain = !d.main || ALL_SAMPLE_MAINS.has(d.main.trim()) || /^[A-Z]{2} 2026$/.test(d.main.trim());
+  const isAutoTop = !d.top || ALL_SAMPLE_TOPS.has(d.top.trim());
+  const isAutoBottom = !d.bottom || ALL_SAMPLE_BOTTOMS.has(d.bottom.trim());
+
   if (preset.id === "none") {
     return {
       ...d,
@@ -470,6 +507,9 @@ export function applyPlateBackground(d, presetId) {
       customBgEnabled: false,
       customBgColor: "#f8fafc",
       customTextColor: "#172b4d",
+      topColor: "",
+      mainColor: "",
+      bottomColor: "",
       borderColor: "#143b77",
     };
   }
@@ -486,7 +526,13 @@ export function applyPlateBackground(d, presetId) {
     bgFlip: false,
     customBgEnabled: false,
     customTextColor: preset.textColor,
+    topColor: "",
+    mainColor: "",
+    bottomColor: "",
     borderColor: preset.borderColor,
+    top: isAutoTop ? (preset.sampleTop || d.top || "") : d.top,
+    main: isAutoMain ? (preset.sampleMain || d.main || "NLG 2026") : d.main,
+    bottom: isAutoBottom ? (preset.sampleBottom || d.bottom || "") : d.bottom,
   };
 }
 
@@ -517,6 +563,8 @@ export function applyPlateTemplate(d, t) {
 
 export function applyUsStatePlate(d, stateCode) {
   const st = US_STATES_PLATES.find((s) => s.code === stateCode) || US_STATES_PLATES[0];
+  const curMain = (d.main || "").trim();
+  const shouldAutoMain = !curMain || /^[A-Z]{2} 2026$/.test(curMain) || ALL_SAMPLE_MAINS.has(curMain);
   return {
     ...d,
     category: "Modern US (50 States)",
@@ -527,15 +575,15 @@ export function applyUsStatePlate(d, stateCode) {
     bgColor2: st.bgBottom,
     bgAccentColor: st.accent || st.bar,
     bgAngle: 180,
-    bgOpacity: 0.85,
+    bgOpacity: 0.9,
     bgScale: 1,
     bgFlip: false,
     top: st.name.toUpperCase(),
-    main: (d.main || "").trim() ? d.main : `${st.code} 2026`,
+    main: shouldAutoMain ? `${st.code} 2026` : d.main,
     bottom: st.slogan,
-    topColor: "",
+    topColor: st.topColor || "",
     mainColor: "",
-    bottomColor: "",
+    bottomColor: st.bottomColor || "",
     borderColor: st.bar,
     customTextColor: st.text,
   };
@@ -1367,7 +1415,18 @@ function drawPreDesignedBackground(ctx, fx, fy, fw, fh, d) {
     ctx.arc(fx + fw, fy + fh * 0.5, fh * 0.42, Math.PI / 2, Math.PI * 1.5);
     ctx.stroke();
     ctx.restore();
+  } else {
+    drawModernExtraBackground(ctx, fx, fy, fw, fh, id, { c1, c2, accent, alpha, scale });
   }
+
+  // Subtle modern studio-printed metallic sheen
+  const sheen = ctx.createLinearGradient(fx, fy, fx + fw * 0.45, fy + fh);
+  sheen.addColorStop(0, "rgba(255,255,255,0.14)");
+  sheen.addColorStop(0.5, "rgba(255,255,255,0.02)");
+  sheen.addColorStop(1, "rgba(0,0,0,0.08)");
+  ctx.fillStyle = sheen;
+  ctx.globalAlpha = 1;
+  ctx.fillRect(fx, fy, fw, fh);
 
   ctx.restore();
 }
@@ -1494,329 +1553,7 @@ function drawStarShape(ctx, cx, cy, outerR, innerR, points = 5) {
 
 function drawUsStateBackground(ctx, fx, fy, fw, fh, d) {
   const st = US_STATES_PLATES.find((s) => s.code === d.usStateCode) || US_STATES_PLATES[0];
-  const c1 = d.bgColor1 || st.bgTop;
-  const c2 = d.bgColor2 || st.bgBottom;
-  const accent = d.bgAccentColor || st.accent || st.bar;
-  const alpha = Math.max(0.1, Math.min(1, d.bgOpacity ?? 0.85));
-  const scale = Math.max(0.5, Math.min(2, d.bgScale ?? 1));
-  const angle = d.bgAngle ?? 180;
-
-  ctx.save();
-  // Editable state gradient sky/base
-  ctx.fillStyle = makeAngledGradient(ctx, fx, fy, fw, fh, angle, c1, c2);
-  ctx.fillRect(fx, fy, fw, fh);
-
-  if (d.bgFlip) {
-    ctx.translate(fx + fw / 2, fy + fh / 2);
-    ctx.scale(-1, 1);
-    ctx.translate(-(fx + fw / 2), -(fy + fh / 2));
-  }
-
-  const motif = st.motif || "classic-heritage";
-
-  if (motif === "alpine-peaks") {
-    // Distant alpine ridge + foreground pine treeline silhouette
-    ctx.fillStyle = accent;
-    ctx.globalAlpha = alpha * 0.24;
-    ctx.beginPath();
-    ctx.moveTo(fx, fy + fh);
-    ctx.lineTo(fx, fy + fh * 0.72);
-    ctx.lineTo(fx + fw * 0.16, fy + fh * (0.44 / scale + 0.08));
-    ctx.lineTo(fx + fw * 0.34, fy + fh * 0.66);
-    ctx.lineTo(fx + fw * 0.54, fy + fh * (0.38 / scale + 0.08));
-    ctx.lineTo(fx + fw * 0.74, fy + fh * 0.64);
-    ctx.lineTo(fx + fw * 0.90, fy + fh * (0.46 / scale + 0.08));
-    ctx.lineTo(fx + fw, fy + fh * 0.68);
-    ctx.lineTo(fx + fw, fy + fh);
-    ctx.closePath();
-    ctx.fill();
-
-    ctx.globalAlpha = alpha * 0.5;
-    ctx.beginPath();
-    ctx.moveTo(fx, fy + fh);
-    ctx.lineTo(fx, fy + fh * 0.84);
-    ctx.lineTo(fx + fw * 0.24, fy + fh * 0.68);
-    ctx.lineTo(fx + fw * 0.45, fy + fh * 0.84);
-    ctx.lineTo(fx + fw * 0.70, fy + fh * 0.66);
-    ctx.lineTo(fx + fw * 0.88, fy + fh * 0.82);
-    ctx.lineTo(fx + fw, fy + fh * 0.74);
-    ctx.lineTo(fx + fw, fy + fh);
-    ctx.closePath();
-    ctx.fill();
-  } else if (motif === "big-dipper") {
-    // Alaska Big Dipper + North Star + twilight mountain ridge
-    ctx.fillStyle = accent;
-    ctx.globalAlpha = alpha * 0.55;
-    const stars = [
-      [0.14, 0.38, 0.022],
-      [0.24, 0.42, 0.022],
-      [0.32, 0.48, 0.022],
-      [0.42, 0.54, 0.022],
-      [0.44, 0.68, 0.022],
-      [0.60, 0.66, 0.022],
-      [0.62, 0.52, 0.022],
-      [0.84, 0.26, 0.044], // North Star
-    ];
-    stars.forEach(([rx, ry, rr]) => {
-      drawStarShape(ctx, fx + fw * rx, fy + fh * ry, fh * rr * scale, fh * rr * 0.42 * scale, 5);
-      ctx.fill();
-    });
-    ctx.globalAlpha = alpha * 0.22;
-    ctx.beginPath();
-    ctx.moveTo(fx, fy + fh);
-    ctx.lineTo(fx + fw * 0.22, fy + fh * 0.74);
-    ctx.lineTo(fx + fw * 0.50, fy + fh * 0.86);
-    ctx.lineTo(fx + fw * 0.78, fy + fh * 0.72);
-    ctx.lineTo(fx + fw, fy + fh * 0.84);
-    ctx.lineTo(fx + fw, fy + fh);
-    ctx.closePath();
-    ctx.fill();
-  } else if (motif === "canyon-sunset") {
-    // Southwest radiant desert sun + stepped red-rock canyon mesas
-    const g = ctx.createRadialGradient(fx + fw * 0.5, fy + fh * 0.42, 4, fx + fw * 0.5, fy + fh * 0.42, fh * 0.38 * scale);
-    g.addColorStop(0, "rgba(255,255,255,0.72)");
-    g.addColorStop(1, "transparent");
-    ctx.fillStyle = g;
-    ctx.fillRect(fx, fy, fw, fh);
-
-    ctx.fillStyle = accent;
-    ctx.globalAlpha = alpha * 0.36;
-    ctx.beginPath();
-    ctx.moveTo(fx, fy + fh);
-    ctx.lineTo(fx, fy + fh * 0.68);
-    ctx.lineTo(fx + fw * 0.14, fy + fh * 0.55);
-    ctx.lineTo(fx + fw * 0.28, fy + fh * 0.55);
-    ctx.lineTo(fx + fw * 0.34, fy + fh * 0.74);
-    ctx.lineTo(fx + fw * 0.66, fy + fh * 0.74);
-    ctx.lineTo(fx + fw * 0.72, fy + fh * 0.54);
-    ctx.lineTo(fx + fw * 0.88, fy + fh * 0.54);
-    ctx.lineTo(fx + fw, fy + fh * 0.68);
-    ctx.lineTo(fx + fw, fy + fh);
-    ctx.closePath();
-    ctx.fill();
-  } else if (motif === "zia-sun") {
-    // Iconic New Mexico Zia sun symbol softly behind plate text
-    const cx = fx + fw * 0.5;
-    const cy = fy + fh * 0.52;
-    const r = fh * 0.13 * scale;
-    ctx.save();
-    ctx.strokeStyle = accent;
-    ctx.globalAlpha = alpha * 0.34;
-    ctx.lineWidth = Math.max(4, fh * 0.02);
-    ctx.beginPath();
-    ctx.arc(cx, cy, r, 0, Math.PI * 2);
-    ctx.stroke();
-    [0, Math.PI / 2, Math.PI, (Math.PI * 3) / 2].forEach((ang) => {
-      [-1.5, -0.5, 0.5, 1.5].forEach((offset, idx) => {
-        const len = (idx === 1 || idx === 2 ? 2.55 : 1.95) * r;
-        const perpX = -Math.sin(ang) * offset * (r * 0.32);
-        const perpY = Math.cos(ang) * offset * (r * 0.32);
-        ctx.beginPath();
-        ctx.moveTo(cx + Math.cos(ang) * r + perpX, cy + Math.sin(ang) * r + perpY);
-        ctx.lineTo(cx + Math.cos(ang) * (r + len) + perpX, cy + Math.sin(ang) * (r + len) + perpY);
-        ctx.stroke();
-      });
-    });
-    ctx.restore();
-  } else if (motif === "aloha-rainbow") {
-    // Iconic Hawaii rainbow arching smoothly across the plate
-    const bands = [accent, "#f97316", "#facc15", "#22c55e", "#0ea5e9", "#6366f1"];
-    const baseR = fh * 0.86 * scale;
-    const bandW = fh * 0.055 * scale;
-    bands.forEach((col, i) => {
-      ctx.save();
-      ctx.strokeStyle = col;
-      ctx.globalAlpha = alpha * 0.45;
-      ctx.lineWidth = bandW;
-      ctx.beginPath();
-      ctx.arc(fx + fw * 0.5, fy + fh * 1.18, baseR - i * bandW, Math.PI * 1.12, Math.PI * 1.88);
-      ctx.stroke();
-      ctx.restore();
-    });
-  } else if (motif === "sunshine-citrus") {
-    // Warm sunshine orb centered softly behind text + coastal wave base
-    const g = ctx.createRadialGradient(fx + fw * 0.5, fy + fh * 0.5, fh * 0.04, fx + fw * 0.5, fy + fh * 0.5, fh * 0.38 * scale);
-    g.addColorStop(0, accent);
-    g.addColorStop(1, "transparent");
-    ctx.save();
-    ctx.globalAlpha = alpha * 0.32;
-    ctx.fillStyle = g;
-    ctx.fillRect(fx, fy, fw, fh);
-    ctx.restore();
-    ctx.fillStyle = accent;
-    ctx.globalAlpha = alpha * 0.16;
-    ctx.beginPath();
-    ctx.moveTo(fx, fy + fh);
-    ctx.lineTo(fx, fy + fh * 0.78);
-    ctx.quadraticCurveTo(fx + fw * 0.25, fy + fh * 0.70, fx + fw * 0.5, fy + fh * 0.78);
-    ctx.quadraticCurveTo(fx + fw * 0.75, fy + fh * 0.86, fx + fw, fy + fh * 0.74);
-    ctx.lineTo(fx + fw, fy + fh);
-    ctx.closePath();
-    ctx.fill();
-  } else if (motif === "golden-state") {
-    // California crisp top accent wave + warm sunlit lower strip
-    ctx.fillStyle = accent;
-    ctx.globalAlpha = alpha * 0.16;
-    ctx.fillRect(fx, fy, fw, fh * 0.21);
-    ctx.fillStyle = "#f59e0b";
-    ctx.globalAlpha = alpha * 0.18;
-    ctx.beginPath();
-    ctx.moveTo(fx, fy + fh);
-    ctx.lineTo(fx, fy + fh * 0.84);
-    ctx.quadraticCurveTo(fx + fw * 0.5, fy + fh * 0.72, fx + fw, fy + fh * 0.84);
-    ctx.lineTo(fx + fw, fy + fh);
-    ctx.closePath();
-    ctx.fill();
-  } else if (motif === "lone-star") {
-    // Bold Texas Lone Star badge + sleek navy/red edge bars
-    ctx.fillStyle = accent;
-    ctx.globalAlpha = alpha * 0.18;
-    ctx.fillRect(fx, fy, fw, fh * 0.2);
-    ctx.fillStyle = st.bar || "#dc2626";
-    ctx.globalAlpha = alpha * 0.16;
-    ctx.fillRect(fx, fy + fh * 0.82, fw, fh * 0.18);
-    ctx.fillStyle = accent;
-    ctx.globalAlpha = alpha * 0.22;
-    drawStarShape(ctx, fx + fw * 0.5, fy + fh * 0.51, fh * 0.28 * scale, fh * 0.115 * scale, 5);
-    ctx.fill();
-  } else if (motif === "dc-flag") {
-    // Iconic Washington D.C. 3 stars & 2 red bars
-    ctx.fillStyle = accent;
-    ctx.globalAlpha = alpha * 0.22;
-    ctx.fillRect(fx, fy + fh * 0.24, fw, fh * 0.08);
-    ctx.fillRect(fx, fy + fh * 0.70, fw, fh * 0.08);
-    [0.32, 0.50, 0.68].forEach((rx) => {
-      drawStarShape(ctx, fx + fw * rx, fy + fh * 0.51, fh * 0.11 * scale, fh * 0.045 * scale, 5);
-      ctx.fill();
-    });
-  } else if (motif === "tri-star") {
-    // Iconic Tennessee tri-star medallion
-    const cx = fx + fw * 0.5;
-    const cy = fy + fh * 0.51;
-    const medR = fh * 0.24 * scale;
-    ctx.save();
-    ctx.fillStyle = accent;
-    ctx.globalAlpha = alpha * 0.26;
-    ctx.beginPath();
-    ctx.arc(cx, cy, medR, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = "#ffffff";
-    ctx.globalAlpha = alpha * 0.36;
-    [
-      [0, -0.45],
-      [-0.42, 0.32],
-      [0.42, 0.32],
-    ].forEach(([ox, oy]) => {
-      drawStarShape(ctx, cx + ox * medR, cy + oy * medR, medR * 0.32, medR * 0.13, 5);
-      ctx.fill();
-    });
-    ctx.restore();
-  } else if (motif === "keystone") {
-    // Iconic Pennsylvania keystone silhouette + top/bottom state color bars
-    ctx.fillStyle = accent;
-    ctx.globalAlpha = alpha * 0.2;
-    ctx.fillRect(fx, fy, fw, fh * 0.21);
-    ctx.fillStyle = st.bar || "#eab308";
-    ctx.globalAlpha = alpha * 0.28;
-    ctx.fillRect(fx, fy + fh * 0.81, fw, fh * 0.19);
-    const cx = fx + fw * 0.5;
-    const cy = fy + fh * 0.51;
-    const kw = fh * 0.34 * scale;
-    const kh = fh * 0.38 * scale;
-    ctx.fillStyle = accent;
-    ctx.globalAlpha = alpha * 0.16;
-    ctx.beginPath();
-    ctx.moveTo(cx - kw * 0.45, cy - kh * 0.5);
-    ctx.lineTo(cx + kw * 0.45, cy - kh * 0.5);
-    ctx.lineTo(cx + kw * 0.55, cy - kh * 0.25);
-    ctx.lineTo(cx + kw * 0.36, cy + kh * 0.5);
-    ctx.lineTo(cx - kw * 0.36, cy + kh * 0.5);
-    ctx.lineTo(cx - kw * 0.55, cy - kh * 0.25);
-    ctx.closePath();
-    ctx.fill();
-  } else if (motif === "flight-sky") {
-    // Flight sky sweeping clouds & wing arc (NC / OH)
-    ctx.save();
-    ctx.strokeStyle = accent;
-    ctx.globalAlpha = alpha * 0.24;
-    ctx.lineWidth = Math.max(4, fh * 0.022);
-    ctx.beginPath();
-    ctx.moveTo(fx + fw * 0.06, fy + fh * 0.72);
-    ctx.quadraticCurveTo(fx + fw * 0.48, fy + fh * 0.28, fx + fw * 0.94, fy + fh * 0.46);
-    ctx.stroke();
-    ctx.lineWidth = Math.max(2, fh * 0.012);
-    ctx.beginPath();
-    ctx.moveTo(fx + fw * 0.10, fy + fh * 0.78);
-    ctx.quadraticCurveTo(fx + fw * 0.52, fy + fh * 0.38, fx + fw * 0.92, fy + fh * 0.56);
-    ctx.stroke();
-    ctx.restore();
-  } else if (motif === "empire-skyline") {
-    // Top state header band + subtle architectural skyline silhouette along bottom
-    ctx.fillStyle = accent;
-    ctx.globalAlpha = alpha * 0.22;
-    ctx.fillRect(fx, fy, fw, fh * 0.21);
-    const towers = [
-      [0.06, 0.14], [0.11, 0.22], [0.17, 0.16], [0.23, 0.26], [0.30, 0.15],
-      [0.64, 0.18], [0.71, 0.28], [0.78, 0.20], [0.85, 0.24], [0.91, 0.15],
-    ];
-    ctx.globalAlpha = alpha * 0.2;
-    towers.forEach(([rx, rh]) => {
-      const th = fh * rh * scale;
-      ctx.fillRect(fx + fw * rx, fy + fh - th, fw * 0.052, th);
-    });
-  } else if (motif === "coastal-waves") {
-    // Layered coastal & Great Lakes waves
-    [
-      { y: 0.68, amp: 0.06 * scale, op: 0.22 },
-      { y: 0.80, amp: 0.05 * scale, op: 0.38 },
-    ].forEach((w, idx) => {
-      ctx.save();
-      ctx.fillStyle = accent;
-      ctx.globalAlpha = alpha * w.op;
-      ctx.beginPath();
-      ctx.moveTo(fx, fy + fh);
-      ctx.lineTo(fx, fy + fh * w.y);
-      for (let i = 0; i <= 36; i += 1) {
-        const t = i / 36;
-        ctx.lineTo(fx + t * fw, fy + fh * w.y + Math.sin(t * Math.PI * (3 + idx) * scale + idx) * (fh * w.amp));
-      }
-      ctx.lineTo(fx + fw, fy + fh);
-      ctx.closePath();
-      ctx.fill();
-      ctx.restore();
-    });
-  } else if (motif === "golden-prairie") {
-    // Rolling prairie hills + warm sunrise glow
-    const g = ctx.createRadialGradient(fx + fw * 0.5, fy + fh * 0.72, 4, fx + fw * 0.5, fy + fh * 0.72, fw * 0.45 * scale);
-    g.addColorStop(0, "rgba(254, 240, 138, 0.55)");
-    g.addColorStop(1, "transparent");
-    ctx.fillStyle = g;
-    ctx.fillRect(fx, fy, fw, fh);
-
-    ctx.fillStyle = accent;
-    ctx.globalAlpha = alpha * 0.24;
-    ctx.beginPath();
-    ctx.moveTo(fx, fy + fh);
-    ctx.lineTo(fx, fy + fh * 0.78);
-    ctx.quadraticCurveTo(fx + fw * 0.28, fy + fh * 0.66, fx + fw * 0.58, fy + fh * 0.78);
-    ctx.quadraticCurveTo(fx + fw * 0.82, fy + fh * 0.86, fx + fw, fy + fh * 0.72);
-    ctx.lineTo(fx + fw, fy + fh);
-    ctx.closePath();
-    ctx.fill();
-  } else {
-    // Classic heritage top & bottom state bars + corner accent stars
-    ctx.fillStyle = accent;
-    ctx.globalAlpha = alpha * 0.18;
-    ctx.fillRect(fx, fy, fw, fh * 0.21);
-    ctx.fillRect(fx, fy + fh * 0.81, fw, fh * 0.19);
-    ctx.globalAlpha = alpha * 0.28;
-    drawStarShape(ctx, fx + fw * 0.11, fy + fh * 0.51, fh * 0.08 * scale, fh * 0.035 * scale, 5);
-    ctx.fill();
-    drawStarShape(ctx, fx + fw * 0.89, fy + fh * 0.51, fh * 0.08 * scale, fh * 0.035 * scale, 5);
-    ctx.fill();
-  }
-
-  ctx.restore();
+  drawDetailedUsStateBackground(ctx, fx, fy, fw, fh, d, st);
 }
 
 export function drawLicensePlate(ctx, _img, b, d, options = {}) {
@@ -2262,4 +1999,38 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
   octx.restore();
 
   ctx.drawImage(plateBuffer, b.x, b.y, b.width, b.height);
+}
+
+// Cached WYSIWYG miniature plate thumbnail renderer (220x110 real canvas output)
+const plateThumbCache = new Map();
+
+export function getPlateThumbnailDataUrl(mode, id) {
+  const cacheKey = `${mode}:${id}`;
+  if (plateThumbCache.has(cacheKey)) return plateThumbCache.get(cacheKey);
+  if (typeof document === "undefined") return "";
+  try {
+    const thumbCanvas = document.createElement("canvas");
+    thumbCanvas.width = 220;
+    thumbCanvas.height = 110;
+    const tctx = thumbCanvas.getContext("2d");
+    if (!tctx) return "";
+    let sampleDesign = createDefaultPlate();
+    if (mode === "state") {
+      sampleDesign = applyUsStatePlate(sampleDesign, id);
+    } else {
+      const preset = PLATE_BACKGROUNDS.find((p) => p.id === id) || PLATE_BACKGROUNDS[0];
+      sampleDesign = applyPlateBackground(sampleDesign, preset.id);
+      if (!sampleDesign.main) sampleDesign.main = preset.sampleMain || "NLG 2026";
+      if (!sampleDesign.top && preset.sampleTop) sampleDesign.top = preset.sampleTop;
+      if (!sampleDesign.bottom && preset.sampleBottom) sampleDesign.bottom = preset.sampleBottom;
+    }
+    drawLicensePlate(tctx, null, { x: 2, y: 2, width: 216, height: 106 }, sampleDesign, {
+      forPrintProduction: false,
+    });
+    const dataUrl = thumbCanvas.toDataURL("image/png");
+    plateThumbCache.set(cacheKey, dataUrl);
+    return dataUrl;
+  } catch {
+    return "";
+  }
 }

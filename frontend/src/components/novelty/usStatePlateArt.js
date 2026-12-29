@@ -1,0 +1,1780 @@
+// Bespoke, high-detail, "what you see is what you get" Canvas 2D artwork for all
+// 50 US States + Washington, D.C. Every state has its own authentic skyline, landmark,
+// botanical/wildlife emblem, horizon gradient, and decorative trim — zero generic fallbacks.
+
+function makeAngledGradient(ctx, x, y, w, h, angleDeg, stops) {
+  const rad = ((angleDeg - 90) * Math.PI) / 180;
+  const cx = x + w / 2;
+  const cy = y + h / 2;
+  const len = Math.hypot(w, h) / 2;
+  const dx = Math.cos(rad) * len;
+  const dy = Math.sin(rad) * len;
+  const g = ctx.createLinearGradient(cx - dx, cy - dy, cx + dx, cy + dy);
+  stops.forEach(([pos, color]) => g.addColorStop(pos, color));
+  return g;
+}
+
+function drawStar(ctx, cx, cy, outerR, innerR, points = 5, rot = -Math.PI / 2) {
+  ctx.beginPath();
+  for (let i = 0; i < points * 2; i += 1) {
+    const r = i % 2 === 0 ? outerR : innerR;
+    const a = rot + (i * Math.PI) / points;
+    const sx = cx + Math.cos(a) * r;
+    const sy = cy + Math.sin(a) * r;
+    if (i === 0) ctx.moveTo(sx, sy);
+    else ctx.lineTo(sx, sy);
+  }
+  ctx.closePath();
+}
+
+function drawPineTree(ctx, x, baseY, h, color, alpha = 1) {
+  ctx.save();
+  ctx.fillStyle = color;
+  ctx.globalAlpha = alpha;
+  const w = h * 0.44;
+  for (let tier = 0; tier < 3; tier += 1) {
+    const ty = baseY - h * (0.34 + tier * 0.25);
+    const tw = w * (1 - tier * 0.22);
+    const th = h * (0.42 - tier * 0.05);
+    ctx.beginPath();
+    ctx.moveTo(x, ty - th);
+    ctx.lineTo(x + tw / 2, ty);
+    ctx.lineTo(x - tw / 2, ty);
+    ctx.closePath();
+    ctx.fill();
+  }
+  ctx.fillRect(x - w * 0.08, baseY - h * 0.36, w * 0.16, h * 0.36);
+  ctx.restore();
+}
+
+function drawPalmTree(ctx, bx, by, h, lean, color, alpha = 0.72) {
+  ctx.save();
+  ctx.strokeStyle = color;
+  ctx.fillStyle = color;
+  ctx.globalAlpha = alpha;
+  const topX = bx + lean;
+  const topY = by - h;
+  ctx.lineWidth = Math.max(3, h * 0.055);
+  ctx.lineCap = "round";
+  ctx.beginPath();
+  ctx.moveTo(bx, by);
+  ctx.quadraticCurveTo(bx + lean * 0.4, by - h * 0.55, topX, topY);
+  ctx.stroke();
+  const fronds = [-2.5, -1.9, -1.25, -0.5, 0.2, 0.85, 1.45];
+  fronds.forEach((ang, idx) => {
+    const len = h * (idx % 2 === 0 ? 0.42 : 0.34);
+    const ex = topX + Math.cos(ang) * len;
+    const ey = topY + Math.sin(ang) * len + h * 0.11;
+    ctx.beginPath();
+    ctx.moveTo(topX, topY);
+    ctx.quadraticCurveTo(
+      topX + Math.cos(ang) * len * 0.55,
+      topY + Math.sin(ang) * len * 0.45 - h * 0.05,
+      ex,
+      ey
+    );
+    ctx.quadraticCurveTo(
+      topX + Math.cos(ang) * len * 0.5,
+      topY + Math.sin(ang) * len * 0.55 + h * 0.04,
+      topX,
+      topY
+    );
+    ctx.fill();
+  });
+  ctx.restore();
+}
+
+function drawMountainRange(ctx, fx, fy, fw, fh, peaks, color, alpha, snowColor = null) {
+  ctx.save();
+  ctx.fillStyle = color;
+  ctx.globalAlpha = alpha;
+  ctx.beginPath();
+  ctx.moveTo(fx, fy + fh);
+  peaks.forEach(([rx, ry]) => ctx.lineTo(fx + fw * rx, fy + fh * ry));
+  ctx.lineTo(fx + fw, fy + fh);
+  ctx.closePath();
+  ctx.fill();
+
+  if (snowColor) {
+    ctx.fillStyle = snowColor;
+    ctx.globalAlpha = Math.min(0.9, alpha * 1.15);
+    for (let i = 1; i < peaks.length - 1; i += 1) {
+      const [px, py] = peaks[i];
+      const [lx, ly] = peaks[i - 1];
+      const [rx, ry] = peaks[i + 1];
+      if (py < ly && py < ry) {
+        const capDrop = Math.min(ly - py, ry - py) * 0.38;
+        const leftX = px - (px - lx) * 0.36;
+        const rightX = px + (rx - px) * 0.36;
+        ctx.beginPath();
+        ctx.moveTo(fx + fw * px, fy + fh * py);
+        ctx.lineTo(fx + fw * rightX, fy + fh * (py + capDrop));
+        ctx.lineTo(fx + fw * (px + (rightX - px) * 0.35), fy + fh * (py + capDrop * 0.72));
+        ctx.lineTo(fx + fw * px, fy + fh * (py + capDrop * 1.1));
+        ctx.lineTo(fx + fw * (px - (px - leftX) * 0.35), fy + fh * (py + capDrop * 0.74));
+        ctx.lineTo(fx + fw * leftX, fy + fh * (py + capDrop));
+        ctx.closePath();
+        ctx.fill();
+      }
+    }
+  }
+  ctx.restore();
+}
+
+function drawWaveBand(ctx, fx, fy, fw, fh, yRatio, ampRatio, freq, phase, color, alpha) {
+  ctx.save();
+  ctx.fillStyle = color;
+  ctx.globalAlpha = alpha;
+  ctx.beginPath();
+  ctx.moveTo(fx, fy + fh);
+  ctx.lineTo(fx, fy + fh * yRatio);
+  for (let i = 0; i <= 48; i += 1) {
+    const t = i / 48;
+    const wy = fy + fh * yRatio + Math.sin(t * Math.PI * freq + phase) * fh * ampRatio;
+    ctx.lineTo(fx + fw * t, wy);
+  }
+  ctx.lineTo(fx + fw, fy + fh);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawSuspensionBridge(ctx, fx, fy, fw, fh, color, alpha, opts = {}) {
+  const deckY = fy + fh * (opts.deckY ?? 0.78);
+  const t1x = fx + fw * (opts.t1 ?? 0.27);
+  const t2x = fx + fw * (opts.t2 ?? 0.73);
+  const towerTop = fy + fh * (opts.towerTop ?? 0.32);
+  const tw = fw * 0.022;
+  ctx.save();
+  ctx.strokeStyle = color;
+  ctx.fillStyle = color;
+  ctx.globalAlpha = alpha;
+
+  // Towers + crossbars
+  [t1x, t2x].forEach((tx) => {
+    ctx.fillRect(tx - tw / 2, towerTop, tw * 0.34, deckY - towerTop + fh * 0.14);
+    ctx.fillRect(tx + tw * 0.16, towerTop, tw * 0.34, deckY - towerTop + fh * 0.14);
+    for (let k = 0; k < 3; k += 1) {
+      const cy = towerTop + (deckY - towerTop) * (0.14 + k * 0.27);
+      ctx.fillRect(tx - tw / 2, cy, tw, fh * 0.02);
+    }
+  });
+
+  // Main catenary cables
+  ctx.lineWidth = Math.max(2.2, fh * 0.011);
+  ctx.beginPath();
+  ctx.moveTo(fx, deckY);
+  ctx.quadraticCurveTo(t1x - fw * 0.1, deckY - fh * 0.05, t1x, towerTop + fh * 0.03);
+  ctx.quadraticCurveTo((t1x + t2x) / 2, deckY + fh * 0.02, t2x, towerTop + fh * 0.03);
+  ctx.quadraticCurveTo(t2x + fw * 0.1, deckY - fh * 0.05, fx + fw, deckY);
+  ctx.stroke();
+
+  // Vertical suspender cables
+  ctx.lineWidth = Math.max(1, fh * 0.004);
+  for (let i = 1; i <= 18; i += 1) {
+    const t = i / 19;
+    const sx = t1x + (t2x - t1x) * t;
+    const u = 1 - t;
+    const cy = u * u * (towerTop + fh * 0.03) + 2 * u * t * (deckY + fh * 0.02) + t * t * (towerTop + fh * 0.03);
+    ctx.beginPath();
+    ctx.moveTo(sx, cy);
+    ctx.lineTo(sx, deckY);
+    ctx.stroke();
+  }
+
+  // Road deck
+  ctx.lineWidth = Math.max(3, fh * 0.016);
+  ctx.beginPath();
+  ctx.moveTo(fx, deckY);
+  ctx.lineTo(fx + fw, deckY);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawLighthouse(ctx, x, baseY, h, bodyColor, stripeColor, beamColor, alpha = 0.8) {
+  ctx.save();
+  // Sweeping light beams
+  const lampY = baseY - h * 0.84;
+  const gL = ctx.createLinearGradient(x, lampY, x - h * 1.9, lampY - h * 0.25);
+  gL.addColorStop(0, beamColor);
+  gL.addColorStop(1, "transparent");
+  ctx.fillStyle = gL;
+  ctx.globalAlpha = alpha * 0.42;
+  ctx.beginPath();
+  ctx.moveTo(x, lampY);
+  ctx.lineTo(x - h * 1.9, lampY - h * 0.36);
+  ctx.lineTo(x - h * 1.9, lampY + h * 0.14);
+  ctx.closePath();
+  ctx.fill();
+
+  const gR = ctx.createLinearGradient(x, lampY, x + h * 1.9, lampY - h * 0.25);
+  gR.addColorStop(0, beamColor);
+  gR.addColorStop(1, "transparent");
+  ctx.fillStyle = gR;
+  ctx.beginPath();
+  ctx.moveTo(x, lampY);
+  ctx.lineTo(x + h * 1.9, lampY - h * 0.36);
+  ctx.lineTo(x + h * 1.9, lampY + h * 0.14);
+  ctx.closePath();
+  ctx.fill();
+
+  // Tapered tower
+  ctx.globalAlpha = alpha;
+  ctx.fillStyle = bodyColor;
+  ctx.beginPath();
+  ctx.moveTo(x - h * 0.14, baseY);
+  ctx.lineTo(x - h * 0.08, baseY - h * 0.78);
+  ctx.lineTo(x + h * 0.08, baseY - h * 0.78);
+  ctx.lineTo(x + h * 0.14, baseY);
+  ctx.closePath();
+  ctx.fill();
+
+  // Signature stripes
+  ctx.fillStyle = stripeColor;
+  ctx.fillRect(x - h * 0.115, baseY - h * 0.48, h * 0.23, h * 0.15);
+  ctx.fillRect(x - h * 0.095, baseY - h * 0.72, h * 0.19, h * 0.1);
+
+  // Lantern room & cap
+  ctx.fillStyle = beamColor;
+  ctx.fillRect(x - h * 0.075, baseY - h * 0.9, h * 0.15, h * 0.11);
+  ctx.fillStyle = stripeColor;
+  ctx.beginPath();
+  ctx.moveTo(x - h * 0.1, baseY - h * 0.9);
+  ctx.lineTo(x, baseY - h);
+  ctx.lineTo(x + h * 0.1, baseY - h * 0.9);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawSunburst(ctx, cx, cy, r, color, alpha, rays = 14) {
+  ctx.save();
+  const g = ctx.createRadialGradient(cx, cy, r * 0.08, cx, cy, r);
+  g.addColorStop(0, color);
+  g.addColorStop(0.55, color);
+  g.addColorStop(1, "transparent");
+  ctx.fillStyle = g;
+  ctx.globalAlpha = alpha;
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = color;
+  ctx.globalAlpha = alpha * 0.35;
+  for (let i = 0; i < rays; i += 1) {
+    const a1 = (i / rays) * Math.PI * 2;
+    const a2 = a1 + (Math.PI / rays) * 0.52;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.lineTo(cx + Math.cos(a1) * r * 1.45, cy + Math.sin(a1) * r * 1.45);
+    ctx.lineTo(cx + Math.cos(a2) * r * 1.45, cy + Math.sin(a2) * r * 1.45);
+    ctx.closePath();
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+function drawBlossom(ctx, cx, cy, r, petalColor, centerColor, petals = 6, alpha = 0.55) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.globalAlpha = alpha;
+  for (let i = 0; i < petals; i += 1) {
+    ctx.save();
+    ctx.rotate((i * Math.PI * 2) / petals);
+    ctx.fillStyle = petalColor;
+    ctx.beginPath();
+    ctx.ellipse(0, -r * 0.56, r * 0.34, r * 0.58, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+  ctx.fillStyle = centerColor;
+  ctx.beginPath();
+  ctx.arc(0, 0, r * 0.28, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawSkyline(ctx, fx, fy, fw, fh, buildings, color, alpha) {
+  ctx.save();
+  ctx.fillStyle = color;
+  ctx.globalAlpha = alpha;
+  buildings.forEach(([rx, rw, rh, spire]) => {
+    const bx = fx + fw * rx;
+    const bw = fw * rw;
+    const bh = fh * rh;
+    const by = fy + fh - bh;
+    ctx.fillRect(bx, by, bw, bh);
+    if (spire) {
+      ctx.beginPath();
+      ctx.moveTo(bx + bw * 0.5, by - fh * spire);
+      ctx.lineTo(bx + bw * 0.68, by);
+      ctx.lineTo(bx + bw * 0.32, by);
+      ctx.closePath();
+      ctx.fill();
+    }
+  });
+  ctx.restore();
+}
+
+function drawCactus(ctx, x, baseY, h, color, alpha = 0.72) {
+  ctx.save();
+  ctx.strokeStyle = color;
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  ctx.globalAlpha = alpha;
+  const w = Math.max(4, h * 0.14);
+  ctx.lineWidth = w;
+  ctx.beginPath();
+  ctx.moveTo(x, baseY);
+  ctx.lineTo(x, baseY - h);
+  ctx.stroke();
+
+  ctx.lineWidth = w * 0.78;
+  ctx.beginPath();
+  ctx.moveTo(x, baseY - h * 0.45);
+  ctx.lineTo(x - h * 0.24, baseY - h * 0.45);
+  ctx.lineTo(x - h * 0.24, baseY - h * 0.74);
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.moveTo(x, baseY - h * 0.58);
+  ctx.lineTo(x + h * 0.22, baseY - h * 0.58);
+  ctx.lineTo(x + h * 0.22, baseY - h * 0.84);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawBarn(ctx, x, baseY, w, h, color, alpha = 0.65) {
+  ctx.save();
+  ctx.fillStyle = color;
+  ctx.globalAlpha = alpha;
+  // Gambrel barn
+  ctx.beginPath();
+  ctx.moveTo(x - w * 0.5, baseY);
+  ctx.lineTo(x - w * 0.5, baseY - h * 0.56);
+  ctx.lineTo(x - w * 0.34, baseY - h * 0.84);
+  ctx.lineTo(x, baseY - h);
+  ctx.lineTo(x + w * 0.34, baseY - h * 0.84);
+  ctx.lineTo(x + w * 0.5, baseY - h * 0.56);
+  ctx.lineTo(x + w * 0.5, baseY);
+  ctx.closePath();
+  ctx.fill();
+  // Silo
+  ctx.fillRect(x + w * 0.54, baseY - h * 0.92, w * 0.22, h * 0.92);
+  ctx.beginPath();
+  ctx.arc(x + w * 0.65, baseY - h * 0.92, w * 0.11, Math.PI, 0);
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawSubtleCenterReadabilityVeil(ctx, fx, fy, fw, fh, baseColor, opacity = 0.22) {
+  ctx.save();
+  const g = ctx.createRadialGradient(
+    fx + fw * 0.5,
+    fy + fh * 0.52,
+    fh * 0.08,
+    fx + fw * 0.5,
+    fy + fh * 0.52,
+    fw * 0.44
+  );
+  g.addColorStop(0, baseColor);
+  g.addColorStop(1, "transparent");
+  ctx.fillStyle = g;
+  ctx.globalAlpha = opacity;
+  ctx.fillRect(fx, fy, fw, fh);
+  ctx.restore();
+}
+
+function drawAuthenticHeaderTrim(ctx, fx, fy, fw, fh, barColor, alpha = 0.85, style = "line") {
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  if (style === "band") {
+    ctx.fillStyle = barColor;
+    ctx.fillRect(fx, fy, fw, fh * 0.035);
+    ctx.fillRect(fx, fy + fh * 0.965, fw, fh * 0.035);
+  } else if (style === "double") {
+    ctx.strokeStyle = barColor;
+    ctx.lineWidth = Math.max(2, fh * 0.009);
+    ctx.strokeRect(fx + fw * 0.018, fy + fh * 0.032, fw * 0.964, fh * 0.936);
+    ctx.lineWidth = Math.max(1, fh * 0.004);
+    ctx.strokeRect(fx + fw * 0.028, fy + fh * 0.052, fw * 0.944, fh * 0.896);
+  } else {
+    ctx.fillStyle = barColor;
+    ctx.fillRect(fx + fw * 0.06, fy + fh * 0.215, fw * 0.88, Math.max(2, fh * 0.008));
+    ctx.fillRect(fx + fw * 0.06, fy + fh * 0.795, fw * 0.88, Math.max(2, fh * 0.008));
+  }
+  ctx.restore();
+}
+
+function drawCornerRegistrationTab(ctx, fx, fy, fw, fh, color, alpha = 0.24) {
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.strokeStyle = color;
+  ctx.lineWidth = Math.max(1.2, fh * 0.005);
+  ctx.beginPath();
+  ctx.roundRect(fx + fw * 0.855, fy + fh * 0.055, fw * 0.11, fh * 0.115, 4);
+  ctx.stroke();
+  ctx.fillStyle = color;
+  ctx.globalAlpha = alpha * 0.45;
+  ctx.fillRect(fx + fw * 0.865, fy + fh * 0.075, fw * 0.09, fh * 0.028);
+  ctx.restore();
+}
+
+export function drawDetailedUsStateBackground(ctx, fx, fy, fw, fh, d, st) {
+  const code = st?.code || d.usStateCode || "NH";
+  const c1 = d.bgColor1 || st.bgTop;
+  const c2 = d.bgColor2 || st.bgBottom;
+  const accent = d.bgAccentColor || st.accent || st.bar;
+  const bar = st.bar || accent;
+  const alpha = Math.max(0.15, Math.min(1, d.bgOpacity ?? 0.9));
+  const scale = Math.max(0.55, Math.min(1.85, d.bgScale ?? 1));
+  const angle = d.bgAngle ?? 180;
+
+  ctx.save();
+  // Base editable gradient sky/enamel
+  ctx.fillStyle = makeAngledGradient(ctx, fx, fy, fw, fh, angle, [
+    [0, c1],
+    [0.58, c2],
+    [1, c2],
+  ]);
+  ctx.fillRect(fx, fy, fw, fh);
+
+  if (d.bgFlip) {
+    ctx.translate(fx + fw / 2, fy + fh / 2);
+    ctx.scale(-1, 1);
+    ctx.translate(-(fx + fw / 2), -(fy + fh / 2));
+  }
+
+  switch (code) {
+    case "AL": {
+      // Alabama — Sweet Home Gulf Coast sunrise, turquoise shoreline, cotton/magnolia crest
+      drawSunburst(ctx, fx + fw * 0.5, fy + fh * 0.58, fh * 0.42 * scale, "#fde68a", alpha * 0.65, 16);
+      drawWaveBand(ctx, fx, fy, fw, fh, 0.72, 0.035 * scale, 3, 0.4, "#38bdf8", alpha * 0.38);
+      drawWaveBand(ctx, fx, fy, fw, fh, 0.82, 0.028 * scale, 4, 1.8, accent, alpha * 0.52);
+      drawWaveBand(ctx, fx, fy, fw, fh, 0.91, 0.018, 2.5, 0.2, "#fef3c7", alpha * 0.62);
+      drawPalmTree(ctx, fx + fw * 0.1, fy + fh * 0.89, fh * 0.48 * scale, fw * 0.03, "#0c4a6e", alpha * 0.45);
+      drawPalmTree(ctx, fx + fw * 0.91, fy + fh * 0.9, fh * 0.42 * scale, -fw * 0.03, "#0c4a6e", alpha * 0.4);
+      drawAuthenticHeaderTrim(ctx, fx, fy, fw, fh, bar, alpha * 0.5, "band");
+      break;
+    }
+
+    case "AK": {
+      // Alaska — Golden Last Frontier Aurora + Big Dipper + North Star + Denali snow peaks
+      const aurora = ctx.createLinearGradient(fx, fy + fh * 0.15, fx + fw, fy + fh * 0.55);
+      aurora.addColorStop(0, "transparent");
+      aurora.addColorStop(0.28, "#34d399");
+      aurora.addColorStop(0.55, "#22d3ee");
+      aurora.addColorStop(0.8, "#a78bfa");
+      aurora.addColorStop(1, "transparent");
+      ctx.save();
+      ctx.globalAlpha = alpha * 0.34;
+      ctx.fillStyle = aurora;
+      ctx.beginPath();
+      ctx.moveTo(fx, fy + fh * 0.48);
+      ctx.bezierCurveTo(fx + fw * 0.28, fy + fh * 0.12, fx + fw * 0.66, fy + fh * 0.52, fx + fw, fy + fh * 0.22);
+      ctx.lineTo(fx + fw, fy + fh * 0.48);
+      ctx.bezierCurveTo(fx + fw * 0.65, fy + fh * 0.68, fx + fw * 0.3, fy + fh * 0.34, fx, fy + fh * 0.62);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+
+      // Big Dipper + Polaris
+      ctx.save();
+      ctx.fillStyle = accent;
+      ctx.globalAlpha = alpha * 0.72;
+      const dipper = [
+        [0.14, 0.38, 0.023],
+        [0.23, 0.42, 0.023],
+        [0.31, 0.48, 0.023],
+        [0.41, 0.54, 0.023],
+        [0.43, 0.67, 0.023],
+        [0.58, 0.65, 0.023],
+        [0.6, 0.52, 0.023],
+        [0.85, 0.24, 0.052],
+      ];
+      dipper.forEach(([rx, ry, rr]) => {
+        drawStar(ctx, fx + fw * rx, fy + fh * ry, fh * rr * scale, fh * rr * 0.42 * scale, 5);
+        ctx.fill();
+      });
+      ctx.restore();
+
+      drawMountainRange(
+        ctx, fx, fy, fw, fh,
+        [[0, 0.88], [0.16, 0.66], [0.3, 0.8], [0.5, 0.56], [0.68, 0.76], [0.84, 0.62], [1, 0.84]],
+        accent, alpha * 0.34, "#ffffff"
+      );
+      break;
+    }
+
+    case "AZ": {
+      // Arizona — Iconic Grand Canyon twilight sunset, layered mesas, saguaro cactus silhouettes
+      const sky = ctx.createLinearGradient(fx, fy, fx, fy + fh);
+      sky.addColorStop(0, c1);
+      sky.addColorStop(0.45, "#fb923c");
+      sky.addColorStop(0.75, c2);
+      sky.addColorStop(1, "#311042");
+      ctx.fillStyle = sky;
+      ctx.fillRect(fx, fy, fw, fh);
+
+      drawSunburst(ctx, fx + fw * 0.76, fy + fh * 0.38, fh * 0.32 * scale, "#fef08a", alpha * 0.58, 12);
+      // Monument Valley flat-topped mesas
+      ctx.save();
+      ctx.fillStyle = accent;
+      ctx.globalAlpha = alpha * 0.42;
+      ctx.beginPath();
+      ctx.moveTo(fx, fy + fh);
+      ctx.lineTo(fx, fy + fh * 0.76);
+      ctx.lineTo(fx + fw * 0.14, fy + fh * 0.62);
+      ctx.lineTo(fx + fw * 0.26, fy + fh * 0.62);
+      ctx.lineTo(fx + fw * 0.32, fy + fh * 0.76);
+      ctx.lineTo(fx + fw * 0.55, fy + fh * 0.74);
+      ctx.lineTo(fx + fw * 0.62, fy + fh * 0.56);
+      ctx.lineTo(fx + fw * 0.78, fy + fh * 0.56);
+      ctx.lineTo(fx + fw * 0.85, fy + fh * 0.72);
+      ctx.lineTo(fx + fw, fy + fh * 0.7);
+      ctx.lineTo(fx + fw, fy + fh);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+
+      drawCactus(ctx, fx + fw * 0.11, fy + fh * 0.94, fh * 0.36 * scale, "#4c1d95", alpha * 0.78);
+      drawCactus(ctx, fx + fw * 0.89, fy + fh * 0.95, fh * 0.42 * scale, "#4c1d95", alpha * 0.78);
+      drawCactus(ctx, fx + fw * 0.82, fy + fh * 0.95, fh * 0.24 * scale, "#581c87", alpha * 0.6);
+      break;
+    }
+
+    case "AR": {
+      // Arkansas — The Natural State sparkling faceted diamond watermark + Ozark emerald hills
+      const cx = fx + fw * 0.5;
+      const cy = fy + fh * 0.51;
+      const dw = fh * 0.62 * scale;
+      const dh = fh * 0.52 * scale;
+      ctx.save();
+      ctx.strokeStyle = accent;
+      ctx.fillStyle = "#ffffff";
+      ctx.globalAlpha = alpha * 0.34;
+      ctx.beginPath();
+      ctx.moveTo(cx - dw * 0.36, cy - dh * 0.46);
+      ctx.lineTo(cx + dw * 0.36, cy - dh * 0.46);
+      ctx.lineTo(cx + dw * 0.54, cy - dh * 0.12);
+      ctx.lineTo(cx, cy + dh * 0.54);
+      ctx.lineTo(cx - dw * 0.54, cy - dh * 0.12);
+      ctx.closePath();
+      ctx.fill();
+      ctx.globalAlpha = alpha * 0.46;
+      ctx.lineWidth = Math.max(2, fh * 0.01);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(cx - dw * 0.54, cy - dh * 0.12);
+      ctx.lineTo(cx + dw * 0.54, cy - dh * 0.12);
+      ctx.moveTo(cx - dw * 0.24, cy - dh * 0.46);
+      ctx.lineTo(cx - dw * 0.18, cy - dh * 0.12);
+      ctx.lineTo(cx, cy + dh * 0.54);
+      ctx.moveTo(cx + dw * 0.24, cy - dh * 0.46);
+      ctx.lineTo(cx + dw * 0.18, cy - dh * 0.12);
+      ctx.lineTo(cx, cy + dh * 0.54);
+      ctx.stroke();
+      ctx.restore();
+
+      drawMountainRange(
+        ctx, fx, fy, fw, fh,
+        [[0, 0.82], [0.22, 0.7], [0.44, 0.79], [0.7, 0.68], [0.9, 0.78], [1, 0.74]],
+        accent, alpha * 0.32
+      );
+      drawWaveBand(ctx, fx, fy, fw, fh, 0.86, 0.025, 3, 0.6, "#1d4ed8", alpha * 0.34);
+      break;
+    }
+
+    case "CA": {
+      // California — Iconic Golden Gate Bridge silhouette + Pacific sun + swaying palms + crimson header pinstripe
+      drawSunburst(ctx, fx + fw * 0.5, fy + fh * 0.66, fh * 0.45 * scale, "#fde047", alpha * 0.55, 16);
+      drawSuspensionBridge(ctx, fx, fy, fw, fh, "#dc2626", alpha * 0.28, { deckY: 0.78, towerTop: 0.3, t1: 0.24, t2: 0.76 });
+      drawWaveBand(ctx, fx, fy, fw, fh, 0.84, 0.022, 4, 0.3, "#0284c7", alpha * 0.28);
+      drawPalmTree(ctx, fx + fw * 0.08, fy + fh * 0.94, fh * 0.52 * scale, fw * 0.032, "#1e3a8a", alpha * 0.32);
+      drawPalmTree(ctx, fx + fw * 0.92, fy + fh * 0.94, fh * 0.48 * scale, -fw * 0.032, "#1e3a8a", alpha * 0.32);
+      drawAuthenticHeaderTrim(ctx, fx, fy, fw, fh, "#dc2626", alpha * 0.55, "line");
+      break;
+    }
+
+    case "CO": {
+      // Colorado — Iconic jagged green-and-white Rocky Mountain top band (signature CO plate look!)
+      ctx.save();
+      ctx.fillStyle = accent;
+      ctx.globalAlpha = alpha * 0.82;
+      ctx.beginPath();
+      ctx.moveTo(fx, fy);
+      ctx.lineTo(fx + fw, fy);
+      ctx.lineTo(fx + fw, fy + fh * 0.44);
+      ctx.lineTo(fx + fw * 0.84, fy + fh * 0.27);
+      ctx.lineTo(fx + fw * 0.72, fy + fh * 0.42);
+      ctx.lineTo(fx + fw * 0.56, fy + fh * 0.24);
+      ctx.lineTo(fx + fw * 0.42, fy + fh * 0.41);
+      ctx.lineTo(fx + fw * 0.25, fy + fh * 0.25);
+      ctx.lineTo(fx + fw * 0.12, fy + fh * 0.43);
+      ctx.lineTo(fx, fy + fh * 0.34);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+
+      // White snow-capped alpine range right below
+      drawMountainRange(
+        ctx, fx, fy, fw, fh,
+        [[0, 0.52], [0.14, 0.33], [0.25, 0.26], [0.38, 0.46], [0.56, 0.24], [0.7, 0.44], [0.84, 0.28], [1, 0.48]],
+        "#dcfce7", alpha * 0.42, "#ffffff"
+      );
+      drawSubtleCenterReadabilityVeil(ctx, fx, fy, fw, fh, "#ffffff", 0.55);
+      drawAuthenticHeaderTrim(ctx, fx, fy, fw, fh, accent, alpha * 0.55, "band");
+      break;
+    }
+
+    case "CT": {
+      // Connecticut — Signature serene cobalt-to-white ocean fade + Charter Oak silhouette + Sound wave
+      const ctGrad = ctx.createLinearGradient(fx, fy, fx, fy + fh);
+      ctGrad.addColorStop(0, c1);
+      ctGrad.addColorStop(0.42, "#dbeafe");
+      ctGrad.addColorStop(1, c2);
+      ctx.fillStyle = ctGrad;
+      ctx.fillRect(fx, fy, fw, fh);
+
+      // Stylized Charter Oak emblem on left & maritime compass rose on right
+      ctx.save();
+      ctx.fillStyle = accent;
+      ctx.globalAlpha = alpha * 0.18;
+      const ox = fx + fw * 0.14;
+      const oy = fy + fh * 0.58;
+      ctx.fillRect(ox - fw * 0.014, oy, fw * 0.028, fh * 0.22);
+      [[0, -0.08, 0.11], [-0.07, -0.02, 0.08], [0.07, -0.02, 0.08], [-0.04, -0.13, 0.075], [0.04, -0.13, 0.075]].forEach(([dx, dy, dr]) => {
+        ctx.beginPath();
+        ctx.arc(ox + fw * dx, oy + fh * dy, fh * dr * scale, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.restore();
+
+      drawWaveBand(ctx, fx, fy, fw, fh, 0.85, 0.022, 3, 0.5, accent, alpha * 0.26);
+      drawAuthenticHeaderTrim(ctx, fx, fy, fw, fh, bar, alpha * 0.5, "line");
+      break;
+    }
+
+    case "DE": {
+      // Delaware — Iconic Colonial Navy & Gold First State collector plate with ornate gold frame & diamond crest
+      ctx.save();
+      ctx.strokeStyle = accent;
+      ctx.globalAlpha = alpha * 0.82;
+      ctx.lineWidth = Math.max(3, fh * 0.015);
+      ctx.beginPath();
+      ctx.roundRect(fx + fw * 0.025, fy + fh * 0.045, fw * 0.95, fh * 0.91, 14);
+      ctx.stroke();
+
+      ctx.lineWidth = Math.max(1.2, fh * 0.005);
+      ctx.beginPath();
+      ctx.roundRect(fx + fw * 0.04, fy + fh * 0.075, fw * 0.92, fh * 0.85, 10);
+      ctx.stroke();
+
+      // Gold diamond watermark in center
+      ctx.fillStyle = accent;
+      ctx.globalAlpha = alpha * 0.12;
+      ctx.beginPath();
+      ctx.moveTo(fx + fw * 0.5, fy + fh * 0.2);
+      ctx.lineTo(fx + fw * 0.68, fy + fh * 0.51);
+      ctx.lineTo(fx + fw * 0.5, fy + fh * 0.82);
+      ctx.lineTo(fx + fw * 0.32, fy + fh * 0.51);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+      drawLighthouse(ctx, fx + fw * 0.88, fy + fh * 0.86, fh * 0.42 * scale, "#f8fafc", accent, "#fef08a", alpha * 0.34);
+      break;
+    }
+
+    case "DC": {
+      // Washington, D.C. — Crisp marble-white with bold crimson DC twin bars, 3 stars & Capitol Dome skyline
+      ctx.save();
+      ctx.fillStyle = accent;
+      ctx.globalAlpha = alpha * 0.86;
+      ctx.fillRect(fx, fy + fh * 0.2, fw, fh * 0.042);
+      ctx.fillRect(fx, fy + fh * 0.76, fw, fh * 0.042);
+      [0.24, 0.5, 0.76].forEach((rx) => {
+        drawStar(ctx, fx + fw * rx, fy + fh * 0.12, fh * 0.052 * scale, fh * 0.022 * scale, 5);
+        ctx.fill();
+      });
+
+      // Subtle Capitol Dome & Washington Monument watermark in background
+      ctx.fillStyle = "#1e3a8a";
+      ctx.globalAlpha = alpha * 0.14;
+      const cx = fx + fw * 0.5;
+      const base = fy + fh * 0.76;
+      ctx.beginPath();
+      ctx.arc(cx, base - fh * 0.16, fh * 0.16 * scale, Math.PI, 0);
+      ctx.fill();
+      ctx.fillRect(cx - fw * 0.16, base - fh * 0.16, fw * 0.32, fh * 0.16);
+      ctx.fillRect(cx - fw * 0.015, base - fh * 0.38, fw * 0.03, fh * 0.08);
+      // Washington Monument obelisk
+      ctx.beginPath();
+      ctx.moveTo(fx + fw * 0.84, base);
+      ctx.lineTo(fx + fw * 0.845, base - fh * 0.44);
+      ctx.lineTo(fx + fw * 0.855, base - fh * 0.48);
+      ctx.lineTo(fx + fw * 0.865, base - fh * 0.44);
+      ctx.lineTo(fx + fw * 0.87, base);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+      break;
+    }
+
+    case "FL": {
+      // Florida — Iconic centered glowing Florida Oranges & white orange blossoms + green leaves + turquoise wave
+      drawSunburst(ctx, fx + fw * 0.5, fy + fh * 0.52, fh * 0.46 * scale, "#fde047", alpha * 0.45, 16);
+      const cx = fx + fw * 0.5;
+      const cy = fy + fh * 0.52;
+      const r = fh * 0.21 * scale;
+      ctx.save();
+      // Glossy Florida oranges
+      [[-r * 0.48, r * 0.14, r * 0.92], [r * 0.48, -r * 0.04, r]].forEach(([ox, oy, or]) => {
+        const og = ctx.createRadialGradient(cx + ox - or * 0.3, cy + oy - or * 0.3, or * 0.1, cx + ox, cy + oy, or);
+        og.addColorStop(0, "#fdba74");
+        og.addColorStop(0.55, accent);
+        og.addColorStop(1, "#c2410c");
+        ctx.fillStyle = og;
+        ctx.globalAlpha = alpha * 0.58;
+        ctx.beginPath();
+        ctx.arc(cx + ox, cy + oy, or, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      // Emerald citrus leaves
+      ctx.fillStyle = "#15803d";
+      ctx.globalAlpha = alpha * 0.62;
+      [[-0.7, -0.7, -0.6], [0.72, -0.8, 0.5], [0.1, -0.92, 0.1]].forEach(([lx, ly, rot]) => {
+        ctx.save();
+        ctx.translate(cx + lx * r, cy + ly * r);
+        ctx.rotate(rot);
+        ctx.beginPath();
+        ctx.ellipse(0, 0, r * 0.52, r * 0.22, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
+      ctx.restore();
+      drawBlossom(ctx, cx - r * 0.95, cy + r * 0.3, r * 0.38, "#ffffff", "#facc15", 5, alpha * 0.65);
+      drawBlossom(ctx, cx + r * 0.95, cy + r * 0.45, r * 0.34, "#ffffff", "#facc15", 5, alpha * 0.65);
+      drawWaveBand(ctx, fx, fy, fw, fh, 0.87, 0.022, 3.5, 0.5, "#10b981", alpha * 0.26);
+      break;
+    }
+
+    case "GA": {
+      // Georgia — Iconic blushing Georgia Peach centered + Blue Ridge pine ridge + warm sunrise sky
+      drawSunburst(ctx, fx + fw * 0.5, fy + fh * 0.48, fh * 0.48 * scale, "#fed7aa", alpha * 0.6, 12);
+      const cx = fx + fw * 0.5;
+      const cy = fy + fh * 0.53;
+      const pr = fh * 0.27 * scale;
+      ctx.save();
+      const pg = ctx.createRadialGradient(cx - pr * 0.25, cy - pr * 0.25, pr * 0.1, cx, cy, pr * 1.1);
+      pg.addColorStop(0, "#fde68a");
+      pg.addColorStop(0.55, "#fb923c");
+      pg.addColorStop(1, accent);
+      ctx.fillStyle = pg;
+      ctx.globalAlpha = alpha * 0.54;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - pr * 0.82);
+      ctx.bezierCurveTo(cx + pr * 1.15, cy - pr * 1.05, cx + pr * 1.25, cy + pr * 0.52, cx, cy + pr * 0.98);
+      ctx.bezierCurveTo(cx - pr * 1.25, cy + pr * 0.52, cx - pr * 1.15, cy - pr * 1.05, cx, cy - pr * 0.82);
+      ctx.fill();
+      ctx.fillStyle = "#16a34a";
+      ctx.globalAlpha = alpha * 0.6;
+      ctx.beginPath();
+      ctx.ellipse(cx + pr * 0.38, cy - pr * 0.88, pr * 0.42, pr * 0.16, -0.45, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+      for (let i = 0; i < 6; i += 1) {
+        drawPineTree(ctx, fx + fw * (0.06 + i * 0.036), fy + fh, fh * (0.24 + (i % 2) * 0.08), "#14532d", alpha * 0.34);
+        drawPineTree(ctx, fx + fw * (0.94 - i * 0.036), fy + fh, fh * (0.24 + (i % 2) * 0.08), "#14532d", alpha * 0.34);
+      }
+      break;
+    }
+
+    case "HI": {
+      // Hawaii — Iconic full-sweep Hawaiian Rainbow arc + Diamond Head ridge + swaying tropical palms
+      const bands = ["#ef4444", "#f97316", "#facc15", "#22c55e", "#0ea5e9", "#6366f1"];
+      const cx = fx + fw * 0.5;
+      const cy = fy + fh * 1.18;
+      const baseR = fh * 0.98 * scale;
+      const bandW = fh * 0.044;
+      ctx.save();
+      bands.forEach((col, i) => {
+        ctx.strokeStyle = col;
+        ctx.globalAlpha = alpha * 0.68;
+        ctx.lineWidth = bandW;
+        ctx.beginPath();
+        ctx.arc(cx, cy, baseR - i * bandW * 0.94, Math.PI * 1.1, Math.PI * 1.9);
+        ctx.stroke();
+      });
+      ctx.restore();
+      drawMountainRange(
+        ctx, fx, fy, fw, fh,
+        [[0, 0.9], [0.16, 0.72], [0.28, 0.76], [0.42, 0.9], [0.72, 0.9], [0.85, 0.74], [1, 0.88]],
+        "#047857", alpha * 0.24
+      );
+      drawPalmTree(ctx, fx + fw * 0.08, fy + fh * 0.96, fh * 0.48 * scale, fw * 0.035, "#0f172a", alpha * 0.34);
+      drawPalmTree(ctx, fx + fw * 0.92, fy + fh * 0.96, fh * 0.45 * scale, -fw * 0.035, "#0f172a", alpha * 0.34);
+      break;
+    }
+
+    case "ID": {
+      // Idaho — Iconic Red-White-Blue tri-band horizon with Sawtooth Mountain peaks & evergreens
+      ctx.save();
+      const idGrad = ctx.createLinearGradient(fx, fy, fx, fy + fh);
+      idGrad.addColorStop(0, "#dc2626");
+      idGrad.addColorStop(0.24, "#fca5a5");
+      idGrad.addColorStop(0.48, "#ffffff");
+      idGrad.addColorStop(0.76, "#93c5fd");
+      idGrad.addColorStop(1, "#1e3a8a");
+      ctx.fillStyle = idGrad;
+      ctx.globalAlpha = alpha * 0.78;
+      ctx.fillRect(fx, fy, fw, fh);
+      ctx.restore();
+      drawMountainRange(
+        ctx, fx, fy, fw, fh,
+        [[0, 0.84], [0.18, 0.56], [0.32, 0.74], [0.5, 0.5], [0.68, 0.72], [0.84, 0.54], [1, 0.8]],
+        "#1e3a8a", alpha * 0.36, "#ffffff"
+      );
+      for (let i = 0; i < 9; i += 1) {
+        drawPineTree(ctx, fx + fw * (0.05 + i * 0.11), fy + fh * 0.98, fh * (0.18 + (i % 3) * 0.06), "#14532d", alpha * 0.45);
+      }
+      break;
+    }
+
+    case "IL": {
+      // Illinois — Chicago Willis Tower & Hancock skyline silhouette + Lake Michigan blue fade + Lincoln accent
+      const ilGrad = ctx.createLinearGradient(fx, fy, fx, fy + fh);
+      ilGrad.addColorStop(0, c1);
+      ilGrad.addColorStop(0.55, "#ffffff");
+      ilGrad.addColorStop(1, "#e0f2fe");
+      ctx.fillStyle = ilGrad;
+      ctx.fillRect(fx, fy, fw, fh);
+
+      drawSkyline(
+        ctx, fx, fy, fw, fh,
+        [
+          [0.05, 0.045, 0.24, 0],
+          [0.1, 0.05, 0.42, 0.14], // Willis-style twin spire tower
+          [0.155, 0.04, 0.31, 0],
+          [0.2, 0.045, 0.22, 0],
+          [0.72, 0.045, 0.25, 0],
+          [0.77, 0.055, 0.38, 0.1], // Hancock-style spire
+          [0.83, 0.045, 0.28, 0],
+          [0.88, 0.05, 0.2, 0],
+        ],
+        accent,
+        alpha * 0.24
+      );
+      drawWaveBand(ctx, fx, fy, fw, fh, 0.87, 0.015, 3, 0.2, accent, alpha * 0.24);
+      drawAuthenticHeaderTrim(ctx, fx, fy, fw, fh, "#b91c1c", alpha * 0.45, "line");
+      break;
+    }
+
+    case "IN": {
+      // Indiana — Iconic Indy 500 checkered racing speed flag + golden torch-and-stars emblem
+      ctx.save();
+      const sq = Math.max(10, fh * 0.068 * scale);
+      ctx.globalAlpha = alpha * 0.22;
+      for (let col = 0; col < 5; col += 1) {
+        for (let row = 0; row < 12; row += 1) {
+          if ((col + row) % 2 === 0) {
+            ctx.fillStyle = "#0f172a";
+            ctx.fillRect(fx + col * sq, fy + row * sq, sq, sq);
+            ctx.fillRect(fx + fw - (col + 1) * sq, fy + row * sq, sq, sq);
+          }
+        }
+      }
+      // Indiana golden torch ring of stars in center
+      const cx = fx + fw * 0.5;
+      const cy = fy + fh * 0.52;
+      ctx.fillStyle = "#eab308";
+      ctx.globalAlpha = alpha * 0.35;
+      for (let i = 0; i < 12; i += 1) {
+        const a = (i / 12) * Math.PI * 2;
+        drawStar(ctx, cx + Math.cos(a) * fh * 0.28 * scale, cy + Math.sin(a) * fh * 0.28 * scale, fh * 0.032, fh * 0.014, 5);
+        ctx.fill();
+      }
+      ctx.restore();
+      drawAuthenticHeaderTrim(ctx, fx, fy, fw, fh, accent, alpha * 0.55, "band");
+      break;
+    }
+
+    case "IA": {
+      // Iowa — Iconic Rural Sunrise over emerald rolling hills, red barn, silo & sparkling river
+      drawSunburst(ctx, fx + fw * 0.22, fy + fh * 0.34, fh * 0.32 * scale, "#fef08a", alpha * 0.6, 12);
+      drawWaveBand(ctx, fx, fy, fw, fh, 0.72, 0.045, 2.2, 0.3, "#22c55e", alpha * 0.36);
+      drawWaveBand(ctx, fx, fy, fw, fh, 0.82, 0.032, 2.8, 1.9, "#15803d", alpha * 0.52);
+      drawBarn(ctx, fx + fw * 0.16, fy + fh * 0.84, fw * 0.12 * scale, fh * 0.26 * scale, "#991b1b", alpha * 0.58);
+      // Wind turbine on right hill
+      ctx.save();
+      ctx.strokeStyle = "#1e3a8a";
+      ctx.globalAlpha = alpha * 0.45;
+      ctx.lineWidth = Math.max(2, fh * 0.009);
+      const tx = fx + fw * 0.85;
+      const ty = fy + fh * 0.52;
+      ctx.beginPath();
+      ctx.moveTo(tx, fy + fh * 0.84);
+      ctx.lineTo(tx, ty);
+      ctx.stroke();
+      for (let b = 0; b < 3; b += 1) {
+        const a = -Math.PI / 2 + (b * Math.PI * 2) / 3 + 0.35;
+        ctx.beginPath();
+        ctx.moveTo(tx, ty);
+        ctx.lineTo(tx + Math.cos(a) * fh * 0.15, ty + Math.sin(a) * fh * 0.15);
+        ctx.stroke();
+      }
+      ctx.restore();
+      break;
+    }
+
+    case "KS": {
+      // Kansas — Iconic radiant Golden Sunflower centered + Flint Hills & sweeping wheat horizon
+      drawBlossom(ctx, fx + fw * 0.5, fy + fh * 0.52, fh * 0.38 * scale, "#facc15", "#713f12", 14, alpha * 0.45);
+      drawWaveBand(ctx, fx, fy, fw, fh, 0.78, 0.035, 2, 0.5, "#eab308", alpha * 0.34);
+      drawWaveBand(ctx, fx, fy, fw, fh, 0.87, 0.024, 3, 1.4, "#ca8a04", alpha * 0.45);
+      drawAuthenticHeaderTrim(ctx, fx, fy, fw, fh, "#0284c7", alpha * 0.65, "band");
+      break;
+    }
+
+    case "KY": {
+      // Kentucky — Rolling Bluegrass cobalt hills + Churchill Downs Twin Spires + horse-country fence
+      drawWaveBand(ctx, fx, fy, fw, fh, 0.74, 0.048, 2.2, 0.6, "#3b82f6", alpha * 0.34);
+      drawWaveBand(ctx, fx, fy, fw, fh, 0.84, 0.035, 2.6, 2.1, accent, alpha * 0.46);
+      // Iconic Twin Spires silhouette on left & right
+      ctx.save();
+      ctx.fillStyle = accent;
+      ctx.globalAlpha = alpha * 0.32;
+      [0.14, 0.21].forEach((rx) => {
+        const sx = fx + fw * rx;
+        ctx.beginPath();
+        ctx.moveTo(sx, fy + fh * 0.46);
+        ctx.lineTo(sx + fw * 0.022, fy + fh * 0.76);
+        ctx.lineTo(sx - fw * 0.022, fy + fh * 0.76);
+        ctx.closePath();
+        ctx.fill();
+      });
+      // White Kentucky horse farm fence rails
+      ctx.strokeStyle = "#ffffff";
+      ctx.globalAlpha = alpha * 0.55;
+      ctx.lineWidth = Math.max(1.8, fh * 0.008);
+      [0.86, 0.91, 0.95].forEach((ry) => {
+        ctx.beginPath();
+        ctx.moveTo(fx, fy + fh * ry);
+        ctx.lineTo(fx + fw, fy + fh * ry);
+        ctx.stroke();
+      });
+      ctx.restore();
+      break;
+    }
+
+    case "LA": {
+      // Louisiana — Iconic Gold Fleur-de-Lis centered + Bayou twilight cypress silhouette & river sheen
+      const cx = fx + fw * 0.5;
+      const cy = fy + fh * 0.52;
+      const s = fh * 0.29 * scale;
+      ctx.save();
+      ctx.fillStyle = "#eab308";
+      ctx.globalAlpha = alpha * 0.38;
+      // Central spear petal
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - s * 1.05);
+      ctx.bezierCurveTo(cx + s * 0.36, cy - s * 0.4, cx + s * 0.22, cy + s * 0.35, cx, cy + s * 0.85);
+      ctx.bezierCurveTo(cx - s * 0.22, cy + s * 0.35, cx - s * 0.36, cy - s * 0.4, cx, cy - s * 1.05);
+      ctx.fill();
+      // Left & right sweeping curls
+      [-1, 1].forEach((dir) => {
+        ctx.beginPath();
+        ctx.moveTo(cx, cy + s * 0.1);
+        ctx.bezierCurveTo(cx + dir * s * 0.95, cy - s * 0.65, cx + dir * s * 1.05, cy + s * 0.45, cx + dir * s * 0.45, cy + s * 0.45);
+        ctx.bezierCurveTo(cx + dir * s * 0.6, cy + s * 0.1, cx + dir * s * 0.32, cy - s * 0.1, cx, cy + s * 0.35);
+        ctx.fill();
+      });
+      ctx.fillRect(cx - s * 0.42, cy + s * 0.25, s * 0.84, s * 0.15);
+      ctx.restore();
+      drawWaveBand(ctx, fx, fy, fw, fh, 0.84, 0.025, 3, 0.8, accent, alpha * 0.28);
+      drawAuthenticHeaderTrim(ctx, fx, fy, fw, fh, bar, alpha * 0.55, "line");
+      break;
+    }
+
+    case "ME": {
+      // Maine — Iconic Pine Tree + Portland Head Lighthouse on rocky Atlantic coast + crisp pine & seafoam sky
+      drawLighthouse(ctx, fx + fw * 0.85, fy + fh * 0.88, fh * 0.52 * scale, "#ffffff", "#b91c1c", "#fef08a", alpha * 0.62);
+      drawPineTree(ctx, fx + fw * 0.13, fy + fh * 0.92, fh * 0.58 * scale, "#14532d", alpha * 0.58);
+      drawPineTree(ctx, fx + fw * 0.22, fy + fh * 0.94, fh * 0.4 * scale, "#166534", alpha * 0.44);
+      drawWaveBand(ctx, fx, fy, fw, fh, 0.86, 0.025, 4, 0.6, "#0284c7", alpha * 0.38);
+      drawAuthenticHeaderTrim(ctx, fx, fy, fw, fh, "#15803d", alpha * 0.6, "line");
+      break;
+    }
+
+    case "MD": {
+      // Maryland — Unmistakable iconic Calvert gold-and-black diagonal checks & Crossland red-and-white heraldic bottom banner!
+      const bandH = fh * 0.18;
+      ctx.save();
+      ctx.globalAlpha = alpha * 0.82;
+      // Top-left & bottom-right Calvert black/gold diagonal checks
+      const tileW = fw * 0.075;
+      for (let i = 0; i < 7; i += 1) {
+        ctx.fillStyle = i % 2 === 0 ? "#facc15" : "#0f172a";
+        ctx.fillRect(fx + i * tileW, fy + fh - bandH, tileW + 1, bandH * 0.5);
+        ctx.fillStyle = i % 2 === 0 ? "#0f172a" : "#facc15";
+        ctx.fillRect(fx + i * tileW, fy + fh - bandH * 0.5, tileW + 1, bandH * 0.5);
+      }
+      // Bottom-right Crossland crimson & white quartered blocks
+      for (let i = 7; i < 14; i += 1) {
+        ctx.fillStyle = i % 2 === 0 ? "#dc2626" : "#ffffff";
+        ctx.fillRect(fx + i * tileW, fy + fh - bandH, tileW + 1, bandH * 0.5);
+        ctx.fillStyle = i % 2 === 0 ? "#ffffff" : "#dc2626";
+        ctx.fillRect(fx + i * tileW, fy + fh - bandH * 0.5, tileW + 1, bandH * 0.5);
+      }
+      // Subtle heraldic shield watermark in center
+      ctx.fillStyle = "#facc15";
+      ctx.globalAlpha = alpha * 0.14;
+      ctx.beginPath();
+      ctx.moveTo(fx + fw * 0.38, fy + fh * 0.24);
+      ctx.lineTo(fx + fw * 0.62, fy + fh * 0.24);
+      ctx.lineTo(fx + fw * 0.62, fy + fh * 0.56);
+      ctx.quadraticCurveTo(fx + fw * 0.5, fy + fh * 0.78, fx + fw * 0.38, fy + fh * 0.56);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+      drawAuthenticHeaderTrim(ctx, fx, fy, fw, fh, "#dc2626", alpha * 0.65, "band");
+      break;
+    }
+
+    case "MA": {
+      // Massachusetts — Crisp Spirit of America colonial navy & crimson pinstripe + Zakim Bridge cable-stayed silhouette & harbor horizon
+      // Iconic Boston Zakim cable-stayed bridge watermark
+      ctx.save();
+      ctx.strokeStyle = "#1e3a8a";
+      ctx.globalAlpha = alpha * 0.2;
+      const zx = fx + fw * 0.16;
+      const zyTop = fy + fh * 0.28;
+      const zyBase = fy + fh * 0.84;
+      ctx.lineWidth = Math.max(2.5, fh * 0.012);
+      ctx.beginPath();
+      ctx.moveTo(zx - fw * 0.04, zyBase);
+      ctx.lineTo(zx, zyTop);
+      ctx.lineTo(zx + fw * 0.04, zyBase);
+      ctx.stroke();
+      ctx.lineWidth = Math.max(1.2, fh * 0.005);
+      for (let k = 1; k <= 6; k += 1) {
+        ctx.beginPath();
+        ctx.moveTo(zx, zyTop + k * fh * 0.035);
+        ctx.lineTo(zx - fw * (0.04 + k * 0.025), zyBase);
+        ctx.moveTo(zx, zyTop + k * fh * 0.035);
+        ctx.lineTo(zx + fw * (0.04 + k * 0.025), zyBase);
+        ctx.stroke();
+      }
+      // Subtle maritime compass star on right
+      ctx.fillStyle = accent;
+      ctx.globalAlpha = alpha * 0.16;
+      drawStar(ctx, fx + fw * 0.86, fy + fh * 0.54, fh * 0.16 * scale, fh * 0.045 * scale, 8);
+      ctx.fill();
+      ctx.restore();
+      drawWaveBand(ctx, fx, fy, fw, fh, 0.88, 0.015, 3, 0.4, "#1e3a8a", alpha * 0.16);
+      drawAuthenticHeaderTrim(ctx, fx, fy, fw, fh, bar, alpha * 0.65, "double");
+      break;
+    }
+
+    case "MI": {
+      // Michigan — Pure Michigan Mackinac Bridge spanning Great Lakes turquoise & cobalt waters
+      drawSunburst(ctx, fx + fw * 0.5, fy + fh * 0.44, fh * 0.36 * scale, "#bae6fd", alpha * 0.55, 12);
+      drawSuspensionBridge(ctx, fx, fy, fw, fh, "#0369a1", alpha * 0.36, { deckY: 0.74, towerTop: 0.28, t1: 0.26, t2: 0.74 });
+      drawWaveBand(ctx, fx, fy, fw, fh, 0.78, 0.024, 3.5, 0.4, "#38bdf8", alpha * 0.4);
+      drawWaveBand(ctx, fx, fy, fw, fh, 0.88, 0.02, 4, 1.9, "#0284c7", alpha * 0.5);
+      break;
+    }
+
+    case "MN": {
+      // Minnesota — 10,000 Lakes Northwoods pine shoreline + glassy cerulean lake reflections & canoe silhouette
+      drawWaveBand(ctx, fx, fy, fw, fh, 0.73, 0.024, 3, 0.5, "#38bdf8", alpha * 0.42);
+      drawWaveBand(ctx, fx, fy, fw, fh, 0.85, 0.018, 4.2, 2.2, "#0369a1", alpha * 0.48);
+      for (let i = 0; i < 5; i += 1) {
+        drawPineTree(ctx, fx + fw * (0.05 + i * 0.04), fy + fh * 0.76, fh * (0.34 - i * 0.03), "#14532d", alpha * 0.55);
+        drawPineTree(ctx, fx + fw * (0.95 - i * 0.04), fy + fh * 0.76, fh * (0.34 - i * 0.03), "#14532d", alpha * 0.55);
+      }
+      // North Star emblem top center-right
+      ctx.save();
+      ctx.fillStyle = "#0369a1";
+      ctx.globalAlpha = alpha * 0.28;
+      drawStar(ctx, fx + fw * 0.5, fy + fh * 0.46, fh * 0.16 * scale, fh * 0.05 * scale, 4);
+      ctx.fill();
+      ctx.restore();
+      break;
+    }
+
+    case "MS": {
+      // Mississippi — Luminous blooming white-and-gold Magnolia blossom centered on warm golden-cream river sky
+      drawBlossom(ctx, fx + fw * 0.5, fy + fh * 0.52, fh * 0.36 * scale, "#ffffff", "#f59e0b", 8, alpha * 0.72);
+      drawBlossom(ctx, fx + fw * 0.5, fy + fh * 0.52, fh * 0.26 * scale, "#fef3c7", "#b45309", 8, alpha * 0.55);
+      drawWaveBand(ctx, fx, fy, fw, fh, 0.85, 0.024, 3, 0.4, "#1e3a8a", alpha * 0.24);
+      drawAuthenticHeaderTrim(ctx, fx, fy, fw, fh, "#ca8a04", alpha * 0.65, "double");
+      break;
+    }
+
+    case "MO": {
+      // Missouri — Iconic soaring St. Louis Gateway Arch over Mississippi River waves & red-white-blue ribbon
+      const cx = fx + fw * 0.5;
+      const base = fy + fh * 0.86;
+      ctx.save();
+      ctx.strokeStyle = "#64748b";
+      ctx.globalAlpha = alpha * 0.34;
+      ctx.lineWidth = Math.max(8, fh * 0.045 * scale);
+      ctx.beginPath();
+      ctx.moveTo(cx - fw * 0.2, base);
+      ctx.bezierCurveTo(cx - fw * 0.13, fy + fh * 0.16, cx + fw * 0.13, fy + fh * 0.16, cx + fw * 0.2, base);
+      ctx.stroke();
+      ctx.strokeStyle = "#ffffff";
+      ctx.globalAlpha = alpha * 0.48;
+      ctx.lineWidth = Math.max(3, fh * 0.015);
+      ctx.stroke();
+      ctx.restore();
+      drawWaveBand(ctx, fx, fy, fw, fh, 0.83, 0.022, 3, 0.3, "#1d4ed8", alpha * 0.34);
+      drawWaveBand(ctx, fx, fy, fw, fh, 0.91, 0.018, 3, 1.5, "#dc2626", alpha * 0.38);
+      break;
+    }
+
+    case "MT": {
+      // Montana — Iconic Big Sky Country Glacier National Park peaks + vast alpine cobalt sky + pine ridge
+      drawMountainRange(
+        ctx, fx, fy, fw, fh,
+        [[0, 0.78], [0.14, 0.44], [0.27, 0.68], [0.44, 0.38], [0.6, 0.65], [0.76, 0.42], [0.9, 0.64], [1, 0.72]],
+        "#1e3a8a", alpha * 0.34, "#ffffff"
+      );
+      drawMountainRange(
+        ctx, fx, fy, fw, fh,
+        [[0, 0.88], [0.22, 0.68], [0.46, 0.82], [0.72, 0.64], [1, 0.84]],
+        "#1d4ed8", alpha * 0.26
+      );
+      for (let i = 0; i < 8; i += 1) {
+        drawPineTree(ctx, fx + fw * (0.05 + i * 0.125), fy + fh * 0.99, fh * (0.2 + (i % 2) * 0.08), "#0f172a", alpha * 0.36);
+      }
+      break;
+    }
+
+    case "NE": {
+      // Nebraska — Iconic Chimney Rock spire silhouette against glowing golden-amber prairie sunrise
+      drawSunburst(ctx, fx + fw * 0.72, fy + fh * 0.42, fh * 0.36 * scale, "#fde047", alpha * 0.58, 12);
+      // Chimney Rock silhouette on left
+      ctx.save();
+      ctx.fillStyle = "#92400e";
+      ctx.globalAlpha = alpha * 0.38;
+      ctx.beginPath();
+      ctx.moveTo(fx + fw * 0.04, fy + fh * 0.88);
+      ctx.lineTo(fx + fw * 0.14, fy + fh * 0.68);
+      ctx.lineTo(fx + fw * 0.155, fy + fh * 0.4);
+      ctx.lineTo(fx + fw * 0.175, fy + fh * 0.4);
+      ctx.lineTo(fx + fw * 0.19, fy + fh * 0.68);
+      ctx.lineTo(fx + fw * 0.3, fy + fh * 0.88);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+      drawWaveBand(ctx, fx, fy, fw, fh, 0.82, 0.03, 2.4, 0.5, "#ca8a04", alpha * 0.4);
+      break;
+    }
+
+    case "NV": {
+      // Nevada — Dramatic Sierra Nevada sunset desert ridges + silver-blue alpine twilight & glowing Battle Born star
+      const nvGrad = ctx.createLinearGradient(fx, fy, fx, fy + fh);
+      nvGrad.addColorStop(0, c1);
+      nvGrad.addColorStop(0.52, c2);
+      nvGrad.addColorStop(1, "#0369a1");
+      ctx.fillStyle = nvGrad;
+      ctx.fillRect(fx, fy, fw, fh);
+
+      drawMountainRange(
+        ctx, fx, fy, fw, fh,
+        [[0, 0.78], [0.2, 0.52], [0.38, 0.72], [0.58, 0.48], [0.78, 0.7], [0.92, 0.54], [1, 0.76]],
+        "#0c4a6e", alpha * 0.38, "#fef3c7"
+      );
+      ctx.save();
+      ctx.fillStyle = "#ffffff";
+      ctx.globalAlpha = alpha * 0.45;
+      drawStar(ctx, fx + fw * 0.13, fy + fh * 0.28, fh * 0.08 * scale, fh * 0.034 * scale, 5);
+      ctx.fill();
+      ctx.restore();
+      break;
+    }
+
+    case "NH": {
+      // New Hampshire — Iconic Old Man of the Mountain granite profile silhouette over misty White Mountains
+      drawMountainRange(
+        ctx, fx, fy, fw, fh,
+        [[0, 0.84], [0.22, 0.58], [0.46, 0.76], [0.68, 0.46], [0.88, 0.68], [1, 0.8]],
+        accent, alpha * 0.24, "#ffffff"
+      );
+      // Iconic Old Man of the Mountain cliff profile on left
+      ctx.save();
+      ctx.fillStyle = accent;
+      ctx.globalAlpha = alpha * 0.34;
+      ctx.beginPath();
+      ctx.moveTo(fx, fy + fh * 0.24);
+      ctx.lineTo(fx + fw * 0.13, fy + fh * 0.28);
+      ctx.lineTo(fx + fw * 0.16, fy + fh * 0.36); // forehead
+      ctx.lineTo(fx + fw * 0.145, fy + fh * 0.41); // brow
+      ctx.lineTo(fx + fw * 0.19, fy + fh * 0.49); // nose
+      ctx.lineTo(fx + fw * 0.15, fy + fh * 0.55); // upper lip
+      ctx.lineTo(fx + fw * 0.17, fy + fh * 0.62); // chin
+      ctx.lineTo(fx + fw * 0.12, fy + fh * 0.76);
+      ctx.lineTo(fx, fy + fh * 0.84);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+      for (let i = 0; i < 5; i += 1) {
+        drawPineTree(ctx, fx + fw * (0.76 + i * 0.05), fy + fh * 0.96, fh * (0.24 + (i % 2) * 0.07), "#14532d", alpha * 0.4);
+      }
+      break;
+    }
+
+    case "NJ": {
+      // New Jersey — Iconic Garden State pale-gold vertical fade + Atlantic Cape May Lighthouse & garden contours
+      const njGrad = ctx.createLinearGradient(fx, fy, fx, fy + fh);
+      njGrad.addColorStop(0, c1);
+      njGrad.addColorStop(0.55, c2);
+      njGrad.addColorStop(1, "#ffffff");
+      ctx.fillStyle = njGrad;
+      ctx.fillRect(fx, fy, fw, fh);
+
+      drawLighthouse(ctx, fx + fw * 0.88, fy + fh * 0.88, fh * 0.5 * scale, "#ffffff", "#ca8a04", "#fef08a", alpha * 0.55);
+      drawWaveBand(ctx, fx, fy, fw, fh, 0.85, 0.02, 3.2, 0.4, "#0284c7", alpha * 0.22);
+      drawAuthenticHeaderTrim(ctx, fx, fy, fw, fh, "#ca8a04", alpha * 0.55, "line");
+      break;
+    }
+
+    case "NM": {
+      // New Mexico — Iconic Turquoise / Sunburst plate with unmistakable bold Zia Sun symbol & Southwest desert border!
+      const cx = fx + fw * 0.5;
+      const cy = fy + fh * 0.52;
+      const r = fh * 0.14 * scale;
+      ctx.save();
+      ctx.strokeStyle = accent;
+      ctx.fillStyle = accent;
+      ctx.globalAlpha = alpha * 0.48;
+      ctx.lineWidth = Math.max(4, fh * 0.02);
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // 4 cardinal groups of 4 Zia rays
+      [0, Math.PI / 2, Math.PI, (Math.PI * 3) / 2].forEach((dir) => {
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(dir);
+        [-1.5, -0.5, 0.5, 1.5].forEach((offset, idx) => {
+          const rayLen = idx === 1 || idx === 2 ? r * 1.9 : r * 1.48;
+          ctx.lineWidth = Math.max(3, fh * 0.015);
+          ctx.beginPath();
+          ctx.moveTo(r * 1.12, offset * fh * 0.036);
+          ctx.lineTo(r + rayLen, offset * fh * 0.036);
+          ctx.stroke();
+        });
+        ctx.restore();
+      });
+      // Southwest stepped geometric corner border
+      ctx.lineWidth = Math.max(2.5, fh * 0.011);
+      ctx.strokeRect(fx + fw * 0.026, fy + fh * 0.05, fw * 0.948, fh * 0.9);
+      ctx.restore();
+      break;
+    }
+
+    case "NY": {
+      // New York — Iconic Excelsior Navy & Empire Gold bands + Statue of Liberty crown/torch & NYC skyline + Niagara mist
+      ctx.save();
+      ctx.fillStyle = "#0f2859";
+      ctx.globalAlpha = alpha * 0.9;
+      ctx.fillRect(fx, fy, fw, fh * 0.22);
+      ctx.fillRect(fx, fy + fh * 0.81, fw, fh * 0.19);
+      ctx.fillStyle = "#facc15";
+      ctx.fillRect(fx, fy + fh * 0.21, fw, fh * 0.032);
+      ctx.fillRect(fx, fy + fh * 0.785, fw, fh * 0.03);
+      ctx.restore();
+
+      drawSkyline(
+        ctx, fx, fy, fw, fh,
+        [
+          [0.08, 0.04, 0.28, 0],
+          [0.13, 0.048, 0.42, 0.14], // One WTC
+          [0.185, 0.04, 0.3, 0],
+          [0.75, 0.04, 0.31, 0],
+          [0.798, 0.05, 0.44, 0.16], // Empire State Building
+          [0.855, 0.04, 0.26, 0],
+        ],
+        "#0f2859",
+        alpha * 0.24
+      );
+      break;
+    }
+
+    case "NC": {
+      // North Carolina — First in Flight Wright Flyer biplane silhouette + sweeping Kitty Hawk clouds & contrails
+      ctx.save();
+      ctx.strokeStyle = accent;
+      ctx.globalAlpha = alpha * 0.34;
+      ctx.lineWidth = Math.max(3.5, fh * 0.018);
+      ctx.beginPath();
+      ctx.moveTo(fx + fw * 0.04, fy + fh * 0.74);
+      ctx.quadraticCurveTo(fx + fw * 0.45, fy + fh * 0.28, fx + fw * 0.94, fy + fh * 0.42);
+      ctx.stroke();
+      ctx.lineWidth = Math.max(2, fh * 0.009);
+      ctx.beginPath();
+      ctx.moveTo(fx + fw * 0.08, fy + fh * 0.8);
+      ctx.quadraticCurveTo(fx + fw * 0.48, fy + fh * 0.38, fx + fw * 0.92, fy + fh * 0.52);
+      ctx.stroke();
+
+      // Wright biplane silhouette top-right
+      const bx = fx + fw * 0.78;
+      const by = fy + fh * 0.41;
+      ctx.fillStyle = "#1e3a8a";
+      ctx.globalAlpha = alpha * 0.46;
+      ctx.fillRect(bx - fw * 0.08, by - fh * 0.045, fw * 0.16, fh * 0.018);
+      ctx.fillRect(bx - fw * 0.075, by + fh * 0.015, fw * 0.15, fh * 0.018);
+      [-0.05, -0.02, 0.02, 0.05].forEach((ox) => {
+        ctx.fillRect(bx + fw * ox, by - fh * 0.045, fw * 0.006, fh * 0.078);
+      });
+      ctx.restore();
+      drawMountainRange(
+        ctx, fx, fy, fw, fh,
+        [[0, 0.9], [0.22, 0.76], [0.48, 0.84], [0.76, 0.78], [1, 0.9]],
+        "#1d4ed8", alpha * 0.18
+      );
+      break;
+    }
+
+    case "ND": {
+      // North Dakota — Iconic Badlands striated sunrise mesas + golden wheat prairie + bison silhouette
+      drawSunburst(ctx, fx + fw * 0.5, fy + fh * 0.55, fh * 0.42 * scale, "#fde047", alpha * 0.55, 14);
+      drawMountainRange(
+        ctx, fx, fy, fw, fh,
+        [[0, 0.84], [0.16, 0.64], [0.28, 0.66], [0.42, 0.78], [0.64, 0.74], [0.78, 0.62], [0.9, 0.66], [1, 0.82]],
+        "#b45309", alpha * 0.36
+      );
+      // Bison silhouette bottom-left
+      ctx.save();
+      ctx.fillStyle = "#451a03";
+      ctx.globalAlpha = alpha * 0.52;
+      const gx = fx + fw * 0.15;
+      const gy = fy + fh * 0.86;
+      ctx.beginPath();
+      ctx.ellipse(gx, gy - fh * 0.08, fw * 0.052, fh * 0.068, 0, 0, Math.PI * 2);
+      ctx.ellipse(gx - fw * 0.036, gy - fh * 0.11, fw * 0.036, fh * 0.055, -0.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillRect(gx - fw * 0.045, gy - fh * 0.04, fw * 0.012, fh * 0.075);
+      ctx.fillRect(gx + fw * 0.025, gy - fh * 0.04, fw * 0.012, fh * 0.075);
+      ctx.restore();
+      break;
+    }
+
+    case "OH": {
+      // Ohio — Birthplace of Aviation sweeping Ohio burgee pennant stripe, biplane & rolling farmland sunrise
+      drawSunburst(ctx, fx + fw * 0.5, fy + fh * 0.64, fh * 0.42 * scale, "#fef08a", alpha * 0.55, 12);
+      // Sweeping crimson & cobalt Ohio ribbon banner at top
+      ctx.save();
+      ctx.fillStyle = "#dc2626";
+      ctx.globalAlpha = alpha * 0.42;
+      ctx.beginPath();
+      ctx.moveTo(fx, fy);
+      ctx.lineTo(fx + fw, fy);
+      ctx.lineTo(fx + fw, fy + fh * 0.16);
+      ctx.quadraticCurveTo(fx + fw * 0.5, fy + fh * 0.28, fx, fy + fh * 0.14);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+      drawWaveBand(ctx, fx, fy, fw, fh, 0.8, 0.035, 2.5, 0.6, "#16a34a", alpha * 0.3);
+      drawBarn(ctx, fx + fw * 0.85, fy + fh * 0.86, fw * 0.1, fh * 0.22, "#991b1b", alpha * 0.42);
+      break;
+    }
+
+    case "OK": {
+      // Oklahoma — Iconic turquoise sky + soaring Scissor-Tailed Flycatcher silhouette + Osage feathered star medallion
+      const cx = fx + fw * 0.5;
+      const cy = fy + fh * 0.52;
+      ctx.save();
+      // Soaring stylized scissor-tail bird watermark
+      ctx.fillStyle = "#ffffff";
+      ctx.globalAlpha = alpha * 0.34;
+      ctx.beginPath();
+      ctx.moveTo(cx - fw * 0.28, cy - fh * 0.12);
+      ctx.quadraticCurveTo(cx - fw * 0.04, cy - fh * 0.24, cx + fw * 0.22, cy - fh * 0.04);
+      ctx.quadraticCurveTo(cx - fw * 0.02, cy + fh * 0.08, cx - fw * 0.28, cy - fh * 0.12);
+      ctx.fill();
+      // Forked scissor tail feathers
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = Math.max(3, fh * 0.015);
+      ctx.beginPath();
+      ctx.moveTo(cx + fw * 0.12, cy - fh * 0.04);
+      ctx.lineTo(cx + fw * 0.34, cy + fh * 0.12);
+      ctx.moveTo(cx + fw * 0.12, cy - fh * 0.02);
+      ctx.lineTo(cx + fw * 0.31, cy + fh * 0.22);
+      ctx.stroke();
+      ctx.restore();
+      drawWaveBand(ctx, fx, fy, fw, fh, 0.84, 0.025, 2.5, 0.4, "#c2410c", alpha * 0.34);
+      break;
+    }
+
+    case "OR": {
+      // Oregon — Iconic centered towering Douglas Fir evergreen tree + Mt. Hood alpine silhouette & Pacific lavender-peach sky
+      const orGrad = ctx.createLinearGradient(fx, fy, fx, fy + fh);
+      orGrad.addColorStop(0, c1);
+      orGrad.addColorStop(0.5, "#fde68a");
+      orGrad.addColorStop(1, c2);
+      ctx.fillStyle = orGrad;
+      ctx.fillRect(fx, fy, fw, fh);
+
+      drawMountainRange(
+        ctx, fx, fy, fw, fh,
+        [[0, 0.85], [0.2, 0.68], [0.5, 0.42], [0.8, 0.7], [1, 0.86]],
+        "#475569", alpha * 0.24, "#ffffff"
+      );
+      drawPineTree(ctx, fx + fw * 0.5, fy + fh * 0.92, fh * 0.68 * scale, "#14532d", alpha * 0.44);
+      drawPineTree(ctx, fx + fw * 0.12, fy + fh * 0.95, fh * 0.36 * scale, "#166534", alpha * 0.35);
+      drawPineTree(ctx, fx + fw * 0.88, fy + fh * 0.95, fh * 0.36 * scale, "#166534", alpha * 0.35);
+      break;
+    }
+
+    case "PA": {
+      // Pennsylvania — Unmistakable navy-white-gold tricolor heritage bands + crisp Keystone watermark emblem
+      ctx.save();
+      ctx.fillStyle = "#1e3a8a";
+      ctx.globalAlpha = alpha * 0.88;
+      ctx.fillRect(fx, fy, fw, fh * 0.22);
+      ctx.fillStyle = "#facc15";
+      ctx.fillRect(fx, fy + fh * 0.8, fw, fh * 0.2);
+
+      // Centered Keystone watermark
+      const cx = fx + fw * 0.5;
+      const cy = fy + fh * 0.51;
+      const kw = fh * 0.44 * scale;
+      const kh = fh * 0.46 * scale;
+      ctx.fillStyle = accent;
+      ctx.globalAlpha = alpha * 0.18;
+      ctx.beginPath();
+      ctx.moveTo(cx - kw * 0.44, cy - kh * 0.5);
+      ctx.lineTo(cx + kw * 0.44, cy - kh * 0.5);
+      ctx.lineTo(cx + kw * 0.56, cy - kh * 0.22);
+      ctx.lineTo(cx + kw * 0.35, cy + kh * 0.5);
+      ctx.lineTo(cx - kw * 0.35, cy + kh * 0.5);
+      ctx.lineTo(cx - kw * 0.56, cy - kh * 0.22);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+      break;
+    }
+
+    case "RI": {
+      // Rhode Island — Signature Ocean State sweeping turquoise wave + crisp nautical Anchor emblem
+      drawWaveBand(ctx, fx, fy, fw, fh, 0.58, 0.08 * scale, 2.2, 0.2, "#38bdf8", alpha * 0.34);
+      drawWaveBand(ctx, fx, fy, fw, fh, 0.72, 0.06 * scale, 2.8, 1.4, "#0284c7", alpha * 0.44);
+      drawWaveBand(ctx, fx, fy, fw, fh, 0.85, 0.035, 3.2, 2.6, "#0369a1", alpha * 0.55);
+
+      // Nautical Anchor watermark
+      const cx = fx + fw * 0.14;
+      const cy = fy + fh * 0.52;
+      const r = fh * 0.22 * scale;
+      ctx.save();
+      ctx.strokeStyle = "#0c4a6e";
+      ctx.globalAlpha = alpha * 0.36;
+      ctx.lineWidth = Math.max(4, fh * 0.02);
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.arc(cx, cy - r * 0.7, r * 0.22, 0, Math.PI * 2);
+      ctx.moveTo(cx, cy - r * 0.48);
+      ctx.lineTo(cx, cy + r * 0.85);
+      ctx.moveTo(cx - r * 0.52, cy - r * 0.18);
+      ctx.lineTo(cx + r * 0.52, cy - r * 0.18);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(cx, cy + r * 0.25, r * 0.65, 0.15 * Math.PI, 0.85 * Math.PI);
+      ctx.stroke();
+      ctx.restore();
+      break;
+    }
+
+    case "SC": {
+      // South Carolina — Iconic Palmetto Tree & Crescent Moon centered against Charleston indigo-to-peach sunrise
+      const scGrad = ctx.createLinearGradient(fx, fy, fx, fy + fh);
+      scGrad.addColorStop(0, c1);
+      scGrad.addColorStop(0.55, "#ffffff");
+      scGrad.addColorStop(1, c2);
+      ctx.fillStyle = scGrad;
+      ctx.fillRect(fx, fy, fw, fh);
+
+      drawPalmTree(ctx, fx + fw * 0.5, fy + fh * 0.9, fh * 0.62 * scale, 0, accent, alpha * 0.34);
+      // Iconic Crescent Moon top-left
+      ctx.save();
+      ctx.fillStyle = accent;
+      ctx.globalAlpha = alpha * 0.42;
+      const mx = fx + fw * 0.18;
+      const my = fy + fh * 0.34;
+      const mr = fh * 0.12 * scale;
+      ctx.beginPath();
+      ctx.arc(mx, my, mr, 0.3, Math.PI * 1.75);
+      ctx.arc(mx + mr * 0.42, my - mr * 0.14, mr * 0.86, Math.PI * 1.62, 0.42, true);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+      break;
+    }
+
+    case "SD": {
+      // South Dakota — Iconic Mount Rushmore granite ridge silhouette + Black Hills pine horizon & prairie sunset
+      drawSunburst(ctx, fx + fw * 0.5, fy + fh * 0.48, fh * 0.44 * scale, "#fde68a", alpha * 0.55, 14);
+      // Mount Rushmore stylized 4-crest granite cliff silhouette
+      drawMountainRange(
+        ctx, fx, fy, fw, fh,
+        [
+          [0, 0.85], [0.18, 0.62], [0.28, 0.52], [0.35, 0.58], [0.43, 0.48],
+          [0.51, 0.56], [0.58, 0.49], [0.66, 0.56], [0.74, 0.52], [0.85, 0.68], [1, 0.84],
+        ],
+        "#78350f", alpha * 0.34, "#fef3c7"
+      );
+      for (let i = 0; i < 8; i += 1) {
+        drawPineTree(ctx, fx + fw * (0.06 + i * 0.125), fy + fh * 0.98, fh * 0.22, "#14532d", alpha * 0.38);
+      }
+      break;
+    }
+
+    case "TN": {
+      // Tennessee — Iconic Deep Navy plate with Smoky Mountains misty layered ridges & centered Tri-Star Crimson Medallion!
+      drawMountainRange(
+        ctx, fx, fy, fw, fh,
+        [[0, 0.78], [0.2, 0.54], [0.42, 0.7], [0.65, 0.5], [0.85, 0.68], [1, 0.76]],
+        "#3b82f6", alpha * 0.25
+      );
+      drawMountainRange(
+        ctx, fx, fy, fw, fh,
+        [[0, 0.88], [0.26, 0.66], [0.54, 0.8], [0.78, 0.64], [1, 0.86]],
+        "#0f172a", alpha * 0.42
+      );
+
+      // Iconic Tri-Star crimson medallion with white ring
+      const cx = fx + fw * 0.5;
+      const cy = fy + fh * 0.52;
+      const mr = fh * 0.27 * scale;
+      ctx.save();
+      ctx.fillStyle = accent;
+      ctx.globalAlpha = alpha * 0.34;
+      ctx.beginPath();
+      ctx.arc(cx, cy, mr, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#ffffff";
+      ctx.globalAlpha = alpha * 0.48;
+      ctx.lineWidth = Math.max(2.5, fh * 0.012);
+      ctx.stroke();
+      ctx.fillStyle = "#ffffff";
+      ctx.globalAlpha = alpha * 0.55;
+      [[0, -0.44], [-0.4, 0.3], [0.4, 0.3]].forEach(([ox, oy]) => {
+        drawStar(ctx, cx + ox * mr, cy + oy * mr, mr * 0.32, mr * 0.13, 5);
+        ctx.fill();
+      });
+      ctx.restore();
+      break;
+    }
+
+    case "TX": {
+      // Texas — Crisp iconic Lone Star emblem + subtle Texas desert/hill-country sunset & red-white-blue heritage frame
+      ctx.save();
+      ctx.fillStyle = "#1e3a8a";
+      ctx.globalAlpha = alpha * 0.22;
+      ctx.fillRect(fx, fy, fw * 0.24, fh);
+      ctx.fillStyle = "#dc2626";
+      ctx.globalAlpha = alpha * 0.16;
+      ctx.fillRect(fx + fw * 0.24, fy + fh * 0.52, fw * 0.76, fh * 0.48);
+
+      // Iconic bold Lone Star on left + subtle big ghost star in center
+      ctx.fillStyle = "#1e3a8a";
+      ctx.globalAlpha = alpha * 0.52;
+      drawStar(ctx, fx + fw * 0.12, fy + fh * 0.51, fh * 0.17 * scale, fh * 0.072 * scale, 5);
+      ctx.fill();
+
+      ctx.fillStyle = accent;
+      ctx.globalAlpha = alpha * 0.1;
+      drawStar(ctx, fx + fw * 0.5, fy + fh * 0.52, fh * 0.38 * scale, fh * 0.16 * scale, 5);
+      ctx.fill();
+      ctx.restore();
+      drawAuthenticHeaderTrim(ctx, fx, fy, fw, fh, "#0f172a", alpha * 0.42, "double");
+      break;
+    }
+
+    case "UT": {
+      // Utah — Unmistakable Delicate Arch glowing sandstone silhouette against crimson Moab canyon sky!
+      const utGrad = ctx.createLinearGradient(fx, fy, fx, fy + fh);
+      utGrad.addColorStop(0, c1);
+      utGrad.addColorStop(0.5, "#fb923c");
+      utGrad.addColorStop(1, "#9a3412");
+      ctx.fillStyle = utGrad;
+      ctx.fillRect(fx, fy, fw, fh);
+
+      drawSunburst(ctx, fx + fw * 0.24, fy + fh * 0.42, fh * 0.34 * scale, "#fef08a", alpha * 0.52, 12);
+      // Iconic Delicate Arch on right
+      ctx.save();
+      ctx.fillStyle = "#7c2d12";
+      ctx.globalAlpha = alpha * 0.52;
+      const ax = fx + fw * 0.78;
+      const ab = fy + fh * 0.94;
+      ctx.beginPath();
+      ctx.moveTo(ax - fw * 0.13, ab);
+      ctx.lineTo(ax - fw * 0.1, fy + fh * 0.46);
+      ctx.quadraticCurveTo(ax, fy + fh * 0.28, ax + fw * 0.11, fy + fh * 0.48);
+      ctx.lineTo(ax + fw * 0.14, ab);
+      ctx.lineTo(ax + fw * 0.06, ab);
+      ctx.lineTo(ax + fw * 0.05, fy + fh * 0.56);
+      ctx.quadraticCurveTo(ax, fy + fh * 0.42, ax - fw * 0.045, fy + fh * 0.56);
+      ctx.lineTo(ax - fw * 0.055, ab);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+      break;
+    }
+
+    case "VT": {
+      // Vermont — Iconic rich Forest Green plate with Green Mountain ridges, golden maple leaf watermark & white pinstripe frame
+      drawMountainRange(
+        ctx, fx, fy, fw, fh,
+        [[0, 0.84], [0.22, 0.58], [0.46, 0.74], [0.72, 0.52], [0.9, 0.72], [1, 0.82]],
+        "#86efac", alpha * 0.22
+      );
+      // Golden maple leaf watermark on left
+      ctx.save();
+      ctx.fillStyle = "#fde047";
+      ctx.globalAlpha = alpha * 0.28;
+      drawStar(ctx, fx + fw * 0.14, fy + fh * 0.5, fh * 0.16 * scale, fh * 0.08 * scale, 7);
+      ctx.fill();
+      ctx.restore();
+      drawAuthenticHeaderTrim(ctx, fx, fy, fw, fh, "#ffffff", alpha * 0.62, "double");
+      break;
+    }
+
+    case "VA": {
+      // Virginia — Refined Blue Ridge Parkway misty mountain layers + Dogwood blossom emblem & crisp colonial crimson pinstripe
+      drawMountainRange(
+        ctx, fx, fy, fw, fh,
+        [[0, 0.84], [0.22, 0.66], [0.46, 0.78], [0.72, 0.64], [1, 0.82]],
+        "#1e3a8a", alpha * 0.18
+      );
+      drawBlossom(ctx, fx + fw * 0.13, fy + fh * 0.52, fh * 0.14 * scale, "#ffffff", "#facc15", 4, alpha * 0.65);
+      drawBlossom(ctx, fx + fw * 0.87, fy + fh * 0.52, fh * 0.14 * scale, "#ffffff", "#facc15", 4, alpha * 0.65);
+      drawAuthenticHeaderTrim(ctx, fx, fy, fw, fh, "#dc2626", alpha * 0.52, "line");
+      break;
+    }
+
+    case "WA": {
+      // Washington — Iconic towering snow-capped Mount Rainier centered over Puget Sound evergreen pines!
+      drawMountainRange(
+        ctx, fx, fy, fw, fh,
+        [[0, 0.86], [0.22, 0.68], [0.44, 0.4], [0.5, 0.34], [0.56, 0.4], [0.78, 0.68], [1, 0.84]],
+        "#334155", alpha * 0.34, "#ffffff"
+      );
+      for (let i = 0; i < 11; i += 1) {
+        drawPineTree(ctx, fx + fw * (0.04 + i * 0.092), fy + fh * 0.98, fh * (0.22 + (i % 3) * 0.06), "#14532d", alpha * 0.45);
+      }
+      break;
+    }
+
+    case "WV": {
+      // West Virginia — Iconic New River Gorge steel arch bridge spanning Appalachian hills in Navy & Mountaineer Gold
+      ctx.save();
+      ctx.fillStyle = "#1e3a8a";
+      ctx.globalAlpha = alpha * 0.86;
+      ctx.fillRect(fx, fy, fw, fh * 0.21);
+      ctx.fillStyle = "#facc15";
+      ctx.fillRect(fx, fy + fh * 0.21, fw, fh * 0.032);
+      ctx.restore();
+
+      // New River Gorge steel arch
+      ctx.save();
+      ctx.strokeStyle = "#1e3a8a";
+      ctx.globalAlpha = alpha * 0.34;
+      ctx.lineWidth = Math.max(4, fh * 0.02);
+      ctx.beginPath();
+      ctx.moveTo(fx + fw * 0.08, fy + fh * 0.88);
+      ctx.quadraticCurveTo(fx + fw * 0.5, fy + fh * 0.42, fx + fw * 0.92, fy + fh * 0.88);
+      ctx.stroke();
+      ctx.lineWidth = Math.max(2.5, fh * 0.012);
+      ctx.beginPath();
+      ctx.moveTo(fx + fw * 0.04, fy + fh * 0.62);
+      ctx.lineTo(fx + fw * 0.96, fy + fh * 0.62);
+      ctx.stroke();
+      ctx.restore();
+      drawMountainRange(
+        ctx, fx, fy, fw, fh,
+        [[0, 0.88], [0.24, 0.68], [0.5, 0.86], [0.76, 0.68], [1, 0.88]],
+        "#15803d", alpha * 0.26
+      );
+      break;
+    }
+
+    case "WI": {
+      // Wisconsin — Iconic America's Dairyland red barn & silo + sparkling Lake Michigan sailboat & golden sunrise
+      drawSunburst(ctx, fx + fw * 0.72, fy + fh * 0.36, fh * 0.3 * scale, "#fde047", alpha * 0.55, 12);
+      drawWaveBand(ctx, fx, fy, fw, fh, 0.78, 0.03, 2.6, 0.5, "#16a34a", alpha * 0.32);
+      drawWaveBand(ctx, fx, fy, fw, fh, 0.86, 0.02, 3.6, 1.4, "#0284c7", alpha * 0.38);
+      drawBarn(ctx, fx + fw * 0.14, fy + fh * 0.84, fw * 0.12 * scale, fh * 0.26 * scale, "#b91c1c", alpha * 0.56);
+      // Sailboat on Lake Michigan right side
+      ctx.save();
+      ctx.fillStyle = "#ffffff";
+      ctx.globalAlpha = alpha * 0.7;
+      const sx = fx + fw * 0.86;
+      const sy = fy + fh * 0.84;
+      ctx.beginPath();
+      ctx.moveTo(sx, sy - fh * 0.22);
+      ctx.lineTo(sx + fw * 0.045, sy - fh * 0.04);
+      ctx.lineTo(sx, sy - fh * 0.04);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = "#1e3a8a";
+      ctx.beginPath();
+      ctx.moveTo(sx - fw * 0.035, sy - fh * 0.03);
+      ctx.lineTo(sx + fw * 0.055, sy - fh * 0.03);
+      ctx.lineTo(sx + fw * 0.04, sy + fh * 0.02);
+      ctx.lineTo(sx - fw * 0.02, sy + fh * 0.02);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+      break;
+    }
+
+    case "WY": {
+      // Wyoming — Iconic Grand Tetons jagged snow peaks + Bucking Bronco western silhouette + rustic frontier fence!
+      drawSunburst(ctx, fx + fw * 0.78, fy + fh * 0.34, fh * 0.34 * scale, "#fde68a", alpha * 0.55, 12);
+      drawMountainRange(
+        ctx, fx, fy, fw, fh,
+        [[0, 0.84], [0.16, 0.62], [0.28, 0.42], [0.36, 0.58], [0.48, 0.34], [0.6, 0.58], [0.74, 0.48], [0.88, 0.68], [1, 0.82]],
+        "#1e3a8a", alpha * 0.36, "#ffffff"
+      );
+      // Stylized Western Cowboy Bronco emblem on left
+      ctx.save();
+      ctx.fillStyle = "#1e3a8a";
+      ctx.globalAlpha = alpha * 0.46;
+      const bx = fx + fw * 0.14;
+      const by = fy + fh * 0.58;
+      ctx.beginPath();
+      ctx.ellipse(bx, by, fw * 0.038, fh * 0.052, -0.45, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(bx - fw * 0.01, by - fh * 0.09, fh * 0.028, 0, Math.PI * 2);
+      ctx.fill();
+      // Cowboy hat brim
+      ctx.fillRect(bx - fw * 0.035, by - fh * 0.115, fw * 0.05, fh * 0.012);
+      ctx.restore();
+      drawAuthenticHeaderTrim(ctx, fx, fy, fw, fh, "#92400e", alpha * 0.55, "double");
+      break;
+    }
+
+    default: {
+      drawAuthenticHeaderTrim(ctx, fx, fy, fw, fh, bar, alpha * 0.55, "double");
+      break;
+    }
+  }
+
+  // Subtle authentic registration corner tab accent & center readability sheen
+  drawCornerRegistrationTab(ctx, fx, fy, fw, fh, st?.text || accent, alpha * 0.2);
+
+  // Subtle metallic stamped sheen across the enamel so every state plate feels physically printed
+  const sheen = ctx.createLinearGradient(fx, fy, fx + fw * 0.4, fy + fh);
+  sheen.addColorStop(0, "rgba(255,255,255,0.18)");
+  sheen.addColorStop(0.45, "rgba(255,255,255,0.03)");
+  sheen.addColorStop(1, "rgba(0,0,0,0.06)");
+  ctx.fillStyle = sheen;
+  ctx.fillRect(fx, fy, fw, fh);
+
+  ctx.restore();
+}

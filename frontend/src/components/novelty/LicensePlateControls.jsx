@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import {
   PLATE_BACKGROUNDS,
   PLATE_OPTIONS,
@@ -7,13 +7,38 @@ import {
   applyPlateTemplate,
   applyUsStatePlate,
   createDefaultPlate,
+  getPlateThumbnailDataUrl,
   plateHoleOverlap,
 } from "./licensePlateCustomizer";
+
+const BG_GROUPS = ["All", "Cyber & Neon", "Luxury & Street", "Scenic & Vibe", "Sport & Pop"];
+
+const PlateThumb = ({ mode, id, fallback, alt }) => {
+  const src = useMemo(() => getPlateThumbnailDataUrl(mode, id), [mode, id]);
+  if (src) {
+    return (
+      <img
+        src={src}
+        alt={alt}
+        loading="lazy"
+        draggable={false}
+        className="mb-1.5 block aspect-[2/1] w-full rounded-md border border-white/15 bg-[#030912] object-contain shadow-sm"
+      />
+    );
+  }
+  return (
+    <span
+      className="mb-1.5 block aspect-[2/1] w-full rounded-md border border-white/15"
+      style={{ background: fallback }}
+    />
+  );
+};
 
 export default function LicensePlateControls({ design, setDesign, bounds, activeSection }) {
   const [templateGalleryTab, setTemplateGalleryTab] = useState(
     design.category === "Modern US (50 States)" ? "us-states" : "backgrounds"
   );
+  const [bgGroupFilter, setBgGroupFilter] = useState("All");
   const [stateSearch, setStateSearch] = useState("");
 
   const showAll = !activeSection;
@@ -36,8 +61,12 @@ export default function LicensePlateControls({ design, setDesign, bounds, active
     ? activeState.accent || activeState.bar
     : activeBgPreset.accent;
   const activeDefaultText = isUsStateMode ? activeState.text : activeBgPreset.textColor;
-  const activeDefaultOpacity = isUsStateMode ? 0.85 : activeBgPreset.opacity;
+  const activeDefaultOpacity = isUsStateMode ? 0.9 : activeBgPreset.opacity;
   const activeDefaultAngle = isUsStateMode ? 180 : activeBgPreset.angle;
+
+  const filteredBackgrounds = PLATE_BACKGROUNDS.filter((bg) =>
+    bgGroupFilter === "All" ? true : bg.group === bgGroupFilter
+  );
 
   const filteredStates = US_STATES_PLATES.filter((st) => {
     const q = stateSearch.trim().toLowerCase();
@@ -45,7 +74,8 @@ export default function LicensePlateControls({ design, setDesign, bounds, active
     return (
       st.name.toLowerCase().includes(q) ||
       st.code.toLowerCase().includes(q) ||
-      st.slogan.toLowerCase().includes(q)
+      st.slogan.toLowerCase().includes(q) ||
+      (st.landmark || "").toLowerCase().includes(q)
     );
   });
 
@@ -354,12 +384,30 @@ export default function LicensePlateControls({ design, setDesign, bounds, active
                 <>
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-[10px] font-bold uppercase tracking-widest text-[#63baff]">
-                      Pre-Designed Backgrounds
+                      Modern Pre-Designed Plates
                     </span>
-                    <span className="text-[10px] text-white/45">All 100% editable</span>
+                    <span className="text-[10px] text-white/45">
+                      {filteredBackgrounds.length} · WYSIWYG &amp; editable
+                    </span>
                   </div>
-                  <div className="grid max-h-[260px] grid-cols-2 sm:grid-cols-3 gap-2 overflow-y-auto pr-1 custom-scrollbar">
-                    {PLATE_BACKGROUNDS.map((bg) => {
+                  <div className="flex flex-wrap gap-1">
+                    {BG_GROUPS.map((grp) => (
+                      <button
+                        key={grp}
+                        type="button"
+                        onClick={() => setBgGroupFilter(grp)}
+                        className={`rounded-full px-2.5 py-1 text-[10px] font-bold transition-colors ${
+                          bgGroupFilter === grp
+                            ? "bg-[#0099FF] text-white shadow"
+                            : "bg-white/[0.05] text-white/60 hover:bg-white/10 hover:text-white"
+                        }`}
+                      >
+                        {grp}
+                      </button>
+                    ))}
+                  </div>
+                  <div className="grid max-h-[300px] grid-cols-2 sm:grid-cols-3 gap-2 overflow-y-auto pr-1 custom-scrollbar">
+                    {filteredBackgrounds.map((bg) => {
                       const isActive = !isUsStateMode && (design.bgPreset || "none") === bg.id;
                       return (
                         <button
@@ -372,10 +420,7 @@ export default function LicensePlateControls({ design, setDesign, bounds, active
                               : "border-white/10 bg-white/[0.03] hover:border-[#0099FF]/50 hover:bg-white/[0.06]"
                           }`}
                         >
-                          <span
-                            className="mb-1.5 block h-8 w-full rounded-lg border border-white/15"
-                            style={{ background: bg.preview }}
-                          />
+                          <PlateThumb mode="bg" id={bg.id} fallback={bg.preview} alt={bg.name} />
                           <span className="truncate text-[11px] font-bold text-white leading-tight">
                             {bg.name}
                           </span>
@@ -394,17 +439,17 @@ export default function LicensePlateControls({ design, setDesign, bounds, active
                       US 50 States &amp; D.C.
                     </span>
                     <span className="text-[10px] text-white/45">
-                      {filteredStates.length} editable state plates
+                      {filteredStates.length} · WYSIWYG detailed
                     </span>
                   </div>
                   <input
                     type="text"
                     value={stateSearch}
                     onChange={(e) => setStateSearch(e.target.value)}
-                    placeholder="Search state (e.g. NH, California, Texas)…"
+                    placeholder="Search state or landmark (e.g. MA, Golden Gate, Aurora)…"
                     className="w-full rounded-lg border border-white/15 bg-[#061426] px-3 py-2 text-xs text-white placeholder:text-white/35 focus:border-[#0099FF] focus:outline-none"
                   />
-                  <div className="grid max-h-[260px] grid-cols-2 sm:grid-cols-3 gap-2 overflow-y-auto pr-1 custom-scrollbar">
+                  <div className="grid max-h-[300px] grid-cols-2 sm:grid-cols-3 gap-2 overflow-y-auto pr-1 custom-scrollbar">
                     {filteredStates.map((st) => {
                       const isActive = isUsStateMode && (design.usStateCode || "NH") === st.code;
                       const swatch = `linear-gradient(180deg, ${st.bgTop} 0%, ${st.bgBottom} 68%, ${st.accent || st.bar} 100%)`;
@@ -419,25 +464,12 @@ export default function LicensePlateControls({ design, setDesign, bounds, active
                               : "border-white/10 bg-white/[0.03] hover:border-[#0099FF]/50 hover:bg-white/[0.06]"
                           }`}
                         >
-                          <div
-                            className="relative mb-1.5 flex h-8 w-full items-center justify-center rounded-lg border border-white/15"
-                            style={{ background: swatch }}
-                          >
-                            <span
-                              className="rounded px-1.5 py-0.5 text-[10px] font-black tracking-wider shadow-sm"
-                              style={{
-                                color: st.text,
-                                backgroundColor: "rgba(255,255,255,0.72)",
-                              }}
-                            >
-                              {st.code}
-                            </span>
-                          </div>
+                          <PlateThumb mode="state" id={st.code} fallback={swatch} alt={`${st.name} License Plate`} />
                           <span className="truncate text-[11px] font-bold text-white leading-tight">
                             {st.name}
                           </span>
-                          <span className="truncate text-[9px] font-semibold uppercase tracking-wider text-white/45">
-                            {st.slogan}
+                          <span className="truncate text-[9px] font-semibold text-white/50">
+                            {st.landmark || st.slogan}
                           </span>
                         </button>
                       );
