@@ -2756,7 +2756,7 @@ const ROUTE_SEO = {
   "/portsmouth-nh-photo-booth-party-rentals": {
     title: "Portsmouth NH Photo Booth Rental | 360 & Magic Mirror Booths",
     description:
-      "Top-rated Portsmouth NH photo booth rental (360 video & Magic Mirror booths) + Seacoast party rentals. Red carpet, prints, custom overlays & attendant included.",
+      "Planning a wedding or party in Portsmouth, NH? Rent a 360 video booth with instant QR sharing or a Magic Mirror photo booth with glossy prints and an attendant.",
     areaServed: [
       { "@type": "City", name: "Portsmouth, NH" },
       { "@type": "City", name: "Rye, NH" },
