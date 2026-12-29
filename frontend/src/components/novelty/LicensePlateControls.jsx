@@ -1,20 +1,53 @@
-import React from "react";
+import React, { useState } from "react";
 import {
   PLATE_BACKGROUNDS,
   PLATE_OPTIONS,
+  US_STATES_PLATES,
   applyPlateBackground,
   applyPlateTemplate,
+  applyUsStatePlate,
   createDefaultPlate,
   plateHoleOverlap,
 } from "./licensePlateCustomizer";
 
 export default function LicensePlateControls({ design, setDesign, bounds, activeSection }) {
+  const [templateGalleryTab, setTemplateGalleryTab] = useState(
+    design.category === "Modern US (50 States)" ? "us-states" : "backgrounds"
+  );
+  const [stateSearch, setStateSearch] = useState("");
+
   const showAll = !activeSection;
   const show = (...sections) => showAll || sections.includes(activeSection);
   const set = (key, value) => setDesign((current) => ({ ...current, [key]: value }));
+
+  const isUsStateMode = design.category === "Modern US (50 States)";
+  const activeState =
+    US_STATES_PLATES.find((s) => s.code === (design.usStateCode || "NH")) || US_STATES_PLATES[0];
   const activeBgPreset =
     PLATE_BACKGROUNDS.find((bg) => bg.id === (design.bgPreset || "none")) || PLATE_BACKGROUNDS[0];
-  const hasCustomPresetBg = activeBgPreset.id !== "none";
+  const hasEditableBackground = isUsStateMode || activeBgPreset.id !== "none";
+
+  const activeEditorLabel = isUsStateMode
+    ? `${activeState.name} (${activeState.code})`
+    : activeBgPreset.name;
+  const activeDefaultColor1 = isUsStateMode ? activeState.bgTop : activeBgPreset.color1;
+  const activeDefaultColor2 = isUsStateMode ? activeState.bgBottom : activeBgPreset.color2;
+  const activeDefaultAccent = isUsStateMode
+    ? activeState.accent || activeState.bar
+    : activeBgPreset.accent;
+  const activeDefaultText = isUsStateMode ? activeState.text : activeBgPreset.textColor;
+  const activeDefaultOpacity = isUsStateMode ? 0.85 : activeBgPreset.opacity;
+  const activeDefaultAngle = isUsStateMode ? 180 : activeBgPreset.angle;
+
+  const filteredStates = US_STATES_PLATES.filter((st) => {
+    const q = stateSearch.trim().toLowerCase();
+    if (!q) return true;
+    return (
+      st.name.toLowerCase().includes(q) ||
+      st.code.toLowerCase().includes(q) ||
+      st.slogan.toLowerCase().includes(q)
+    );
+  });
 
   const select = (label, key, options) => (
     <label className="flex items-center justify-between gap-2 text-xs text-white/75">
@@ -69,23 +102,25 @@ export default function LicensePlateControls({ design, setDesign, bounds, active
         <h3 className="text-sm font-bold uppercase">Novelty Plate Studio</h3>
         <button
           type="button"
-          onClick={() => setDesign(createDefaultPlate())}
+          onClick={() => {
+            setTemplateGalleryTab("backgrounds");
+            setDesign(createDefaultPlate());
+          }}
           className="text-xs text-[#62baff] hover:text-white"
         >
           Reset
         </button>
       </div>
       <p className="my-2 text-[11px] text-white/55">
-        Novelty/display plate · click any text on the plate to edit or drag it directly, or customize below.
+        Novelty/display plate · choose a Pre-Designed Background or any of the 50 US States, then click any text on the plate to edit or drag.
       </p>
 
       <div className="grid gap-3">
-
         {show("Text") && (
           <>
-            {field("top", "Top header text", "e.g. COMPANY / GAME ON")}
+            {field("top", "Top header text", "e.g. COMPANY / STATE NAME")}
             {field("main", "Main plate text (up to 14 chars)", "e.g. YOUR BRAND")}
-            {field("bottom", "Bottom slogan / tagline", "e.g. YOURCITY / 2026")}
+            {field("bottom", "Bottom slogan / tagline", "e.g. YOURCITY / SLOGAN")}
             {select("Font", "font", PLATE_OPTIONS.fonts)}
             {select("Alignment", "alignment", ["left", "center", "right"])}
             <div className="grid grid-cols-2 gap-2">
@@ -93,13 +128,14 @@ export default function LicensePlateControls({ design, setDesign, bounds, active
                 <span>Text color</span>
                 <input
                   type="color"
-                  value={design.customTextColor || "#172b4d"}
+                  value={design.customTextColor || activeDefaultText || "#172b4d"}
                   onChange={(e) =>
                     setDesign((current) => ({
                       ...current,
                       customTextColor: e.target.value,
                       customBgEnabled:
-                        current.bgPreset && current.bgPreset !== "none"
+                        current.category === "Modern US (50 States)" ||
+                        (current.bgPreset && current.bgPreset !== "none")
                           ? current.customBgEnabled
                           : true,
                       topColor: "",
@@ -282,57 +318,150 @@ export default function LicensePlateControls({ design, setDesign, bounds, active
         )}
         {show("Templates") && (
           <div className="grid gap-3">
-            {/* 1. Pre-Designed Editable Plate Backgrounds */}
+            {/* 1. Category Switcher: Pre-Designed Backgrounds vs US 50 States (+ D.C.) */}
             <div className="rounded-xl border border-white/10 bg-[#040c18] p-3 space-y-2.5">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-[10px] font-bold uppercase tracking-widest text-[#63baff]">
-                  Pre-Designed Backgrounds
-                </span>
-                <span className="text-[10px] text-white/45">
-                  {PLATE_BACKGROUNDS.length} editable styles
-                </span>
+              <div className="grid grid-cols-2 gap-1.5 rounded-xl bg-white/[0.04] p-1">
+                <button
+                  type="button"
+                  onClick={() => setTemplateGalleryTab("backgrounds")}
+                  className={`rounded-lg px-2.5 py-2 text-[11px] font-bold transition-all ${
+                    templateGalleryTab === "backgrounds"
+                      ? "bg-[#0099FF] text-white shadow-[0_0_14px_rgba(0,153,255,0.35)]"
+                      : "text-white/65 hover:text-white"
+                  }`}
+                >
+                  Pre-Designed ({PLATE_BACKGROUNDS.length})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setTemplateGalleryTab("us-states");
+                    if (!isUsStateMode) {
+                      setDesign((current) => applyUsStatePlate(current, current.usStateCode || "NH"));
+                    }
+                  }}
+                  className={`rounded-lg px-2.5 py-2 text-[11px] font-bold transition-all ${
+                    templateGalleryTab === "us-states"
+                      ? "bg-[#0099FF] text-white shadow-[0_0_14px_rgba(0,153,255,0.35)]"
+                      : "text-white/65 hover:text-white"
+                  }`}
+                >
+                  US 50 States (+ DC)
+                </button>
               </div>
-              <div className="grid max-h-[260px] grid-cols-2 sm:grid-cols-3 gap-2 overflow-y-auto pr-1 custom-scrollbar">
-                {PLATE_BACKGROUNDS.map((bg) => {
-                  const isActive = (design.bgPreset || "none") === bg.id;
-                  return (
-                    <button
-                      key={bg.id}
-                      type="button"
-                      onClick={() => setDesign((current) => applyPlateBackground(current, bg.id))}
-                      className={`group flex flex-col overflow-hidden rounded-xl border p-1.5 text-left transition-all ${
-                        isActive
-                          ? "border-[#0099FF] bg-[#0099FF]/20 shadow-[0_0_14px_rgba(0,153,255,0.28)]"
-                          : "border-white/10 bg-white/[0.03] hover:border-[#0099FF]/50 hover:bg-white/[0.06]"
-                      }`}
-                    >
-                      <span
-                        className="mb-1.5 block h-8 w-full rounded-lg border border-white/15"
-                        style={{ background: bg.preview }}
-                      />
-                      <span className="truncate text-[11px] font-bold text-white leading-tight">
-                        {bg.name}
-                      </span>
-                      <span className="text-[9px] font-semibold uppercase tracking-wider text-white/45">
-                        {bg.tag}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
+
+              {templateGalleryTab === "backgrounds" ? (
+                <>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[10px] font-bold uppercase tracking-widest text-[#63baff]">
+                      Pre-Designed Backgrounds
+                    </span>
+                    <span className="text-[10px] text-white/45">All 100% editable</span>
+                  </div>
+                  <div className="grid max-h-[260px] grid-cols-2 sm:grid-cols-3 gap-2 overflow-y-auto pr-1 custom-scrollbar">
+                    {PLATE_BACKGROUNDS.map((bg) => {
+                      const isActive = !isUsStateMode && (design.bgPreset || "none") === bg.id;
+                      return (
+                        <button
+                          key={bg.id}
+                          type="button"
+                          onClick={() => setDesign((current) => applyPlateBackground(current, bg.id))}
+                          className={`group flex flex-col overflow-hidden rounded-xl border p-1.5 text-left transition-all ${
+                            isActive
+                              ? "border-[#0099FF] bg-[#0099FF]/20 shadow-[0_0_14px_rgba(0,153,255,0.28)]"
+                              : "border-white/10 bg-white/[0.03] hover:border-[#0099FF]/50 hover:bg-white/[0.06]"
+                          }`}
+                        >
+                          <span
+                            className="mb-1.5 block h-8 w-full rounded-lg border border-white/15"
+                            style={{ background: bg.preview }}
+                          />
+                          <span className="truncate text-[11px] font-bold text-white leading-tight">
+                            {bg.name}
+                          </span>
+                          <span className="text-[9px] font-semibold uppercase tracking-wider text-white/45">
+                            {bg.tag}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[10px] font-bold uppercase tracking-widest text-[#63baff]">
+                      US 50 States &amp; D.C.
+                    </span>
+                    <span className="text-[10px] text-white/45">
+                      {filteredStates.length} editable state plates
+                    </span>
+                  </div>
+                  <input
+                    type="text"
+                    value={stateSearch}
+                    onChange={(e) => setStateSearch(e.target.value)}
+                    placeholder="Search state (e.g. NH, California, Texas)…"
+                    className="w-full rounded-lg border border-white/15 bg-[#061426] px-3 py-2 text-xs text-white placeholder:text-white/35 focus:border-[#0099FF] focus:outline-none"
+                  />
+                  <div className="grid max-h-[260px] grid-cols-2 sm:grid-cols-3 gap-2 overflow-y-auto pr-1 custom-scrollbar">
+                    {filteredStates.map((st) => {
+                      const isActive = isUsStateMode && (design.usStateCode || "NH") === st.code;
+                      const swatch = `linear-gradient(180deg, ${st.bgTop} 0%, ${st.bgBottom} 68%, ${st.accent || st.bar} 100%)`;
+                      return (
+                        <button
+                          key={st.code}
+                          type="button"
+                          onClick={() => setDesign((current) => applyUsStatePlate(current, st.code))}
+                          className={`group flex flex-col overflow-hidden rounded-xl border p-1.5 text-left transition-all ${
+                            isActive
+                              ? "border-[#0099FF] bg-[#0099FF]/20 shadow-[0_0_14px_rgba(0,153,255,0.28)]"
+                              : "border-white/10 bg-white/[0.03] hover:border-[#0099FF]/50 hover:bg-white/[0.06]"
+                          }`}
+                        >
+                          <div
+                            className="relative mb-1.5 flex h-8 w-full items-center justify-center rounded-lg border border-white/15"
+                            style={{ background: swatch }}
+                          >
+                            <span
+                              className="rounded px-1.5 py-0.5 text-[10px] font-black tracking-wider shadow-sm"
+                              style={{
+                                color: st.text,
+                                backgroundColor: "rgba(255,255,255,0.72)",
+                              }}
+                            >
+                              {st.code}
+                            </span>
+                          </div>
+                          <span className="truncate text-[11px] font-bold text-white leading-tight">
+                            {st.name}
+                          </span>
+                          <span className="truncate text-[9px] font-semibold uppercase tracking-wider text-white/45">
+                            {st.slogan}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </>
+              )}
             </div>
 
-            {/* 2. Live Background Editor (colors, intensity, angle, scale, mirror) */}
-            {hasCustomPresetBg ? (
+            {/* 2. Live Background / State Plate Editor (colors, intensity, angle, scale, mirror) */}
+            {hasEditableBackground ? (
               <div className="rounded-xl border border-[#0099FF]/30 bg-[#040c18] p-3 space-y-3">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-[10px] font-bold uppercase tracking-widest text-[#63baff]">
-                    Edit Background · {activeBgPreset.name}
+                    Edit {isUsStateMode ? "State Plate" : "Background"} · {activeEditorLabel}
                   </span>
                   <button
                     type="button"
                     onClick={() =>
-                      setDesign((current) => applyPlateBackground(current, activeBgPreset.id))
+                      setDesign((current) =>
+                        isUsStateMode
+                          ? applyUsStatePlate(current, activeState.code)
+                          : applyPlateBackground(current, activeBgPreset.id)
+                      )
                     }
                     className="text-[10px] font-semibold text-[#62baff] hover:text-white"
                   >
@@ -345,7 +474,7 @@ export default function LicensePlateControls({ design, setDesign, bounds, active
                     <span>Primary</span>
                     <input
                       type="color"
-                      value={design.bgColor1 || activeBgPreset.color1}
+                      value={design.bgColor1 || activeDefaultColor1}
                       onChange={(e) => set("bgColor1", e.target.value)}
                       className="h-5 w-6 cursor-pointer bg-transparent border-0"
                     />
@@ -354,7 +483,7 @@ export default function LicensePlateControls({ design, setDesign, bounds, active
                     <span>Secondary</span>
                     <input
                       type="color"
-                      value={design.bgColor2 || activeBgPreset.color2}
+                      value={design.bgColor2 || activeDefaultColor2}
                       onChange={(e) => set("bgColor2", e.target.value)}
                       className="h-5 w-6 cursor-pointer bg-transparent border-0"
                     />
@@ -363,7 +492,7 @@ export default function LicensePlateControls({ design, setDesign, bounds, active
                     <span>Accent</span>
                     <input
                       type="color"
-                      value={design.bgAccentColor || activeBgPreset.accent}
+                      value={design.bgAccentColor || activeDefaultAccent}
                       onChange={(e) => set("bgAccentColor", e.target.value)}
                       className="h-5 w-6 cursor-pointer bg-transparent border-0"
                     />
@@ -372,7 +501,7 @@ export default function LicensePlateControls({ design, setDesign, bounds, active
                     <span>Text</span>
                     <input
                       type="color"
-                      value={design.customTextColor || activeBgPreset.textColor}
+                      value={design.customTextColor || activeDefaultText}
                       onChange={(e) =>
                         setDesign((current) => ({
                           ...current,
@@ -392,7 +521,7 @@ export default function LicensePlateControls({ design, setDesign, bounds, active
                     <span className="flex justify-between">
                       <span>Pattern intensity</span>
                       <span className="text-[#63baff]">
-                        {Math.round((design.bgOpacity ?? activeBgPreset.opacity) * 100)}%
+                        {Math.round((design.bgOpacity ?? activeDefaultOpacity) * 100)}%
                       </span>
                     </span>
                     <input
@@ -400,7 +529,7 @@ export default function LicensePlateControls({ design, setDesign, bounds, active
                       min="0.15"
                       max="1"
                       step="0.05"
-                      value={design.bgOpacity ?? activeBgPreset.opacity}
+                      value={design.bgOpacity ?? activeDefaultOpacity}
                       onChange={(e) => set("bgOpacity", Number(e.target.value))}
                       className="w-full accent-[#0099FF]"
                     />
@@ -409,7 +538,7 @@ export default function LicensePlateControls({ design, setDesign, bounds, active
                     <span className="flex justify-between">
                       <span>Gradient angle</span>
                       <span className="text-[#63baff]">
-                        {Math.round(design.bgAngle ?? activeBgPreset.angle)}°
+                        {Math.round(design.bgAngle ?? activeDefaultAngle)}°
                       </span>
                     </span>
                     <input
@@ -417,7 +546,7 @@ export default function LicensePlateControls({ design, setDesign, bounds, active
                       min="0"
                       max="360"
                       step="5"
-                      value={design.bgAngle ?? activeBgPreset.angle}
+                      value={design.bgAngle ?? activeDefaultAngle}
                       onChange={(e) => set("bgAngle", Number(e.target.value))}
                       className="w-full accent-[#0099FF]"
                     />
@@ -497,9 +626,12 @@ export default function LicensePlateControls({ design, setDesign, bounds, active
                   <button
                     type="button"
                     key={template}
-                    onClick={() => setDesign((current) => applyPlateTemplate(current, template))}
+                    onClick={() => {
+                      setTemplateGalleryTab("backgrounds");
+                      setDesign((current) => applyPlateTemplate(current, template));
+                    }}
                     className={`rounded-lg border px-3 py-2 text-left text-xs ${
-                      design.template === template
+                      design.template === template && !isUsStateMode
                         ? "border-[#0099FF] bg-[#0099FF]/15 text-white"
                         : "border-white/10 bg-white/5 text-white/75 hover:border-[#0099FF]/50"
                     }`}
@@ -510,7 +642,7 @@ export default function LicensePlateControls({ design, setDesign, bounds, active
               </div>
             </div>
 
-            {/* 4. Instant Editable Plate Text (right inside Templates so COMPANY / YOUR BRAND / YOURCITY are immediately editable!) */}
+            {/* 4. Instant Editable Plate Text */}
             <div className="rounded-xl border border-[#0099FF]/30 bg-[#040c18] p-3 space-y-2.5">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-[10px] font-bold uppercase tracking-widest text-[#63baff]">
@@ -518,9 +650,9 @@ export default function LicensePlateControls({ design, setDesign, bounds, active
                 </span>
                 <span className="text-[10px] text-white/45">Or tap text on plate</span>
               </div>
-              {field("top", "Top Text", "e.g. COMPANY")}
-              {field("main", "Main Plate Text", "e.g. YOUR BRAND")}
-              {field("bottom", "Bottom Text", "e.g. YOURCITY")}
+              {field("top", "Top Text", "e.g. NEW HAMPSHIRE")}
+              {field("main", "Main Plate Text", "e.g. NH 2026")}
+              {field("bottom", "Bottom Text", "e.g. LIVE FREE OR DIE")}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-0.5">
                 {select("Font", "font", PLATE_OPTIONS.fonts)}
                 <label className="grid gap-1 text-[11px] text-white/70">
