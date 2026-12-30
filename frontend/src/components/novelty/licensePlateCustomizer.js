@@ -36,18 +36,18 @@ export const US_STATES_PLATES = [
   { code: "KS", name: "Kansas", slogan: "SUNFLOWER STATE", topText: "KANSAS", bottomText: "", sampleMain: "TDA 505", bgTop: "#0284c7", bgBottom: "#f59e0b", accent: "#0b0d12", text: "#07080a", topColor: "#0b0d12", bottomColor: "#0b0d12", bar: "#0284c7", landmark: "Kansas Capitol & Golden Wheat", authenticPlate: true, defaultCounty: "JO", defaultMonth: "MAR", defaultYear: "03", defaultYearBg: "#facc15", topScaleMult: 1.85, noBorder: true },
   { code: "KY", name: "Kentucky", slogan: "Bluegrass State", topText: "Kentucky", bottomText: "Bluegrass State", sampleMain: "DSP 454", bgTop: "#d9dce0", bgBottom: "#cfd3d8", accent: "#0546a0", text: "#0340a8", topColor: "#0546a0", bottomColor: "#0546a0", bar: "#0546a0", landmark: "Twin Spires & Bluegrass Mare", authenticPlate: true, defaultCounty: "MARSHALL", defaultMonth: "11", defaultYear: "98", defaultYearBg: "#0a429e", topScaleMult: 1.72, bottomScaleMult: 1.52, noBorder: true },
   { code: "LA", name: "Louisiana", slogan: "Sportsman's Paradise", topText: "Louisiana", bottomText: "Sportsman's Paradise", sampleMain: "NNR 611", bgTop: "#dce6f0", bgBottom: "#f5c7c2", accent: "#c92228", text: "#14181f", topColor: "#c92228", bottomColor: "#c92228", bar: "#14181f", landmark: "Brown Pelican & Sunset", authenticPlate: true, defaultMonth: "APR", defaultYear: "12", defaultYearBg: "#eef1f5", topScaleMult: 2.05, bottomScaleMult: 1.24, noBorder: true },
-  { code: "ME", name: "Maine", slogan: "Vacationland", topText: "", bottomText: "", sampleMain: "LEE·243", bgTop: "#f1f3f5", bgBottom: "#3e7853", accent: "#dc2626", text: "#090a0d", topColor: "#090a0d", bottomColor: "#090a0d", bar: "#090a0d", landmark: "Chickadee & Vacationland", authenticPlate: true, defaultMonth: "OCT", defaultYear: "04", defaultYearBg: "#dc2626", defaultMainX: 0.072, defaultMainSize: 1.06, noBorder: true },
-  { code: "MD", name: "Maryland", slogan: "Maryland Proud", topText: "", bottomText: "", sampleMain: "6DM9699", bgTop: "#eef1f5", bgBottom: "#dc2626", accent: "#b91c1c", text: "#0b090e", topColor: "#b91c1c", bottomColor: "#0b090e", bar: "#b91c1c", landmark: "Waving Maryland Flag", authenticPlate: true, defaultMainSize: 1.08, noBorder: true },
-  { code: "MI", name: "Michigan", slogan: "THE MACKINAC BRIDGE", topText: "", bottomText: "", sampleMain: "ANM 923", bgTop: "#f8fafc", bgBottom: "#f59e0b", accent: "#0055a5", text: "#0a0c10", topColor: "#0a0c10", bottomColor: "#0a0c10", bar: "#0055a5", landmark: "Pure Michigan & Mackinac Bridge", authenticPlate: true, defaultMainSize: 1.04, noBorder: true },
-  { code: "MN", name: "Minnesota", slogan: "10,000 lakes", topText: "", bottomText: "", sampleMain: "8AFROG", bgTop: "#93d2f5", bgBottom: "#fcf3e6", accent: "#0d358e", text: "#0d358e", topColor: "#0d358e", bottomColor: "#0d358e", bar: "#0d358e", landmark: "Explore Minnesota · 10,000 Lakes", authenticPlate: true, defaultMainSize: 1.06, noBorder: true },
-  { code: "MS", name: "Mississippi", slogan: "THE MAGNOLIA STATES", topText: "", bottomText: "", sampleMain: "HJK 151", bgTop: "#facc15", bgBottom: "#1b8a5a", accent: "#084c3e", text: "#084c3e", topColor: "#084c3e", bottomColor: "#084c3e", bar: "#084c3e", landmark: "Magnolia Blossom & Emerald Fade", authenticPlate: true, defaultMainSize: 1.02, noBorder: true },
-  { code: "MO", name: "Missouri", slogan: "SHOW ME STATE", topText: "", bottomText: "", sampleMain: "FF2 C9E", bgTop: "#eef2f6", bgBottom: "#6cc5f0", accent: "#0d2d74", text: "#0d2d74", topColor: "#0d2d74", bottomColor: "#0d2d74", bar: "#0d2d74", landmark: "Show Me State & Bluebird", authenticPlate: true, defaultMainSize: 1.04, noBorder: true },
-  { code: "MT", name: "Montana", slogan: "Big Sky", topText: "", bottomText: "", sampleMain: "2P·2653S", bgTop: "#005eab", bgBottom: "#f5eedc", accent: "#f59e0b", text: "#0c1a48", topColor: "#f5eedc", bottomColor: "#005eab", bar: "#005eab", landmark: "Big Sky Sunset & Steer Skull", authenticPlate: true, defaultMainSize: 1.04, noBorder: true },
-  { code: "NE", name: "Nebraska", slogan: "CORNHUSKER STATE", topText: "", bottomText: "", sampleMain: "567 AND", bgTop: "#facc15", bgBottom: "#f2f1eb", accent: "#c8102e", text: "#102472", topColor: "#c8102e", bottomColor: "#102472", bar: "#102472", landmark: "Chimney Rock & Skyline Sunset", authenticPlate: true, defaultMainSize: 1.04, noBorder: true },
-  { code: "NV", name: "Nevada", slogan: "THE SILVER STATE", topText: "", bottomText: "", sampleMain: "284·NXY", bgTop: "#f97316", bgBottom: "#0c4a6e", accent: "#0a1d5e", text: "#0a1d5e", topColor: "#0a1d5e", bottomColor: "#ffffff", bar: "#0a1d5e", landmark: "Sierra Sunset · The Silver State", authenticPlate: true, defaultMainSize: 1.06, noBorder: true },
-  { code: "NJ", name: "New Jersey", slogan: "Garden State", topText: "", bottomText: "", sampleMain: "K47 EGC", bgTop: "#facc15", bgBottom: "#f6f2e4", accent: "#0b0d14", text: "#0b0d14", topColor: "#0b0d14", bottomColor: "#0b0d14", bar: "#0b0d14", landmark: "Garden State Gold Fade", authenticPlate: true, defaultMainSize: 1.04, noBorder: true },
+  { code: "ME", name: "Maine", slogan: "Vacationland", topText: "", bottomText: "", sampleMain: "LEE·243", bgTop: "#f1f3f5", bgBottom: "#3e7853", accent: "#dc2626", text: "#090a0d", topColor: "#090a0d", bottomColor: "#090a0d", bar: "#090a0d", landmark: "Chickadee & Vacationland", authenticPlate: true, defaultMonth: "OCT", defaultYear: "04", defaultYearBg: "#dc2626", defaultMainX: 0.072, noBorder: true },
+  { code: "MD", name: "Maryland", slogan: "Maryland Proud", topText: "", bottomText: "", sampleMain: "6DM9699", bgTop: "#eef1f5", bgBottom: "#dc2626", accent: "#b91c1c", text: "#0b090e", topColor: "#b91c1c", bottomColor: "#0b090e", bar: "#b91c1c", landmark: "Waving Maryland Flag", authenticPlate: true, noBorder: true },
+  { code: "MI", name: "Michigan", slogan: "THE MACKINAC BRIDGE", topText: "", bottomText: "", sampleMain: "ANM 923", bgTop: "#f8fafc", bgBottom: "#f59e0b", accent: "#0055a5", text: "#0a0c10", topColor: "#0a0c10", bottomColor: "#0a0c10", bar: "#0055a5", landmark: "Pure Michigan & Mackinac Bridge", authenticPlate: true, noBorder: true },
+  { code: "MN", name: "Minnesota", slogan: "10,000 lakes", topText: "", bottomText: "", sampleMain: "8AFROG", bgTop: "#93d2f5", bgBottom: "#fcf3e6", accent: "#0d358e", text: "#0d358e", topColor: "#0d358e", bottomColor: "#0d358e", bar: "#0d358e", landmark: "Explore Minnesota · 10,000 Lakes", authenticPlate: true, noBorder: true },
+  { code: "MS", name: "Mississippi", slogan: "THE MAGNOLIA STATES", topText: "", bottomText: "", sampleMain: "HJK 151", bgTop: "#facc15", bgBottom: "#1b8a5a", accent: "#084c3e", text: "#084c3e", topColor: "#084c3e", bottomColor: "#084c3e", bar: "#084c3e", landmark: "Magnolia Blossom & Emerald Fade", authenticPlate: true, noBorder: true },
+  { code: "MO", name: "Missouri", slogan: "SHOW ME STATE", topText: "", bottomText: "", sampleMain: "FF2 C9E", bgTop: "#eef2f6", bgBottom: "#6cc5f0", accent: "#0d2d74", text: "#0d2d74", topColor: "#0d2d74", bottomColor: "#0d2d74", bar: "#0d2d74", landmark: "Show Me State & Bluebird", authenticPlate: true, noBorder: true },
+  { code: "MT", name: "Montana", slogan: "Big Sky", topText: "", bottomText: "", sampleMain: "2P·2653S", bgTop: "#005eab", bgBottom: "#f5eedc", accent: "#f59e0b", text: "#0c1a48", topColor: "#f5eedc", bottomColor: "#005eab", bar: "#005eab", landmark: "Big Sky Sunset & Steer Skull", authenticPlate: true, noBorder: true },
+  { code: "NE", name: "Nebraska", slogan: "CORNHUSKER STATE", topText: "", bottomText: "", sampleMain: "567 AND", bgTop: "#facc15", bgBottom: "#f2f1eb", accent: "#c8102e", text: "#102472", topColor: "#c8102e", bottomColor: "#102472", bar: "#102472", landmark: "Chimney Rock & Skyline Sunset", authenticPlate: true, noBorder: true },
+  { code: "NV", name: "Nevada", slogan: "THE SILVER STATE", topText: "", bottomText: "", sampleMain: "284·NXY", bgTop: "#f97316", bgBottom: "#0c4a6e", accent: "#0a1d5e", text: "#0a1d5e", topColor: "#0a1d5e", bottomColor: "#ffffff", bar: "#0a1d5e", landmark: "Sierra Sunset · The Silver State", authenticPlate: true, noBorder: true },
+  { code: "NJ", name: "New Jersey", slogan: "Garden State", topText: "", bottomText: "", sampleMain: "K47 EGC", bgTop: "#facc15", bgBottom: "#f6f2e4", accent: "#0b0d14", text: "#0b0d14", topColor: "#0b0d14", bottomColor: "#0b0d14", bar: "#0b0d14", landmark: "Garden State Gold Fade", authenticPlate: true, noBorder: true },
   { code: "NM", name: "New Mexico", slogan: "LAND OF ENCHANTMENT", bgTop: "#fde047", bgBottom: "#facc15", accent: "#b91c1c", text: "#b91c1c", topColor: "#b91c1c", bottomColor: "#b91c1c", bar: "#b91c1c", landmark: "Zia Sun Symbol" },
-  { code: "ND", name: "North Dakota", slogan: "PEACE GARDEN STATE", topText: "", bottomText: "", sampleMain: "DRK 434", bgTop: "#f3f1ea", bgBottom: "#facc15", accent: "#0d4a8c", text: "#0b0d12", topColor: "#0d4a8c", bottomColor: "#78350f", bar: "#0b0d12", landmark: "Discover the Spirit · Bison & Wheat", authenticPlate: true, defaultMainSize: 1.04, noBorder: true },
+  { code: "ND", name: "North Dakota", slogan: "PEACE GARDEN STATE", topText: "", bottomText: "", sampleMain: "DRK 434", bgTop: "#f3f1ea", bgBottom: "#facc15", accent: "#0d4a8c", text: "#0b0d12", topColor: "#0d4a8c", bottomColor: "#78350f", bar: "#0b0d12", landmark: "Discover the Spirit · Bison & Wheat", authenticPlate: true, noBorder: true },
   { code: "OH", name: "Ohio", slogan: "BIRTHPLACE OF AVIATION", bgTop: "#dbeafe", bgBottom: "#fefce8", accent: "#dc2626", text: "#1e3a8a", topColor: "#ffffff", bottomColor: "#1e3a8a", bar: "#dc2626", landmark: "Ohio Burgee & Farmland" },
   { code: "OK", name: "Oklahoma", slogan: "NATIVE AMERICA", bgTop: "#38bdf8", bgBottom: "#e0f2fe", accent: "#0284c7", text: "#0f172a", topColor: "#ffffff", bottomColor: "#7c2d12", bar: "#0284c7", landmark: "Scissor-Tailed Flycatcher" },
   { code: "OR", name: "Oregon", slogan: "PACIFIC WONDERLAND", bgTop: "#bae6fd", bgBottom: "#dcfce7", accent: "#166534", text: "#1e3a8a", topColor: "#1e3a8a", bottomColor: "#14532d", bar: "#166534", landmark: "Douglas Fir & Mt. Hood" },
@@ -2020,7 +2020,7 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
       : useAuthenticStateFonts && stCode === "MO"
       ? 0.5
       : useAuthenticStateFonts && stCode === "MT"
-      ? 0.54
+      ? 0.555
       : useAuthenticStateFonts && stCode === "NE"
       ? 0.615
       : useAuthenticStateFonts && stCode === "NV"
@@ -2106,7 +2106,7 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
       y: fy + fh * mainBaseY + (d.mainY || 0) * fh,
       size: fitSize(
         d.main,
-        fh * (isSplitMainDate ? 0.45 : useAuthenticStateFonts ? 0.42 : 0.31) * mainScale,
+        fh * (isSplitMainDate ? 0.38 : useAuthenticStateFonts ? 0.35 : 0.29) * mainScale,
         mainMaxW,
         useAuthenticStateFonts ? 0.44 : 0.63
       ),
@@ -2302,7 +2302,7 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
       const halfMaxW = stCode === "MS" ? fw * 0.31 : fw * 0.37;
       const leftRatio = stCode === "MS" ? 0.19 : 0.245;
       const rightRatio = stCode === "MS" ? 0.81 : 0.755;
-      const ksPx = Math.round(fitSize(leftWord.length >= rightWord.length ? leftWord : rightWord, fh * 0.45 * mainScale, halfMaxW, 0.44));
+      const ksPx = Math.round(fitSize(leftWord.length >= rightWord.length ? leftWord : rightWord, fh * 0.37 * mainScale, halfMaxW, 0.44));
       octx.font = getRowFontSpec("main", ksPx);
       if ("letterSpacing" in octx) octx.letterSpacing = `${5 * (fw / 560)}px`;
       const drawKsHalf = (word, wx) => {
@@ -2344,7 +2344,7 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
       const parts = text.split(/\s+/);
       const leftWord = parts[0];
       const rightWord = parts.slice(1).join(" ");
-      const dcPx = Math.round(fitSize(rightWord, fh * 0.44 * mainScale, fw * 0.48, 0.44));
+      const dcPx = Math.round(fitSize(rightWord, fh * 0.36 * mainScale, fw * 0.48, 0.44));
       octx.font = getRowFontSpec("main", dcPx);
       if ("letterSpacing" in octx) octx.letterSpacing = `${4 * (fw / 560)}px`;
       const drawDcHalf = (word, wx, mw) => {
@@ -2662,7 +2662,7 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
           : fx + fw * 0.73;
       const rightMaxW = stCode === "NY" ? fw * 0.37 : fw * 0.41;
       const rightY = fy + fh * mainBaseY + (d.mainY || 0) * fh;
-      const rightSize = fitSize(rawYear, fh * 0.45 * mainScale, rightMaxW, 0.44);
+      const rightSize = fitSize(rawYear, fh * 0.38 * mainScale, rightMaxW, 0.44);
       octx.font = getRowFontSpec("main", rightSize);
       octx.textAlign = "center";
       octx.textBaseline = "middle";
