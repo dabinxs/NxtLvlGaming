@@ -25,6 +25,7 @@ const STATE_ART_URLS = {
   okBg: "/novelty-templates/ok-plate-bg.png",
   orBg: "/novelty-templates/or-plate-bg.png",
   paBg: "/novelty-templates/pa-plate-bg.png",
+  riBg: "/novelty-templates/ri-plate-bg.png",
 };
 const stateArtImages = {};
 const stateArtReadyListeners = new Set();
@@ -3237,31 +3238,18 @@ export function drawDetailedUsStateBackground(ctx, fx, fy, fw, fh, d, st) {
     }
 
     case "RI": {
-      // Rhode Island — Signature Ocean State sweeping turquoise wave + crisp nautical Anchor emblem
-      drawWaveBand(ctx, fx, fy, fw, fh, 0.58, 0.08 * scale, 2.2, 0.2, "#38bdf8", alpha * 0.34);
-      drawWaveBand(ctx, fx, fy, fw, fh, 0.72, 0.06 * scale, 2.8, 1.4, "#0284c7", alpha * 0.44);
-      drawWaveBand(ctx, fx, fy, fw, fh, 0.85, 0.035, 3.2, 2.6, "#0369a1", alpha * 0.55);
-
-      // Nautical Anchor watermark
-      const cx = fx + fw * 0.14;
-      const cy = fy + fh * 0.52;
-      const r = fh * 0.22 * scale;
-      ctx.save();
-      ctx.strokeStyle = "#0c4a6e";
-      ctx.globalAlpha = alpha * 0.36;
-      ctx.lineWidth = Math.max(4, fh * 0.02);
-      ctx.lineCap = "round";
-      ctx.beginPath();
-      ctx.arc(cx, cy - r * 0.7, r * 0.22, 0, Math.PI * 2);
-      ctx.moveTo(cx, cy - r * 0.48);
-      ctx.lineTo(cx, cy + r * 0.85);
-      ctx.moveTo(cx - r * 0.52, cy - r * 0.18);
-      ctx.lineTo(cx + r * 0.52, cy - r * 0.18);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.arc(cx, cy + r * 0.25, r * 0.65, 0.15 * Math.PI, 0.85 * Math.PI);
-      ctx.stroke();
-      ctx.restore();
+      // Rhode Island — Exact Image 1 Ocean State waves & anchor background (clean, no date decals!)
+      const riBgImg = getStateArtImage("riBg");
+      if (riBgImg) {
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, alpha + 0.08);
+        ctx.drawImage(riBgImg, fx, fy, fw, fh);
+        ctx.restore();
+      } else {
+        ctx.fillStyle = "#cceeff";
+        ctx.fillRect(fx, fy, fw, fh);
+      }
+      drawStampedAluminumRim(ctx, fx, fy, fw, fh, alpha * 0.32);
       break;
     }
 
@@ -3571,7 +3559,7 @@ export function drawDetailedUsStateBackground(ctx, fx, fy, fw, fh, d, st) {
   }
 
   // Subtle authentic registration corner tab accent (CA, MA, NH draw their own exact photo-authentic decals)
-  if (!["CA", "MA", "NH", "NY", "TX", "FL", "CO", "AZ", "HI", "NC", "CT", "AL", "AR", "DE", "AK", "DC", "GA", "ID", "IL", "IN", "IA", "KS", "KY", "LA", "ME", "MD", "MI", "MN", "MS", "MO", "MT", "NE", "NV", "NJ", "ND", "NM", "OH", "OK", "OR", "PA"].includes(code)) {
+  if (!["CA", "MA", "NH", "NY", "TX", "FL", "CO", "AZ", "HI", "NC", "CT", "AL", "AR", "DE", "AK", "DC", "GA", "ID", "IL", "IN", "IA", "KS", "KY", "LA", "ME", "MD", "MI", "MN", "MS", "MO", "MT", "NE", "NV", "NJ", "ND", "NM", "OH", "OK", "OR", "PA", "RI"].includes(code)) {
     drawCornerRegistrationTab(ctx, fx, fy, fw, fh, st?.text || accent, alpha * 0.2);
   }
 
