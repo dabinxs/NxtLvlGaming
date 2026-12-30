@@ -47,7 +47,7 @@ export const US_STATES_PLATES = [
   { code: "NV", name: "Nevada", slogan: "THE SILVER STATE", topText: "", bottomText: "", sampleMain: "284·NXY", bgTop: "#f97316", bgBottom: "#0c4a6e", accent: "#0a1d5e", text: "#0a1d5e", topColor: "#0a1d5e", bottomColor: "#ffffff", bar: "#0a1d5e", landmark: "Sierra Sunset · The Silver State", authenticPlate: true, defaultMainSize: 1.06, noBorder: true },
   { code: "NJ", name: "New Jersey", slogan: "Garden State", topText: "", bottomText: "", sampleMain: "K47 EGC", bgTop: "#facc15", bgBottom: "#f6f2e4", accent: "#0b0d14", text: "#0b0d14", topColor: "#0b0d14", bottomColor: "#0b0d14", bar: "#0b0d14", landmark: "Garden State Gold Fade", authenticPlate: true, defaultMainSize: 1.04, noBorder: true },
   { code: "NM", name: "New Mexico", slogan: "LAND OF ENCHANTMENT", bgTop: "#fde047", bgBottom: "#facc15", accent: "#b91c1c", text: "#b91c1c", topColor: "#b91c1c", bottomColor: "#b91c1c", bar: "#b91c1c", landmark: "Zia Sun Symbol" },
-  { code: "ND", name: "North Dakota", slogan: "PEACE GARDEN STATE", bgTop: "#7dd3fc", bgBottom: "#fde68a", accent: "#b45309", text: "#0f172a", topColor: "#0c4a6e", bottomColor: "#78350f", bar: "#0369a1", landmark: "Badlands & Bison" },
+  { code: "ND", name: "North Dakota", slogan: "PEACE GARDEN STATE", topText: "", bottomText: "", sampleMain: "DRK 434", bgTop: "#f3f1ea", bgBottom: "#facc15", accent: "#0d4a8c", text: "#0b0d12", topColor: "#0d4a8c", bottomColor: "#78350f", bar: "#0b0d12", landmark: "Discover the Spirit · Bison & Wheat", authenticPlate: true, defaultMainSize: 1.04, noBorder: true },
   { code: "OH", name: "Ohio", slogan: "BIRTHPLACE OF AVIATION", bgTop: "#dbeafe", bgBottom: "#fefce8", accent: "#dc2626", text: "#1e3a8a", topColor: "#ffffff", bottomColor: "#1e3a8a", bar: "#dc2626", landmark: "Ohio Burgee & Farmland" },
   { code: "OK", name: "Oklahoma", slogan: "NATIVE AMERICA", bgTop: "#38bdf8", bgBottom: "#e0f2fe", accent: "#0284c7", text: "#0f172a", topColor: "#ffffff", bottomColor: "#7c2d12", bar: "#0284c7", landmark: "Scissor-Tailed Flycatcher" },
   { code: "OR", name: "Oregon", slogan: "PACIFIC WONDERLAND", bgTop: "#bae6fd", bgBottom: "#dcfce7", accent: "#166534", text: "#1e3a8a", topColor: "#1e3a8a", bottomColor: "#14532d", bar: "#166534", landmark: "Douglas Fir & Mt. Hood" },
@@ -2027,6 +2027,8 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
       ? 0.54
       : useAuthenticStateFonts && stCode === "NJ"
       ? 0.505
+      : useAuthenticStateFonts && stCode === "ND"
+      ? 0.48
       : useAuthenticStateFonts && stCode === "MA"
       ? 0.52
       : useAuthenticStateFonts && stCode === "NH"
@@ -2261,7 +2263,7 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
         if (key === "main") return `400 ${px}px "Oswald", "Arial Narrow", sans-serif`;
         return `700 ${px}px "Playfair Display", Georgia, serif`;
       }
-      if (stCode === "ME" || stCode === "MD" || stCode === "MI" || stCode === "MN" || stCode === "MS" || stCode === "MO" || stCode === "MT" || stCode === "NE" || stCode === "NV" || stCode === "NJ") {
+      if (stCode === "ME" || stCode === "MD" || stCode === "MI" || stCode === "MN" || stCode === "MS" || stCode === "MO" || stCode === "MT" || stCode === "NE" || stCode === "NV" || stCode === "NJ" || stCode === "ND") {
         if (key === "main") return `400 ${px}px "Oswald", "Arial Narrow", sans-serif`;
         return `700 ${px}px "Playfair Display", Georgia, serif`;
       }
@@ -2293,7 +2295,7 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
     }
 
     // Authentic Kansas main plate text ("TDA 505") split cleanly on either side of the Kansas Capitol dome!
-    if (useAuthenticStateFonts && ["KS", "KY", "LA", "MI", "MS", "MO", "NE", "NJ"].includes(stCode) && key === "main" && /\s+/.test(text)) {
+    if (useAuthenticStateFonts && ["KS", "KY", "LA", "MI", "MS", "MO", "NE", "NJ", "ND"].includes(stCode) && key === "main" && /\s+/.test(text)) {
       const parts = text.split(/\s+/);
       const leftWord = parts[0];
       const rightWord = parts.slice(1).join(" ");

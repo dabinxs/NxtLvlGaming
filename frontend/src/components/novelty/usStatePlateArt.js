@@ -19,6 +19,7 @@ const STATE_ART_URLS = {
   neBg: "/novelty-templates/ne-plate-bg.png",
   nvBg: "/novelty-templates/nv-plate-bg.png",
   njBg: "/novelty-templates/nj-plate-bg.png",
+  ndBg: "/novelty-templates/nd-plate-bg.png",
 };
 const stateArtImages = {};
 const stateArtReadyListeners = new Set();
@@ -3168,26 +3169,21 @@ export function drawDetailedUsStateBackground(ctx, fx, fy, fw, fh, d, st) {
     }
 
     case "ND": {
-      // North Dakota — Iconic Badlands striated sunrise mesas + golden wheat prairie + bison silhouette
-      drawSunburst(ctx, fx + fw * 0.5, fy + fh * 0.55, fh * 0.42 * scale, "#fde047", alpha * 0.55, 14);
-      drawMountainRange(
-        ctx, fx, fy, fw, fh,
-        [[0, 0.84], [0.16, 0.64], [0.28, 0.66], [0.42, 0.78], [0.64, 0.74], [0.78, 0.62], [0.9, 0.66], [1, 0.82]],
-        "#b45309", alpha * 0.36
-      );
-      // Bison silhouette bottom-left
-      ctx.save();
-      ctx.fillStyle = "#451a03";
-      ctx.globalAlpha = alpha * 0.52;
-      const gx = fx + fw * 0.15;
-      const gy = fy + fh * 0.86;
-      ctx.beginPath();
-      ctx.ellipse(gx, gy - fh * 0.08, fw * 0.052, fh * 0.068, 0, 0, Math.PI * 2);
-      ctx.ellipse(gx - fw * 0.036, gy - fh * 0.11, fw * 0.036, fh * 0.055, -0.2, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillRect(gx - fw * 0.045, gy - fh * 0.04, fw * 0.012, fh * 0.075);
-      ctx.fillRect(gx + fw * 0.025, gy - fh * 0.04, fw * 0.012, fh * 0.075);
-      ctx.restore();
+      // North Dakota — Exact Image 1 Discover the Spirit, Bison, Badlands & Wheat background (clean, no date decals!)
+      const ndBgImg = getStateArtImage("ndBg");
+      if (ndBgImg) {
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, alpha + 0.08);
+        ctx.drawImage(ndBgImg, fx, fy, fw, fh);
+        ctx.restore();
+      } else {
+        const ndFallback = ctx.createLinearGradient(fx, fy, fx, fy + fh);
+        ndFallback.addColorStop(0, c1);
+        ndFallback.addColorStop(1, c2);
+        ctx.fillStyle = ndFallback;
+        ctx.fillRect(fx, fy, fw, fh);
+      }
+      drawStampedAluminumRim(ctx, fx, fy, fw, fh, alpha * 0.42);
       break;
     }
 
@@ -3622,7 +3618,7 @@ export function drawDetailedUsStateBackground(ctx, fx, fy, fw, fh, d, st) {
   }
 
   // Subtle authentic registration corner tab accent (CA, MA, NH draw their own exact photo-authentic decals)
-  if (!["CA", "MA", "NH", "NY", "TX", "FL", "CO", "AZ", "HI", "NC", "CT", "AL", "AR", "DE", "AK", "DC", "GA", "ID", "IL", "IN", "IA", "KS", "KY", "LA", "ME", "MD", "MI", "MN", "MS", "MO", "MT", "NE", "NV", "NJ"].includes(code)) {
+  if (!["CA", "MA", "NH", "NY", "TX", "FL", "CO", "AZ", "HI", "NC", "CT", "AL", "AR", "DE", "AK", "DC", "GA", "ID", "IL", "IN", "IA", "KS", "KY", "LA", "ME", "MD", "MI", "MN", "MS", "MO", "MT", "NE", "NV", "NJ", "ND"].includes(code)) {
     drawCornerRegistrationTab(ctx, fx, fy, fw, fh, st?.text || accent, alpha * 0.2);
   }
 
