@@ -6,6 +6,7 @@ const STATE_ART_URLS = {
   txShape: "/novelty-templates/tx-shape-art.png",
   flOranges: "/novelty-templates/fl-oranges-art.png",
   gaPeach: "/novelty-templates/ga-peach-art.png",
+  ksBg: "/novelty-templates/ks-plate-bg.png",
 };
 const stateArtImages = {};
 const stateArtReadyListeners = new Set();
@@ -623,6 +624,13 @@ export function getAuthenticStateDecalBoxes(fx, fy, fw, fh, code) {
   if (code === "IA") {
     return {
       regYear: { x: fx + fw * 0.052, y: fy + fh * 0.785, w: fw * 0.125, h: fh * 0.155 },
+    };
+  }
+  if (code === "KS") {
+    return {
+      regCounty: { x: fx + fw * 0.036, y: fy + fh * 0.058, w: fw * 0.126, h: fh * 0.252 },
+      regMonth: { x: fx + fw * 0.826, y: fy + fh * 0.054, w: fw * 0.128, h: fh * 0.132 },
+      regYear: { x: fx + fw * 0.814, y: fy + fh * 0.196, w: fw * 0.134, h: fh * 0.136 },
     };
   }
   return null;
@@ -2208,11 +2216,111 @@ export function drawDetailedUsStateBackground(ctx, fx, fy, fw, fh, d, st) {
     }
 
     case "KS": {
-      // Kansas — Iconic radiant Golden Sunflower centered + Flint Hills & sweeping wheat horizon
-      drawBlossom(ctx, fx + fw * 0.5, fy + fh * 0.52, fh * 0.38 * scale, "#facc15", "#713f12", 14, alpha * 0.45);
-      drawWaveBand(ctx, fx, fy, fw, fh, 0.78, 0.035, 2, 0.5, "#eab308", alpha * 0.34);
-      drawWaveBand(ctx, fx, fy, fw, fh, 0.87, 0.024, 3, 1.4, "#ca8a04", alpha * 0.45);
-      drawAuthenticHeaderTrim(ctx, fx, fy, fw, fh, "#0284c7", alpha * 0.65, "band");
+      // Kansas — Exact Image 1 Capitol & Golden Wheat background + Image 2 JO county, MAR month, and yellow 03 year decals!
+      const ksBgImg = getStateArtImage("ksBg");
+      if (ksBgImg) {
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, alpha + 0.08);
+        ctx.drawImage(ksBgImg, fx, fy, fw, fh);
+        ctx.restore();
+      } else {
+        const ksFallback = ctx.createLinearGradient(fx, fy, fx, fy + fh);
+        ksFallback.addColorStop(0, c1);
+        ksFallback.addColorStop(0.75, "#f8fafc");
+        ksFallback.addColorStop(1, c2);
+        ctx.fillStyle = ksFallback;
+        ctx.fillRect(fx, fy, fw, fh);
+      }
+
+      drawStampedAluminumRim(ctx, fx, fy, fw, fh, alpha * 0.72);
+
+      // Top-left editable white County sticker (default: JO)
+      const ksCounty = (d.regCounty !== undefined ? d.regCounty : "JO").trim();
+      if (ksCounty) {
+        ctx.save();
+        const cx = fx + fw * 0.036;
+        const cy = fy + fh * 0.058;
+        const cw = fw * 0.126;
+        const ch = fh * 0.252;
+        ctx.fillStyle = "#f4f6f8";
+        ctx.strokeStyle = "rgba(100, 116, 139, 0.55)";
+        ctx.lineWidth = Math.max(1.2, fh * 0.004);
+        ctx.beginPath();
+        ctx.roundRect(cx, cy, cw, ch, 6);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = d.regCountyColor || "#0b0d12";
+        ctx.font = `700 ${Math.round(ch * 0.74)}px "Oswald", "Arial Narrow", sans-serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(ksCounty.slice(0, 4), cx + cw * 0.5, cy + ch * 0.54, cw * 0.86);
+        ctx.restore();
+      }
+
+      // Top-right editable white Month sticker (default: MAR)
+      const ksMonth = (d.regMonth !== undefined ? d.regMonth : "MAR").trim();
+      if (ksMonth) {
+        ctx.save();
+        const mx = fx + fw * 0.826;
+        const my = fy + fh * 0.054;
+        const mw = fw * 0.128;
+        const mh = fh * 0.132;
+        ctx.fillStyle = "#f4f6f8";
+        ctx.strokeStyle = "rgba(100, 116, 139, 0.55)";
+        ctx.lineWidth = Math.max(1.2, fh * 0.004);
+        ctx.beginPath();
+        ctx.roundRect(mx, my, mw, mh, 5);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = d.regMonthColor || "#0b0d12";
+        ctx.font = `700 ${Math.round(mh * 0.76)}px "Oswald", "Arial Narrow", sans-serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(ksMonth.slice(0, 6), mx + mw * 0.5, my + mh * 0.54, mw * 0.88);
+        ctx.restore();
+      }
+
+      // Top-right editable bright yellow Year/Date sticker right below MAR (default: 03)
+      const ksYear = (d.regYear !== undefined ? d.regYear : "03").trim();
+      if (ksYear) {
+        ctx.save();
+        const yx = fx + fw * 0.814;
+        const yy = fy + fh * 0.196;
+        const yw = fw * 0.134;
+        const yh = fh * 0.136;
+        ctx.fillStyle = d.regYearBg || "#facc15";
+        ctx.strokeStyle = "rgba(161, 98, 7, 0.55)";
+        ctx.lineWidth = Math.max(1.2, fh * 0.004);
+        ctx.beginPath();
+        ctx.roundRect(yx, yy, yw, yh, 5);
+        ctx.fill();
+        ctx.stroke();
+
+        // Vertical tiny AUTO on left & KANSAS on right
+        ctx.fillStyle = d.regYearColor || "#0b0d12";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.save();
+        ctx.translate(yx + yw * 0.11, yy + yh * 0.5);
+        ctx.rotate(Math.PI / 2);
+        ctx.font = `800 ${Math.round(yh * 0.2)}px Arial, sans-serif`;
+        ctx.fillText("AUTO", 0, 0, yh * 0.85);
+        ctx.restore();
+
+        ctx.save();
+        ctx.translate(yx + yw * 0.9, yy + yh * 0.5);
+        ctx.rotate(Math.PI / 2);
+        ctx.font = `800 ${Math.round(yh * 0.17)}px Arial, sans-serif`;
+        ctx.fillText("KANSAS", 0, 0, yh * 0.85);
+        ctx.restore();
+
+        // Bold Year/Date + serial number
+        ctx.font = `800 ${Math.round(yh * 0.54)}px "Inter", "Oswald", Arial, sans-serif`;
+        ctx.fillText(ksYear.slice(0, 6), yx + yw * 0.5, yy + yh * 0.36, yw * 0.62);
+        ctx.font = `800 ${Math.round(yh * 0.24)}px monospace`;
+        ctx.fillText("1051911", yx + yw * 0.5, yy + yh * 0.78, yw * 0.68);
+        ctx.restore();
+      }
       break;
     }
 
@@ -3324,7 +3432,7 @@ export function drawDetailedUsStateBackground(ctx, fx, fy, fw, fh, d, st) {
   }
 
   // Subtle authentic registration corner tab accent (CA, MA, NH draw their own exact photo-authentic decals)
-  if (!["CA", "MA", "NH", "NY", "TX", "FL", "CO", "AZ", "HI", "NC", "CT", "AL", "AR", "DE", "AK", "DC", "GA", "ID", "IL", "IN", "IA"].includes(code)) {
+  if (!["CA", "MA", "NH", "NY", "TX", "FL", "CO", "AZ", "HI", "NC", "CT", "AL", "AR", "DE", "AK", "DC", "GA", "ID", "IL", "IN", "IA", "KS"].includes(code)) {
     drawCornerRegistrationTab(ctx, fx, fy, fw, fh, st?.text || accent, alpha * 0.2);
   }
 

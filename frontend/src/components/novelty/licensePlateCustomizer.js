@@ -33,7 +33,7 @@ export const US_STATES_PLATES = [
   { code: "IL", name: "Illinois", slogan: "LAND OF LINCOLN", topText: "ILLINOIS", bottomText: "LAND OF LINCOLN", sampleMain: "AN 51743", bgTop: "#1ca5f2", bgBottom: "#eef2f6", accent: "#1ca5f2", text: "#5c0b09", topColor: "#111827", bottomColor: "#111827", bar: "#1ca5f2", landmark: "Land of Lincoln & Chicago", authenticPlate: true, defaultYear: "08-26", defaultYearBg: "#facc15", topScaleMult: 1.55, bottomScaleMult: 1.38, noBorder: true },
   { code: "IN", name: "Indiana", slogan: "COVERED BRIDGE", topText: "INDIANA", bottomText: "", sampleMain: "425TAQ", bgTop: "#92cbde", bgBottom: "#f5f8fa", accent: "#dc2626", text: "#1b3564", topColor: "#1d355e", bottomColor: "#1d355e", bar: "#1d355e", landmark: "Classic Red Covered Bridge", authenticPlate: true, defaultMonth: "10-28", defaultYear: "26", defaultYearBg: "", topScaleMult: 1.72, noBorder: true },
   { code: "IA", name: "Iowa", slogan: "HAWKEYE STREET", topText: "IOWA", bottomText: "HAWKEYE STREET", sampleMain: "666 XLG", bgTop: "#0d94db", bgBottom: "#e8eef3", accent: "#0b2278", text: "#091d75", topColor: "#0b2278", bottomColor: "#0b2278", bar: "#0b2278", landmark: "Skyline & Twin Silos", authenticPlate: true, defaultYear: "26", defaultYearBg: "#0b2278", topScaleMult: 1.78, bottomScaleMult: 1.38, noBorder: true },
-  { code: "KS", name: "Kansas", slogan: "SUNFLOWER STATE", bgTop: "#7dd3fc", bgBottom: "#fef08a", accent: "#ca8a04", text: "#1e3a8a", topColor: "#0c4a6e", bottomColor: "#713f12", bar: "#0284c7", landmark: "Golden Sunflower" },
+  { code: "KS", name: "Kansas", slogan: "SUNFLOWER STATE", topText: "KANSAS", bottomText: "", sampleMain: "TDA 505", bgTop: "#0284c7", bgBottom: "#f59e0b", accent: "#0b0d12", text: "#07080a", topColor: "#0b0d12", bottomColor: "#0b0d12", bar: "#0284c7", landmark: "Kansas Capitol & Golden Wheat", authenticPlate: true, defaultCounty: "JO", defaultMonth: "MAR", defaultYear: "03", defaultYearBg: "#facc15", topScaleMult: 1.85, noBorder: true },
   { code: "KY", name: "Kentucky", slogan: "UNBRIDLED SPIRIT", bgTop: "#bfdbfe", bgBottom: "#ffffff", accent: "#1d4ed8", text: "#1e3a8a", topColor: "#1e3a8a", bottomColor: "#ffffff", bar: "#1d4ed8", landmark: "Bluegrass Twin Spires" },
   { code: "LA", name: "Louisiana", slogan: "SPORTSMAN'S PARADISE", bgTop: "#eff6ff", bgBottom: "#fef3c7", accent: "#1d4ed8", text: "#1e3a8a", topColor: "#b91c1c", bottomColor: "#1e3a8a", bar: "#dc2626", landmark: "Gold Fleur-de-Lis" },
   { code: "ME", name: "Maine", slogan: "VACATIONLAND", bgTop: "#e0f2fe", bgBottom: "#dcfce7", accent: "#15803d", text: "#0f172a", topColor: "#14532d", bottomColor: "#0c4a6e", bar: "#15803d", landmark: "Portland Lighthouse & Pine" },
@@ -460,8 +460,10 @@ export const createDefaultPlate = () => ({
   topColor: "",
   mainColor: "",
   bottomColor: "",
+  regCounty: "",
   regMonth: "",
   regYear: "",
+  regCountyColor: "",
   regMonthColor: "",
   regYearColor: "",
   regYearBg: "",
@@ -591,8 +593,10 @@ export function applyUsStatePlate(d, stateCode) {
     topColor: st.topColor || "",
     mainColor: "",
     bottomColor: st.bottomColor || "",
+    regCounty: st.defaultCounty !== undefined ? st.defaultCounty : "",
     regMonth: st.defaultMonth !== undefined ? st.defaultMonth : "",
     regYear: st.defaultYear !== undefined ? st.defaultYear : "",
+    regCountyColor: "",
     regMonthColor: "",
     regYearColor: "",
     regYearBg: "",
@@ -1513,9 +1517,19 @@ export function getLicensePlateTextBoxes(b, d) {
       y: item.cy - item.h / 2,
     }));
 
-  if (d.category === "Modern US (50 States)" && ["CA", "MA", "NH", "NY", "TX", "FL", "CO", "AZ", "HI", "NC", "CT", "AL", "AR", "DE", "AK", "DC", "GA", "ID", "IL", "IN", "IA"].includes(d.usStateCode)) {
+  if (d.category === "Modern US (50 States)" && ["CA", "MA", "NH", "NY", "TX", "FL", "CO", "AZ", "HI", "NC", "CT", "AL", "AR", "DE", "AK", "DC", "GA", "ID", "IL", "IN", "IA", "KS"].includes(d.usStateCode)) {
     const decals = getAuthenticStateDecalBoxes(fx, fy, fw, fh, d.usStateCode);
     if (decals) {
+      if (decals.regCounty) {
+        textBoxes.unshift({
+          key: "regCounty",
+          str: d.regCounty ?? "",
+          cx: decals.regCounty.x + decals.regCounty.w / 2,
+          cy: decals.regCounty.y + decals.regCounty.h / 2,
+          ...decals.regCounty,
+          isDecal: true,
+        });
+      }
       if (decals.regMonth) {
         textBoxes.unshift({
           key: "regMonth",
@@ -1552,7 +1566,7 @@ export function getLicensePlateTextBoxes(b, d) {
 }
 
 export function hitTestLicensePlateTextHandle(point, b, d, activeKey) {
-  if (!point || !b || !d || !activeKey || activeKey === "regMonth" || activeKey === "regYear") return null;
+  if (!point || !b || !d || !activeKey || activeKey === "regCounty" || activeKey === "regMonth" || activeKey === "regYear") return null;
   const box = getLicensePlateTextBoxes(b, d).find((item) => item.key === activeKey);
   if (!box) return null;
   const corners = [
@@ -1939,6 +1953,8 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
       ? 0.135
       : useAuthenticStateFonts && stCode === "IA"
       ? 0.2
+      : useAuthenticStateFonts && stCode === "KS"
+      ? 0.145
       : useAuthenticStateFonts && stCode === "NH"
       ? 0.112
       : 0.125;
@@ -1969,6 +1985,8 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
       ? 0.545
       : useAuthenticStateFonts && stCode === "IA"
       ? 0.55
+      : useAuthenticStateFonts && stCode === "KS"
+      ? 0.585
       : useAuthenticStateFonts && stCode === "MA"
       ? 0.52
       : useAuthenticStateFonts && stCode === "NH"
@@ -2185,6 +2203,10 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
         if (key === "main") return `600 ${px}px "Oswald", "Arial Narrow", sans-serif`;
         return `700 ${px}px "Oswald", "Arial Narrow", sans-serif`;
       }
+      if (stCode === "KS") {
+        if (key === "main") return `600 ${px}px "Oswald", "Arial Narrow", sans-serif`;
+        return `700 ${px}px "Playfair Display", Georgia, serif`;
+      }
     }
     return `${d.emboss ? "900" : "700"} ${px}px ${font}`;
   };
@@ -2206,6 +2228,48 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
           y: y - boxH / 2,
           w: placeholderW,
           h: boxH,
+        });
+      }
+      return;
+    }
+
+    // Authentic Kansas main plate text ("TDA 505") split cleanly on either side of the Kansas Capitol dome!
+    if (useAuthenticStateFonts && stCode === "KS" && key === "main" && /\s+/.test(text)) {
+      const parts = text.split(/\s+/);
+      const leftWord = parts[0];
+      const rightWord = parts.slice(1).join(" ");
+      const ksPx = Math.round(fitSize(leftWord.length >= rightWord.length ? leftWord : rightWord, fh * 0.52 * mainScale, fw * 0.37, 0.44));
+      octx.font = getRowFontSpec("main", ksPx);
+      if ("letterSpacing" in octx) octx.letterSpacing = `${5 * (fw / 560)}px`;
+      const drawKsHalf = (word, wx) => {
+        if (d.emboss) {
+          octx.save();
+          octx.lineWidth = Math.max(4.5, ksPx * 0.07);
+          octx.lineJoin = "round";
+          octx.strokeStyle = "rgba(255,255,255,0.92)";
+          octx.shadowColor = "rgba(15,23,42,0.34)";
+          octx.shadowBlur = 5;
+          octx.shadowOffsetX = 2.5;
+          octx.shadowOffsetY = 3.5;
+          octx.strokeText(word, wx, y, fw * 0.37);
+          octx.restore();
+        }
+        octx.shadowColor = "transparent";
+        octx.shadowBlur = 0;
+        octx.fillStyle = color;
+        octx.fillText(word, wx, y, fw * 0.37);
+      };
+      const shiftX = (d.mainX || 0) * fw;
+      drawKsHalf(leftWord, fx + fw * 0.245 + shiftX);
+      drawKsHalf(rightWord, fx + fw * 0.755 + shiftX);
+      if (activeTextKey === key || hoveredTextKey === key) {
+        textOverlayBoxes.push({
+          key,
+          isActive: activeTextKey === key,
+          x: fx + fw * 0.05 + shiftX,
+          y: y - ksPx * 0.62,
+          w: fw * 0.9,
+          h: ksPx * 1.24,
         });
       }
       return;
@@ -2440,7 +2504,7 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
           ? 4.5 * (fw / 560)
           : useAuthenticStateFonts && stCode === "NC" && key === "bottom"
           ? 5 * (fw / 560)
-          : useAuthenticStateFonts && ["AL", "IL", "IN"].includes(stCode) && key === "top"
+          : useAuthenticStateFonts && ["AL", "IL", "IN", "KS"].includes(stCode) && key === "top"
           ? 4 * (fw / 560)
           : useAuthenticStateFonts && stCode === "CT" && key !== "main"
           ? 1.5 * (fw / 560)
@@ -2603,11 +2667,11 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
     !forPrintProduction &&
     !artworkOnly &&
     d.category === "Modern US (50 States)" &&
-    ["CA", "MA", "NH", "NY", "TX", "FL", "CO", "AZ", "HI", "NC", "CT", "AL", "AR", "DE", "AK", "DC", "GA", "ID", "IL", "IN", "IA"].includes(d.usStateCode)
+    ["CA", "MA", "NH", "NY", "TX", "FL", "CO", "AZ", "HI", "NC", "CT", "AL", "AR", "DE", "AK", "DC", "GA", "ID", "IL", "IN", "IA", "KS"].includes(d.usStateCode)
   ) {
     const decals = getAuthenticStateDecalBoxes(fx, fy, fw, fh, d.usStateCode);
     if (decals) {
-      ["regMonth", "regYear"].forEach((dk) => {
+      ["regCounty", "regMonth", "regYear"].forEach((dk) => {
         if (decals[dk] && (activeTextKey === dk || hoveredTextKey === dk)) {
           const box = decals[dk];
           textOverlayBoxes.push({
@@ -2641,7 +2705,9 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
 
       // Pill badge naming Top / Main / Bottom explicitly
       const zoneTitle =
-        box.key === "regMonth"
+        box.key === "regCounty"
+          ? "COUNTY"
+          : box.key === "regMonth"
           ? "MONTH"
           : box.key === "regYear"
           ? "DATE"

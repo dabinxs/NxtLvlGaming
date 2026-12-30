@@ -155,9 +155,22 @@ export default function LicensePlateControls({ design, setDesign, bounds, active
             {field("top", "Top header text", "e.g. COMPANY / STATE NAME")}
             {field("main", "Main plate text (up to 14 chars)", "e.g. YOUR BRAND")}
             {field("bottom", "Bottom slogan / tagline", "e.g. YOURCITY / SLOGAN")}
-            {isUsStateMode && ["CA", "MA", "NH", "NY", "TX", "FL", "CO", "AZ", "HI", "NC", "CT", "AL", "AR", "DE", "AK", "DC", "GA", "ID", "IL", "IN", "IA"].includes(design.usStateCode) && (
-              <div className={`grid ${["CA", "MA", "NH", "CO", "AZ", "HI", "AL", "AR", "AK", "DC", "ID", "IN"].includes(design.usStateCode) ? "grid-cols-2" : "grid-cols-1"} gap-2 rounded-xl border border-[#0099FF]/30 bg-[#040c18] p-2.5`}>
-                {["CA", "MA", "NH", "CO", "AZ", "HI", "AL", "AR", "AK", "DC", "ID", "IN"].includes(design.usStateCode) && (
+            {isUsStateMode && ["CA", "MA", "NH", "NY", "TX", "FL", "CO", "AZ", "HI", "NC", "CT", "AL", "AR", "DE", "AK", "DC", "GA", "ID", "IL", "IN", "IA", "KS"].includes(design.usStateCode) && (
+              <div className={`grid ${["CA", "MA", "NH", "CO", "AZ", "HI", "AL", "AR", "AK", "DC", "ID", "IN", "KS"].includes(design.usStateCode) ? "grid-cols-2" : "grid-cols-1"} gap-2 rounded-xl border border-[#0099FF]/30 bg-[#040c18] p-2.5`}>
+                {design.usStateCode === "KS" && (
+                  <label className="grid gap-1 text-[10px] font-bold uppercase tracking-wider text-[#7dd3fc]">
+                    <span>County Sticker</span>
+                    <input
+                      type="text"
+                      maxLength={4}
+                      value={design.regCounty !== undefined ? design.regCounty : activeState.defaultCounty || "JO"}
+                      onChange={(event) => set("regCounty", event.target.value.toUpperCase())}
+                      placeholder="JO"
+                      className="w-full rounded-lg border border-white/15 bg-[#061426] px-2.5 py-1.5 text-xs font-bold uppercase text-white focus:border-[#0099FF] focus:outline-none"
+                    />
+                  </label>
+                )}
+                {["CA", "MA", "NH", "CO", "AZ", "HI", "AL", "AR", "AK", "DC", "ID", "IN", "KS"].includes(design.usStateCode) && (
                   <label className="grid gap-1 text-[10px] font-bold uppercase tracking-wider text-[#7dd3fc]">
                     <span>Month Sticker</span>
                     <input
@@ -644,9 +657,22 @@ export default function LicensePlateControls({ design, setDesign, bounds, active
                   Mirror / flip background artwork
                 </label>
 
-                {isUsStateMode && ["CA", "MA", "NH", "NY", "TX", "FL", "CO", "AZ", "HI", "NC", "CT", "AL", "AR", "DE", "AK", "DC", "GA", "ID", "IL", "IN", "IA"].includes(design.usStateCode) && (
-                  <div className={`grid ${["CA", "MA", "NH", "CO", "AZ", "HI", "AL", "AR", "AK", "DC", "ID", "IN"].includes(design.usStateCode) ? "grid-cols-2" : "grid-cols-1"} gap-2 border-t border-white/10 pt-2.5`}>
-                    {["CA", "MA", "NH", "CO", "AZ", "HI", "AL", "AR", "AK", "DC", "ID", "IN"].includes(design.usStateCode) && (
+                {isUsStateMode && ["CA", "MA", "NH", "NY", "TX", "FL", "CO", "AZ", "HI", "NC", "CT", "AL", "AR", "DE", "AK", "DC", "GA", "ID", "IL", "IN", "IA", "KS"].includes(design.usStateCode) && (
+                  <div className={`grid ${["CA", "MA", "NH", "CO", "AZ", "HI", "AL", "AR", "AK", "DC", "ID", "IN", "KS"].includes(design.usStateCode) ? "grid-cols-2" : "grid-cols-1"} gap-2 border-t border-white/10 pt-2.5`}>
+                    {design.usStateCode === "KS" && (
+                      <label className="grid gap-1 text-[10px] font-bold uppercase tracking-wider text-[#7dd3fc]">
+                        <span>County Sticker</span>
+                        <input
+                          type="text"
+                          maxLength={4}
+                          value={design.regCounty !== undefined ? design.regCounty : activeState.defaultCounty || "JO"}
+                          onChange={(event) => set("regCounty", event.target.value.toUpperCase())}
+                          placeholder="JO"
+                          className="w-full rounded-lg border border-white/15 bg-[#061426] px-2.5 py-1.5 text-xs font-bold uppercase text-white focus:border-[#0099FF] focus:outline-none"
+                        />
+                      </label>
+                    )}
+                    {["CA", "MA", "NH", "CO", "AZ", "HI", "AL", "AR", "AK", "DC", "ID", "IN", "KS"].includes(design.usStateCode) && (
                       <label className="grid gap-1 text-[10px] font-bold uppercase tracking-wider text-[#7dd3fc]">
                         <span>Month Sticker</span>
                         <input

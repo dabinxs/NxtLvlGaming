@@ -2298,7 +2298,7 @@ const BuildNovelty = () => {
           if (hitKey) {
             setActivePlateTextKey(hitKey);
             if (isFullSketchMode) setFullSketchMobileTab("edit");
-            if (hitKey === "regMonth" || hitKey === "regYear") {
+            if (hitKey === "regCounty" || hitKey === "regMonth" || hitKey === "regYear") {
               // Fixed DMV sticker decal — open & focus Month/Date editor immediately without dragging
               plateTextDragRef.current = null;
               setTimeout(() => { plateInlineInputRef.current?.focus({ preventScroll: true }); }, 35);
@@ -3344,7 +3344,7 @@ const BuildNovelty = () => {
     if (selectedProductId !== "license-plate" || advancedProductPreview) return null;
     const hasRegDecals =
       plateDesign.category === "Modern US (50 States)" &&
-      ["CA", "MA", "NH", "NY", "TX", "FL", "CO", "AZ", "HI", "NC", "CT", "AL", "AR", "DE", "AK", "DC", "GA", "ID", "IL", "IN", "IA"].includes(plateDesign.usStateCode);
+      ["CA", "MA", "NH", "NY", "TX", "FL", "CO", "AZ", "HI", "NC", "CT", "AL", "AR", "DE", "AK", "DC", "GA", "ID", "IL", "IN", "IA", "KS"].includes(plateDesign.usStateCode);
     if (!activePlateTextKey) {
       return (
         <div
@@ -3360,9 +3360,11 @@ const BuildNovelty = () => {
         </div>
       );
     }
-    const isDecalKey = activePlateTextKey === "regMonth" || activePlateTextKey === "regYear";
+    const isDecalKey = activePlateTextKey === "regCounty" || activePlateTextKey === "regMonth" || activePlateTextKey === "regYear";
     const zoneLabel =
-      activePlateTextKey === "regMonth"
+      activePlateTextKey === "regCounty"
+        ? "County Sticker"
+        : activePlateTextKey === "regMonth"
         ? "Month Sticker"
         : activePlateTextKey === "regYear"
         ? "Date / Year Sticker"
@@ -3392,19 +3394,21 @@ const BuildNovelty = () => {
 
   const renderPlateInlineTextBar = () => {
     if (selectedProductId !== "license-plate" || advancedProductPreview) return null;
+    const hasCountyDecal =
+      plateDesign.category === "Modern US (50 States)" && plateDesign.usStateCode === "KS";
     const hasMonthDecal =
       plateDesign.category === "Modern US (50 States)" &&
-      ["CA", "MA", "NH", "CO", "AZ", "HI", "AL", "AR", "AK", "DC", "ID", "IN"].includes(plateDesign.usStateCode);
+      ["CA", "MA", "NH", "CO", "AZ", "HI", "AL", "AR", "AK", "DC", "ID", "IN", "KS"].includes(plateDesign.usStateCode);
     const hasYearDecal =
       plateDesign.category === "Modern US (50 States)" &&
-      ["CA", "MA", "NH", "NY", "TX", "FL", "CO", "AZ", "HI", "NC", "CT", "AL", "AR", "DE", "AK", "DC", "GA", "ID", "IL", "IN", "IA"].includes(plateDesign.usStateCode);
+      ["CA", "MA", "NH", "NY", "TX", "FL", "CO", "AZ", "HI", "NC", "CT", "AL", "AR", "DE", "AK", "DC", "GA", "ID", "IL", "IN", "IA", "KS"].includes(plateDesign.usStateCode);
     const isSplitDateState =
       plateDesign.category === "Modern US (50 States)" &&
       ["NY", "TX", "FL", "DE", "GA"].includes(plateDesign.usStateCode);
     const defaultMonthVal =
       plateDesign.usStateCode === "MA" || plateDesign.usStateCode === "AL"
         ? "FEB"
-        : plateDesign.usStateCode === "CA"
+        : plateDesign.usStateCode === "CA" || plateDesign.usStateCode === "KS"
         ? "MAR"
         : plateDesign.usStateCode === "CO"
         ? "11"
@@ -3428,6 +3432,8 @@ const BuildNovelty = () => {
         ? "26"
         : plateDesign.usStateCode === "IL"
         ? "08-26"
+        : plateDesign.usStateCode === "KS"
+        ? "03"
         : plateDesign.usStateCode === "GA"
         ? "1788"
         : plateDesign.usStateCode === "DC"
@@ -3462,7 +3468,7 @@ const BuildNovelty = () => {
         ? "#e6eff5"
         : plateDesign.usStateCode === "ID" || plateDesign.usStateCode === "DC"
         ? "#f1f5f9"
-        : plateDesign.usStateCode === "IL"
+        : plateDesign.usStateCode === "IL" || plateDesign.usStateCode === "KS"
         ? "#facc15"
         : plateDesign.usStateCode === "IA"
         ? "#0b2278"
@@ -3475,6 +3481,9 @@ const BuildNovelty = () => {
         ["main", "Main", plateDesign.main || "Add main text"],
         ...(hasYearDecal
           ? [["regYear", "Date", (plateDesign.regYear !== undefined ? plateDesign.regYear : defaultYearVal) || "None"]]
+          : []),
+        ...(hasCountyDecal
+          ? [["regCounty", "County", (plateDesign.regCounty !== undefined ? plateDesign.regCounty : "JO") || "None"]]
           : []),
         ...(hasMonthDecal
           ? [["regMonth", "Month", (plateDesign.regMonth !== undefined ? plateDesign.regMonth : defaultMonthVal) || "None"]]
@@ -3511,25 +3520,31 @@ const BuildNovelty = () => {
     }
 
     const key = activePlateTextKey;
-    const isDecalKey = key === "regMonth" || key === "regYear";
+    const isDecalKey = key === "regCounty" || key === "regMonth" || key === "regYear";
     const tabItems = [
       ["top", "Top"],
       ["main", "Main"],
       ...(hasYearDecal ? [["regYear", "Date"]] : []),
+      ...(hasCountyDecal ? [["regCounty", "County"]] : []),
       ...(hasMonthDecal ? [["regMonth", "Month"]] : []),
       ["bottom", "Bottom"],
     ];
 
     if (isDecalKey) {
+      const isCounty = key === "regCounty";
       const isMonth = key === "regMonth";
       const val =
         plateDesign[key] !== undefined
           ? plateDesign[key]
+          : isCounty
+          ? "JO"
           : isMonth
           ? defaultMonthVal
           : defaultYearVal;
-      const colorKey = isMonth ? "regMonthColor" : "regYearColor";
-      const defaultColor = isMonth
+      const colorKey = isCounty ? "regCountyColor" : isMonth ? "regMonthColor" : "regYearColor";
+      const defaultColor = isCounty
+        ? "#0b0d12"
+        : isMonth
         ? plateDesign.usStateCode === "MA"
           ? "#b8141a"
           : plateDesign.usStateCode === "CA"
@@ -3540,14 +3555,16 @@ const BuildNovelty = () => {
         : plateDesign.usStateCode === "NY" || plateDesign.usStateCode === "TX"
         ? "#284b86"
         : "#111827";
-      const quickOptions = isMonth
+      const quickOptions = isCounty
+        ? ["JO", "SG", "WY", "SN", "DG", "LV", "RL"]
+        : isMonth
         ? ["NH", "CO", "AR", "ID"].includes(plateDesign.usStateCode)
           ? ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"]
           : plateDesign.usStateCode === "AZ"
           ? ["FLT", "JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"]
           : ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"]
-        : ["MA", "CO", "NC", "AL", "CT", "AR", "AK", "ID", "DC", "IN", "IA"].includes(plateDesign.usStateCode)
-        ? ["24", "25", "26", "27", "28", "10", "02"]
+        : ["MA", "CO", "NC", "AL", "CT", "AR", "AK", "ID", "DC", "IN", "IA", "KS"].includes(plateDesign.usStateCode)
+        ? ["03", "24", "25", "26", "27", "28"]
         : plateDesign.usStateCode === "DE"
         ? ["1787", "2026", "2025", "2024", "2000", "1999"]
         : plateDesign.usStateCode === "IL"
@@ -3593,7 +3610,7 @@ const BuildNovelty = () => {
               onChange={(e) =>
                 setPlateDesign((current) => ({ ...current, [key]: e.target.value.toUpperCase() }))
               }
-              placeholder={isMonth ? "Month (e.g. FEB, MAR, 2)…" : "Year (e.g. 26, 2026)…"}
+              placeholder={isCounty ? "County (e.g. JO, SG)…" : isMonth ? "Month (e.g. FEB, MAR, 2)…" : "Year (e.g. 03, 26, 2026)…"}
               className="min-w-[130px] flex-1 rounded-xl border border-[#38bdf8]/65 bg-[#030a14] px-3 py-2 text-xs sm:text-sm font-bold text-white focus:border-[#38bdf8] focus:outline-none focus:ring-2 focus:ring-[#0099FF]/40"
             />
 
@@ -3632,7 +3649,7 @@ const BuildNovelty = () => {
               />
             </label>
 
-            {!isMonth && !isSplitDateState && (
+            {!isMonth && !isCounty && !isSplitDateState && (
               <label className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-[#030a14] px-2 py-1 text-[10px] font-semibold text-white/80 cursor-pointer">
                 <span>Sticker</span>
                 <input
