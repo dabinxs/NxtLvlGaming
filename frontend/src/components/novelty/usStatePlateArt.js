@@ -12,6 +12,7 @@ const STATE_ART_URLS = {
   meBg: "/novelty-templates/me-plate-bg.png",
   mdBg: "/novelty-templates/md-plate-bg.png",
   miBg: "/novelty-templates/mi-plate-bg.png",
+  mnBg: "/novelty-templates/mn-plate-bg.png",
 };
 const stateArtImages = {};
 const stateArtReadyListeners = new Set();
@@ -2680,20 +2681,21 @@ export function drawDetailedUsStateBackground(ctx, fx, fy, fw, fh, d, st) {
     }
 
     case "MN": {
-      // Minnesota — 10,000 Lakes Northwoods pine shoreline + glassy cerulean lake reflections & canoe silhouette
-      drawWaveBand(ctx, fx, fy, fw, fh, 0.73, 0.024, 3, 0.5, "#38bdf8", alpha * 0.42);
-      drawWaveBand(ctx, fx, fy, fw, fh, 0.85, 0.018, 4.2, 2.2, "#0369a1", alpha * 0.48);
-      for (let i = 0; i < 5; i += 1) {
-        drawPineTree(ctx, fx + fw * (0.05 + i * 0.04), fy + fh * 0.76, fh * (0.34 - i * 0.03), "#14532d", alpha * 0.55);
-        drawPineTree(ctx, fx + fw * (0.95 - i * 0.04), fy + fh * 0.76, fh * (0.34 - i * 0.03), "#14532d", alpha * 0.55);
+      // Minnesota — Exact Image 1 Explore Minnesota / 10,000 Lakes background (clean, no date decals!)
+      const mnBgImg = getStateArtImage("mnBg");
+      if (mnBgImg) {
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, alpha + 0.08);
+        ctx.drawImage(mnBgImg, fx, fy, fw, fh);
+        ctx.restore();
+      } else {
+        const mnFallback = ctx.createLinearGradient(fx, fy, fx, fy + fh);
+        mnFallback.addColorStop(0, c1);
+        mnFallback.addColorStop(1, c2);
+        ctx.fillStyle = mnFallback;
+        ctx.fillRect(fx, fy, fw, fh);
       }
-      // North Star emblem top center-right
-      ctx.save();
-      ctx.fillStyle = "#0369a1";
-      ctx.globalAlpha = alpha * 0.28;
-      drawStar(ctx, fx + fw * 0.5, fy + fh * 0.46, fh * 0.16 * scale, fh * 0.05 * scale, 4);
-      ctx.fill();
-      ctx.restore();
+      drawStampedAluminumRim(ctx, fx, fy, fw, fh, alpha * 0.45);
       break;
     }
 
@@ -3605,7 +3607,7 @@ export function drawDetailedUsStateBackground(ctx, fx, fy, fw, fh, d, st) {
   }
 
   // Subtle authentic registration corner tab accent (CA, MA, NH draw their own exact photo-authentic decals)
-  if (!["CA", "MA", "NH", "NY", "TX", "FL", "CO", "AZ", "HI", "NC", "CT", "AL", "AR", "DE", "AK", "DC", "GA", "ID", "IL", "IN", "IA", "KS", "KY", "LA", "ME", "MD", "MI"].includes(code)) {
+  if (!["CA", "MA", "NH", "NY", "TX", "FL", "CO", "AZ", "HI", "NC", "CT", "AL", "AR", "DE", "AK", "DC", "GA", "ID", "IL", "IN", "IA", "KS", "KY", "LA", "ME", "MD", "MI", "MN"].includes(code)) {
     drawCornerRegistrationTab(ctx, fx, fy, fw, fh, st?.text || accent, alpha * 0.2);
   }
 

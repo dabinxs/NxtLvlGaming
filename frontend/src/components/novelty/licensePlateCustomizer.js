@@ -39,7 +39,7 @@ export const US_STATES_PLATES = [
   { code: "ME", name: "Maine", slogan: "Vacationland", topText: "", bottomText: "", sampleMain: "LEE·243", bgTop: "#f1f3f5", bgBottom: "#3e7853", accent: "#dc2626", text: "#090a0d", topColor: "#090a0d", bottomColor: "#090a0d", bar: "#090a0d", landmark: "Chickadee & Vacationland", authenticPlate: true, defaultMonth: "OCT", defaultYear: "04", defaultYearBg: "#dc2626", defaultMainX: 0.072, defaultMainSize: 1.06, noBorder: true },
   { code: "MD", name: "Maryland", slogan: "Maryland Proud", topText: "", bottomText: "", sampleMain: "6DM9699", bgTop: "#eef1f5", bgBottom: "#dc2626", accent: "#b91c1c", text: "#0b090e", topColor: "#b91c1c", bottomColor: "#0b090e", bar: "#b91c1c", landmark: "Waving Maryland Flag", authenticPlate: true, defaultMainSize: 1.08, noBorder: true },
   { code: "MI", name: "Michigan", slogan: "THE MACKINAC BRIDGE", topText: "", bottomText: "", sampleMain: "ANM 923", bgTop: "#f8fafc", bgBottom: "#f59e0b", accent: "#0055a5", text: "#0a0c10", topColor: "#0a0c10", bottomColor: "#0a0c10", bar: "#0055a5", landmark: "Pure Michigan & Mackinac Bridge", authenticPlate: true, defaultMainSize: 1.04, noBorder: true },
-  { code: "MN", name: "Minnesota", slogan: "10,000 LAKES", bgTop: "#bae6fd", bgBottom: "#f0fdf4", accent: "#0369a1", text: "#1e3a8a", topColor: "#0369a1", bottomColor: "#ffffff", bar: "#15803d", landmark: "Northwoods Pine Lakes" },
+  { code: "MN", name: "Minnesota", slogan: "10,000 lakes", topText: "", bottomText: "", sampleMain: "8AFROG", bgTop: "#93d2f5", bgBottom: "#fcf3e6", accent: "#0d358e", text: "#0d358e", topColor: "#0d358e", bottomColor: "#0d358e", bar: "#0d358e", landmark: "Explore Minnesota · 10,000 Lakes", authenticPlate: true, defaultMainSize: 1.06, noBorder: true },
   { code: "MS", name: "Mississippi", slogan: "THE MAGNOLIA STATE", bgTop: "#dbeafe", bgBottom: "#fef3c7", accent: "#ca8a04", text: "#1e3a8a", topColor: "#1e3a8a", bottomColor: "#92400e", bar: "#1e3a8a", landmark: "Blooming Magnolia" },
   { code: "MO", name: "Missouri", slogan: "SHOW-ME STATE", bgTop: "#dbeafe", bgBottom: "#ffffff", accent: "#b91c1c", text: "#1e3a8a", topColor: "#1e3a8a", bottomColor: "#ffffff", bar: "#b91c1c", landmark: "St. Louis Gateway Arch" },
   { code: "MT", name: "Montana", slogan: "BIG SKY COUNTRY", bgTop: "#60a5fa", bgBottom: "#eff6ff", accent: "#1e3a8a", text: "#0f172a", topColor: "#ffffff", bottomColor: "#1e3a8a", bar: "#1e3a8a", landmark: "Glacier National Peaks" },
@@ -2013,6 +2013,8 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
       ? 0.515
       : useAuthenticStateFonts && stCode === "MI"
       ? 0.515
+      : useAuthenticStateFonts && stCode === "MN"
+      ? 0.56
       : useAuthenticStateFonts && stCode === "MA"
       ? 0.52
       : useAuthenticStateFonts && stCode === "NH"
@@ -2246,7 +2248,7 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
         if (key === "main") return `600 ${px}px "Oswald", "Arial Narrow", sans-serif`;
         return `700 ${px}px "Playfair Display", Georgia, serif`;
       }
-      if (stCode === "ME" || stCode === "MD" || stCode === "MI") {
+      if (stCode === "ME" || stCode === "MD" || stCode === "MI" || stCode === "MN") {
         if (key === "main") return `600 ${px}px "Oswald", "Arial Narrow", sans-serif`;
         return `700 ${px}px "Playfair Display", Georgia, serif`;
       }
