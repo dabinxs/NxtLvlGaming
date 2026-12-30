@@ -2298,18 +2298,24 @@ const BuildNovelty = () => {
           if (hitKey) {
             setActivePlateTextKey(hitKey);
             if (isFullSketchMode) setFullSketchMobileTab("edit");
-            plateTextDragRef.current = {
-              pointerId: e.pointerId,
-              mode: "move",
-              key: hitKey,
-              startX: x,
-              startY: y,
-              originX: plateDesign[`${hitKey}X`] || 0,
-              originY: plateDesign[`${hitKey}Y`] || 0,
-              plateW,
-              plateH,
-              moved: false,
-            };
+            if (hitKey === "regMonth" || hitKey === "regYear") {
+              // Fixed DMV sticker decal — open & focus Month/Date editor immediately without dragging
+              plateTextDragRef.current = null;
+              setTimeout(() => { plateInlineInputRef.current?.focus({ preventScroll: true }); }, 35);
+            } else {
+              plateTextDragRef.current = {
+                pointerId: e.pointerId,
+                mode: "move",
+                key: hitKey,
+                startX: x,
+                startY: y,
+                originX: plateDesign[`${hitKey}X`] || 0,
+                originY: plateDesign[`${hitKey}Y`] || 0,
+                plateW,
+                plateH,
+                moved: false,
+              };
+            }
           } else {
             // Clicked outside the plate — close active editing phase
             setActivePlateTextKey(null);
@@ -3336,6 +3342,9 @@ const BuildNovelty = () => {
 
   const renderPlateCanvasOverlayBanner = () => {
     if (selectedProductId !== "license-plate" || advancedProductPreview) return null;
+    const hasRegDecals =
+      plateDesign.category === "Modern US (50 States)" &&
+      ["CA", "MA", "NH"].includes(plateDesign.usStateCode);
     if (!activePlateTextKey) {
       return (
         <div
@@ -3343,12 +3352,21 @@ const BuildNovelty = () => {
           className="pointer-events-none absolute left-1/2 top-2 z-20 flex max-w-[94%] -translate-x-1/2 items-center gap-1.5 rounded-full border border-[#0099FF]/35 bg-[#051224]/88 px-3 py-1 text-[10px] font-bold text-[#93c5fd] shadow-lg backdrop-blur-md"
         >
           <Type className="h-3 w-3 shrink-0 text-[#38bdf8]" />
-          <span className="truncate">Click any text on the plate (Top, Main, or Bottom) to edit</span>
+          <span className="truncate">
+            {hasRegDecals
+              ? "Click any text or Month/Date sticker on the plate to edit"
+              : "Click any text on the plate (Top, Main, or Bottom) to edit"}
+          </span>
         </div>
       );
     }
+    const isDecalKey = activePlateTextKey === "regMonth" || activePlateTextKey === "regYear";
     const zoneLabel =
-      activePlateTextKey === "top"
+      activePlateTextKey === "regMonth"
+        ? "Month Sticker"
+        : activePlateTextKey === "regYear"
+        ? "Date / Year Sticker"
+        : activePlateTextKey === "top"
         ? "Top Text"
         : activePlateTextKey === "bottom"
         ? "Bottom Text"
@@ -3358,7 +3376,9 @@ const BuildNovelty = () => {
         onPointerDown={(e) => e.stopPropagation()}
         className="absolute left-1/2 top-2 z-20 flex max-w-[95%] -translate-x-1/2 items-center gap-2 rounded-full border border-[#38bdf8] bg-[#0099FF]/92 px-3 py-1 text-[10px] font-extrabold text-white shadow-[0_6px_22px_rgba(0,153,255,0.45)] backdrop-blur-md"
       >
-        <span className="truncate">✎ Editing {zoneLabel} · Drag on plate to move</span>
+        <span className="truncate">
+          {isDecalKey ? `✎ Editing ${zoneLabel}` : `✎ Editing ${zoneLabel} · Drag on plate to move`}
+        </span>
         <button
           type="button"
           onClick={() => setActivePlateTextKey(null)}
@@ -3372,13 +3392,27 @@ const BuildNovelty = () => {
 
   const renderPlateInlineTextBar = () => {
     if (selectedProductId !== "license-plate" || advancedProductPreview) return null;
+    const hasRegDecals =
+      plateDesign.category === "Modern US (50 States)" &&
+      ["CA", "MA", "NH"].includes(plateDesign.usStateCode);
+    const defaultMonthVal =
+      plateDesign.usStateCode === "MA" ? "FEB" : plateDesign.usStateCode === "CA" ? "MAR" : "2";
+    const defaultYearVal = plateDesign.usStateCode === "MA" ? "26" : "2026";
+    const defaultYearBgVal =
+      plateDesign.usStateCode === "MA" ? "#d9ad07" : plateDesign.usStateCode === "CA" ? "#14b8a6" : "#dfc053";
 
-    // Clean 1-tap quick picker before clicking any word on the plate
+    // Clean 1-tap quick picker before clicking any word or Month/Date sticker on the plate
     if (!activePlateTextKey) {
       const quickRows = [
         ["top", "Top", plateDesign.top || "Add top text"],
         ["main", "Main", plateDesign.main || "Add main text"],
         ["bottom", "Bottom", plateDesign.bottom || "Add bottom text"],
+        ...(hasRegDecals
+          ? [
+              ["regMonth", "Month", (plateDesign.regMonth !== undefined ? plateDesign.regMonth : defaultMonthVal) || "None"],
+              ["regYear", "Date", (plateDesign.regYear !== undefined ? plateDesign.regYear : defaultYearVal) || "None"],
+            ]
+          : []),
       ];
       return (
         <div
@@ -3387,7 +3421,7 @@ const BuildNovelty = () => {
         >
           <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#7dd3fc]">
             <Type className="h-3.5 w-3.5 shrink-0" />
-            <span>Click a word on the plate or pick a line to edit:</span>
+            <span>Click a word or date on the plate to edit:</span>
           </span>
           <div className="flex flex-wrap items-center gap-1.5">
             {quickRows.map(([k, label, val]) => (
@@ -3410,6 +3444,134 @@ const BuildNovelty = () => {
     }
 
     const key = activePlateTextKey;
+    const isDecalKey = key === "regMonth" || key === "regYear";
+    const tabItems = [
+      ["top", "Top"],
+      ["main", "Main"],
+      ["bottom", "Bottom"],
+      ...(hasRegDecals ? [["regMonth", "Month"], ["regYear", "Date"]] : []),
+    ];
+
+    if (isDecalKey) {
+      const isMonth = key === "regMonth";
+      const val =
+        plateDesign[key] !== undefined
+          ? plateDesign[key]
+          : isMonth
+          ? defaultMonthVal
+          : defaultYearVal;
+      const colorKey = isMonth ? "regMonthColor" : "regYearColor";
+      const defaultColor = isMonth
+        ? plateDesign.usStateCode === "MA"
+          ? "#b8141a"
+          : plateDesign.usStateCode === "CA"
+          ? "#163b8c"
+          : "#275d38"
+        : "#111827";
+      const quickOptions = isMonth
+        ? plateDesign.usStateCode === "NH"
+          ? ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"]
+          : ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"]
+        : plateDesign.usStateCode === "MA"
+        ? ["24", "25", "26", "27", "28", "11"]
+        : ["2024", "2025", "2026", "2027", "2028", "2012"];
+
+      return (
+        <div
+          onPointerDown={(e) => e.stopPropagation()}
+          className="mt-3 flex flex-col gap-2.5 rounded-2xl border-2 border-[#0099FF] bg-[#051224]/95 p-3 shadow-[0_10px_30px_rgba(0,153,255,0.28)]"
+        >
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center gap-1 rounded-full bg-white/5 p-0.5">
+              {tabItems.map(([k, label]) => (
+                <button
+                  key={k}
+                  type="button"
+                  onClick={() => {
+                    setActivePlateTextKey(k);
+                    setTimeout(() => plateInlineInputRef.current?.focus({ preventScroll: true }), 25);
+                  }}
+                  className={`rounded-full px-2.5 py-1.5 text-[10px] font-bold uppercase tracking-wider transition-colors ${
+                    key === k ? "bg-[#0099FF] text-white shadow" : "text-white/65 hover:text-white"
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+
+            <input
+              ref={plateInlineInputRef}
+              type="text"
+              aria-label={isMonth ? "Edit registration month" : "Edit registration date or year"}
+              maxLength={6}
+              value={val}
+              onChange={(e) =>
+                setPlateDesign((current) => ({ ...current, [key]: e.target.value.toUpperCase() }))
+              }
+              placeholder={isMonth ? "Month (e.g. FEB, MAR, 2)…" : "Year (e.g. 26, 2026)…"}
+              className="min-w-[130px] flex-1 rounded-xl border border-[#38bdf8]/65 bg-[#030a14] px-3 py-2 text-xs sm:text-sm font-bold text-white focus:border-[#38bdf8] focus:outline-none focus:ring-2 focus:ring-[#0099FF]/40"
+            />
+
+            <button
+              type="button"
+              onClick={() => setActivePlateTextKey(null)}
+              className="rounded-full border border-[#38bdf8]/40 bg-[#0099FF]/20 px-3.5 py-2 text-[10px] font-bold uppercase tracking-wider text-white hover:bg-[#0099FF]/35"
+            >
+              Done
+            </button>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-1.5 border-t border-white/10 pt-2">
+            {quickOptions.map((opt) => (
+              <button
+                key={opt}
+                type="button"
+                onClick={() => setPlateDesign((current) => ({ ...current, [key]: opt }))}
+                className={`rounded-md border px-2 py-1 text-[10px] font-bold transition-colors ${
+                  val === opt
+                    ? "border-[#0099FF] bg-[#0099FF] text-white"
+                    : "border-white/15 bg-[#030a14] text-white/75 hover:border-[#0099FF]/50 hover:text-white"
+                }`}
+              >
+                {opt}
+              </button>
+            ))}
+
+            <label className="ml-1 inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-[#030a14] px-2 py-1 text-[10px] font-semibold text-white/80 cursor-pointer">
+              <span>Text</span>
+              <input
+                type="color"
+                value={plateDesign[colorKey] || defaultColor}
+                onChange={(e) => setPlateDesign((current) => ({ ...current, [colorKey]: e.target.value }))}
+                className="h-4 w-5 cursor-pointer bg-transparent border-0"
+              />
+            </label>
+
+            {!isMonth && (
+              <label className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-[#030a14] px-2 py-1 text-[10px] font-semibold text-white/80 cursor-pointer">
+                <span>Sticker</span>
+                <input
+                  type="color"
+                  value={plateDesign.regYearBg || defaultYearBgVal}
+                  onChange={(e) => setPlateDesign((current) => ({ ...current, regYearBg: e.target.value }))}
+                  className="h-4 w-5 cursor-pointer bg-transparent border-0"
+                />
+              </label>
+            )}
+
+            <button
+              type="button"
+              onClick={() => setPlateDesign((current) => ({ ...current, [key]: "" }))}
+              className="ml-auto rounded-lg border border-red-400/30 bg-red-500/15 px-2.5 py-1 text-[10px] font-bold uppercase text-red-200 hover:bg-red-500/25"
+            >
+              Hide
+            </button>
+          </div>
+        </div>
+      );
+    }
+
     const zoneLabel = key === "top" ? "Top Header" : key === "bottom" ? "Bottom Slogan" : "Main Plate Text";
     const sizeKey = `${key}Size`;
     const colorKey = `${key}Color`;
@@ -3426,12 +3588,8 @@ const BuildNovelty = () => {
       >
         {/* Row 1: Line Switcher + Live Text Input (Stays Below Canvas -> Zero Jump!) */}
         <div className="flex flex-wrap items-center gap-2">
-          <div className="flex items-center gap-1 rounded-full bg-white/5 p-0.5">
-            {[
-              ["top", "Top"],
-              ["main", "Main"],
-              ["bottom", "Bottom"],
-            ].map(([k, label]) => (
+          <div className="flex flex-wrap items-center gap-1 rounded-full bg-white/5 p-0.5">
+            {tabItems.map(([k, label]) => (
               <button
                 key={k}
                 type="button"
@@ -3439,7 +3597,7 @@ const BuildNovelty = () => {
                   setActivePlateTextKey(k);
                   setTimeout(() => plateInlineInputRef.current?.focus({ preventScroll: true }), 25);
                 }}
-                className={`rounded-full px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider transition-colors ${
+                className={`rounded-full px-2.5 py-1.5 text-[10px] font-bold uppercase tracking-wider transition-colors ${
                   key === k ? "bg-[#0099FF] text-white shadow" : "text-white/65 hover:text-white"
                 }`}
               >

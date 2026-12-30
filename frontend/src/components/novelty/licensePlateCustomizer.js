@@ -1,4 +1,4 @@
-import { drawDetailedUsStateBackground, onStateArtReady } from "./usStatePlateArt";
+import { drawDetailedUsStateBackground, getAuthenticStateDecalBoxes, onStateArtReady } from "./usStatePlateArt";
 export { onStateArtReady };
 import { MODERN_EXTRA_BACKGROUNDS, drawModernExtraBackground } from "./modernPlateBackgrounds";
 
@@ -12,9 +12,9 @@ export const LICENSE_PLATE_IMAGE = "/novelty-templates/license-plate.png";
 export const LICENSE_PLATE_PRINT_AREA = [0.055, 0.065, 0.89, 0.87];
 
 export const US_STATES_PLATES = [
-  { code: "NH", name: "New Hampshire", slogan: "LIVE FREE OR DIE", topText: "LIVE FREE OR DIE", bottomText: "New Hampshire", sampleMain: "50H04", bgTop: "#eef4f8", bgBottom: "#d8eaf5", accent: "#275d38", text: "#0d8c57", topColor: "#275d38", bottomColor: "#2b6447", bar: "#275d38", landmark: "Moose Conservation Plate", authenticPlate: true, defaultMainX: 0.135, defaultMainY: -0.04, defaultMainSize: 0.96, topScaleMult: 1.08, bottomScaleMult: 1.35, noBorder: true },
-  { code: "MA", name: "Massachusetts", slogan: "The Spirit of America", topText: "Massachusetts", bottomText: "The Spirit of America", sampleMain: "99N K92", bgTop: "#f1f3f6", bgBottom: "#e5e8ed", accent: "#b8141a", text: "#b8141a", topColor: "#0057b8", bottomColor: "#0057b8", bar: "#0057b8", landmark: "The Spirit of America", authenticPlate: true, topScaleMult: 1.62, bottomScaleMult: 1.36, noBorder: true },
-  { code: "CA", name: "California", slogan: "Golden State", topText: "California", bottomText: "", sampleMain: "6MBV006", bgTop: "#eff1f4", bgBottom: "#e4e7ec", accent: "#c61d14", text: "#0d2864", topColor: "#c61d14", bottomColor: "#0d2864", bar: "#0d2864", landmark: "Classic Red Script Plate", authenticPlate: true, defaultMainY: 0.08, topScaleMult: 2.0, noBorder: true },
+  { code: "NH", name: "New Hampshire", slogan: "LIVE FREE OR DIE", topText: "LIVE FREE OR DIE", bottomText: "New Hampshire", sampleMain: "50H04", bgTop: "#eef4f8", bgBottom: "#d8eaf5", accent: "#275d38", text: "#0d8c57", topColor: "#275d38", bottomColor: "#2b6447", bar: "#275d38", landmark: "Moose Conservation Plate", authenticPlate: true, defaultMonth: "2", defaultYear: "2026", defaultYearBg: "#dfc053", defaultMainX: 0.135, defaultMainY: -0.04, defaultMainSize: 0.96, topScaleMult: 1.08, bottomScaleMult: 1.35, noBorder: true },
+  { code: "MA", name: "Massachusetts", slogan: "The Spirit of America", topText: "Massachusetts", bottomText: "The Spirit of America", sampleMain: "99N K92", bgTop: "#f1f3f6", bgBottom: "#e5e8ed", accent: "#b8141a", text: "#b8141a", topColor: "#0057b8", bottomColor: "#0057b8", bar: "#0057b8", landmark: "The Spirit of America", authenticPlate: true, defaultMonth: "FEB", defaultYear: "26", defaultYearBg: "#d9ad07", topScaleMult: 1.62, bottomScaleMult: 1.36, noBorder: true },
+  { code: "CA", name: "California", slogan: "Golden State", topText: "California", bottomText: "", sampleMain: "6MBV006", bgTop: "#eff1f4", bgBottom: "#e4e7ec", accent: "#c61d14", text: "#0d2864", topColor: "#c61d14", bottomColor: "#0d2864", bar: "#0d2864", landmark: "Classic Red Script Plate", authenticPlate: true, defaultMonth: "MAR", defaultYear: "2026", defaultYearBg: "#14b8a6", defaultMainY: 0.08, topScaleMult: 2.0, noBorder: true },
   { code: "NY", name: "New York", slogan: "EXCELSIOR", bgTop: "#f8fafc", bgBottom: "#e2e8f0", accent: "#0f2859", text: "#0f2859", topColor: "#facc15", bottomColor: "#facc15", bar: "#0f2859", landmark: "NYC Skyline & Empire Gold" },
   { code: "FL", name: "Florida", slogan: "SUNSHINE STATE", bgTop: "#ecfdf5", bgBottom: "#fff7ed", accent: "#f97316", text: "#047857", topColor: "#047857", bottomColor: "#ea580c", bar: "#f97316", landmark: "Florida Citrus & Blossoms" },
   { code: "TX", name: "Texas", slogan: "THE LONE STAR STATE", bgTop: "#f8fafc", bgBottom: "#f1f5f9", accent: "#1e3a8a", text: "#0f172a", topColor: "#1e3a8a", bottomColor: "#b91c1c", bar: "#dc2626", landmark: "Lone Star Heritage" },
@@ -460,6 +460,11 @@ export const createDefaultPlate = () => ({
   topColor: "",
   mainColor: "",
   bottomColor: "",
+  regMonth: "",
+  regYear: "",
+  regMonthColor: "",
+  regYearColor: "",
+  regYearBg: "",
   font: "Block",
   alignment: "center",
   spacing: 2,
@@ -586,6 +591,11 @@ export function applyUsStatePlate(d, stateCode) {
     topColor: st.topColor || "",
     mainColor: "",
     bottomColor: st.bottomColor || "",
+    regMonth: st.defaultMonth !== undefined ? st.defaultMonth : "",
+    regYear: st.defaultYear !== undefined ? st.defaultYear : "",
+    regMonthColor: "",
+    regYearColor: "",
+    regYearBg: "",
     topX: 0,
     topY: 0,
     mainX: st.defaultMainX || 0,
@@ -1495,17 +1505,28 @@ export function getLicensePlateTextBoxes(b, d) {
     },
   ];
 
-  return defs
+  const textBoxes = defs
     .filter((item) => item.str.length > 0)
     .map((item) => ({
       ...item,
       x: align === "left" ? item.cx : align === "right" ? item.cx - item.w : item.cx - item.w / 2,
       y: item.cy - item.h / 2,
     }));
+
+  if (d.category === "Modern US (50 States)" && ["CA", "MA", "NH"].includes(d.usStateCode)) {
+    const decals = getAuthenticStateDecalBoxes(fx, fy, fw, fh, d.usStateCode);
+    if (decals) {
+      textBoxes.unshift(
+        { key: "regMonth", str: d.regMonth ?? "", cx: decals.regMonth.x + decals.regMonth.w / 2, cy: decals.regMonth.y + decals.regMonth.h / 2, ...decals.regMonth, isDecal: true },
+        { key: "regYear", str: d.regYear ?? "", cx: decals.regYear.x + decals.regYear.w / 2, cy: decals.regYear.y + decals.regYear.h / 2, ...decals.regYear, isDecal: true }
+      );
+    }
+  }
+  return textBoxes;
 }
 
 export function hitTestLicensePlateTextHandle(point, b, d, activeKey) {
-  if (!point || !b || !d || !activeKey) return null;
+  if (!point || !b || !d || !activeKey || activeKey === "regMonth" || activeKey === "regYear") return null;
   const box = getLicensePlateTextBoxes(b, d).find((item) => item.key === activeKey);
   if (!box) return null;
   const corners = [
@@ -1521,10 +1542,23 @@ export function hitTestLicensePlateTextHandle(point, b, d, activeKey) {
 export function hitTestLicensePlateText(point, b, d) {
   if (!point || !b || !d) return null;
   const boxes = getLicensePlateTextBoxes(b, d);
+  // 0. Check corner Month & Date/Year registration stickers FIRST for instant 1-click accuracy!
+  const decalBoxes = boxes.filter((item) => item.isDecal);
+  for (let i = 0; i < decalBoxes.length; i += 1) {
+    const box = decalBoxes[i];
+    if (
+      point.x >= box.x - 10 &&
+      point.x <= box.x + box.w + 10 &&
+      point.y >= box.y - 10 &&
+      point.y <= box.y + box.h + 10
+    ) {
+      return box.key;
+    }
+  }
   // 1. Check exact text boxes (in true canvas coordinates) with generous padding; top & bottom checked first
   const ordered = [
-    ...boxes.filter((item) => item.key !== "main"),
-    ...boxes.filter((item) => item.key === "main"),
+    ...boxes.filter((item) => !item.isDecal && item.key !== "main"),
+    ...boxes.filter((item) => !item.isDecal && item.key === "main"),
   ];
   for (let i = 0; i < ordered.length; i += 1) {
     const box = ordered[i];
@@ -1895,10 +1929,10 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
       size: fitSize(
         d.bottom,
         fh * 0.08 * botMult * bottomScale,
-        sideCorridorMaxW,
+        useAuthenticStateFonts && stCode === "MA" ? fw * 0.48 : sideCorridorMaxW,
         useAuthenticStateFonts ? 0.48 : 0.62
       ),
-      maxW: sideCorridorMaxW,
+      maxW: useAuthenticStateFonts && stCode === "MA" ? fw * 0.48 : sideCorridorMaxW,
       color: d.bottomColor || mainTextColor,
     },
   ];
@@ -2062,6 +2096,32 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
   // 7. Punch exact US DMV transparent mounting slots / round holes
   drawPlateSlots(octx, slots, d);
 
+  // 7a. Add hover/active highlight box for Month & Date/Year registration stickers on CA, MA, NH
+  if (
+    !forPrintProduction &&
+    !artworkOnly &&
+    d.category === "Modern US (50 States)" &&
+    ["CA", "MA", "NH"].includes(d.usStateCode)
+  ) {
+    const decals = getAuthenticStateDecalBoxes(fx, fy, fw, fh, d.usStateCode);
+    if (decals) {
+      ["regMonth", "regYear"].forEach((dk) => {
+        if (activeTextKey === dk || hoveredTextKey === dk) {
+          const box = decals[dk];
+          textOverlayBoxes.push({
+            key: dk,
+            isActive: activeTextKey === dk,
+            isDecal: true,
+            x: box.x - 6,
+            y: box.y - 6,
+            w: box.w + 12,
+            h: box.h + 12,
+          });
+        }
+      });
+    }
+  }
+
   // 7b. Interactive hover cue & Canva-style active text selection box with 4 corner resize handles
   if (textOverlayBoxes.length && !forPrintProduction && !artworkOnly) {
     textOverlayBoxes.forEach((box) => {
@@ -2078,8 +2138,21 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
       octx.setLineDash([]);
 
       // Pill badge naming Top / Main / Bottom explicitly
-      const zoneTitle = box.key === "top" ? "TOP" : box.key === "bottom" ? "BOTTOM" : "MAIN";
-      const label = box.isActive ? `✎ EDITING ${zoneTitle} · DRAG` : `✎ CLICK TO EDIT ${zoneTitle}`;
+      const zoneTitle =
+        box.key === "regMonth"
+          ? "MONTH"
+          : box.key === "regYear"
+          ? "DATE"
+          : box.key === "top"
+          ? "TOP"
+          : box.key === "bottom"
+          ? "BOTTOM"
+          : "MAIN";
+      const label = box.isActive
+        ? box.isDecal
+          ? `✎ EDITING ${zoneTitle}`
+          : `✎ EDITING ${zoneTitle} · DRAG`
+        : `✎ CLICK TO EDIT ${zoneTitle}`;
       octx.font = "800 18px Inter, Arial, sans-serif";
       const badgeW = octx.measureText(label).width + 24;
       const badgeH = 30;
@@ -2097,8 +2170,8 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
       octx.textBaseline = "middle";
       octx.fillText(label, badgeX + badgeW / 2, badgeY + badgeH / 2 + 1);
 
-      // 4 white circular corner resize handles when selected
-      if (box.isActive) {
+      // 4 white circular corner resize handles when selected (for movable text rows)
+      if (box.isActive && !box.isDecal) {
         [
           [box.x, box.y],
           [box.x + box.w, box.y],

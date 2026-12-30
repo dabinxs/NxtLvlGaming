@@ -155,6 +155,32 @@ export default function LicensePlateControls({ design, setDesign, bounds, active
             {field("top", "Top header text", "e.g. COMPANY / STATE NAME")}
             {field("main", "Main plate text (up to 14 chars)", "e.g. YOUR BRAND")}
             {field("bottom", "Bottom slogan / tagline", "e.g. YOURCITY / SLOGAN")}
+            {isUsStateMode && ["CA", "MA", "NH"].includes(design.usStateCode) && (
+              <div className="grid grid-cols-2 gap-2 rounded-xl border border-[#0099FF]/30 bg-[#040c18] p-2.5">
+                <label className="grid gap-1 text-[10px] font-bold uppercase tracking-wider text-[#7dd3fc]">
+                  <span>Month Sticker</span>
+                  <input
+                    type="text"
+                    maxLength={6}
+                    value={design.regMonth !== undefined ? design.regMonth : activeState.defaultMonth || ""}
+                    onChange={(event) => set("regMonth", event.target.value.toUpperCase())}
+                    placeholder={activeState.defaultMonth || "FEB"}
+                    className="w-full rounded-lg border border-white/15 bg-[#061426] px-2.5 py-1.5 text-xs font-bold uppercase text-white focus:border-[#0099FF] focus:outline-none"
+                  />
+                </label>
+                <label className="grid gap-1 text-[10px] font-bold uppercase tracking-wider text-[#7dd3fc]">
+                  <span>Date / Year Sticker</span>
+                  <input
+                    type="text"
+                    maxLength={6}
+                    value={design.regYear !== undefined ? design.regYear : activeState.defaultYear || ""}
+                    onChange={(event) => set("regYear", event.target.value.toUpperCase())}
+                    placeholder={activeState.defaultYear || "2026"}
+                    className="w-full rounded-lg border border-white/15 bg-[#061426] px-2.5 py-1.5 text-xs font-bold uppercase text-white focus:border-[#0099FF] focus:outline-none"
+                  />
+                </label>
+              </div>
+            )}
             {select("Font", "font", PLATE_OPTIONS.fonts)}
             {select("Alignment", "alignment", ["left", "center", "right"])}
             <div className="grid grid-cols-2 gap-2">
@@ -615,6 +641,33 @@ export default function LicensePlateControls({ design, setDesign, bounds, active
                   />
                   Mirror / flip background artwork
                 </label>
+
+                {isUsStateMode && ["CA", "MA", "NH"].includes(design.usStateCode) && (
+                  <div className="grid grid-cols-2 gap-2 border-t border-white/10 pt-2.5">
+                    <label className="grid gap-1 text-[10px] font-bold uppercase tracking-wider text-[#7dd3fc]">
+                      <span>Month Sticker</span>
+                      <input
+                        type="text"
+                        maxLength={6}
+                        value={design.regMonth !== undefined ? design.regMonth : activeState.defaultMonth || ""}
+                        onChange={(event) => set("regMonth", event.target.value.toUpperCase())}
+                        placeholder={activeState.defaultMonth || "FEB"}
+                        className="w-full rounded-lg border border-white/15 bg-[#061426] px-2.5 py-1.5 text-xs font-bold uppercase text-white focus:border-[#0099FF] focus:outline-none"
+                      />
+                    </label>
+                    <label className="grid gap-1 text-[10px] font-bold uppercase tracking-wider text-[#7dd3fc]">
+                      <span>Date / Year Sticker</span>
+                      <input
+                        type="text"
+                        maxLength={6}
+                        value={design.regYear !== undefined ? design.regYear : activeState.defaultYear || ""}
+                        onChange={(event) => set("regYear", event.target.value.toUpperCase())}
+                        placeholder={activeState.defaultYear || "2026"}
+                        className="w-full rounded-lg border border-white/15 bg-[#061426] px-2.5 py-1.5 text-xs font-bold uppercase text-white focus:border-[#0099FF] focus:outline-none"
+                      />
+                    </label>
+                  </div>
+                )}
               </div>
             ) : (
               <div className="rounded-xl border border-white/10 bg-[#040c18] p-3">
