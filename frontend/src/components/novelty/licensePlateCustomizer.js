@@ -2102,7 +2102,7 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
       y: fy + fh * mainBaseY + (d.mainY || 0) * fh,
       size: fitSize(
         d.main,
-        fh * (isSplitMainDate ? 0.52 : useAuthenticStateFonts ? 0.48 : 0.35) * mainScale,
+        fh * (isSplitMainDate ? 0.45 : useAuthenticStateFonts ? 0.42 : 0.31) * mainScale,
         mainMaxW,
         useAuthenticStateFonts ? 0.44 : 0.63
       ),
@@ -2159,110 +2159,112 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
     if (useAuthenticStateFonts) {
       if (stCode === "CA") {
         if (key === "top") return `700 ${px}px "Kaushan Script", "Brush Script MT", cursive`;
-        if (key === "main") return `600 ${px}px "Oswald", "Arial Narrow", sans-serif`;
+        if (key === "main") return `400 ${px}px "Oswald", "Arial Narrow", sans-serif`;
         return `700 ${px}px "Oswald", Arial, sans-serif`;
       }
       if (stCode === "MA") {
         if (key === "top" || key === "bottom") return `italic 700 ${px}px "Playfair Display", Georgia, serif`;
-        return `600 ${px}px "Oswald", "Arial Narrow", sans-serif`;
+        return `400 ${px}px "Oswald", "Arial Narrow", sans-serif`;
       }
       if (stCode === "NH") {
         if (key === "top") return `700 ${px}px "Inter", Arial, sans-serif`;
-        if (key === "main") return `600 ${px}px "Oswald", "Arial Narrow", sans-serif`;
+        if (key === "main") return `400 ${px}px "Oswald", "Arial Narrow", sans-serif`;
         return `700 ${px}px "Playfair Display", Georgia, serif`;
       }
       if (stCode === "NY") {
         if (key === "top") return `700 ${px}px "Oswald", "Arial Narrow", sans-serif`;
-        if (key === "main") return `600 ${px}px "Oswald", "Arial Narrow", sans-serif`;
+        if (key === "main") return `400 ${px}px "Oswald", "Arial Narrow", sans-serif`;
         return `800 ${px}px "Inter", Arial, sans-serif`;
       }
       if (stCode === "TX") {
         if (key === "top") return `700 ${px}px "Oswald", "Arial Narrow", sans-serif`;
-        if (key === "main") return `600 ${px}px "Oswald", "Arial Narrow", sans-serif`;
+        if (key === "main") return `400 ${px}px "Oswald", "Arial Narrow", sans-serif`;
         return `700 ${px}px "Oswald", "Inter", Arial, sans-serif`;
       }
       if (stCode === "FL") {
         if (key === "top") return `800 ${px}px "Inter", Arial, sans-serif`;
-        if (key === "main") return `600 ${px}px "Oswald", "Arial Narrow", sans-serif`;
+        if (key === "main") return `400 ${px}px "Oswald", "Arial Narrow", sans-serif`;
         return `700 ${px}px "Oswald", "Inter", Arial, sans-serif`;
       }
       if (stCode === "CO") {
-        if (key === "main") return `600 ${px}px "Oswald", "Arial Narrow", sans-serif`;
+        if (key === "main") return `400 ${px}px "Oswald", "Arial Narrow", sans-serif`;
         return `700 ${px}px "Inter", Arial, sans-serif`;
       }
       if (stCode === "AZ") {
         if (key === "top") return `800 ${px}px "Inter", Arial, sans-serif`;
-        if (key === "main") return `600 ${px}px "Oswald", "Arial Narrow", sans-serif`;
+        if (key === "main") return `400 ${px}px "Oswald", "Arial Narrow", sans-serif`;
         return `700 ${px}px "Oswald", "Arial Narrow", sans-serif`;
       }
       if (stCode === "HI") {
-        if (key === "main") return `600 ${px}px "Oswald", "Arial Narrow", sans-serif`;
+        if (key === "main") return `400 ${px}px "Oswald", "Arial Narrow", sans-serif`;
         return `800 ${px}px "Inter", Arial, sans-serif`;
       }
       if (stCode === "NC") {
         if (key === "top") return `700 ${px}px "Inter", Arial, sans-serif`;
-        if (key === "main") return `600 ${px}px "Oswald", "Arial Narrow", sans-serif`;
+        if (key === "main") return `400 ${px}px "Oswald", "Arial Narrow", sans-serif`;
         return `800 ${px}px "Inter", Arial, sans-serif`;
       }
       if (stCode === "CT") {
-        if (key === "main") return `600 ${px}px "Oswald", "Arial Narrow", sans-serif`;
+        if (key === "main") return `400 ${px}px "Oswald", "Arial Narrow", sans-serif`;
         return `700 ${px}px "Playfair Display", Georgia, serif`;
       }
       if (stCode === "AL") {
         if (key === "top") return `700 ${px}px "Playfair Display", Georgia, serif`;
-        if (key === "main") return `600 ${px}px "Oswald", "Arial Narrow", sans-serif`;
+        if (key === "main") return `400 ${px}px "Oswald", "Arial Narrow", sans-serif`;
         return `700 ${px}px "Oswald", "Arial Narrow", sans-serif`;
       }
       if (stCode === "AR") {
         if (key === "top" || key === "bottom") return `800 ${px}px "Playfair Display", Georgia, serif`;
-        return `600 ${px}px "Oswald", "Arial Narrow", sans-serif`;
+        return `400 ${px}px "Oswald", "Arial Narrow", sans-serif`;
       }
       if (stCode === "DE") {
-        if (key === "main") return `600 ${px}px "Oswald", "Arial Narrow", sans-serif`;
+        if (key === "main") return `400 ${px}px "Oswald", "Arial Narrow", sans-serif`;
         return `800 ${px}px "Inter", Arial, sans-serif`;
       }
       if (stCode === "AK") {
         if (key === "top" || key === "bottom") return `800 ${px}px "Playfair Display", Georgia, serif`;
-        return `600 ${px}px "Oswald", "Arial Narrow", sans-serif`;
+        return `400 ${px}px "Oswald", "Arial Narrow", sans-serif`;
       }
       if (stCode === "DC") {
+        if (key === "main") return `400 ${px}px "Oswald", "Arial Narrow", sans-serif`;
         return `700 ${px}px "Oswald", "Arial Narrow", sans-serif`;
       }
       if (stCode === "GA") {
-        if (key === "main") return `600 ${px}px "Oswald", "Arial Narrow", sans-serif`;
+        if (key === "main") return `400 ${px}px "Oswald", "Arial Narrow", sans-serif`;
         return `800 ${px}px "Inter", Arial, sans-serif`;
       }
       if (stCode === "ID") {
-        if (key === "main") return `600 ${px}px "Oswald", "Arial Narrow", sans-serif`;
+        if (key === "main") return `400 ${px}px "Oswald", "Arial Narrow", sans-serif`;
         return `700 ${px}px "Playfair Display", Georgia, serif`;
       }
       if (stCode === "IL") {
-        if (key === "main") return `600 ${px}px "Oswald", "Arial Narrow", sans-serif`;
+        if (key === "main") return `400 ${px}px "Oswald", "Arial Narrow", sans-serif`;
         return `700 ${px}px "Playfair Display", Georgia, serif`;
       }
       if (stCode === "IN") {
         if (key === "top") return `800 ${px}px "Playfair Display", Georgia, serif`;
-        return `600 ${px}px "Oswald", "Arial Narrow", sans-serif`;
+        return `400 ${px}px "Oswald", "Arial Narrow", sans-serif`;
       }
       if (stCode === "IA") {
         if (key === "top") return `800 ${px}px "Playfair Display", Georgia, serif`;
-        if (key === "main") return `600 ${px}px "Oswald", "Arial Narrow", sans-serif`;
+        if (key === "main") return `400 ${px}px "Oswald", "Arial Narrow", sans-serif`;
         return `700 ${px}px "Oswald", "Arial Narrow", sans-serif`;
       }
       if (stCode === "KS" || stCode === "KY") {
-        if (key === "main") return `600 ${px}px "Oswald", "Arial Narrow", sans-serif`;
+        if (key === "main") return `400 ${px}px "Oswald", "Arial Narrow", sans-serif`;
         return `700 ${px}px "Playfair Display", Georgia, serif`;
       }
       if (stCode === "LA") {
         if (key === "top") return `700 ${px}px "Kaushan Script", "Brush Script MT", cursive`;
-        if (key === "main") return `600 ${px}px "Oswald", "Arial Narrow", sans-serif`;
+        if (key === "main") return `400 ${px}px "Oswald", "Arial Narrow", sans-serif`;
         return `700 ${px}px "Playfair Display", Georgia, serif`;
       }
       if (stCode === "ME" || stCode === "MD" || stCode === "MI" || stCode === "MN" || stCode === "MS" || stCode === "MO" || stCode === "MT" || stCode === "NE" || stCode === "NV") {
-        if (key === "main") return `600 ${px}px "Oswald", "Arial Narrow", sans-serif`;
+        if (key === "main") return `400 ${px}px "Oswald", "Arial Narrow", sans-serif`;
         return `700 ${px}px "Playfair Display", Georgia, serif`;
       }
     }
+    if (key === "main") return `${d.emboss ? "700" : "500"} ${px}px ${font}`;
     return `${d.emboss ? "900" : "700"} ${px}px ${font}`;
   };
 
@@ -2296,13 +2298,13 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
       const halfMaxW = stCode === "MS" ? fw * 0.31 : fw * 0.37;
       const leftRatio = stCode === "MS" ? 0.19 : 0.245;
       const rightRatio = stCode === "MS" ? 0.81 : 0.755;
-      const ksPx = Math.round(fitSize(leftWord.length >= rightWord.length ? leftWord : rightWord, fh * 0.52 * mainScale, halfMaxW, 0.44));
+      const ksPx = Math.round(fitSize(leftWord.length >= rightWord.length ? leftWord : rightWord, fh * 0.45 * mainScale, halfMaxW, 0.44));
       octx.font = getRowFontSpec("main", ksPx);
       if ("letterSpacing" in octx) octx.letterSpacing = `${5 * (fw / 560)}px`;
       const drawKsHalf = (word, wx) => {
         if (d.emboss) {
           octx.save();
-          octx.lineWidth = Math.max(4.5, ksPx * 0.07);
+          octx.lineWidth = Math.max(3, ksPx * 0.048);
           octx.lineJoin = "round";
           octx.strokeStyle = "rgba(255,255,255,0.92)";
           octx.shadowColor = "rgba(15,23,42,0.34)";
@@ -2338,7 +2340,7 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
       const parts = text.split(/\s+/);
       const leftWord = parts[0];
       const rightWord = parts.slice(1).join(" ");
-      const dcPx = Math.round(fitSize(rightWord, fh * 0.51 * mainScale, fw * 0.48, 0.44));
+      const dcPx = Math.round(fitSize(rightWord, fh * 0.44 * mainScale, fw * 0.48, 0.44));
       octx.font = getRowFontSpec("main", dcPx);
       if ("letterSpacing" in octx) octx.letterSpacing = `${4 * (fw / 560)}px`;
       const drawDcHalf = (word, wx, mw) => {
@@ -2583,7 +2585,7 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
       // Realistic 3D stamped aluminum emboss bevel (bright top-left aluminum highlight + recessed bottom-right shadow)
       if (useAuthenticStateFonts && key === "main") {
         octx.save();
-        octx.lineWidth = Math.max(4.5, size * 0.072);
+        octx.lineWidth = Math.max(3, size * 0.048);
         octx.lineJoin = "round";
         octx.strokeStyle = stCode === "DE" ? "rgba(2, 16, 42, 0.72)" : "rgba(255,255,255,0.92)";
         octx.shadowColor = "rgba(15,23,42,0.34)";
@@ -2595,7 +2597,7 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
 
         // Crisp inner top-left metallic ridge gleam
         octx.save();
-        octx.lineWidth = Math.max(1.8, size * 0.025);
+        octx.lineWidth = Math.max(1.2, size * 0.018);
         octx.lineJoin = "round";
         octx.strokeStyle = stCode === "DE" ? "rgba(120, 165, 220, 0.36)" : "rgba(255,255,255,0.55)";
         octx.strokeText(text, x - 1, y - 1.5, maxW);
@@ -2656,7 +2658,7 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
           : fx + fw * 0.73;
       const rightMaxW = stCode === "NY" ? fw * 0.37 : fw * 0.41;
       const rightY = fy + fh * mainBaseY + (d.mainY || 0) * fh;
-      const rightSize = fitSize(rawYear, fh * 0.52 * mainScale, rightMaxW, 0.44);
+      const rightSize = fitSize(rawYear, fh * 0.45 * mainScale, rightMaxW, 0.44);
       octx.font = getRowFontSpec("main", rightSize);
       octx.textAlign = "center";
       octx.textBaseline = "middle";
@@ -2665,7 +2667,7 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
       }
       if (d.emboss) {
         octx.save();
-        octx.lineWidth = Math.max(4, rightSize * 0.065);
+        octx.lineWidth = Math.max(3, rightSize * 0.048);
         octx.lineJoin = "round";
         octx.strokeStyle = stCode === "DE" ? "rgba(2, 16, 42, 0.72)" : "rgba(255,255,255,0.88)";
         octx.shadowColor = "rgba(15,23,42,0.34)";
