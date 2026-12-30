@@ -33,6 +33,7 @@ const STATE_ART_URLS = {
   vtBg: "/novelty-templates/vt-plate-bg.png",
   vaBg: "/novelty-templates/va-plate-bg.png",
   waBg: "/novelty-templates/wa-plate-bg.png",
+  wvBg: "/novelty-templates/wv-plate-bg.png",
 };
 const stateArtImages = {};
 const stateArtReadyListeners = new Set();
@@ -3430,35 +3431,18 @@ export function drawDetailedUsStateBackground(ctx, fx, fy, fw, fh, d, st) {
     }
 
     case "WV": {
-      // West Virginia — Iconic New River Gorge steel arch bridge spanning Appalachian hills in Navy & Mountaineer Gold
-      ctx.save();
-      ctx.fillStyle = "#1e3a8a";
-      ctx.globalAlpha = alpha * 0.86;
-      ctx.fillRect(fx, fy, fw, fh * 0.21);
-      ctx.fillStyle = "#facc15";
-      ctx.fillRect(fx, fy + fh * 0.21, fw, fh * 0.032);
-      ctx.restore();
-
-      // New River Gorge steel arch
-      ctx.save();
-      ctx.strokeStyle = "#1e3a8a";
-      ctx.globalAlpha = alpha * 0.34;
-      ctx.lineWidth = Math.max(4, fh * 0.02);
-      ctx.beginPath();
-      ctx.moveTo(fx + fw * 0.08, fy + fh * 0.88);
-      ctx.quadraticCurveTo(fx + fw * 0.5, fy + fh * 0.42, fx + fw * 0.92, fy + fh * 0.88);
-      ctx.stroke();
-      ctx.lineWidth = Math.max(2.5, fh * 0.012);
-      ctx.beginPath();
-      ctx.moveTo(fx + fw * 0.04, fy + fh * 0.62);
-      ctx.lineTo(fx + fw * 0.96, fy + fh * 0.62);
-      ctx.stroke();
-      ctx.restore();
-      drawMountainRange(
-        ctx, fx, fy, fw, fh,
-        [[0, 0.88], [0.24, 0.68], [0.5, 0.86], [0.76, 0.68], [1, 0.88]],
-        "#15803d", alpha * 0.26
-      );
+      // West Virginia — Exact Image 1 Wild, Wonderful navy bar & white face background (clean, no date decals!)
+      const wvBgImg = getStateArtImage("wvBg");
+      if (wvBgImg) {
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, alpha + 0.08);
+        ctx.drawImage(wvBgImg, fx, fy, fw, fh);
+        ctx.restore();
+      } else {
+        ctx.fillStyle = "#f5f7f9";
+        ctx.fillRect(fx, fy, fw, fh);
+      }
+      drawStampedAluminumRim(ctx, fx, fy, fw, fh, alpha * 0.35);
       break;
     }
 
@@ -3526,7 +3510,7 @@ export function drawDetailedUsStateBackground(ctx, fx, fy, fw, fh, d, st) {
   }
 
   // Subtle authentic registration corner tab accent (CA, MA, NH draw their own exact photo-authentic decals)
-  if (!["CA", "MA", "NH", "NY", "TX", "FL", "CO", "AZ", "HI", "NC", "CT", "AL", "AR", "DE", "AK", "DC", "GA", "ID", "IL", "IN", "IA", "KS", "KY", "LA", "ME", "MD", "MI", "MN", "MS", "MO", "MT", "NE", "NV", "NJ", "ND", "NM", "OH", "OK", "OR", "PA", "RI", "SC", "SD", "TN", "UT", "VT", "VA", "WA"].includes(code)) {
+  if (!["CA", "MA", "NH", "NY", "TX", "FL", "CO", "AZ", "HI", "NC", "CT", "AL", "AR", "DE", "AK", "DC", "GA", "ID", "IL", "IN", "IA", "KS", "KY", "LA", "ME", "MD", "MI", "MN", "MS", "MO", "MT", "NE", "NV", "NJ", "ND", "NM", "OH", "OK", "OR", "PA", "RI", "SC", "SD", "TN", "UT", "VT", "VA", "WA", "WV"].includes(code)) {
     drawCornerRegistrationTab(ctx, fx, fy, fw, fh, st?.text || accent, alpha * 0.2);
   }
 
