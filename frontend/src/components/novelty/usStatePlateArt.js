@@ -530,6 +530,24 @@ export function getAuthenticStateDecalBoxes(fx, fy, fw, fh, code) {
       regYear: { x: fx + fw * 0.52, y: fy + fh * 0.27, w: fw * 0.42, h: fh * 0.50 },
     };
   }
+  if (code === "CO") {
+    return {
+      regMonth: { x: fx + fw * 0.036, y: fy + fh * 0.755, w: fw * 0.13, h: fh * 0.18 },
+      regYear: { x: fx + fw * 0.834, y: fy + fh * 0.752, w: fw * 0.13, h: fh * 0.182 },
+    };
+  }
+  if (code === "AZ") {
+    return {
+      regMonth: { x: fx + fw * 0.032, y: fy + fh * 0.064, w: fw * 0.128, h: fh * 0.168 },
+      regYear: { x: fx + fw * 0.838, y: fy + fh * 0.06, w: fw * 0.13, h: fh * 0.17 },
+    };
+  }
+  if (code === "HI") {
+    return {
+      regMonth: { x: fx + fw * 0.822, y: fy + fh * 0.048, w: fw * 0.138, h: fh * 0.095 },
+      regYear: { x: fx + fw * 0.822, y: fy + fh * 0.143, w: fw * 0.138, h: fh * 0.068 },
+    };
+  }
   return null;
 }
 
@@ -620,39 +638,107 @@ export function drawDetailedUsStateBackground(ctx, fx, fy, fw, fh, d, st) {
     }
 
     case "AZ": {
-      // Arizona — Iconic Grand Canyon twilight sunset, layered mesas, saguaro cactus silhouettes
-      const sky = ctx.createLinearGradient(fx, fy, fx, fy + fh);
-      sky.addColorStop(0, c1);
-      sky.addColorStop(0.45, "#fb923c");
-      sky.addColorStop(0.75, c2);
-      sky.addColorStop(1, "#311042");
-      ctx.fillStyle = sky;
+      // Arizona — Exact Grand Canyon State photo template: turquoise-to-mist-to-amber sunset sky,
+      // plum mountain ridge, pale setting sun, tall left saguaro cactus, FLT yellow tag & black PERM/year sticker!
+      const azSky = ctx.createLinearGradient(fx, fy, fx, fy + fh);
+      azSky.addColorStop(0, c1);
+      azSky.addColorStop(0.26, "#b8d5da");
+      azSky.addColorStop(0.54, c2);
+      azSky.addColorStop(0.78, "#f7c46a");
+      azSky.addColorStop(0.95, "#e08c28");
+      ctx.fillStyle = azSky;
       ctx.fillRect(fx, fy, fw, fh);
 
-      drawSunburst(ctx, fx + fw * 0.76, fy + fh * 0.38, fh * 0.32 * scale, "#fef08a", alpha * 0.58, 12);
-      // Monument Valley flat-topped mesas
+      // Soft pale glowing setting sun peeking behind the mountain saddle
       ctx.save();
-      ctx.fillStyle = accent;
-      ctx.globalAlpha = alpha * 0.42;
+      ctx.fillStyle = "#eef2f6";
+      ctx.globalAlpha = Math.min(1, alpha * 0.92);
+      ctx.beginPath();
+      ctx.arc(fx + fw * 0.41, fy + fh * 0.855, fh * 0.095 * scale, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // Deep plum/eggplant rugged Grand Canyon mountain ridge across the bottom
+      ctx.save();
+      ctx.fillStyle = "#48142f";
+      ctx.globalAlpha = Math.min(1, alpha * 0.96);
       ctx.beginPath();
       ctx.moveTo(fx, fy + fh);
-      ctx.lineTo(fx, fy + fh * 0.76);
-      ctx.lineTo(fx + fw * 0.14, fy + fh * 0.62);
-      ctx.lineTo(fx + fw * 0.26, fy + fh * 0.62);
-      ctx.lineTo(fx + fw * 0.32, fy + fh * 0.76);
-      ctx.lineTo(fx + fw * 0.55, fy + fh * 0.74);
-      ctx.lineTo(fx + fw * 0.62, fy + fh * 0.56);
-      ctx.lineTo(fx + fw * 0.78, fy + fh * 0.56);
-      ctx.lineTo(fx + fw * 0.85, fy + fh * 0.72);
-      ctx.lineTo(fx + fw, fy + fh * 0.7);
+      ctx.lineTo(fx, fy + fh * 0.92);
+      ctx.lineTo(fx + fw * 0.06, fy + fh * 0.87);
+      ctx.lineTo(fx + fw * 0.14, fy + fh * 0.77);
+      ctx.lineTo(fx + fw * 0.17, fy + fh * 0.75);
+      ctx.lineTo(fx + fw * 0.21, fy + fh * 0.79);
+      ctx.lineTo(fx + fw * 0.24, fy + fh * 0.74);
+      ctx.lineTo(fx + fw * 0.29, fy + fh * 0.79);
+      ctx.lineTo(fx + fw * 0.34, fy + fh * 0.77);
+      ctx.lineTo(fx + fw * 0.41, fy + fh * 0.86);
+      ctx.lineTo(fx + fw * 0.52, fy + fh * 0.88);
+      ctx.lineTo(fx + fw * 0.68, fy + fh * 0.905);
+      ctx.lineTo(fx + fw * 0.86, fy + fh * 0.915);
+      ctx.lineTo(fx + fw, fy + fh * 0.925);
       ctx.lineTo(fx + fw, fy + fh);
       ctx.closePath();
       ctx.fill();
       ctx.restore();
 
-      drawCactus(ctx, fx + fw * 0.11, fy + fh * 0.94, fh * 0.36 * scale, "#4c1d95", alpha * 0.78);
-      drawCactus(ctx, fx + fw * 0.89, fy + fh * 0.95, fh * 0.42 * scale, "#4c1d95", alpha * 0.78);
-      drawCactus(ctx, fx + fw * 0.82, fy + fh * 0.95, fh * 0.24 * scale, "#581c87", alpha * 0.6);
+      // Iconic dark plum Saguaro cacti (tall prominent left saguaro + tiny mid & far-right saguaros)
+      drawCactus(ctx, fx + fw * 0.082, fy + fh * 0.99, fh * 0.56 * scale, "#48142f", Math.min(1, alpha * 0.96));
+      drawCactus(ctx, fx + fw * 0.486, fy + fh * 0.89, fh * 0.14 * scale, "#48142f", Math.min(1, alpha * 0.92));
+      drawCactus(ctx, fx + fw * 0.434, fy + fh * 0.87, fh * 0.075 * scale, "#48142f", Math.min(1, alpha * 0.9));
+      drawCactus(ctx, fx + fw * 0.506, fy + fh * 0.89, fh * 0.065 * scale, "#48142f", Math.min(1, alpha * 0.9));
+      drawCactus(ctx, fx + fw * 0.978, fy + fh * 0.94, fh * 0.16 * scale, "#48142f", Math.min(1, alpha * 0.92));
+
+      drawStampedAluminumRim(ctx, fx, fy, fw, fh, alpha * 0.72);
+
+      // Top-left editable golden-yellow month/fleet decal (default: FLT)
+      const azMonth = (d.regMonth !== undefined ? d.regMonth : "FLT").trim();
+      if (azMonth) {
+        ctx.save();
+        const mx = fx + fw * 0.032;
+        const my = fy + fh * 0.064;
+        const mw = fw * 0.128;
+        const mh = fh * 0.168;
+        ctx.fillStyle = "#ebb305";
+        ctx.strokeStyle = "rgba(120, 53, 15, 0.3)";
+        ctx.lineWidth = Math.max(1, fh * 0.004);
+        ctx.fillRect(mx, my, mw, mh);
+        ctx.strokeRect(mx, my, mw, mh);
+        ctx.fillStyle = d.regMonthColor || "#09090b";
+        ctx.font = `700 ${Math.round(mh * 0.76)}px "Oswald", Arial, sans-serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(azMonth.slice(0, 6), mx + mw * 0.5, my + mh * 0.54, mw * 0.88);
+        ctx.restore();
+      }
+
+      // Top-right editable black registration year/perm decal (default: 2026)
+      const azYear = (d.regYear !== undefined ? d.regYear : "2026").trim();
+      if (azYear) {
+        ctx.save();
+        const yx = fx + fw * 0.838;
+        const yy = fy + fh * 0.06;
+        const yw = fw * 0.13;
+        const yh = fh * 0.17;
+        ctx.fillStyle = d.regYearBg || "#09090b";
+        ctx.beginPath();
+        ctx.roundRect(yx, yy, yw, yh, 3);
+        ctx.fill();
+        ctx.fillStyle = d.regYearColor || "#ffffff";
+        ctx.font = `700 ${Math.round(yh * 0.52)}px "Oswald", Arial, sans-serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(azYear.slice(0, 6), yx + yw * 0.43, yy + yh * 0.38, yw * 0.72);
+        ctx.font = `700 ${Math.round(yh * 0.24)}px "Oswald", Arial, sans-serif`;
+        ctx.fillText("AZ", yx + yw * 0.87, yy + yh * 0.38);
+        // Tiny white serial strip along bottom of black sticker
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(yx + yw * 0.18, yy + yh * 0.66, yw * 0.62, yh * 0.24);
+        ctx.fillStyle = "#09090b";
+        ctx.font = `700 ${Math.round(yh * 0.18)}px monospace`;
+        ctx.fillText("A242963", yx + yw * 0.49, yy + yh * 0.79, yw * 0.58);
+        ctx.restore();
+      }
       break;
     }
 
@@ -780,33 +866,115 @@ export function drawDetailedUsStateBackground(ctx, fx, fy, fw, fh, d, st) {
     }
 
     case "CO": {
-      // Colorado — Iconic jagged green-and-white Rocky Mountain top band (signature CO plate look!)
+      // Colorado — Exact photo template: crisp white reflective base, deep forest-green Rocky Mountain sky top band,
+      // jagged white peaks with painterly cool-grey alpine crag shading, bottom-left blue month & bottom-right yellow year decals!
+      const coBase = ctx.createLinearGradient(fx, fy, fx, fy + fh);
+      coBase.addColorStop(0, c2);
+      coBase.addColorStop(1, "#e6eaee");
+      ctx.fillStyle = coBase;
+      ctx.fillRect(fx, fy, fw, fh);
+
+      // Iconic deep forest-green sky above the jagged snow-white Rocky Mountains
+      const ridgePts = [
+        [0.015, 0.28], [0.06, 0.22], [0.11, 0.19], [0.17, 0.23],
+        [0.24, 0.18], [0.28, 0.12], [0.33, 0.14], [0.38, 0.19],
+        [0.42, 0.24], [0.48, 0.21], [0.53, 0.24], [0.59, 0.16],
+        [0.66, 0.11], [0.71, 0.16], [0.77, 0.18], [0.81, 0.22],
+        [0.85, 0.16], [0.91, 0.18], [0.96, 0.24], [0.985, 0.28],
+      ];
       ctx.save();
-      ctx.fillStyle = accent;
-      ctx.globalAlpha = alpha * 0.82;
+      ctx.fillStyle = c1;
+      ctx.globalAlpha = Math.min(1, alpha * 0.98);
       ctx.beginPath();
       ctx.moveTo(fx, fy);
       ctx.lineTo(fx + fw, fy);
-      ctx.lineTo(fx + fw, fy + fh * 0.44);
-      ctx.lineTo(fx + fw * 0.84, fy + fh * 0.27);
-      ctx.lineTo(fx + fw * 0.72, fy + fh * 0.42);
-      ctx.lineTo(fx + fw * 0.56, fy + fh * 0.24);
-      ctx.lineTo(fx + fw * 0.42, fy + fh * 0.41);
-      ctx.lineTo(fx + fw * 0.25, fy + fh * 0.25);
-      ctx.lineTo(fx + fw * 0.12, fy + fh * 0.43);
-      ctx.lineTo(fx, fy + fh * 0.34);
+      ctx.lineTo(fx + fw, fy + fh * 0.28);
+      for (let i = ridgePts.length - 1; i >= 0; i -= 1) {
+        ctx.lineTo(fx + fw * ridgePts[i][0], fy + fh * ridgePts[i][1]);
+      }
       ctx.closePath();
       ctx.fill();
+
+      // Deep evergreen perimeter border matching real Colorado plate
+      const br = Math.min(fw, fh) * 0.062;
+      ctx.strokeStyle = c1;
+      ctx.lineWidth = Math.max(5, fh * 0.024);
+      ctx.beginPath();
+      ctx.roundRect(fx + fw * 0.012, fy + fh * 0.022, fw * 0.976, fh * 0.956, br);
+      ctx.stroke();
+
+      // Crisp cool-grey rocky mountain crag shading cascading down the white snow peaks
+      ctx.fillStyle = "#9aa3ac";
+      ctx.globalAlpha = alpha * 0.55;
+      const crags = [
+        [[0.07, 0.25], [0.11, 0.23], [0.15, 0.34], [0.1, 0.31], [0.05, 0.42]],
+        [[0.22, 0.24], [0.27, 0.17], [0.34, 0.33], [0.28, 0.28], [0.23, 0.42], [0.19, 0.32]],
+        [[0.41, 0.27], [0.47, 0.24], [0.53, 0.38], [0.46, 0.34], [0.4, 0.44]],
+        [[0.58, 0.24], [0.66, 0.15], [0.73, 0.3], [0.68, 0.26], [0.64, 0.42], [0.58, 0.33]],
+        [[0.82, 0.24], [0.87, 0.19], [0.94, 0.33], [0.88, 0.29], [0.84, 0.42]],
+      ];
+      crags.forEach((poly) => {
+        ctx.beginPath();
+        poly.forEach(([rx, ry], idx) => {
+          if (idx === 0) ctx.moveTo(fx + fw * rx, fy + fh * ry);
+          else ctx.lineTo(fx + fw * rx, fy + fh * ry);
+        });
+        ctx.closePath();
+        ctx.fill();
+      });
       ctx.restore();
 
-      // White snow-capped alpine range right below
-      drawMountainRange(
-        ctx, fx, fy, fw, fh,
-        [[0, 0.52], [0.14, 0.33], [0.25, 0.26], [0.38, 0.46], [0.56, 0.24], [0.7, 0.44], [0.84, 0.28], [1, 0.48]],
-        "#dcfce7", alpha * 0.42, "#ffffff"
-      );
-      drawSubtleCenterReadabilityVeil(ctx, fx, fy, fw, fh, "#ffffff", 0.55);
-      drawAuthenticHeaderTrim(ctx, fx, fy, fw, fh, accent, alpha * 0.55, "band");
+      drawStampedAluminumRim(ctx, fx, fy, fw, fh, alpha * 0.55);
+
+      // Bottom-left editable white Colorado month sticker (default: 11 in royal blue)
+      const coMonth = (d.regMonth !== undefined ? d.regMonth : "11").trim();
+      if (coMonth) {
+        ctx.save();
+        const mx = fx + fw * 0.036;
+        const my = fy + fh * 0.755;
+        const mw = fw * 0.13;
+        const mh = fh * 0.18;
+        ctx.fillStyle = "#f8fafc";
+        ctx.strokeStyle = "rgba(100, 116, 139, 0.45)";
+        ctx.lineWidth = Math.max(1, fh * 0.004);
+        ctx.beginPath();
+        ctx.roundRect(mx, my, mw, mh, 4);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = d.regMonthColor || "#1d4ed8";
+        ctx.font = `800 ${Math.round(mh * (coMonth.length > 2 ? 0.44 : 0.62))}px "Inter", Arial, sans-serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(coMonth.slice(0, 6), mx + mw * 0.5, my + mh * 0.48, mw * 0.72);
+        ctx.font = `700 ${Math.round(mh * 0.16)}px Arial, sans-serif`;
+        ctx.fillText("COLORADO", mx + mw * 0.5, my + mh * 0.87, mw * 0.88);
+        ctx.restore();
+      }
+
+      // Bottom-right editable golden-yellow Colorado year sticker (default: 26)
+      const coYear = (d.regYear !== undefined ? d.regYear : "26").trim();
+      if (coYear) {
+        ctx.save();
+        const yx = fx + fw * 0.834;
+        const yy = fy + fh * 0.752;
+        const yw = fw * 0.13;
+        const yh = fh * 0.182;
+        ctx.fillStyle = d.regYearBg || "#eab308";
+        ctx.strokeStyle = "rgba(146, 64, 14, 0.32)";
+        ctx.lineWidth = Math.max(1, fh * 0.004);
+        ctx.beginPath();
+        ctx.roundRect(yx, yy, yw, yh, 4);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = d.regYearColor || "#18181b";
+        ctx.font = `800 ${Math.round(yh * (coYear.length > 2 ? 0.44 : 0.62))}px "Inter", "Oswald", Arial, sans-serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(coYear.slice(0, 6), yx + yw * 0.44, yy + yh * 0.46, yw * 0.72);
+        ctx.font = `700 ${Math.round(yh * 0.16)}px monospace`;
+        ctx.fillText("R 621533", yx + yw * 0.46, yy + yh * 0.85, yw * 0.82);
+        ctx.restore();
+      }
       break;
     }
 
@@ -982,29 +1150,73 @@ export function drawDetailedUsStateBackground(ctx, fx, fy, fw, fh, d, st) {
     }
 
     case "HI": {
-      // Hawaii — Iconic full-sweep Hawaiian Rainbow arc + Diamond Head ridge + swaying tropical palms
-      const bands = ["#ef4444", "#f97316", "#facc15", "#22c55e", "#0ea5e9", "#6366f1"];
-      const cx = fx + fw * 0.5;
-      const cy = fy + fh * 1.18;
-      const baseR = fh * 0.98 * scale;
-      const bandW = fh * 0.044;
+      // Hawaii — Exact Aloha State photo template: clean pearlescent white stamped aluminum,
+      // soft luminous airbrushed magenta-yellow-cyan rainbow arc, top-right black JAN / 2026 registration sticker!
+      const hiBase = ctx.createLinearGradient(fx, fy, fx, fy + fh);
+      hiBase.addColorStop(0, c1);
+      hiBase.addColorStop(0.5, "#f6f8fa");
+      hiBase.addColorStop(1, c2);
+      ctx.fillStyle = hiBase;
+      ctx.fillRect(fx, fy, fw, fh);
+
+      // Soft airbrushed 3-band Hawaiian rainbow arc (pink -> yellow -> sky blue, feathered softly just like the real plate!)
+      const cx = fx + fw * 0.49;
+      const cy = fy + fh * 1.14;
+      const baseR = fh * 1.0 * scale;
       ctx.save();
-      bands.forEach((col, i) => {
+      const rainbowLayers = [
+        { r: baseR + fh * 0.032, w: fh * 0.088, col: "rgba(244, 63, 142, 0.28)" },
+        { r: baseR + fh * 0.025, w: fh * 0.052, col: "rgba(244, 63, 142, 0.56)" },
+        { r: baseR - fh * 0.03, w: fh * 0.082, col: "rgba(250, 204, 21, 0.36)" },
+        { r: baseR - fh * 0.032, w: fh * 0.048, col: "rgba(250, 204, 21, 0.72)" },
+        { r: baseR - fh * 0.095, w: fh * 0.078, col: "rgba(56, 189, 248, 0.28)" },
+        { r: baseR - fh * 0.096, w: fh * 0.042, col: "rgba(56, 189, 248, 0.58)" },
+      ];
+      rainbowLayers.forEach(({ r, w, col }) => {
         ctx.strokeStyle = col;
-        ctx.globalAlpha = alpha * 0.68;
-        ctx.lineWidth = bandW;
+        ctx.globalAlpha = Math.min(1, alpha);
+        ctx.lineWidth = w;
+        ctx.lineCap = "round";
         ctx.beginPath();
-        ctx.arc(cx, cy, baseR - i * bandW * 0.94, Math.PI * 1.1, Math.PI * 1.9);
+        ctx.arc(cx, cy, r, Math.PI * 1.12, Math.PI * 1.88);
         ctx.stroke();
       });
       ctx.restore();
-      drawMountainRange(
-        ctx, fx, fy, fw, fh,
-        [[0, 0.9], [0.16, 0.72], [0.28, 0.76], [0.42, 0.9], [0.72, 0.9], [0.85, 0.74], [1, 0.88]],
-        "#047857", alpha * 0.24
-      );
-      drawPalmTree(ctx, fx + fw * 0.08, fy + fh * 0.96, fh * 0.48 * scale, fw * 0.035, "#0f172a", alpha * 0.34);
-      drawPalmTree(ctx, fx + fw * 0.92, fy + fh * 0.96, fh * 0.45 * scale, -fw * 0.035, "#0f172a", alpha * 0.34);
+
+      drawStampedAluminumRim(ctx, fx, fy, fw, fh, alpha * 0.92);
+
+      // Top-right editable black Hawaii Month + Year registration decal (default: JAN / 2026)
+      const hiMonth = (d.regMonth !== undefined ? d.regMonth : "JAN").trim();
+      const hiYear = (d.regYear !== undefined ? d.regYear : "2026").trim();
+      if (hiMonth || hiYear) {
+        ctx.save();
+        const sx = fx + fw * 0.891;
+        const sy = fy + fh * 0.128;
+        const sw = fw * 0.136;
+        const sh = fh * 0.155;
+        ctx.translate(sx, sy);
+        ctx.rotate(-0.025);
+        ctx.fillStyle = d.regYearBg || "#09090b";
+        ctx.strokeStyle = "rgba(255,255,255,0.28)";
+        ctx.lineWidth = Math.max(1, fh * 0.004);
+        ctx.beginPath();
+        ctx.roundRect(-sw / 2, -sh / 2, sw, sh, 3);
+        ctx.fill();
+        ctx.stroke();
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        if (hiMonth) {
+          ctx.fillStyle = d.regMonthColor || "#ffffff";
+          ctx.font = `800 ${Math.round(sh * 0.52)}px "Inter", Arial, sans-serif`;
+          ctx.fillText(hiMonth.slice(0, 6), 0, -sh * 0.1, sw * 0.84);
+        }
+        if (hiYear) {
+          ctx.fillStyle = d.regYearColor || "#e2e8f0";
+          ctx.font = `700 ${Math.round(sh * 0.27)}px "Oswald", monospace`;
+          ctx.fillText(`${hiYear.slice(0, 6)}  KBH659`, 0, sh * 0.32, sw * 0.88);
+        }
+        ctx.restore();
+      }
       break;
     }
 
@@ -2129,7 +2341,7 @@ export function drawDetailedUsStateBackground(ctx, fx, fy, fw, fh, d, st) {
   }
 
   // Subtle authentic registration corner tab accent (CA, MA, NH draw their own exact photo-authentic decals)
-  if (!["CA", "MA", "NH", "NY", "TX", "FL"].includes(code)) {
+  if (!["CA", "MA", "NH", "NY", "TX", "FL", "CO", "AZ", "HI"].includes(code)) {
     drawCornerRegistrationTab(ctx, fx, fy, fw, fh, st?.text || accent, alpha * 0.2);
   }
 

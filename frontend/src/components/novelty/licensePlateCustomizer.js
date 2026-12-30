@@ -18,9 +18,9 @@ export const US_STATES_PLATES = [
   { code: "NY", name: "New York", slogan: "EMPIRE STATE", topText: "NEW YORK", bottomText: "EMPIRE STATE", sampleMain: "EST-", bgTop: "#ffffff", bgBottom: "#f8fafc", accent: "#c92a2a", text: "#284b86", topColor: "#284b86", bottomColor: "#284b86", bar: "#284b86", landmark: "Classic Liberty Plate", authenticPlate: true, splitMainDate: true, defaultYear: "1788", topScaleMult: 1.55, bottomScaleMult: 1.25, noBorder: true },
   { code: "FL", name: "Florida", slogan: "SUNSHINE STATE", topText: "FLORIDA", bottomText: "SUNSHINE STATE", sampleMain: "EST", bgTop: "#ffffff", bgBottom: "#f8fafc", accent: "#f97316", text: "#244c2e", topColor: "#244c2e", bottomColor: "#244c2e", bar: "#244c2e", landmark: "Classic Citrus Sunshine", authenticPlate: true, splitMainDate: true, defaultYear: "1845", topScaleMult: 1.38, bottomScaleMult: 1.28, noBorder: true },
   { code: "TX", name: "Texas", slogan: "THE LONE STAR STATE", topText: "TEXAS", bottomText: "THE LONE STAR STATE", sampleMain: "EST", bgTop: "#ffffff", bgBottom: "#f8fafc", accent: "#c92a2a", text: "#284b86", topColor: "#284b86", bottomColor: "#284b86", bar: "#284b86", landmark: "Classic Flag & Lone Star", authenticPlate: true, splitMainDate: true, defaultYear: "1845", topScaleMult: 1.65, bottomScaleMult: 1.15, noBorder: true },
-  { code: "CO", name: "Colorado", slogan: "COLORFUL COLORADO", bgTop: "#dcfce7", bgBottom: "#ffffff", accent: "#166534", text: "#14532d", topColor: "#ffffff", bottomColor: "#14532d", bar: "#166534", landmark: "Rocky Mountain Peaks" },
-  { code: "AZ", name: "Arizona", slogan: "GRAND CANYON STATE", bgTop: "#fed7aa", bgBottom: "#c4b5fd", accent: "#9a3412", text: "#3b0764", topColor: "#7c2d12", bottomColor: "#fef08a", bar: "#c2410c", landmark: "Grand Canyon & Saguaro" },
-  { code: "HI", name: "Hawaii", slogan: "ALOHA STATE", bgTop: "#ffffff", bgBottom: "#fefce8", accent: "#ef4444", text: "#0f172a", topColor: "#0284c7", bottomColor: "#047857", bar: "#0ea5e9", landmark: "Aloha Rainbow & Palms" },
+  { code: "CO", name: "Colorado", slogan: "COLORADO", topText: "", bottomText: "COLORADO", sampleMain: "985·HQN", bgTop: "#144a2f", bgBottom: "#f5f7f9", accent: "#144a2f", text: "#0d3d28", topColor: "#ffffff", bottomColor: "#144a2f", bar: "#144a2f", landmark: "Classic Green Rocky Mountains", authenticPlate: true, defaultMonth: "11", defaultYear: "26", defaultYearBg: "#eab308", bottomScaleMult: 1.55, noBorder: true },
+  { code: "AZ", name: "Arizona", slogan: "GRAND CANYON STATE", topText: "ARIZONA", bottomText: "GRAND CANYON STATE", sampleMain: "966·CFG", bgTop: "#6ba9b5", bgBottom: "#e8eae6", accent: "#48142f", text: "#204c52", topColor: "#2a6f7f", bottomColor: "#235a5a", bar: "#48142f", landmark: "Grand Canyon Sunset & Saguaro", authenticPlate: true, defaultMonth: "FLT", defaultYear: "2026", defaultYearBg: "#09090b", topScaleMult: 1.38, bottomScaleMult: 1.12, noBorder: true },
+  { code: "HI", name: "Hawaii", slogan: "ALOHA STATE", topText: "HAWAII", bottomText: "ALOHA STATE", sampleMain: "KBH 659", bgTop: "#eef1f4", bgBottom: "#e4e8ed", accent: "#f43f8e", text: "#050507", topColor: "#09090b", bottomColor: "#09090b", bar: "#09090b", landmark: "Classic Aloha Rainbow", authenticPlate: true, defaultMonth: "JAN", defaultYear: "2026", defaultYearBg: "#09090b", topScaleMult: 1.42, bottomScaleMult: 1.4, noBorder: true },
   { code: "NC", name: "North Carolina", slogan: "FIRST IN FLIGHT", bgTop: "#bae6fd", bgBottom: "#ffffff", accent: "#1d4ed8", text: "#1e3a8a", topColor: "#b91c1c", bottomColor: "#1e3a8a", bar: "#b91c1c", landmark: "Wright Flyer Kitty Hawk" },
   { code: "CT", name: "Connecticut", slogan: "CONSTITUTION STATE", bgTop: "#60a5fa", bgBottom: "#f8fafc", accent: "#1e40af", text: "#172554", topColor: "#ffffff", bottomColor: "#1e3a8a", bar: "#1e40af", landmark: "Charter Oak & Sound" },
   { code: "AL", name: "Alabama", slogan: "SWEET HOME ALABAMA", bgTop: "#bae6fd", bgBottom: "#fef3c7", accent: "#0284c7", text: "#0c4a6e", topColor: "#1e3a8a", bottomColor: "#0c4a6e", bar: "#1d4ed8", landmark: "Gulf Coast Sunrise" },
@@ -1513,7 +1513,7 @@ export function getLicensePlateTextBoxes(b, d) {
       y: item.cy - item.h / 2,
     }));
 
-  if (d.category === "Modern US (50 States)" && ["CA", "MA", "NH", "NY", "TX", "FL"].includes(d.usStateCode)) {
+  if (d.category === "Modern US (50 States)" && ["CA", "MA", "NH", "NY", "TX", "FL", "CO", "AZ", "HI"].includes(d.usStateCode)) {
     const decals = getAuthenticStateDecalBoxes(fx, fy, fw, fh, d.usStateCode);
     if (decals) {
       if (decals.regMonth) {
@@ -1911,6 +1911,10 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
       ? 0.155
       : useAuthenticStateFonts && stCode === "MA"
       ? 0.145
+      : useAuthenticStateFonts && stCode === "HI"
+      ? 0.14
+      : useAuthenticStateFonts && stCode === "AZ"
+      ? 0.128
       : useAuthenticStateFonts && stCode === "NH"
       ? 0.112
       : 0.125;
@@ -1929,7 +1933,13 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
       ? 0.495
       : 0.515;
   const bottomBaseY =
-    useAuthenticStateFonts && ["NH", "MA", "NY", "TX", "FL"].includes(stCode)
+    useAuthenticStateFonts && stCode === "AZ"
+      ? 0.822
+      : useAuthenticStateFonts && stCode === "HI"
+      ? 0.875
+      : useAuthenticStateFonts && stCode === "CO"
+      ? 0.852
+      : useAuthenticStateFonts && ["NH", "MA", "NY", "TX", "FL"].includes(stCode)
       ? 0.858
       : 0.885;
 
@@ -1976,15 +1986,28 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
     {
       key: "bottom",
       str: d.bottom,
-      x: topBottomX + (d.bottomX || 0) * fw,
+      x: (useAuthenticStateFonts && stCode === "AZ" ? fx + fw * 0.745 : topBottomX) + (d.bottomX || 0) * fw,
       y: fy + fh * bottomBaseY + (d.bottomY || 0) * fh,
       size: fitSize(
         d.bottom,
         fh * 0.08 * botMult * bottomScale,
-        useAuthenticStateFonts && stCode === "MA" ? fw * 0.48 : sideCorridorMaxW,
+        useAuthenticStateFonts && stCode === "MA"
+          ? fw * 0.48
+          : useAuthenticStateFonts && stCode === "AZ"
+          ? fw * 0.37
+          : useAuthenticStateFonts && stCode === "CO"
+          ? fw * 0.52
+          : sideCorridorMaxW,
         useAuthenticStateFonts ? 0.48 : 0.62
       ),
-      maxW: useAuthenticStateFonts && stCode === "MA" ? fw * 0.48 : sideCorridorMaxW,
+      maxW:
+        useAuthenticStateFonts && stCode === "MA"
+          ? fw * 0.48
+          : useAuthenticStateFonts && stCode === "AZ"
+          ? fw * 0.37
+          : useAuthenticStateFonts && stCode === "CO"
+          ? fw * 0.52
+          : sideCorridorMaxW,
       color: d.bottomColor || mainTextColor,
     },
   ];
@@ -2020,6 +2043,19 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
         if (key === "top") return `800 ${px}px "Inter", Arial, sans-serif`;
         if (key === "main") return `600 ${px}px "Oswald", "Arial Narrow", sans-serif`;
         return `700 ${px}px "Oswald", "Inter", Arial, sans-serif`;
+      }
+      if (stCode === "CO") {
+        if (key === "main") return `600 ${px}px "Oswald", "Arial Narrow", sans-serif`;
+        return `700 ${px}px "Inter", Arial, sans-serif`;
+      }
+      if (stCode === "AZ") {
+        if (key === "top") return `800 ${px}px "Inter", Arial, sans-serif`;
+        if (key === "main") return `600 ${px}px "Oswald", "Arial Narrow", sans-serif`;
+        return `700 ${px}px "Oswald", "Arial Narrow", sans-serif`;
+      }
+      if (stCode === "HI") {
+        if (key === "main") return `600 ${px}px "Oswald", "Arial Narrow", sans-serif`;
+        return `800 ${px}px "Inter", Arial, sans-serif`;
       }
     }
     return `${d.emboss ? "900" : "700"} ${px}px ${font}`;
@@ -2121,8 +2157,12 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
     octx.font = getRowFontSpec(key, size);
     if ("letterSpacing" in octx) {
       const sp =
-        useAuthenticStateFonts && stCode === "FL" && key === "top"
-          ? 8 * (fw / 560)
+        useAuthenticStateFonts && (stCode === "FL" || stCode === "AZ") && key === "top"
+          ? (stCode === "AZ" ? 6 : 8) * (fw / 560)
+          : useAuthenticStateFonts && stCode === "CO" && key === "bottom"
+          ? 5.5 * (fw / 560)
+          : useAuthenticStateFonts && stCode === "HI" && key !== "main"
+          ? 4.5 * (fw / 560)
           : useAuthenticStateFonts && stCode === "NH" && key === "top"
           ? 5.5 * (fw / 560)
           : useAuthenticStateFonts && ["NY", "TX", "FL"].includes(stCode) && key === "bottom"
@@ -2160,8 +2200,21 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
       octx.shadowColor = "transparent";
       octx.shadowBlur = 0;
     }
-    octx.fillStyle = color;
-    octx.fillText(text, x, y, maxW);
+    if (useAuthenticStateFonts && stCode === "AZ" && key === "top") {
+      octx.save();
+      octx.translate(x, y);
+      octx.scale(1.32, 0.92);
+      octx.lineWidth = Math.max(3, size * 0.085);
+      octx.lineJoin = "round";
+      octx.strokeStyle = "#ffffff";
+      octx.strokeText(text, 0, 0, maxW / 1.32);
+      octx.fillStyle = color;
+      octx.fillText(text, 0, 0, maxW / 1.32);
+      octx.restore();
+    } else {
+      octx.fillStyle = color;
+      octx.fillText(text, x, y, maxW);
+    }
 
     if (activeTextKey === key || hoveredTextKey === key) {
       const measuredW = Math.min(maxW, octx.measureText(text).width) + 26;
@@ -2259,7 +2312,7 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
     !forPrintProduction &&
     !artworkOnly &&
     d.category === "Modern US (50 States)" &&
-    ["CA", "MA", "NH", "NY", "TX", "FL"].includes(d.usStateCode)
+    ["CA", "MA", "NH", "NY", "TX", "FL", "CO", "AZ", "HI"].includes(d.usStateCode)
   ) {
     const decals = getAuthenticStateDecalBoxes(fx, fy, fw, fh, d.usStateCode);
     if (decals) {
