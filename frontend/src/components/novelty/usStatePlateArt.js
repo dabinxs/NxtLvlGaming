@@ -15,6 +15,7 @@ const STATE_ART_URLS = {
   mnBg: "/novelty-templates/mn-plate-bg.png",
   msBg: "/novelty-templates/ms-plate-bg.png",
   moBg: "/novelty-templates/mo-plate-bg.png",
+  mtBg: "/novelty-templates/mt-plate-bg.png",
 };
 const stateArtImages = {};
 const stateArtReadyListeners = new Set();
@@ -2741,20 +2742,21 @@ export function drawDetailedUsStateBackground(ctx, fx, fy, fw, fh, d, st) {
     }
 
     case "MT": {
-      // Montana — Iconic Big Sky Country Glacier National Park peaks + vast alpine cobalt sky + pine ridge
-      drawMountainRange(
-        ctx, fx, fy, fw, fh,
-        [[0, 0.78], [0.14, 0.44], [0.27, 0.68], [0.44, 0.38], [0.6, 0.65], [0.76, 0.42], [0.9, 0.64], [1, 0.72]],
-        "#1e3a8a", alpha * 0.34, "#ffffff"
-      );
-      drawMountainRange(
-        ctx, fx, fy, fw, fh,
-        [[0, 0.88], [0.22, 0.68], [0.46, 0.82], [0.72, 0.64], [1, 0.84]],
-        "#1d4ed8", alpha * 0.26
-      );
-      for (let i = 0; i < 8; i += 1) {
-        drawPineTree(ctx, fx + fw * (0.05 + i * 0.125), fy + fh * 0.99, fh * (0.2 + (i % 2) * 0.08), "#0f172a", alpha * 0.36);
+      // Montana — Exact Image 1 Big Sky sunset mountain ridge, state outline & steer skull background (clean, no date decals!)
+      const mtBgImg = getStateArtImage("mtBg");
+      if (mtBgImg) {
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, alpha + 0.08);
+        ctx.drawImage(mtBgImg, fx, fy, fw, fh);
+        ctx.restore();
+      } else {
+        const mtFallback = ctx.createLinearGradient(fx, fy, fx, fy + fh);
+        mtFallback.addColorStop(0, c1);
+        mtFallback.addColorStop(1, c2);
+        ctx.fillStyle = mtFallback;
+        ctx.fillRect(fx, fy, fw, fh);
       }
+      drawStampedAluminumRim(ctx, fx, fy, fw, fh, alpha * 0.4);
       break;
     }
 
@@ -3617,7 +3619,7 @@ export function drawDetailedUsStateBackground(ctx, fx, fy, fw, fh, d, st) {
   }
 
   // Subtle authentic registration corner tab accent (CA, MA, NH draw their own exact photo-authentic decals)
-  if (!["CA", "MA", "NH", "NY", "TX", "FL", "CO", "AZ", "HI", "NC", "CT", "AL", "AR", "DE", "AK", "DC", "GA", "ID", "IL", "IN", "IA", "KS", "KY", "LA", "ME", "MD", "MI", "MN", "MS", "MO"].includes(code)) {
+  if (!["CA", "MA", "NH", "NY", "TX", "FL", "CO", "AZ", "HI", "NC", "CT", "AL", "AR", "DE", "AK", "DC", "GA", "ID", "IL", "IN", "IA", "KS", "KY", "LA", "ME", "MD", "MI", "MN", "MS", "MO", "MT"].includes(code)) {
     drawCornerRegistrationTab(ctx, fx, fy, fw, fh, st?.text || accent, alpha * 0.2);
   }
 

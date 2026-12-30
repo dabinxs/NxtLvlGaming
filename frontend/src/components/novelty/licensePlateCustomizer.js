@@ -42,7 +42,7 @@ export const US_STATES_PLATES = [
   { code: "MN", name: "Minnesota", slogan: "10,000 lakes", topText: "", bottomText: "", sampleMain: "8AFROG", bgTop: "#93d2f5", bgBottom: "#fcf3e6", accent: "#0d358e", text: "#0d358e", topColor: "#0d358e", bottomColor: "#0d358e", bar: "#0d358e", landmark: "Explore Minnesota · 10,000 Lakes", authenticPlate: true, defaultMainSize: 1.06, noBorder: true },
   { code: "MS", name: "Mississippi", slogan: "THE MAGNOLIA STATES", topText: "", bottomText: "", sampleMain: "HJK 151", bgTop: "#facc15", bgBottom: "#1b8a5a", accent: "#084c3e", text: "#084c3e", topColor: "#084c3e", bottomColor: "#084c3e", bar: "#084c3e", landmark: "Magnolia Blossom & Emerald Fade", authenticPlate: true, defaultMainSize: 1.02, noBorder: true },
   { code: "MO", name: "Missouri", slogan: "SHOW ME STATE", topText: "", bottomText: "", sampleMain: "FF2 C9E", bgTop: "#eef2f6", bgBottom: "#6cc5f0", accent: "#0d2d74", text: "#0d2d74", topColor: "#0d2d74", bottomColor: "#0d2d74", bar: "#0d2d74", landmark: "Show Me State & Bluebird", authenticPlate: true, defaultMainSize: 1.04, noBorder: true },
-  { code: "MT", name: "Montana", slogan: "BIG SKY COUNTRY", bgTop: "#60a5fa", bgBottom: "#eff6ff", accent: "#1e3a8a", text: "#0f172a", topColor: "#ffffff", bottomColor: "#1e3a8a", bar: "#1e3a8a", landmark: "Glacier National Peaks" },
+  { code: "MT", name: "Montana", slogan: "Big Sky", topText: "", bottomText: "", sampleMain: "2P·2653S", bgTop: "#005eab", bgBottom: "#f5eedc", accent: "#f59e0b", text: "#0c1a48", topColor: "#f5eedc", bottomColor: "#005eab", bar: "#005eab", landmark: "Big Sky Sunset & Steer Skull", authenticPlate: true, defaultMainSize: 1.04, noBorder: true },
   { code: "NE", name: "Nebraska", slogan: "CORNHUSKER STATE", bgTop: "#e0f2fe", bgBottom: "#fef08a", accent: "#ca8a04", text: "#1e3a8a", topColor: "#92400e", bottomColor: "#1e3a8a", bar: "#ca8a04", landmark: "Chimney Rock Sunrise" },
   { code: "NV", name: "Nevada", slogan: "HOME MEANS NEVADA", bgTop: "#7dd3fc", bgBottom: "#fed7aa", accent: "#0369a1", text: "#0f172a", topColor: "#0c4a6e", bottomColor: "#ffffff", bar: "#0369a1", landmark: "Sierra Nevada Twilight" },
   { code: "NJ", name: "New Jersey", slogan: "GARDEN STATE", bgTop: "#fde68a", bgBottom: "#fefce8", accent: "#ca8a04", text: "#0f172a", topColor: "#713f12", bottomColor: "#1e3a8a", bar: "#ca8a04", landmark: "Cape May Lighthouse" },
@@ -2019,6 +2019,8 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
       ? 0.49
       : useAuthenticStateFonts && stCode === "MO"
       ? 0.5
+      : useAuthenticStateFonts && stCode === "MT"
+      ? 0.54
       : useAuthenticStateFonts && stCode === "MA"
       ? 0.52
       : useAuthenticStateFonts && stCode === "NH"
@@ -2252,7 +2254,7 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
         if (key === "main") return `600 ${px}px "Oswald", "Arial Narrow", sans-serif`;
         return `700 ${px}px "Playfair Display", Georgia, serif`;
       }
-      if (stCode === "ME" || stCode === "MD" || stCode === "MI" || stCode === "MN" || stCode === "MS" || stCode === "MO") {
+      if (stCode === "ME" || stCode === "MD" || stCode === "MI" || stCode === "MN" || stCode === "MS" || stCode === "MO" || stCode === "MT") {
         if (key === "main") return `600 ${px}px "Oswald", "Arial Narrow", sans-serif`;
         return `700 ${px}px "Playfair Display", Georgia, serif`;
       }
