@@ -26,6 +26,7 @@ const STATE_ART_URLS = {
   orBg: "/novelty-templates/or-plate-bg.png",
   paBg: "/novelty-templates/pa-plate-bg.png",
   riBg: "/novelty-templates/ri-plate-bg.png",
+  scBg: "/novelty-templates/sc-plate-bg.png",
 };
 const stateArtImages = {};
 const stateArtReadyListeners = new Set();
@@ -3254,28 +3255,22 @@ export function drawDetailedUsStateBackground(ctx, fx, fy, fw, fh, d, st) {
     }
 
     case "SC": {
-      // South Carolina — Iconic Palmetto Tree & Crescent Moon centered against Charleston indigo-to-peach sunrise
-      const scGrad = ctx.createLinearGradient(fx, fy, fx, fy + fh);
-      scGrad.addColorStop(0, c1);
-      scGrad.addColorStop(0.55, "#ffffff");
-      scGrad.addColorStop(1, c2);
-      ctx.fillStyle = scGrad;
-      ctx.fillRect(fx, fy, fw, fh);
-
-      drawPalmTree(ctx, fx + fw * 0.5, fy + fh * 0.9, fh * 0.62 * scale, 0, accent, alpha * 0.34);
-      // Iconic Crescent Moon top-left
-      ctx.save();
-      ctx.fillStyle = accent;
-      ctx.globalAlpha = alpha * 0.42;
-      const mx = fx + fw * 0.18;
-      const my = fy + fh * 0.34;
-      const mr = fh * 0.12 * scale;
-      ctx.beginPath();
-      ctx.arc(mx, my, mr, 0.3, Math.PI * 1.75);
-      ctx.arc(mx + mr * 0.42, my - mr * 0.14, mr * 0.86, Math.PI * 1.62, 0.42, true);
-      ctx.closePath();
-      ctx.fill();
-      ctx.restore();
+      // South Carolina — Exact Image 1 Palmetto Tree, Crescent Moon & Sunrise background (clean, no date decals!)
+      const scBgImg = getStateArtImage("scBg");
+      if (scBgImg) {
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, alpha + 0.08);
+        ctx.drawImage(scBgImg, fx, fy, fw, fh);
+        ctx.restore();
+      } else {
+        const scFallback = ctx.createLinearGradient(fx, fy, fx, fy + fh);
+        scFallback.addColorStop(0, c1);
+        scFallback.addColorStop(0.55, "#ffffff");
+        scFallback.addColorStop(1, c2);
+        ctx.fillStyle = scFallback;
+        ctx.fillRect(fx, fy, fw, fh);
+      }
+      drawStampedAluminumRim(ctx, fx, fy, fw, fh, alpha * 0.35);
       break;
     }
 
@@ -3559,7 +3554,7 @@ export function drawDetailedUsStateBackground(ctx, fx, fy, fw, fh, d, st) {
   }
 
   // Subtle authentic registration corner tab accent (CA, MA, NH draw their own exact photo-authentic decals)
-  if (!["CA", "MA", "NH", "NY", "TX", "FL", "CO", "AZ", "HI", "NC", "CT", "AL", "AR", "DE", "AK", "DC", "GA", "ID", "IL", "IN", "IA", "KS", "KY", "LA", "ME", "MD", "MI", "MN", "MS", "MO", "MT", "NE", "NV", "NJ", "ND", "NM", "OH", "OK", "OR", "PA", "RI"].includes(code)) {
+  if (!["CA", "MA", "NH", "NY", "TX", "FL", "CO", "AZ", "HI", "NC", "CT", "AL", "AR", "DE", "AK", "DC", "GA", "ID", "IL", "IN", "IA", "KS", "KY", "LA", "ME", "MD", "MI", "MN", "MS", "MO", "MT", "NE", "NV", "NJ", "ND", "NM", "OH", "OK", "OR", "PA", "RI", "SC"].includes(code)) {
     drawCornerRegistrationTab(ctx, fx, fy, fw, fh, st?.text || accent, alpha * 0.2);
   }
 

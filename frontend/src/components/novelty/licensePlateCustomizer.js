@@ -53,7 +53,7 @@ export const US_STATES_PLATES = [
   { code: "OR", name: "Oregon", slogan: "BEAVER STATE", topText: "", bottomText: "", sampleMain: "EST 1859", bgTop: "#b0d6f2", bgBottom: "#9ec9ea", accent: "#173e7a", text: "#173e7a", topColor: "#173e7a", bottomColor: "#173e7a", bar: "#173e7a", landmark: "Douglas Fir · Beaver State", authenticPlate: true, noBorder: true },
   { code: "PA", name: "Pennsylvania", slogan: "KEYSTONE STATE", topText: "", bottomText: "", sampleMain: "ABC 1234", bgTop: "#0284c7", bgBottom: "#facc15", accent: "#0a316e", text: "#0a316e", topColor: "#ffffff", bottomColor: "#0a316e", bar: "#0a316e", landmark: "Keystone Tricolor", authenticPlate: true, noBorder: true },
   { code: "RI", name: "Rhode Island", slogan: "Ocean State", topText: "", bottomText: "", sampleMain: "123 456", bgTop: "#cceeff", bgBottom: "#7cc8f5", accent: "#083b6e", text: "#083b6e", topColor: "#083b6e", bottomColor: "#083b6e", bar: "#083b6e", landmark: "Ocean Waves & Anchor", authenticPlate: true, noBorder: true },
-  { code: "SC", name: "South Carolina", slogan: "WHILE I BREATHE, I HOPE", bgTop: "#93c5fd", bgBottom: "#fed7aa", accent: "#1e40af", text: "#1e3a8a", topColor: "#1e3a8a", bottomColor: "#1e3a8a", bar: "#1e40af", landmark: "Palmetto & Crescent Moon" },
+  { code: "SC", name: "South Carolina", slogan: "While I Breath, I Hope", topText: "", bottomText: "", sampleMain: "ABC 123", bgTop: "#2563eb", bgBottom: "#f97316", accent: "#0a2463", text: "#0b0d12", topColor: "#0a2463", bottomColor: "#fef3c7", bar: "#0a2463", landmark: "Palmetto Sunrise & Crescent", authenticPlate: true, noBorder: true },
   { code: "SD", name: "South Dakota", slogan: "GREAT FACES, GREAT PLACES", bgTop: "#bae6fd", bgBottom: "#fef3c7", accent: "#92400e", text: "#1e3a8a", topColor: "#991b1b", bottomColor: "#1e3a8a", bar: "#b91c1c", landmark: "Mount Rushmore Ridge" },
   { code: "TN", name: "Tennessee", slogan: "THE VOLUNTEER STATE", bgTop: "#1e3a8a", bgBottom: "#0f172a", accent: "#ef4444", text: "#ffffff", topColor: "#ffffff", bottomColor: "#e2e8f0", bar: "#f8fafc", landmark: "Smoky Mountains & Tri-Star" },
   { code: "UT", name: "Utah", slogan: "LIFE ELEVATED", bgTop: "#93c5fd", bgBottom: "#fdba74", accent: "#c2410c", text: "#1e3a8a", topColor: "#1e3a8a", bottomColor: "#fef08a", bar: "#c2410c", landmark: "Moab Delicate Arch" },
@@ -2043,6 +2043,8 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
       ? 0.5
       : useAuthenticStateFonts && stCode === "RI"
       ? 0.49
+      : useAuthenticStateFonts && stCode === "SC"
+      ? 0.49
       : useAuthenticStateFonts && stCode === "MA"
       ? 0.52
       : useAuthenticStateFonts && stCode === "NH"
@@ -2277,7 +2279,7 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
         if (key === "main") return `400 ${px}px "Oswald", "Arial Narrow", sans-serif`;
         return `700 ${px}px "Playfair Display", Georgia, serif`;
       }
-      if (stCode === "ME" || stCode === "MD" || stCode === "MI" || stCode === "MN" || stCode === "MS" || stCode === "MO" || stCode === "MT" || stCode === "NE" || stCode === "NV" || stCode === "NJ" || stCode === "ND" || stCode === "NM" || stCode === "OH" || stCode === "OK" || stCode === "OR" || stCode === "PA" || stCode === "RI") {
+      if (stCode === "ME" || stCode === "MD" || stCode === "MI" || stCode === "MN" || stCode === "MS" || stCode === "MO" || stCode === "MT" || stCode === "NE" || stCode === "NV" || stCode === "NJ" || stCode === "ND" || stCode === "NM" || stCode === "OH" || stCode === "OK" || stCode === "OR" || stCode === "PA" || stCode === "RI" || stCode === "SC") {
         if (key === "main") return `400 ${px}px "Oswald", "Arial Narrow", sans-serif`;
         return `700 ${px}px "Playfair Display", Georgia, serif`;
       }
@@ -2309,13 +2311,13 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
     }
 
     // Authentic Kansas main plate text ("TDA 505") split cleanly on either side of the Kansas Capitol dome!
-    if (useAuthenticStateFonts && ["KS", "KY", "LA", "MI", "MS", "MO", "NE", "NJ", "ND", "NM", "OR", "PA", "RI"].includes(stCode) && key === "main" && /\s+/.test(text)) {
+    if (useAuthenticStateFonts && ["KS", "KY", "LA", "MI", "MS", "MO", "NE", "NJ", "ND", "NM", "OR", "PA", "RI", "SC"].includes(stCode) && key === "main" && /\s+/.test(text)) {
       const parts = text.split(/\s+/);
       const leftWord = parts[0];
       const rightWord = parts.slice(1).join(" ");
-      const halfMaxW = stCode === "MS" ? fw * 0.31 : stCode === "NM" ? fw * 0.3 : stCode === "OR" ? fw * 0.34 : fw * 0.37;
-      const leftRatio = stCode === "MS" ? 0.19 : stCode === "NM" ? 0.205 : stCode === "OR" ? 0.225 : 0.245;
-      const rightRatio = stCode === "MS" ? 0.81 : stCode === "NM" ? 0.795 : stCode === "OR" ? 0.775 : 0.755;
+      const halfMaxW = stCode === "MS" || stCode === "SC" ? fw * 0.31 : stCode === "NM" ? fw * 0.3 : stCode === "OR" ? fw * 0.34 : fw * 0.37;
+      const leftRatio = stCode === "MS" ? 0.19 : stCode === "SC" ? 0.215 : stCode === "NM" ? 0.205 : stCode === "OR" ? 0.225 : 0.245;
+      const rightRatio = stCode === "MS" ? 0.81 : stCode === "SC" ? 0.785 : stCode === "NM" ? 0.795 : stCode === "OR" ? 0.775 : 0.755;
       const ksPx = Math.round(fitSize(leftWord.length >= rightWord.length ? leftWord : rightWord, fh * 0.37 * mainScale, halfMaxW, 0.44));
       octx.font = getRowFontSpec("main", ksPx);
       if ("letterSpacing" in octx) octx.letterSpacing = `${5 * (fw / 560)}px`;
