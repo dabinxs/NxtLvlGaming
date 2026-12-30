@@ -38,7 +38,7 @@ export const US_STATES_PLATES = [
   { code: "LA", name: "Louisiana", slogan: "Sportsman's Paradise", topText: "Louisiana", bottomText: "Sportsman's Paradise", sampleMain: "NNR 611", bgTop: "#dce6f0", bgBottom: "#f5c7c2", accent: "#c92228", text: "#14181f", topColor: "#c92228", bottomColor: "#c92228", bar: "#14181f", landmark: "Brown Pelican & Sunset", authenticPlate: true, defaultMonth: "APR", defaultYear: "12", defaultYearBg: "#eef1f5", topScaleMult: 2.05, bottomScaleMult: 1.24, noBorder: true },
   { code: "ME", name: "Maine", slogan: "Vacationland", topText: "", bottomText: "", sampleMain: "LEE·243", bgTop: "#f1f3f5", bgBottom: "#3e7853", accent: "#dc2626", text: "#090a0d", topColor: "#090a0d", bottomColor: "#090a0d", bar: "#090a0d", landmark: "Chickadee & Vacationland", authenticPlate: true, defaultMonth: "OCT", defaultYear: "04", defaultYearBg: "#dc2626", defaultMainX: 0.072, defaultMainSize: 1.06, noBorder: true },
   { code: "MD", name: "Maryland", slogan: "Maryland Proud", topText: "", bottomText: "", sampleMain: "6DM9699", bgTop: "#eef1f5", bgBottom: "#dc2626", accent: "#b91c1c", text: "#0b090e", topColor: "#b91c1c", bottomColor: "#0b090e", bar: "#b91c1c", landmark: "Waving Maryland Flag", authenticPlate: true, defaultMainSize: 1.08, noBorder: true },
-  { code: "MI", name: "Michigan", slogan: "PURE MICHIGAN", bgTop: "#bae6fd", bgBottom: "#ffffff", accent: "#0284c7", text: "#1e3a8a", topColor: "#0369a1", bottomColor: "#ffffff", bar: "#0284c7", landmark: "Mackinac Bridge" },
+  { code: "MI", name: "Michigan", slogan: "THE MACKINAC BRIDGE", topText: "", bottomText: "", sampleMain: "ANM 923", bgTop: "#f8fafc", bgBottom: "#f59e0b", accent: "#0055a5", text: "#0a0c10", topColor: "#0a0c10", bottomColor: "#0a0c10", bar: "#0055a5", landmark: "Pure Michigan & Mackinac Bridge", authenticPlate: true, defaultMainSize: 1.04, noBorder: true },
   { code: "MN", name: "Minnesota", slogan: "10,000 LAKES", bgTop: "#bae6fd", bgBottom: "#f0fdf4", accent: "#0369a1", text: "#1e3a8a", topColor: "#0369a1", bottomColor: "#ffffff", bar: "#15803d", landmark: "Northwoods Pine Lakes" },
   { code: "MS", name: "Mississippi", slogan: "THE MAGNOLIA STATE", bgTop: "#dbeafe", bgBottom: "#fef3c7", accent: "#ca8a04", text: "#1e3a8a", topColor: "#1e3a8a", bottomColor: "#92400e", bar: "#1e3a8a", landmark: "Blooming Magnolia" },
   { code: "MO", name: "Missouri", slogan: "SHOW-ME STATE", bgTop: "#dbeafe", bgBottom: "#ffffff", accent: "#b91c1c", text: "#1e3a8a", topColor: "#1e3a8a", bottomColor: "#ffffff", bar: "#b91c1c", landmark: "St. Louis Gateway Arch" },
@@ -2011,6 +2011,8 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
       ? 0.505
       : useAuthenticStateFonts && stCode === "MD"
       ? 0.515
+      : useAuthenticStateFonts && stCode === "MI"
+      ? 0.515
       : useAuthenticStateFonts && stCode === "MA"
       ? 0.52
       : useAuthenticStateFonts && stCode === "NH"
@@ -2244,7 +2246,7 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
         if (key === "main") return `600 ${px}px "Oswald", "Arial Narrow", sans-serif`;
         return `700 ${px}px "Playfair Display", Georgia, serif`;
       }
-      if (stCode === "ME" || stCode === "MD") {
+      if (stCode === "ME" || stCode === "MD" || stCode === "MI") {
         if (key === "main") return `600 ${px}px "Oswald", "Arial Narrow", sans-serif`;
         return `700 ${px}px "Playfair Display", Georgia, serif`;
       }
@@ -2275,7 +2277,7 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
     }
 
     // Authentic Kansas main plate text ("TDA 505") split cleanly on either side of the Kansas Capitol dome!
-    if (useAuthenticStateFonts && ["KS", "KY", "LA"].includes(stCode) && key === "main" && /\s+/.test(text)) {
+    if (useAuthenticStateFonts && ["KS", "KY", "LA", "MI"].includes(stCode) && key === "main" && /\s+/.test(text)) {
       const parts = text.split(/\s+/);
       const leftWord = parts[0];
       const rightWord = parts.slice(1).join(" ");
