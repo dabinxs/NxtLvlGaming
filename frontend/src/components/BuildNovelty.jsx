@@ -3407,15 +3407,9 @@ const BuildNovelty = () => {
     if (selectedProductId !== "license-plate" || advancedProductPreview) return null;
     const hasCountyDecal =
       plateDesign.category === "Modern US (50 States)" && ["KS", "KY", "WY"].includes(plateDesign.usStateCode);
-    const hasMonthDecal =
-      plateDesign.category === "Modern US (50 States)" &&
-      ["CA", "MA", "NH", "CO", "AZ", "HI", "AL", "AR", "AK", "DC", "ID", "KS", "KY", "LA", "ME"].includes(plateDesign.usStateCode);
-    const hasYearDecal =
-      plateDesign.category === "Modern US (50 States)" &&
-      ["CA", "MA", "NH", "NY", "TX", "FL", "CO", "AZ", "HI", "NC", "CT", "AL", "AR", "DE", "AK", "DC", "GA", "ID", "IL", "IN", "IA", "KS", "KY", "LA", "ME"].includes(plateDesign.usStateCode);
-    const isSplitDateState =
-      plateDesign.category === "Modern US (50 States)" &&
-      ["NY", "TX", "FL", "DE", "GA"].includes(plateDesign.usStateCode);
+    const hasMonthDecal = false;
+    const hasYearDecal = false;
+    const isSplitDateState = false;
     const defaultMonthVal =
       plateDesign.usStateCode === "MA" || plateDesign.usStateCode === "AL"
         ? "FEB"
@@ -3522,7 +3516,7 @@ const BuildNovelty = () => {
         >
           <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#7dd3fc]">
             <Type className="h-3.5 w-3.5 shrink-0" />
-            <span>{isUsStateMode ? "Click Plate # or Date on the plate to edit:" : "Click a word on the plate to edit:"}</span>
+            <span>{isUsStateMode ? "Click Plate # on the plate to edit:" : "Click a word on the plate to edit:"}</span>
           </span>
           <div className="flex flex-wrap items-center gap-1.5">
             {quickRows.map(([k, label, val]) => (

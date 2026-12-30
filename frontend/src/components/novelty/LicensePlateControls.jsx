@@ -154,54 +154,26 @@ export default function LicensePlateControls({ design, setDesign, bounds, active
           <>
             {isUsStateMode ? (
               <div className="rounded-lg border border-white/10 bg-white/[0.03] px-2.5 py-2 text-[10px] text-white/60">
-                State name &amp; tagline are locked to preserve authentic plate layout. Edit your <strong className="text-white">Plate Number</strong> &amp; <strong className="text-white">Date</strong> below.
+                State name &amp; tagline are locked to preserve authentic plate layout. Edit your <strong className="text-white">Plate Number</strong> below.
               </div>
             ) : (
               field("top", "Top header text", "e.g. COMPANY / STATE NAME")
             )}
             {field("main", isUsStateMode ? "Plate number (up to 14 chars)" : "Main plate text (up to 14 chars)", "e.g. YOUR PLATE")}
             {!isUsStateMode && field("bottom", "Bottom slogan / tagline", "e.g. YOURCITY / SLOGAN")}
-            {isUsStateMode && ["CA", "MA", "NH", "NY", "TX", "FL", "CO", "AZ", "HI", "NC", "CT", "AL", "AR", "DE", "AK", "DC", "GA", "ID", "KS", "KY", "LA", "ME", "WY"].includes(design.usStateCode) && (
-              <div className={`grid ${["CA", "MA", "NH", "CO", "AZ", "HI", "AL", "AR", "AK", "DC", "ID", "KS", "KY", "LA", "ME"].includes(design.usStateCode) ? "grid-cols-2" : "grid-cols-1"} gap-2 rounded-xl border border-[#0099FF]/30 bg-[#040c18] p-2.5`}>
-                {["KS", "KY", "WY"].includes(design.usStateCode) && (
-                  <label className="grid gap-1 text-[10px] font-bold uppercase tracking-wider text-[#7dd3fc]">
-                    <span>{design.usStateCode === "WY" ? "Left Side Number" : "County Sticker"}</span>
-                    <input
-                      type="text"
-                      maxLength={design.usStateCode === "WY" ? 4 : 14}
-                      value={design.regCounty !== undefined ? design.regCounty : activeState.defaultCounty || ""}
-                      onChange={(event) => set("regCounty", event.target.value.toUpperCase())}
-                      placeholder={design.usStateCode === "WY" ? "15" : "JO"}
-                      className="w-full rounded-lg border border-white/15 bg-[#061426] px-2.5 py-1.5 text-xs font-bold uppercase text-white focus:border-[#0099FF] focus:outline-none"
-                    />
-                  </label>
-                )}
-                {["CA", "MA", "NH", "CO", "AZ", "HI", "AL", "AR", "AK", "DC", "ID", "KS", "KY", "LA", "ME"].includes(design.usStateCode) && (
-                  <label className="grid gap-1 text-[10px] font-bold uppercase tracking-wider text-[#7dd3fc]">
-                    <span>Month Sticker</span>
-                    <input
-                      type="text"
-                      maxLength={6}
-                      value={design.regMonth !== undefined ? design.regMonth : activeState.defaultMonth || ""}
-                      onChange={(event) => set("regMonth", event.target.value.toUpperCase())}
-                      placeholder={activeState.defaultMonth || "FEB"}
-                      className="w-full rounded-lg border border-white/15 bg-[#061426] px-2.5 py-1.5 text-xs font-bold uppercase text-white focus:border-[#0099FF] focus:outline-none"
-                    />
-                  </label>
-                )}
-                {design.usStateCode !== "WY" && (
-                  <label className="grid gap-1 text-[10px] font-bold uppercase tracking-wider text-[#7dd3fc]">
-                    <span>Date / Year</span>
-                    <input
-                      type="text"
-                      maxLength={6}
-                      value={design.regYear !== undefined ? design.regYear : activeState.defaultYear || ""}
-                      onChange={(event) => set("regYear", event.target.value.toUpperCase())}
-                      placeholder={activeState.defaultYear || "2026"}
-                      className="w-full rounded-lg border border-white/15 bg-[#061426] px-2.5 py-1.5 text-xs font-bold uppercase text-white focus:border-[#0099FF] focus:outline-none"
-                    />
-                  </label>
-                )}
+            {isUsStateMode && ["KS", "KY", "WY"].includes(design.usStateCode) && (
+              <div className="grid grid-cols-1 gap-2 rounded-xl border border-[#0099FF]/30 bg-[#040c18] p-2.5">
+                <label className="grid gap-1 text-[10px] font-bold uppercase tracking-wider text-[#7dd3fc]">
+                  <span>{design.usStateCode === "WY" ? "Left Side Number" : "County Sticker"}</span>
+                  <input
+                    type="text"
+                    maxLength={design.usStateCode === "WY" ? 4 : 14}
+                    value={design.regCounty !== undefined ? design.regCounty : activeState.defaultCounty || ""}
+                    onChange={(event) => set("regCounty", event.target.value.toUpperCase())}
+                    placeholder={design.usStateCode === "WY" ? "15" : "JO"}
+                    className="w-full rounded-lg border border-white/15 bg-[#061426] px-2.5 py-1.5 text-xs font-bold uppercase text-white focus:border-[#0099FF] focus:outline-none"
+                  />
+                </label>
               </div>
             )}
             {select("Font", "font", PLATE_OPTIONS.fonts)}

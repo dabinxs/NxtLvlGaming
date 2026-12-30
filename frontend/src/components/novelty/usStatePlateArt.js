@@ -541,131 +541,14 @@ function drawCornerRegistrationTab(ctx, fx, fy, fw, fh, color, alpha = 0.24) {
 }
 
 export function getAuthenticStateDecalBoxes(fx, fy, fw, fh, code) {
-  if (code === "CA") {
-    return {
-      regMonth: { x: fx + fw * 0.036, y: fy + fh * 0.082, w: fw * 0.142, h: fh * 0.178 },
-      regYear: { x: fx + fw * 0.816, y: fy + fh * 0.082, w: fw * 0.148, h: fh * 0.178 },
-    };
-  }
-  if (code === "MA") {
-    return {
-      regMonth: { x: fx + fw * 0.036, y: fy + fh * 0.068, w: fw * 0.132, h: fh * 0.155 },
-      regYear: { x: fx + fw * 0.828, y: fy + fh * 0.04, w: fw * 0.128, h: fh * 0.22 },
-    };
-  }
-  if (code === "NH") {
-    return {
-      regMonth: { x: fx + fw * 0.044, y: fy + fh * 0.755, w: fw * 0.086, h: fh * 0.18 },
-      regYear: { x: fx + fw * 0.864, y: fy + fh * 0.745, w: fw * 0.092, h: fh * 0.185 },
-    };
-  }
-  if (code === "NY") {
-    return {
-      regYear: { x: fx + fw * 0.565, y: fy + fh * 0.30, w: fw * 0.375, h: fh * 0.46 },
-    };
-  }
-  if (code === "TX") {
-    return {
-      regYear: { x: fx + fw * 0.505, y: fy + fh * 0.31, w: fw * 0.435, h: fh * 0.47 },
-    };
-  }
-  if (code === "FL") {
-    return {
-      regYear: { x: fx + fw * 0.52, y: fy + fh * 0.27, w: fw * 0.42, h: fh * 0.50 },
-    };
-  }
-  if (code === "CO") {
-    return {
-      regMonth: { x: fx + fw * 0.036, y: fy + fh * 0.755, w: fw * 0.13, h: fh * 0.18 },
-      regYear: { x: fx + fw * 0.834, y: fy + fh * 0.752, w: fw * 0.13, h: fh * 0.182 },
-    };
-  }
-  if (code === "AZ") {
-    return {
-      regMonth: { x: fx + fw * 0.032, y: fy + fh * 0.064, w: fw * 0.128, h: fh * 0.168 },
-      regYear: { x: fx + fw * 0.838, y: fy + fh * 0.06, w: fw * 0.13, h: fh * 0.17 },
-    };
-  }
-  if (code === "HI") {
-    return {
-      regMonth: { x: fx + fw * 0.822, y: fy + fh * 0.048, w: fw * 0.138, h: fh * 0.095 },
-      regYear: { x: fx + fw * 0.822, y: fy + fh * 0.143, w: fw * 0.138, h: fh * 0.068 },
-    };
-  }
-  if (code === "NC") {
-    return {
-      regYear: { x: fx + fw * 0.816, y: fy + fh * 0.068, w: fw * 0.132, h: fh * 0.205 },
-    };
-  }
-  if (code === "CT") {
-    return {
-      regYear: { x: fx + fw * 0.835, y: fy + fh * 0.068, w: fw * 0.125, h: fh * 0.17 },
-    };
-  }
-  if (code === "AL") {
-    return {
-      regMonth: { x: fx + fw * 0.04, y: fy + fh * 0.728, w: fw * 0.132, h: fh * 0.2 },
-      regYear: { x: fx + fw * 0.81, y: fy + fh * 0.722, w: fw * 0.13, h: fh * 0.2 },
-    };
-  }
-  if (code === "AR") {
-    return {
-      regMonth: { x: fx + fw * 0.052, y: fy + fh * 0.095, w: fw * 0.13, h: fh * 0.178 },
-      regYear: { x: fx + fw * 0.816, y: fy + fh * 0.1, w: fw * 0.128, h: fh * 0.175 },
-    };
-  }
-  if (code === "DE") {
-    return {
-      regYear: { x: fx + fw * 0.51, y: fy + fh * 0.29, w: fw * 0.42, h: fh * 0.46 },
-    };
-  }
-  if (code === "AK") {
-    return {
-      regMonth: { x: fx + fw * 0.054, y: fy + fh * 0.036, w: fw * 0.09, h: fh * 0.168 },
-      regYear: { x: fx + fw * 0.858, y: fy + fh * 0.028, w: fw * 0.094, h: fh * 0.172 },
-    };
-  }
-  if (code === "DC") {
-    return {
-      regMonth: { x: fx + fw * 0.04, y: fy + fh * 0.052, w: fw * 0.125, h: fh * 0.15 },
-      regYear: { x: fx + fw * 0.832, y: fy + fh * 0.052, w: fw * 0.125, h: fh * 0.15 },
-    };
-  }
-  if (code === "GA") {
-    return {
-      regYear: { x: fx + fw * 0.52, y: fy + fh * 0.25, w: fw * 0.42, h: fh * 0.52 },
-    };
-  }
-  if (code === "ID") {
-    return {
-      regYear: { x: fx + fw * 0.796, y: fy + fh * 0.792, w: fw * 0.068, h: fh * 0.168 },
-      regMonth: { x: fx + fw * 0.864, y: fy + fh * 0.792, w: fw * 0.106, h: fh * 0.168 },
-    };
-  }
   if (code === "KS") {
     return {
       regCounty: { x: fx + fw * 0.036, y: fy + fh * 0.058, w: fw * 0.126, h: fh * 0.252 },
-      regMonth: { x: fx + fw * 0.826, y: fy + fh * 0.054, w: fw * 0.128, h: fh * 0.132 },
-      regYear: { x: fx + fw * 0.814, y: fy + fh * 0.196, w: fw * 0.134, h: fh * 0.136 },
     };
   }
   if (code === "KY") {
     return {
       regCounty: { x: fx + fw * 0.34, y: fy + fh * 0.185, w: fw * 0.3, h: fh * 0.092 },
-      regYear: { x: fx + fw * 0.82, y: fy + fh * 0.785, w: fw * 0.055, h: fh * 0.16 },
-      regMonth: { x: fx + fw * 0.875, y: fy + fh * 0.785, w: fw * 0.072, h: fh * 0.16 },
-    };
-  }
-  if (code === "LA") {
-    return {
-      regMonth: { x: fx + fw * 0.818, y: fy + fh * 0.758, w: fw * 0.044, h: fh * 0.178 },
-      regYear: { x: fx + fw * 0.862, y: fy + fh * 0.758, w: fw * 0.086, h: fh * 0.178 },
-    };
-  }
-  if (code === "ME") {
-    return {
-      regMonth: { x: fx + fw * 0.851, y: fy + fh * 0.032, w: fw * 0.128, h: fh * 0.172 },
-      regYear: { x: fx + fw * 0.854, y: fy + fh * 0.82, w: fw * 0.125, h: fh * 0.149 },
     };
   }
   if (code === "WY") {
@@ -801,56 +684,6 @@ export function drawDetailedUsStateBackground(ctx, fx, fy, fw, fh, d, st) {
       ctx.restore();
 
       drawStampedAluminumRim(ctx, fx, fy, fw, fh, alpha * 0.92);
-
-      // Bottom-left editable crimson-red ALABAMA month sticker (default: FEB)
-      const alMonth = (d.regMonth !== undefined ? d.regMonth : "FEB").trim();
-      if (alMonth) {
-        ctx.save();
-        const mx = fx + fw * 0.04;
-        const my = fy + fh * 0.728;
-        const mw = fw * 0.132;
-        const mh = fh * 0.2;
-        ctx.fillStyle = "#dc2626";
-        ctx.beginPath();
-        ctx.roundRect(mx, my, mw, mh, 4);
-        ctx.fill();
-        ctx.fillStyle = d.regMonthColor || "#ffffff";
-        ctx.font = `700 ${Math.round(mh * 0.16)}px Arial, sans-serif`;
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText("ALABAMA", mx + mw * 0.5, my + mh * 0.18, mw * 0.88);
-        ctx.font = `800 ${Math.round(mh * 0.6)}px "Oswald", Arial, sans-serif`;
-        ctx.fillText(alMonth.slice(0, 6), mx + mw * 0.5, my + mh * 0.62, mw * 0.88);
-        ctx.restore();
-      }
-
-      // Bottom-right editable crimson-red ALABAMA year sticker (default: 26)
-      const alYear = (d.regYear !== undefined ? d.regYear : "26").trim();
-      if (alYear) {
-        ctx.save();
-        const yx = fx + fw * 0.81;
-        const yy = fy + fh * 0.722;
-        const yw = fw * 0.13;
-        const yh = fh * 0.2;
-        ctx.fillStyle = d.regYearBg || "#c92a2a";
-        ctx.beginPath();
-        ctx.roundRect(yx, yy, yw, yh, 4);
-        ctx.fill();
-        ctx.fillStyle = d.regYearColor || "#ffffff";
-        ctx.font = `800 ${Math.round(yh * 0.54)}px "Oswald", Arial, sans-serif`;
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText(alYear.slice(0, 6), yx + yw * 0.42, yy + yh * 0.42, yw * 0.68);
-        ctx.save();
-        ctx.translate(yx + yw * 0.84, yy + yh * 0.42);
-        ctx.rotate(Math.PI / 2);
-        ctx.font = `700 ${Math.round(yh * 0.2)}px Arial, sans-serif`;
-        ctx.fillText("ALA", 0, 0);
-        ctx.restore();
-        ctx.font = `700 ${Math.round(yh * 0.17)}px monospace`;
-        ctx.fillText("02-071770", yx + yw * 0.5, yy + yh * 0.84, yw * 0.86);
-        ctx.restore();
-      }
       break;
     }
 
@@ -926,49 +759,6 @@ export function drawDetailedUsStateBackground(ctx, fx, fy, fw, fh, d, st) {
       ctx.restore();
 
       drawStampedAluminumRim(ctx, fx, fy, fw, fh, alpha * 0.82);
-
-      // Top-left editable royal-blue Alaska Month sticker (default: OCT)
-      const akMonth = (d.regMonth !== undefined ? d.regMonth : "OCT").trim();
-      if (akMonth) {
-        ctx.save();
-        const mx = fx + fw * 0.054;
-        const my = fy + fh * 0.036;
-        const mw = fw * 0.09;
-        const mh = fh * 0.168;
-        ctx.fillStyle = "#0d2d9c";
-        ctx.fillRect(mx, my, mw, mh);
-        ctx.fillStyle = d.regMonthColor || "#ffffff";
-        ctx.font = `700 ${Math.round(mh * 0.52)}px "Oswald", Arial, sans-serif`;
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText(akMonth.slice(0, 6), mx + mw * 0.5, my + mh * 0.54, mw * 0.86);
-        ctx.restore();
-      }
-
-      // Top-right editable white Alaska Year/Date sticker (default: 26)
-      const akYear = (d.regYear !== undefined ? d.regYear : "26").trim();
-      if (akYear) {
-        ctx.save();
-        const yx = fx + fw * 0.858;
-        const yy = fy + fh * 0.028;
-        const yw = fw * 0.094;
-        const yh = fh * 0.172;
-        ctx.fillStyle = d.regYearBg || "#e6eff5";
-        ctx.strokeStyle = "#0f172a";
-        ctx.lineWidth = Math.max(1.5, fh * 0.005);
-        ctx.beginPath();
-        ctx.roundRect(yx, yy, yw, yh, 5);
-        ctx.fill();
-        ctx.stroke();
-        ctx.fillStyle = d.regYearColor || "#0b1d4a";
-        ctx.font = `700 ${Math.round(yh * 0.17)}px monospace`;
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText("H429888", yx + yw * 0.5, yy + yh * 0.22, yw * 0.86);
-        ctx.font = `800 ${Math.round(yh * 0.56)}px "Inter", "Oswald", Arial, sans-serif`;
-        ctx.fillText(akYear.slice(0, 6), yx + yw * 0.5, yy + yh * 0.65, yw * 0.86);
-        ctx.restore();
-      }
       break;
     }
 
@@ -1025,55 +815,6 @@ export function drawDetailedUsStateBackground(ctx, fx, fy, fw, fh, d, st) {
       drawCactus(ctx, fx + fw * 0.978, fy + fh * 0.94, fh * 0.16 * scale, "#48142f", Math.min(1, alpha * 0.92));
 
       drawStampedAluminumRim(ctx, fx, fy, fw, fh, alpha * 0.72);
-
-      // Top-left editable golden-yellow month/fleet decal (default: FLT)
-      const azMonth = (d.regMonth !== undefined ? d.regMonth : "FLT").trim();
-      if (azMonth) {
-        ctx.save();
-        const mx = fx + fw * 0.032;
-        const my = fy + fh * 0.064;
-        const mw = fw * 0.128;
-        const mh = fh * 0.168;
-        ctx.fillStyle = "#ebb305";
-        ctx.strokeStyle = "rgba(120, 53, 15, 0.3)";
-        ctx.lineWidth = Math.max(1, fh * 0.004);
-        ctx.fillRect(mx, my, mw, mh);
-        ctx.strokeRect(mx, my, mw, mh);
-        ctx.fillStyle = d.regMonthColor || "#09090b";
-        ctx.font = `700 ${Math.round(mh * 0.76)}px "Oswald", Arial, sans-serif`;
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText(azMonth.slice(0, 6), mx + mw * 0.5, my + mh * 0.54, mw * 0.88);
-        ctx.restore();
-      }
-
-      // Top-right editable black registration year/perm decal (default: 2026)
-      const azYear = (d.regYear !== undefined ? d.regYear : "2026").trim();
-      if (azYear) {
-        ctx.save();
-        const yx = fx + fw * 0.838;
-        const yy = fy + fh * 0.06;
-        const yw = fw * 0.13;
-        const yh = fh * 0.17;
-        ctx.fillStyle = d.regYearBg || "#09090b";
-        ctx.beginPath();
-        ctx.roundRect(yx, yy, yw, yh, 3);
-        ctx.fill();
-        ctx.fillStyle = d.regYearColor || "#ffffff";
-        ctx.font = `700 ${Math.round(yh * 0.52)}px "Oswald", Arial, sans-serif`;
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText(azYear.slice(0, 6), yx + yw * 0.43, yy + yh * 0.38, yw * 0.72);
-        ctx.font = `700 ${Math.round(yh * 0.24)}px "Oswald", Arial, sans-serif`;
-        ctx.fillText("AZ", yx + yw * 0.87, yy + yh * 0.38);
-        // Tiny white serial strip along bottom of black sticker
-        ctx.fillStyle = "#ffffff";
-        ctx.fillRect(yx + yw * 0.18, yy + yh * 0.66, yw * 0.62, yh * 0.24);
-        ctx.fillStyle = "#09090b";
-        ctx.font = `700 ${Math.round(yh * 0.18)}px monospace`;
-        ctx.fillText("A242963", yx + yw * 0.49, yy + yh * 0.79, yw * 0.58);
-        ctx.restore();
-      }
       break;
     }
 
@@ -1147,60 +888,6 @@ export function drawDetailedUsStateBackground(ctx, fx, fy, fw, fh, d, st) {
       ctx.restore();
 
       drawStampedAluminumRim(ctx, fx, fy, fw, fh, alpha * 0.94);
-
-      // Top-left editable white Arkansas month sticker (default: "6" in crimson)
-      const arMonth = (d.regMonth !== undefined ? d.regMonth : "6").trim();
-      if (arMonth) {
-        ctx.save();
-        const mx = fx + fw * 0.052;
-        const my = fy + fh * 0.095;
-        const mw = fw * 0.13;
-        const mh = fh * 0.178;
-        ctx.fillStyle = "#eceff2";
-        ctx.strokeStyle = "rgba(100, 116, 139, 0.55)";
-        ctx.lineWidth = Math.max(1.2, fh * 0.004);
-        ctx.fillRect(mx, my, mw, mh);
-        ctx.strokeRect(mx, my, mw, mh);
-        ctx.save();
-        ctx.translate(mx + mw * 0.13, my + mh * 0.5);
-        ctx.rotate(-Math.PI / 2);
-        ctx.fillStyle = "#b91c1c";
-        ctx.font = `700 ${Math.round(mh * 0.16)}px Arial, sans-serif`;
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText("JUN-ARK", 0, 0);
-        ctx.restore();
-        ctx.fillStyle = d.regMonthColor || "#b91c1c";
-        ctx.font = `700 ${Math.round(mh * (arMonth.length > 2 ? 0.48 : 0.78))}px "Inter", Arial, sans-serif`;
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText(arMonth.slice(0, 6), mx + mw * 0.56, my + mh * 0.53, mw * 0.68);
-        ctx.restore();
-      }
-
-      // Top-right editable crimson-red Arkansas year sticker (default: "26")
-      const arYear = (d.regYear !== undefined ? d.regYear : "26").trim();
-      if (arYear) {
-        ctx.save();
-        const yx = fx + fw * 0.816;
-        const yy = fy + fh * 0.1;
-        const yw = fw * 0.128;
-        const yh = fh * 0.175;
-        ctx.fillStyle = d.regYearBg || "#dc2626";
-        ctx.fillRect(yx, yy, yw, yh);
-        ctx.fillStyle = d.regYearColor || "#111827";
-        ctx.font = `800 ${Math.round(yh * (arYear.length > 2 ? 0.46 : 0.66))}px "Oswald", Arial, sans-serif`;
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText(arYear.slice(0, 6), yx + yw * 0.5, yy + yh * 0.55, yw * 0.64);
-        ctx.save();
-        ctx.translate(yx + yw * 0.88, yy + yh * 0.5);
-        ctx.rotate(-Math.PI / 2);
-        ctx.font = `700 ${Math.round(yh * 0.14)}px Arial, sans-serif`;
-        ctx.fillText("ARKANSAS", 0, 0, yh * 0.85);
-        ctx.restore();
-        ctx.restore();
-      }
       break;
     }
 
@@ -1224,64 +911,6 @@ export function drawDetailedUsStateBackground(ctx, fx, fy, fw, fh, d, st) {
       ctx.restore();
 
       drawStampedAluminumRim(ctx, fx, fy, fw, fh, alpha * 0.95);
-
-      // Top-left editable white month decal (default: MAR)
-      const caMonth = (d.regMonth !== undefined ? d.regMonth : "MAR").trim();
-      if (caMonth) {
-        ctx.save();
-        const mx = fx + fw * 0.036;
-        const my = fy + fh * 0.082;
-        const mw = fw * 0.142;
-        const mh = fh * 0.178;
-        ctx.fillStyle = "#f8fafc";
-        ctx.strokeStyle = "rgba(100, 116, 139, 0.55)";
-        ctx.lineWidth = Math.max(1.2, fh * 0.004);
-        ctx.fillRect(mx, my, mw, mh);
-        ctx.strokeRect(mx, my, mw, mh);
-        ctx.strokeStyle = "rgba(185, 28, 28, 0.35)";
-        ctx.beginPath();
-        ctx.moveTo(mx + mw + 2, my + 1);
-        ctx.lineTo(mx + mw + 2, my + mh - 1);
-        ctx.stroke();
-        ctx.fillStyle = d.regMonthColor || "#163b8c";
-        ctx.font = `700 ${Math.round(mh * 0.78)}px "Oswald", "Arial Narrow", sans-serif`;
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText(caMonth.slice(0, 6), mx + mw * 0.5, my + mh * 0.54, mw * 0.9);
-        ctx.restore();
-      }
-
-      // Top-right editable teal CA year registration decal (default: 2026)
-      const caYear = (d.regYear !== undefined ? d.regYear : "2026").trim();
-      if (caYear) {
-        ctx.save();
-        const yx = fx + fw * 0.816;
-        const yy = fy + fh * 0.082;
-        const yw = fw * 0.148;
-        const yh = fh * 0.178;
-        if (d.regYearBg) {
-          ctx.fillStyle = d.regYearBg;
-        } else {
-          const tealG = ctx.createLinearGradient(yx, yy, yx + yw, yy + yh);
-          tealG.addColorStop(0, "#14b8a6");
-          tealG.addColorStop(1, "#0d9488");
-          ctx.fillStyle = tealG;
-        }
-        ctx.strokeStyle = "rgba(15, 23, 42, 0.35)";
-        ctx.lineWidth = Math.max(1.2, fh * 0.004);
-        ctx.fillRect(yx, yy, yw, yh);
-        ctx.strokeRect(yx, yy, yw, yh);
-        ctx.fillStyle = d.regYearColor || "#0f172a";
-        ctx.font = `700 ${Math.round(yh * 0.48)}px "Oswald", Arial, sans-serif`;
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText(caYear.slice(0, 6), yx + yw * 0.53, yy + yh * 0.42, yw * 0.74);
-        ctx.font = `700 ${Math.round(yh * 0.19)}px Arial, sans-serif`;
-        ctx.fillText("CA", yx + yw * 0.13, yy + yh * 0.38);
-        ctx.font = `600 ${Math.round(yh * 0.21)}px monospace`;
-        ctx.fillText("D 2539135", yx + yw * 0.5, yy + yh * 0.8);
-        ctx.restore();
-      }
       break;
     }
 
@@ -1345,56 +974,6 @@ export function drawDetailedUsStateBackground(ctx, fx, fy, fw, fh, d, st) {
       ctx.restore();
 
       drawStampedAluminumRim(ctx, fx, fy, fw, fh, alpha * 0.55);
-
-      // Bottom-left editable white Colorado month sticker (default: 11 in royal blue)
-      const coMonth = (d.regMonth !== undefined ? d.regMonth : "11").trim();
-      if (coMonth) {
-        ctx.save();
-        const mx = fx + fw * 0.036;
-        const my = fy + fh * 0.755;
-        const mw = fw * 0.13;
-        const mh = fh * 0.18;
-        ctx.fillStyle = "#f8fafc";
-        ctx.strokeStyle = "rgba(100, 116, 139, 0.45)";
-        ctx.lineWidth = Math.max(1, fh * 0.004);
-        ctx.beginPath();
-        ctx.roundRect(mx, my, mw, mh, 4);
-        ctx.fill();
-        ctx.stroke();
-        ctx.fillStyle = d.regMonthColor || "#1d4ed8";
-        ctx.font = `800 ${Math.round(mh * (coMonth.length > 2 ? 0.44 : 0.62))}px "Inter", Arial, sans-serif`;
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText(coMonth.slice(0, 6), mx + mw * 0.5, my + mh * 0.48, mw * 0.72);
-        ctx.font = `700 ${Math.round(mh * 0.16)}px Arial, sans-serif`;
-        ctx.fillText("COLORADO", mx + mw * 0.5, my + mh * 0.87, mw * 0.88);
-        ctx.restore();
-      }
-
-      // Bottom-right editable golden-yellow Colorado year sticker (default: 26)
-      const coYear = (d.regYear !== undefined ? d.regYear : "26").trim();
-      if (coYear) {
-        ctx.save();
-        const yx = fx + fw * 0.834;
-        const yy = fy + fh * 0.752;
-        const yw = fw * 0.13;
-        const yh = fh * 0.182;
-        ctx.fillStyle = d.regYearBg || "#eab308";
-        ctx.strokeStyle = "rgba(146, 64, 14, 0.32)";
-        ctx.lineWidth = Math.max(1, fh * 0.004);
-        ctx.beginPath();
-        ctx.roundRect(yx, yy, yw, yh, 4);
-        ctx.fill();
-        ctx.stroke();
-        ctx.fillStyle = d.regYearColor || "#18181b";
-        ctx.font = `800 ${Math.round(yh * (coYear.length > 2 ? 0.44 : 0.62))}px "Inter", "Oswald", Arial, sans-serif`;
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText(coYear.slice(0, 6), yx + yw * 0.44, yy + yh * 0.46, yw * 0.72);
-        ctx.font = `700 ${Math.round(yh * 0.16)}px monospace`;
-        ctx.fillText("R 621533", yx + yw * 0.46, yy + yh * 0.85, yw * 0.82);
-        ctx.restore();
-      }
       break;
     }
 
@@ -1441,28 +1020,6 @@ export function drawDetailedUsStateBackground(ctx, fx, fy, fw, fh, d, st) {
       ctx.restore();
 
       drawStampedAluminumRim(ctx, fx, fy, fw, fh, alpha * 0.65);
-
-      // Optional top-right editable registration date sticker (clean blank by default like photo; appears immediately if user enters a date!)
-      const ctYear = (d.regYear !== undefined ? d.regYear : "").trim();
-      if (ctYear) {
-        ctx.save();
-        const yx = fx + fw * 0.835;
-        const yy = fy + fh * 0.068;
-        const yw = fw * 0.125;
-        const yh = fh * 0.17;
-        ctx.fillStyle = d.regYearBg || "#182d6b";
-        ctx.beginPath();
-        ctx.roundRect(yx, yy, yw, yh, 4);
-        ctx.fill();
-        ctx.fillStyle = d.regYearColor || "#ffffff";
-        ctx.font = `700 ${Math.round(yh * 0.18)}px Arial, sans-serif`;
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText("CONNECTICUT", yx + yw * 0.5, yy + yh * 0.22, yw * 0.88);
-        ctx.font = `800 ${Math.round(yh * 0.52)}px "Oswald", Arial, sans-serif`;
-        ctx.fillText(ctYear.slice(0, 6), yx + yw * 0.5, yy + yh * 0.64, yw * 0.86);
-        ctx.restore();
-      }
       break;
     }
 
@@ -1557,39 +1114,6 @@ export function drawDetailedUsStateBackground(ctx, fx, fy, fw, fh, d, st) {
       ctx.restore();
 
       drawStampedAluminumRim(ctx, fx, fy, fw, fh, alpha * 0.92);
-
-      // Top-left & Top-right corner boxes ("SEE WINDOW STICKER" by default — or custom Month / Date when edited!)
-      const dcMonth = (d.regMonth !== undefined ? d.regMonth : "").trim();
-      const dcYear = (d.regYear !== undefined ? d.regYear : "").trim();
-      const drawDcCornerBox = (bx, val, isRight) => {
-        ctx.save();
-        const by = fy + fh * 0.052;
-        const bw = fw * 0.125;
-        const bh = fh * 0.148;
-        ctx.strokeStyle = "rgba(100, 116, 139, 0.32)";
-        ctx.lineWidth = Math.max(1, fh * 0.004);
-        ctx.strokeRect(bx, by, bw, bh);
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        if (val) {
-          if (isRight && d.regYearBg) {
-            ctx.fillStyle = d.regYearBg;
-            ctx.fillRect(bx, by, bw, bh);
-          }
-          ctx.fillStyle = isRight ? (d.regYearColor || "#1648a8") : (d.regMonthColor || "#1648a8");
-          ctx.font = `800 ${Math.round(bh * 0.62)}px "Oswald", Arial, sans-serif`;
-          ctx.fillText(val.slice(0, 6), bx + bw * 0.5, by + bh * 0.54, bw * 0.88);
-        } else {
-          ctx.fillStyle = "#1648a8";
-          ctx.font = `700 ${Math.round(bh * 0.24)}px "Inter", Arial, sans-serif`;
-          ctx.fillText("SEE", bx + bw * 0.5, by + bh * 0.23, bw * 0.9);
-          ctx.fillText("WINDOW", bx + bw * 0.5, by + bh * 0.5, bw * 0.9);
-          ctx.fillText("STICKER", bx + bw * 0.5, by + bh * 0.78, bw * 0.9);
-        }
-        ctx.restore();
-      };
-      drawDcCornerBox(fx + fw * 0.04, dcMonth, false);
-      drawDcCornerBox(fx + fw * 0.832, dcYear, true);
       break;
     }
 
@@ -1713,39 +1237,6 @@ export function drawDetailedUsStateBackground(ctx, fx, fy, fw, fh, d, st) {
       ctx.restore();
 
       drawStampedAluminumRim(ctx, fx, fy, fw, fh, alpha * 0.92);
-
-      // Top-right editable black Hawaii Month + Year registration decal (default: JAN / 2026)
-      const hiMonth = (d.regMonth !== undefined ? d.regMonth : "JAN").trim();
-      const hiYear = (d.regYear !== undefined ? d.regYear : "2026").trim();
-      if (hiMonth || hiYear) {
-        ctx.save();
-        const sx = fx + fw * 0.891;
-        const sy = fy + fh * 0.128;
-        const sw = fw * 0.136;
-        const sh = fh * 0.155;
-        ctx.translate(sx, sy);
-        ctx.rotate(-0.025);
-        ctx.fillStyle = d.regYearBg || "#09090b";
-        ctx.strokeStyle = "rgba(255,255,255,0.28)";
-        ctx.lineWidth = Math.max(1, fh * 0.004);
-        ctx.beginPath();
-        ctx.roundRect(-sw / 2, -sh / 2, sw, sh, 3);
-        ctx.fill();
-        ctx.stroke();
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        if (hiMonth) {
-          ctx.fillStyle = d.regMonthColor || "#ffffff";
-          ctx.font = `800 ${Math.round(sh * 0.52)}px "Inter", Arial, sans-serif`;
-          ctx.fillText(hiMonth.slice(0, 6), 0, -sh * 0.1, sw * 0.84);
-        }
-        if (hiYear) {
-          ctx.fillStyle = d.regYearColor || "#e2e8f0";
-          ctx.font = `700 ${Math.round(sh * 0.27)}px "Oswald", monospace`;
-          ctx.fillText(`${hiYear.slice(0, 6)}  KBH659`, 0, sh * 0.32, sw * 0.88);
-        }
-        ctx.restore();
-      }
       break;
     }
 
@@ -1787,59 +1278,6 @@ export function drawDetailedUsStateBackground(ctx, fx, fy, fw, fh, d, st) {
       ctx.restore();
 
       drawStampedAluminumRim(ctx, fx, fy, fw, fh, alpha * 0.75);
-
-      // Bottom-right editable white Idaho Year + Month sticker (vertical blue Year + big bold blue Month + serial!)
-      const idMonth = (d.regMonth !== undefined ? d.regMonth : "8").trim();
-      const idYear = (d.regYear !== undefined ? d.regYear : "26").trim();
-      if (idMonth || idYear) {
-        ctx.save();
-        const sx = fx + fw * 0.796;
-        const sy = fy + fh * 0.792;
-        const sw = fw * 0.174;
-        const sh = fh * 0.168;
-        ctx.fillStyle = d.regYearBg || "#f1f5f9";
-        ctx.strokeStyle = "rgba(15, 23, 42, 0.35)";
-        ctx.lineWidth = Math.max(1.2, fh * 0.004);
-        ctx.beginPath();
-        ctx.roundRect(sx, sy, sw, sh, 6);
-        ctx.fill();
-        ctx.stroke();
-
-        // Vertical blue Year on left of sticker
-        if (idYear) {
-          ctx.save();
-          ctx.translate(sx + sw * 0.15, sy + sh * 0.52);
-          ctx.rotate(-Math.PI / 2);
-          ctx.fillStyle = d.regYearColor || "#2544d6";
-          ctx.font = `800 ${Math.round(sh * 0.34)}px "Inter", Arial, sans-serif`;
-          ctx.textAlign = "center";
-          ctx.textBaseline = "middle";
-          ctx.fillText(idYear.slice(0, 4), 0, 0, sh * 0.84);
-          ctx.restore();
-        }
-        // Big bold blue Month in center of sticker
-        if (idMonth) {
-          ctx.fillStyle = d.regMonthColor || "#2544d6";
-          ctx.font = `800 ${Math.round(sh * (idMonth.length > 2 ? 0.48 : 0.74))}px "Inter", Arial, sans-serif`;
-          ctx.textAlign = "center";
-          ctx.textBaseline = "middle";
-          ctx.fillText(idMonth.slice(0, 4), sx + sw * 0.52, sy + sh * 0.54, sw * 0.42);
-        }
-        // Tiny boxed vertical serial on right edge of sticker
-        ctx.strokeStyle = "#2544d6";
-        ctx.lineWidth = 1;
-        ctx.strokeRect(sx + sw * 0.77, sy + sh * 0.14, sw * 0.16, sh * 0.72);
-        ctx.save();
-        ctx.translate(sx + sw * 0.85, sy + sh * 0.5);
-        ctx.rotate(Math.PI / 2);
-        ctx.fillStyle = "#1e293b";
-        ctx.font = `700 ${Math.round(sh * 0.16)}px monospace`;
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText("070893", 0, 0, sh * 0.68);
-        ctx.restore();
-        ctx.restore();
-      }
       break;
     }
 
@@ -1932,71 +1370,6 @@ export function drawDetailedUsStateBackground(ctx, fx, fy, fw, fh, d, st) {
         ctx.fillText(ksCounty.slice(0, 4), cx + cw * 0.5, cy + ch * 0.54, cw * 0.86);
         ctx.restore();
       }
-
-      // Top-right editable white Month sticker (default: MAR)
-      const ksMonth = (d.regMonth !== undefined ? d.regMonth : "MAR").trim();
-      if (ksMonth) {
-        ctx.save();
-        const mx = fx + fw * 0.826;
-        const my = fy + fh * 0.054;
-        const mw = fw * 0.128;
-        const mh = fh * 0.132;
-        ctx.fillStyle = "#f4f6f8";
-        ctx.strokeStyle = "rgba(100, 116, 139, 0.55)";
-        ctx.lineWidth = Math.max(1.2, fh * 0.004);
-        ctx.beginPath();
-        ctx.roundRect(mx, my, mw, mh, 5);
-        ctx.fill();
-        ctx.stroke();
-        ctx.fillStyle = d.regMonthColor || "#0b0d12";
-        ctx.font = `700 ${Math.round(mh * 0.76)}px "Oswald", "Arial Narrow", sans-serif`;
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText(ksMonth.slice(0, 6), mx + mw * 0.5, my + mh * 0.54, mw * 0.88);
-        ctx.restore();
-      }
-
-      // Top-right editable bright yellow Year/Date sticker right below MAR (default: 03)
-      const ksYear = (d.regYear !== undefined ? d.regYear : "03").trim();
-      if (ksYear) {
-        ctx.save();
-        const yx = fx + fw * 0.814;
-        const yy = fy + fh * 0.196;
-        const yw = fw * 0.134;
-        const yh = fh * 0.136;
-        ctx.fillStyle = d.regYearBg || "#facc15";
-        ctx.strokeStyle = "rgba(161, 98, 7, 0.55)";
-        ctx.lineWidth = Math.max(1.2, fh * 0.004);
-        ctx.beginPath();
-        ctx.roundRect(yx, yy, yw, yh, 5);
-        ctx.fill();
-        ctx.stroke();
-
-        // Vertical tiny AUTO on left & KANSAS on right
-        ctx.fillStyle = d.regYearColor || "#0b0d12";
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.save();
-        ctx.translate(yx + yw * 0.11, yy + yh * 0.5);
-        ctx.rotate(Math.PI / 2);
-        ctx.font = `800 ${Math.round(yh * 0.2)}px Arial, sans-serif`;
-        ctx.fillText("AUTO", 0, 0, yh * 0.85);
-        ctx.restore();
-
-        ctx.save();
-        ctx.translate(yx + yw * 0.9, yy + yh * 0.5);
-        ctx.rotate(Math.PI / 2);
-        ctx.font = `800 ${Math.round(yh * 0.17)}px Arial, sans-serif`;
-        ctx.fillText("KANSAS", 0, 0, yh * 0.85);
-        ctx.restore();
-
-        // Bold Year/Date + serial number
-        ctx.font = `800 ${Math.round(yh * 0.54)}px "Inter", "Oswald", Arial, sans-serif`;
-        ctx.fillText(ksYear.slice(0, 6), yx + yw * 0.5, yy + yh * 0.36, yw * 0.62);
-        ctx.font = `800 ${Math.round(yh * 0.24)}px monospace`;
-        ctx.fillText("1051911", yx + yw * 0.5, yy + yh * 0.78, yw * 0.68);
-        ctx.restore();
-      }
       break;
     }
 
@@ -2038,52 +1411,6 @@ export function drawDetailedUsStateBackground(ctx, fx, fy, fw, fh, d, st) {
       }
 
       drawStampedAluminumRim(ctx, fx, fy, fw, fh, alpha * 0.72);
-
-      // Bottom-right editable tilted Kentucky registration sticker (KY 98 | 11 | N828890)
-      const kyYear = (d.regYear !== undefined ? d.regYear : "98").trim();
-      const kyMonth = (d.regMonth !== undefined ? d.regMonth : "11").trim();
-      if (kyYear || kyMonth) {
-        ctx.save();
-        const sx = fx + fw * 0.882;
-        const sy = fy + fh * 0.865;
-        const sw = fw * 0.122;
-        const sh = fh * 0.155;
-        ctx.translate(sx, sy);
-        ctx.rotate(0.055);
-        // Subtle red under-sticker edge peeking on top-right just like Pic 2!
-        ctx.fillStyle = "#dc2626";
-        ctx.fillRect(-sw * 0.44, -sh * 0.54, sw * 0.98, sh * 0.94);
-
-        // Main royal-blue Kentucky decal frame
-        ctx.fillStyle = d.regYearBg || "#0a429e";
-        ctx.fillRect(-sw / 2, -sh / 2, sw, sh);
-
-        // Top-left KY + Year
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillStyle = d.regYearColor || "#f8fafc";
-        ctx.font = `700 ${Math.round(sh * 0.18)}px Arial, sans-serif`;
-        ctx.fillText("KY", -sw * 0.31, -sh * 0.31);
-        if (kyYear) {
-          ctx.font = `800 ${Math.round(sh * 0.2)}px "Inter", Arial, sans-serif`;
-          ctx.fillText(kyYear.slice(0, 4), -sw * 0.31, -sh * 0.11, sw * 0.32);
-        }
-
-        // Top-right bold Month ("11")
-        if (kyMonth) {
-          ctx.fillStyle = d.regMonthColor || "#ffffff";
-          ctx.font = `800 ${Math.round(sh * (kyMonth.length > 2 ? 0.36 : 0.48))}px "Inter", "Oswald", Arial, sans-serif`;
-          ctx.fillText(kyMonth.slice(0, 4), sw * 0.16, -sh * 0.16, sw * 0.56);
-        }
-
-        // Bottom white serial strip ("N828890")
-        ctx.fillStyle = "#f1f5f9";
-        ctx.fillRect(-sw * 0.42, sh * 0.08, sw * 0.84, sh * 0.34);
-        ctx.fillStyle = "#111827";
-        ctx.font = `700 ${Math.round(sh * 0.24)}px monospace`;
-        ctx.fillText("N828890", 0, sh * 0.26, sw * 0.8);
-        ctx.restore();
-      }
       break;
     }
 
@@ -2105,49 +1432,6 @@ export function drawDetailedUsStateBackground(ctx, fx, fy, fw, fh, d, st) {
       }
 
       drawStampedAluminumRim(ctx, fx, fy, fw, fh, alpha * 0.45);
-
-      // Bottom-right editable white Louisiana registration sticker (vertical APR + LOUISIANA + 12 + NNR611)
-      const laMonth = (d.regMonth !== undefined ? d.regMonth : "APR").trim();
-      const laYear = (d.regYear !== undefined ? d.regYear : "12").trim();
-      if (laMonth || laYear) {
-        ctx.save();
-        const sx = fx + fw * 0.818;
-        const sy = fy + fh * 0.758;
-        const sw = fw * 0.13;
-        const sh = fh * 0.178;
-        ctx.fillStyle = d.regYearBg || "#eef1f5";
-        ctx.strokeStyle = "rgba(100, 116, 139, 0.52)";
-        ctx.lineWidth = Math.max(1.2, fh * 0.004);
-        ctx.beginPath();
-        ctx.roundRect(sx, sy, sw, sh, 5);
-        ctx.fill();
-        ctx.stroke();
-
-        // Vertically stacked Month letters ("A / P / R") along the left edge of the sticker
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        if (laMonth) {
-          const letters = laMonth.slice(0, 4).split("");
-          ctx.fillStyle = d.regMonthColor || "#0f2347";
-          ctx.font = `800 ${Math.round(sh * 0.27)}px "Oswald", Arial, sans-serif`;
-          letters.forEach((ch, idx) => {
-            const ly = sy + sh * (0.28 + idx * (0.56 / Math.max(2, letters.length - 1)));
-            ctx.fillText(ch, sx + sw * 0.16, ly);
-          });
-        }
-
-        // Top-right tiny "LOUISIANA" + huge bold Year ("12") + bottom serial ("NNR611")
-        ctx.fillStyle = d.regYearColor || "#0f2347";
-        ctx.font = `800 ${Math.round(sh * 0.14)}px Arial, sans-serif`;
-        ctx.fillText("LOUISIANA", sx + sw * 0.58, sy + sh * 0.17, sw * 0.68);
-        if (laYear) {
-          ctx.font = `800 ${Math.round(sh * (laYear.length > 2 ? 0.36 : 0.54))}px "Inter", "Oswald", Arial, sans-serif`;
-          ctx.fillText(laYear.slice(0, 6), sx + sw * 0.58, sy + sh * 0.53, sw * 0.66);
-        }
-        ctx.font = `700 ${Math.round(sh * 0.15)}px monospace`;
-        ctx.fillText("NNR611", sx + sw * 0.58, sy + sh * 0.87, sw * 0.66);
-        ctx.restore();
-      }
       break;
     }
 
@@ -2169,59 +1453,6 @@ export function drawDetailedUsStateBackground(ctx, fx, fy, fw, fh, d, st) {
       }
 
       drawStampedAluminumRim(ctx, fx, fy, fw, fh, alpha * 0.32);
-
-      // Top-right editable white Maine Month sticker (default: OCT + serial 0216739)
-      const meMonth = (d.regMonth !== undefined ? d.regMonth : "OCT").trim();
-      if (meMonth) {
-        ctx.save();
-        const mx = fx + fw * 0.851;
-        const my = fy + fh * 0.032;
-        const mw = fw * 0.128;
-        const mh = fh * 0.172;
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillStyle = d.regMonthColor || "#0b0d12";
-        ctx.font = `700 ${Math.round(mh * (meMonth.length > 3 ? 0.48 : 0.64))}px "Oswald", "Arial Narrow", sans-serif`;
-        ctx.fillText(meMonth.slice(0, 6), mx + mw * 0.5, my + mh * 0.44, mw * 0.86);
-        ctx.font = `700 ${Math.round(mh * 0.19)}px monospace`;
-        ctx.fillText("0216739", mx + mw * 0.5, my + mh * 0.84, mw * 0.86);
-        ctx.restore();
-      }
-
-      // Bottom-right editable red Maine Year/Date sticker (default: MAINE + 04 + serial 0922274)
-      const meYear = (d.regYear !== undefined ? d.regYear : "04").trim();
-      if (meYear || d.regYearBg) {
-        ctx.save();
-        const yx = fx + fw * 0.854;
-        const yy = fy + fh * 0.82;
-        const yw = fw * 0.125;
-        const yh = fh * 0.149;
-        if (d.regYearBg) {
-          ctx.fillStyle = d.regYearBg;
-          ctx.beginPath();
-          ctx.roundRect(yx + 1, yy + 1, yw - 2, yh - 2, 6);
-          ctx.fill();
-        }
-        if (meYear) {
-          ctx.textAlign = "center";
-          ctx.textBaseline = "middle";
-          ctx.fillStyle = d.regYearColor || "#0b0d12";
-          ctx.font = `800 ${Math.round(yh * 0.21)}px "Inter", Arial, sans-serif`;
-          ctx.fillText("MAINE", yx + yw * 0.5, yy + yh * 0.19, yw * 0.82);
-
-          // Wide bold Maine year digits ("04") matching Pic 2
-          ctx.save();
-          ctx.translate(yx + yw * 0.5, yy + yh * 0.54);
-          ctx.scale(meYear.length <= 2 ? 1.24 : 1, 1);
-          ctx.font = `900 ${Math.round(yh * (meYear.length > 2 ? 0.36 : 0.46))}px "Inter", "Arial Black", sans-serif`;
-          ctx.fillText(meYear.slice(0, 6), 0, 0, yw * (meYear.length <= 2 ? 0.68 : 0.84));
-          ctx.restore();
-
-          ctx.font = `700 ${Math.round(yh * 0.2)}px monospace`;
-          ctx.fillText("0922274", yx + yw * 0.5, yy + yh * 0.86, yw * 0.84);
-        }
-        ctx.restore();
-      }
       break;
     }
 
@@ -2272,43 +1503,6 @@ export function drawDetailedUsStateBackground(ctx, fx, fy, fw, fh, d, st) {
         ctx.stroke();
       }
       ctx.restore();
-
-      // Top-left editable crimson month text printed cleanly left of top-left mounting slot (default: FEB)
-      const maMonth = (d.regMonth !== undefined ? d.regMonth : "FEB").trim();
-      if (maMonth) {
-        ctx.save();
-        ctx.fillStyle = d.regMonthColor || "#b8141a";
-        ctx.font = `700 ${Math.round(fh * 0.128)}px "Inter", Arial, sans-serif`;
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText(maMonth.slice(0, 6), fx + fw * 0.102, fy + fh * 0.145, fw * 0.125);
-        ctx.restore();
-      }
-
-      // Top-right editable golden-yellow slightly tilted Massachusetts registration sticker (default: 26)
-      const maYear = (d.regYear !== undefined ? d.regYear : "26").trim();
-      if (maYear) {
-        ctx.save();
-        const sx = fx + fw * 0.892;
-        const sy = fy + fh * 0.15;
-        const sw = fw * 0.128;
-        const sh = fh * 0.22;
-        ctx.translate(sx, sy);
-        ctx.rotate(0.065);
-        ctx.fillStyle = d.regYearBg || "#d9ad07";
-        ctx.shadowColor = "rgba(0,0,0,0.16)";
-        ctx.shadowBlur = 4;
-        ctx.fillRect(-sw / 2, -sh / 2, sw, sh);
-        ctx.shadowBlur = 0;
-        ctx.fillStyle = d.regYearColor || "#111827";
-        ctx.font = `700 ${Math.round(sh * 0.14)}px Arial, sans-serif`;
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText("Massachusetts", 0, -sh * 0.3, sw * 0.9);
-        ctx.font = `800 ${Math.round(sh * 0.56)}px "Oswald", Arial, sans-serif`;
-        ctx.fillText(maYear.slice(0, 6), 0, sh * 0.15, sw * 0.85);
-        ctx.restore();
-      }
       break;
     }
 
@@ -2521,54 +1715,6 @@ export function drawDetailedUsStateBackground(ctx, fx, fy, fw, fh, d, st) {
       }
 
       drawStampedAluminumRim(ctx, fx, fy, fw, fh, alpha * 0.92);
-
-      // Bottom-left editable white month decal (default: "2")
-      const nhMonth = (d.regMonth !== undefined ? d.regMonth : "2").trim();
-      if (nhMonth) {
-        ctx.save();
-        const mlX = fx + fw * 0.044;
-        const mlY = fy + fh * 0.755;
-        const mlW = fw * 0.086;
-        const mlH = fh * 0.18;
-        ctx.fillStyle = "#f8fafc";
-        ctx.strokeStyle = "rgba(100, 116, 139, 0.45)";
-        ctx.lineWidth = Math.max(1, fh * 0.004);
-        ctx.fillRect(mlX, mlY, mlW, mlH);
-        ctx.strokeRect(mlX, mlY, mlW, mlH);
-        ctx.fillStyle = d.regMonthColor || "#275d38";
-        ctx.font = `800 ${Math.round(mlH * (nhMonth.length > 2 ? 0.4 : 0.62))}px "Inter", Arial, sans-serif`;
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText(nhMonth.slice(0, 6), mlX + mlW * 0.5, mlY + mlH * 0.52, mlW * 0.86);
-        ctx.font = `700 ${Math.round(mlH * 0.13)}px Arial, sans-serif`;
-        ctx.fillText("NEW HAMPSHIRE", mlX + mlW * 0.5, mlY + mlH * 0.89, mlW * 0.9);
-        ctx.restore();
-      }
-
-      // Bottom-right editable golden-amber year decal (default: "2026")
-      const nhYear = (d.regYear !== undefined ? d.regYear : "2026").trim();
-      if (nhYear) {
-        ctx.save();
-        const yrX = fx + fw * 0.864;
-        const yrY = fy + fh * 0.745;
-        const yrW = fw * 0.092;
-        const yrH = fh * 0.185;
-        ctx.fillStyle = d.regYearBg || "#dfc053";
-        ctx.strokeStyle = "rgba(146, 64, 14, 0.38)";
-        ctx.lineWidth = Math.max(1, fh * 0.004);
-        ctx.fillRect(yrX, yrY, yrW, yrH);
-        ctx.strokeRect(yrX, yrY, yrW, yrH);
-        ctx.fillStyle = d.regYearColor || "#292524";
-        ctx.font = `700 ${Math.round(yrH * 0.13)}px Arial, sans-serif`;
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText("NEW HAMPSHIRE", yrX + yrW * 0.5, yrY + yrH * 0.16, yrW * 0.9);
-        ctx.font = `700 ${Math.round(yrH * 0.45)}px "Oswald", Arial, sans-serif`;
-        ctx.fillText(nhYear.slice(0, 6), yrX + yrW * 0.5, yrY + yrH * 0.52, yrW * 0.86);
-        ctx.font = `600 ${Math.round(yrH * 0.16)}px monospace`;
-        ctx.fillText("0122325", yrX + yrW * 0.5, yrY + yrH * 0.84, yrW * 0.88);
-        ctx.restore();
-      }
       break;
     }
 
@@ -2744,51 +1890,6 @@ export function drawDetailedUsStateBackground(ctx, fx, fy, fw, fh, d, st) {
       ctx.restore();
 
       drawStampedAluminumRim(ctx, fx, fy, fw, fh, alpha * 0.88);
-
-      // Top-right iconic teal NC registration sticker with white North Carolina state silhouette & editable Date!
-      const ncYear = (d.regYear !== undefined ? d.regYear : "26").trim();
-      if (ncYear) {
-        ctx.save();
-        const yx = fx + fw * 0.816;
-        const yy = fy + fh * 0.068;
-        const yw = fw * 0.132;
-        const yh = fh * 0.205;
-        ctx.fillStyle = d.regYearBg || "#14a8a2";
-        ctx.beginPath();
-        ctx.roundRect(yx, yy, yw, yh, 4);
-        ctx.fill();
-
-        // Stylized white North Carolina state outline at top of sticker
-        ctx.fillStyle = "#ffffff";
-        ctx.beginPath();
-        ctx.moveTo(yx + yw * 0.06, yy + yh * 0.38);
-        ctx.lineTo(yx + yw * 0.34, yy + yh * 0.12);
-        ctx.lineTo(yx + yw * 0.92, yy + yh * 0.1);
-        ctx.lineTo(yx + yw * 0.95, yy + yh * 0.32);
-        ctx.lineTo(yx + yw * 0.72, yy + yh * 0.54);
-        ctx.lineTo(yx + yw * 0.52, yy + yh * 0.42);
-        ctx.lineTo(yx + yw * 0.28, yy + yh * 0.45);
-        ctx.closePath();
-        ctx.fill();
-        ctx.fillStyle = d.regYearBg || "#14a8a2";
-        ctx.font = `800 ${Math.round(yh * 0.24)}px "Inter", Arial, sans-serif`;
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText("NC", yx + yw * 0.62, yy + yh * 0.28);
-
-        // Editable Year / Date on lower-left of teal sticker
-        ctx.fillStyle = d.regYearColor || "#ffffff";
-        ctx.font = `700 ${Math.round(yh * 0.36)}px "Oswald", Arial, sans-serif`;
-        ctx.fillText(ncYear.slice(0, 6), yx + yw * 0.18, yy + yh * 0.76, yw * 0.32);
-
-        // White serial rectangle on lower-right
-        ctx.fillStyle = "#ffffff";
-        ctx.fillRect(yx + yw * 0.34, yy + yh * 0.58, yw * 0.6, yh * 0.33);
-        ctx.fillStyle = "#18181b";
-        ctx.font = `700 ${Math.round(yh * 0.16)}px monospace`;
-        ctx.fillText("PX21065", yx + yw * 0.64, yy + yh * 0.75, yw * 0.55);
-        ctx.restore();
-      }
       break;
     }
 

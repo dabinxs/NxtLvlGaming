@@ -12,31 +12,31 @@ export const LICENSE_PLATE_IMAGE = "/novelty-templates/license-plate.png";
 export const LICENSE_PLATE_PRINT_AREA = [0.055, 0.065, 0.89, 0.87];
 
 export const US_STATES_PLATES = [
-  { code: "NH", name: "New Hampshire", slogan: "LIVE FREE OR DIE", topText: "LIVE FREE OR DIE", bottomText: "New Hampshire", sampleMain: "50H04", bgTop: "#eef4f8", bgBottom: "#d8eaf5", accent: "#275d38", text: "#0d8c57", topColor: "#275d38", bottomColor: "#2b6447", bar: "#275d38", landmark: "Moose Conservation Plate", authenticPlate: true, defaultMonth: "2", defaultYear: "2026", defaultYearBg: "#dfc053", defaultMainX: 0.135, defaultMainY: -0.04, defaultMainSize: 0.96, topScaleMult: 1.08, bottomScaleMult: 1.35, noBorder: true },
-  { code: "MA", name: "Massachusetts", slogan: "The Spirit of America", topText: "Massachusetts", bottomText: "The Spirit of America", sampleMain: "99N K92", bgTop: "#f1f3f6", bgBottom: "#e5e8ed", accent: "#b8141a", text: "#b8141a", topColor: "#0057b8", bottomColor: "#0057b8", bar: "#0057b8", landmark: "The Spirit of America", authenticPlate: true, defaultMonth: "FEB", defaultYear: "26", defaultYearBg: "#d9ad07", topScaleMult: 1.62, bottomScaleMult: 1.36, noBorder: true },
-  { code: "CA", name: "California", slogan: "Golden State", topText: "California", bottomText: "", sampleMain: "6MBV006", bgTop: "#eff1f4", bgBottom: "#e4e7ec", accent: "#c61d14", text: "#0d2864", topColor: "#c61d14", bottomColor: "#0d2864", bar: "#0d2864", landmark: "Classic Red Script Plate", authenticPlate: true, defaultMonth: "MAR", defaultYear: "2026", defaultYearBg: "#14b8a6", defaultMainY: 0.08, topScaleMult: 2.0, noBorder: true },
-  { code: "NY", name: "New York", slogan: "EMPIRE STATE", topText: "NEW YORK", bottomText: "EMPIRE STATE", sampleMain: "EST-", bgTop: "#ffffff", bgBottom: "#f8fafc", accent: "#c92a2a", text: "#284b86", topColor: "#284b86", bottomColor: "#284b86", bar: "#284b86", landmark: "Classic Liberty Plate", authenticPlate: true, splitMainDate: true, defaultYear: "1788", topScaleMult: 1.55, bottomScaleMult: 1.25, noBorder: true },
-  { code: "FL", name: "Florida", slogan: "SUNSHINE STATE", topText: "FLORIDA", bottomText: "SUNSHINE STATE", sampleMain: "EST", bgTop: "#ffffff", bgBottom: "#f8fafc", accent: "#f97316", text: "#244c2e", topColor: "#244c2e", bottomColor: "#244c2e", bar: "#244c2e", landmark: "Classic Citrus Sunshine", authenticPlate: true, splitMainDate: true, defaultYear: "1845", topScaleMult: 1.38, bottomScaleMult: 1.28, noBorder: true },
-  { code: "TX", name: "Texas", slogan: "THE LONE STAR STATE", topText: "TEXAS", bottomText: "THE LONE STAR STATE", sampleMain: "EST", bgTop: "#ffffff", bgBottom: "#f8fafc", accent: "#c92a2a", text: "#284b86", topColor: "#284b86", bottomColor: "#284b86", bar: "#284b86", landmark: "Classic Flag & Lone Star", authenticPlate: true, splitMainDate: true, defaultYear: "1845", topScaleMult: 1.65, bottomScaleMult: 1.15, noBorder: true },
-  { code: "CO", name: "Colorado", slogan: "COLORADO", topText: "", bottomText: "COLORADO", sampleMain: "985·HQN", bgTop: "#144a2f", bgBottom: "#f5f7f9", accent: "#144a2f", text: "#0d3d28", topColor: "#ffffff", bottomColor: "#144a2f", bar: "#144a2f", landmark: "Classic Green Rocky Mountains", authenticPlate: true, defaultMonth: "11", defaultYear: "26", defaultYearBg: "#eab308", bottomScaleMult: 1.55, noBorder: true },
-  { code: "AZ", name: "Arizona", slogan: "GRAND CANYON STATE", topText: "ARIZONA", bottomText: "GRAND CANYON STATE", sampleMain: "966·CFG", bgTop: "#6ba9b5", bgBottom: "#e8eae6", accent: "#48142f", text: "#204c52", topColor: "#2a6f7f", bottomColor: "#235a5a", bar: "#48142f", landmark: "Grand Canyon Sunset & Saguaro", authenticPlate: true, defaultMonth: "FLT", defaultYear: "2026", defaultYearBg: "#09090b", topScaleMult: 1.38, bottomScaleMult: 1.12, noBorder: true },
-  { code: "HI", name: "Hawaii", slogan: "ALOHA STATE", topText: "HAWAII", bottomText: "ALOHA STATE", sampleMain: "KBH 659", bgTop: "#eef1f4", bgBottom: "#e4e8ed", accent: "#f43f8e", text: "#050507", topColor: "#09090b", bottomColor: "#09090b", bar: "#09090b", landmark: "Classic Aloha Rainbow", authenticPlate: true, defaultMonth: "JAN", defaultYear: "2026", defaultYearBg: "#09090b", topScaleMult: 1.42, bottomScaleMult: 1.4, noBorder: true },
-  { code: "NC", name: "North Carolina", slogan: "NORTH CAROLINA", topText: "First in Flight", bottomText: "NORTH CAROLINA", sampleMain: "RYZ-2429", bgTop: "#f7f9fb", bgBottom: "#eef2f5", accent: "#3b97dc", text: "#1242a8", topColor: "#c91f28", bottomColor: "#a61c24", bar: "#1242a8", landmark: "First in Flight Wright Flyer", authenticPlate: true, defaultYear: "26", defaultYearBg: "#14a8a2", topScaleMult: 1.48, bottomScaleMult: 1.5, noBorder: true },
-  { code: "CT", name: "Connecticut", slogan: "Constitution State", topText: "Connecticut", bottomText: "Constitution State", sampleMain: "879·UYP", bgTop: "#4aa3dc", bgBottom: "#f3f5f1", accent: "#182d6b", text: "#162a68", topColor: "#182d6b", bottomColor: "#182d6b", bar: "#182d6b", landmark: "Classic Constitution State", authenticPlate: true, defaultYear: "", defaultYearBg: "#182d6b", topScaleMult: 1.55, bottomScaleMult: 1.42, noBorder: true },
-  { code: "AL", name: "Alabama", slogan: "GOD BLESS AMERICA", topText: "ALABAMA", bottomText: "GOD BLESS AMERICA", sampleMain: "BB80872", bgTop: "#dfe3e8", bgBottom: "#d5dae0", accent: "#be313b", text: "#1b3fa0", topColor: "#1e429f", bottomColor: "#1a398a", bar: "#1e429f", landmark: "God Bless America Flag Plate", authenticPlate: true, defaultMonth: "FEB", defaultYear: "26", defaultYearBg: "#c92a2a", topScaleMult: 1.52, bottomScaleMult: 1.28, noBorder: true },
-  { code: "AK", name: "Alaska", slogan: "The Last Frontier", topText: "ALASKA", bottomText: "The Last Frontier", sampleMain: "DHL 809", bgTop: "#ecc048", bgBottom: "#d49b24", accent: "#0b1d4a", text: "#0b1d52", topColor: "#0c1e4a", bottomColor: "#0c1e4a", bar: "#0b1d4a", landmark: "Classic Gold Flag Plate", authenticPlate: true, defaultMonth: "OCT", defaultYear: "26", defaultYearBg: "#e6eff5", topScaleMult: 1.75, bottomScaleMult: 1.42, noBorder: true },
-  { code: "AR", name: "Arkansas", slogan: "The Natural State", topText: "Arkansas", bottomText: "The Natural State", sampleMain: "355 OCT", bgTop: "#7ab7d7", bgBottom: "#d8dee3", accent: "#8b1322", text: "#09090b", topColor: "#8b1322", bottomColor: "#8b1322", bar: "#8b1322", landmark: "Natural State Diamond Plate", authenticPlate: true, defaultMonth: "6", defaultYear: "26", defaultYearBg: "#dc2626", topScaleMult: 2.15, bottomScaleMult: 1.42, noBorder: true },
-  { code: "DE", name: "Delaware", slogan: "DELAWARE", topText: "THE FIRST STATE", bottomText: "DELAWARE", sampleMain: "EST", bgTop: "#052c5c", bgBottom: "#032147", accent: "#f8ee98", text: "#f8ee98", topColor: "#f8ee98", bottomColor: "#f8ee98", bar: "#f8ee98", landmark: "Classic Colonial Navy & Gold", authenticPlate: true, splitMainDate: true, defaultYear: "1787", topScaleMult: 1.32, bottomScaleMult: 1.72, noBorder: true },
-  { code: "DC", name: "Washington, D.C.", slogan: "TAXATION WITHOUT REPRESENTATION", topText: "WASHINGTON, DC", bottomText: "TAXATION WITHOUT REPRESENTATION", sampleMain: "DA 9836", bgTop: "#eef0f2", bgBottom: "#e5e8ec", accent: "#cc2229", text: "#1648a8", topColor: "#1648a8", bottomColor: "#1648a8", bar: "#cc2229", landmark: "DC Flag & Taxation Slogan", authenticPlate: true, defaultMonth: "", defaultYear: "", defaultYearBg: "#f8fafc", topScaleMult: 1.48, bottomScaleMult: 1.42, noBorder: true },
-  { code: "GA", name: "Georgia", slogan: "PEACH STATE", topText: "GEORGIA", bottomText: "PEACH STATE", sampleMain: "EST", bgTop: "#ffffff", bgBottom: "#f8fafc", accent: "#be2d31", text: "#be2d31", topColor: "#be2d31", bottomColor: "#be2d31", bar: "#be2d31", landmark: "Classic Georgia Peach Plate", authenticPlate: true, splitMainDate: true, defaultYear: "1788", topScaleMult: 1.5, bottomScaleMult: 1.38, noBorder: true },
-  { code: "ID", name: "Idaho", slogan: "FAMOUS POTATOES", topText: "Scenic IDAHO", bottomText: "FAMOUS POTATOES", sampleMain: "15 496", bgTop: "#a8101c", bgBottom: "#091746", accent: "#5582d0", text: "#081442", topColor: "#f8fafc", bottomColor: "#ffffff", bar: "#091746", landmark: "Scenic Idaho Famous Potatoes", authenticPlate: true, defaultMonth: "8", defaultYear: "26", defaultYearBg: "#f1f5f9", topScaleMult: 1.65, bottomScaleMult: 1.25, noBorder: true },
+  { code: "NH", name: "New Hampshire", slogan: "LIVE FREE OR DIE", topText: "LIVE FREE OR DIE", bottomText: "New Hampshire", sampleMain: "50H04", bgTop: "#eef4f8", bgBottom: "#d8eaf5", accent: "#275d38", text: "#0d8c57", topColor: "#275d38", bottomColor: "#2b6447", bar: "#275d38", landmark: "Moose Conservation Plate", authenticPlate: true, defaultMainX: 0.135, defaultMainY: -0.04, defaultMainSize: 0.96, topScaleMult: 1.08, bottomScaleMult: 1.35, noBorder: true },
+  { code: "MA", name: "Massachusetts", slogan: "The Spirit of America", topText: "Massachusetts", bottomText: "The Spirit of America", sampleMain: "99N K92", bgTop: "#f1f3f6", bgBottom: "#e5e8ed", accent: "#b8141a", text: "#b8141a", topColor: "#0057b8", bottomColor: "#0057b8", bar: "#0057b8", landmark: "The Spirit of America", authenticPlate: true, topScaleMult: 1.62, bottomScaleMult: 1.36, noBorder: true },
+  { code: "CA", name: "California", slogan: "Golden State", topText: "California", bottomText: "", sampleMain: "6MBV006", bgTop: "#eff1f4", bgBottom: "#e4e7ec", accent: "#c61d14", text: "#0d2864", topColor: "#c61d14", bottomColor: "#0d2864", bar: "#0d2864", landmark: "Classic Red Script Plate", authenticPlate: true, defaultMainY: 0.08, topScaleMult: 2.0, noBorder: true },
+  { code: "NY", name: "New York", slogan: "EMPIRE STATE", topText: "NEW YORK", bottomText: "EMPIRE STATE", sampleMain: "ABC 123", bgTop: "#ffffff", bgBottom: "#f8fafc", accent: "#c92a2a", text: "#284b86", topColor: "#284b86", bottomColor: "#284b86", bar: "#284b86", landmark: "Classic Liberty Plate", authenticPlate: true, topScaleMult: 1.55, bottomScaleMult: 1.25, noBorder: true },
+  { code: "FL", name: "Florida", slogan: "SUNSHINE STATE", topText: "FLORIDA", bottomText: "SUNSHINE STATE", sampleMain: "ABC 123", bgTop: "#ffffff", bgBottom: "#f8fafc", accent: "#f97316", text: "#244c2e", topColor: "#244c2e", bottomColor: "#244c2e", bar: "#244c2e", landmark: "Classic Citrus Sunshine", authenticPlate: true, topScaleMult: 1.38, bottomScaleMult: 1.28, noBorder: true },
+  { code: "TX", name: "Texas", slogan: "THE LONE STAR STATE", topText: "TEXAS", bottomText: "THE LONE STAR STATE", sampleMain: "ABC 123", bgTop: "#ffffff", bgBottom: "#f8fafc", accent: "#c92a2a", text: "#284b86", topColor: "#284b86", bottomColor: "#284b86", bar: "#284b86", landmark: "Classic Flag & Lone Star", authenticPlate: true, topScaleMult: 1.65, bottomScaleMult: 1.15, noBorder: true },
+  { code: "CO", name: "Colorado", slogan: "COLORADO", topText: "", bottomText: "COLORADO", sampleMain: "985·HQN", bgTop: "#144a2f", bgBottom: "#f5f7f9", accent: "#144a2f", text: "#0d3d28", topColor: "#ffffff", bottomColor: "#144a2f", bar: "#144a2f", landmark: "Classic Green Rocky Mountains", authenticPlate: true, bottomScaleMult: 1.55, noBorder: true },
+  { code: "AZ", name: "Arizona", slogan: "GRAND CANYON STATE", topText: "ARIZONA", bottomText: "GRAND CANYON STATE", sampleMain: "966·CFG", bgTop: "#6ba9b5", bgBottom: "#e8eae6", accent: "#48142f", text: "#204c52", topColor: "#2a6f7f", bottomColor: "#235a5a", bar: "#48142f", landmark: "Grand Canyon Sunset & Saguaro", authenticPlate: true, topScaleMult: 1.38, bottomScaleMult: 1.12, noBorder: true },
+  { code: "HI", name: "Hawaii", slogan: "ALOHA STATE", topText: "HAWAII", bottomText: "ALOHA STATE", sampleMain: "KBH 659", bgTop: "#eef1f4", bgBottom: "#e4e8ed", accent: "#f43f8e", text: "#050507", topColor: "#09090b", bottomColor: "#09090b", bar: "#09090b", landmark: "Classic Aloha Rainbow", authenticPlate: true, topScaleMult: 1.42, bottomScaleMult: 1.4, noBorder: true },
+  { code: "NC", name: "North Carolina", slogan: "NORTH CAROLINA", topText: "First in Flight", bottomText: "NORTH CAROLINA", sampleMain: "RYZ-2429", bgTop: "#f7f9fb", bgBottom: "#eef2f5", accent: "#3b97dc", text: "#1242a8", topColor: "#c91f28", bottomColor: "#a61c24", bar: "#1242a8", landmark: "First in Flight Wright Flyer", authenticPlate: true, topScaleMult: 1.48, bottomScaleMult: 1.5, noBorder: true },
+  { code: "CT", name: "Connecticut", slogan: "Constitution State", topText: "Connecticut", bottomText: "Constitution State", sampleMain: "879·UYP", bgTop: "#4aa3dc", bgBottom: "#f3f5f1", accent: "#182d6b", text: "#162a68", topColor: "#182d6b", bottomColor: "#182d6b", bar: "#182d6b", landmark: "Classic Constitution State", authenticPlate: true, topScaleMult: 1.55, bottomScaleMult: 1.42, noBorder: true },
+  { code: "AL", name: "Alabama", slogan: "GOD BLESS AMERICA", topText: "ALABAMA", bottomText: "GOD BLESS AMERICA", sampleMain: "BB80872", bgTop: "#dfe3e8", bgBottom: "#d5dae0", accent: "#be313b", text: "#1b3fa0", topColor: "#1e429f", bottomColor: "#1a398a", bar: "#1e429f", landmark: "God Bless America Flag Plate", authenticPlate: true, topScaleMult: 1.52, bottomScaleMult: 1.28, noBorder: true },
+  { code: "AK", name: "Alaska", slogan: "The Last Frontier", topText: "ALASKA", bottomText: "The Last Frontier", sampleMain: "DHL 809", bgTop: "#ecc048", bgBottom: "#d49b24", accent: "#0b1d4a", text: "#0b1d52", topColor: "#0c1e4a", bottomColor: "#0c1e4a", bar: "#0b1d4a", landmark: "Classic Gold Flag Plate", authenticPlate: true, topScaleMult: 1.75, bottomScaleMult: 1.42, noBorder: true },
+  { code: "AR", name: "Arkansas", slogan: "The Natural State", topText: "Arkansas", bottomText: "The Natural State", sampleMain: "355 OCT", bgTop: "#7ab7d7", bgBottom: "#d8dee3", accent: "#8b1322", text: "#09090b", topColor: "#8b1322", bottomColor: "#8b1322", bar: "#8b1322", landmark: "Natural State Diamond Plate", authenticPlate: true, topScaleMult: 2.15, bottomScaleMult: 1.42, noBorder: true },
+  { code: "DE", name: "Delaware", slogan: "DELAWARE", topText: "THE FIRST STATE", bottomText: "DELAWARE", sampleMain: "ABC 123", bgTop: "#052c5c", bgBottom: "#032147", accent: "#f8ee98", text: "#f8ee98", topColor: "#f8ee98", bottomColor: "#f8ee98", bar: "#f8ee98", landmark: "Classic Colonial Navy & Gold", authenticPlate: true, topScaleMult: 1.32, bottomScaleMult: 1.72, noBorder: true },
+  { code: "DC", name: "Washington, D.C.", slogan: "TAXATION WITHOUT REPRESENTATION", topText: "WASHINGTON, DC", bottomText: "TAXATION WITHOUT REPRESENTATION", sampleMain: "DA 9836", bgTop: "#eef0f2", bgBottom: "#e5e8ec", accent: "#cc2229", text: "#1648a8", topColor: "#1648a8", bottomColor: "#1648a8", bar: "#cc2229", landmark: "DC Flag & Taxation Slogan", authenticPlate: true, topScaleMult: 1.48, bottomScaleMult: 1.42, noBorder: true },
+  { code: "GA", name: "Georgia", slogan: "PEACH STATE", topText: "GEORGIA", bottomText: "PEACH STATE", sampleMain: "ABC 123", bgTop: "#ffffff", bgBottom: "#f8fafc", accent: "#be2d31", text: "#be2d31", topColor: "#be2d31", bottomColor: "#be2d31", bar: "#be2d31", landmark: "Classic Georgia Peach Plate", authenticPlate: true, topScaleMult: 1.5, bottomScaleMult: 1.38, noBorder: true },
+  { code: "ID", name: "Idaho", slogan: "FAMOUS POTATOES", topText: "Scenic IDAHO", bottomText: "FAMOUS POTATOES", sampleMain: "15 496", bgTop: "#a8101c", bgBottom: "#091746", accent: "#5582d0", text: "#081442", topColor: "#f8fafc", bottomColor: "#ffffff", bar: "#091746", landmark: "Scenic Idaho Famous Potatoes", authenticPlate: true, topScaleMult: 1.65, bottomScaleMult: 1.25, noBorder: true },
   { code: "IL", name: "Illinois", slogan: "LAND OF LINCOLN", topText: "", bottomText: "", sampleMain: "AN 51743", bgTop: "#02a0f6", bgBottom: "#f2f5f8", accent: "#02a0f6", text: "#6e0c0e", topColor: "#0b0d12", bottomColor: "#0b0d12", bar: "#02a0f6", landmark: "Land of Lincoln & Chicago", authenticPlate: true, defaultMainX: 0.06, noBorder: true },
   { code: "IN", name: "Indiana", slogan: "COVERED BRIDGE", topText: "", bottomText: "", sampleMain: "425TAQ", bgTop: "#0aa4ee", bgBottom: "#f4f8fb", accent: "#dc2626", text: "#091e4a", topColor: "#091e4a", bottomColor: "#091e4a", bar: "#091e4a", landmark: "Classic Red Covered Bridge", authenticPlate: true, noBorder: true },
   { code: "IA", name: "Iowa", slogan: "HAWKEYE STREET", topText: "", bottomText: "", sampleMain: "666 XLG", bgTop: "#05a4ec", bgBottom: "#eef2f6", accent: "#061c54", text: "#061c54", topColor: "#061c54", bottomColor: "#061c54", bar: "#061c54", landmark: "Skyline & Twin Silos", authenticPlate: true, noBorder: true },
-  { code: "KS", name: "Kansas", slogan: "SUNFLOWER STATE", topText: "KANSAS", bottomText: "", sampleMain: "TDA 505", bgTop: "#0284c7", bgBottom: "#f59e0b", accent: "#0b0d12", text: "#07080a", topColor: "#0b0d12", bottomColor: "#0b0d12", bar: "#0284c7", landmark: "Kansas Capitol & Golden Wheat", authenticPlate: true, defaultCounty: "JO", defaultMonth: "MAR", defaultYear: "03", defaultYearBg: "#facc15", topScaleMult: 1.85, noBorder: true },
-  { code: "KY", name: "Kentucky", slogan: "Bluegrass State", topText: "Kentucky", bottomText: "Bluegrass State", sampleMain: "DSP 454", bgTop: "#d9dce0", bgBottom: "#cfd3d8", accent: "#0546a0", text: "#0340a8", topColor: "#0546a0", bottomColor: "#0546a0", bar: "#0546a0", landmark: "Twin Spires & Bluegrass Mare", authenticPlate: true, defaultCounty: "MARSHALL", defaultMonth: "11", defaultYear: "98", defaultYearBg: "#0a429e", topScaleMult: 1.72, bottomScaleMult: 1.52, noBorder: true },
-  { code: "LA", name: "Louisiana", slogan: "Sportsman's Paradise", topText: "Louisiana", bottomText: "Sportsman's Paradise", sampleMain: "NNR 611", bgTop: "#dce6f0", bgBottom: "#f5c7c2", accent: "#c92228", text: "#14181f", topColor: "#c92228", bottomColor: "#c92228", bar: "#14181f", landmark: "Brown Pelican & Sunset", authenticPlate: true, defaultMonth: "APR", defaultYear: "12", defaultYearBg: "#eef1f5", topScaleMult: 2.05, bottomScaleMult: 1.24, noBorder: true },
-  { code: "ME", name: "Maine", slogan: "Vacationland", topText: "", bottomText: "", sampleMain: "LEE·243", bgTop: "#f1f3f5", bgBottom: "#3e7853", accent: "#dc2626", text: "#090a0d", topColor: "#090a0d", bottomColor: "#090a0d", bar: "#090a0d", landmark: "Chickadee & Vacationland", authenticPlate: true, defaultMonth: "OCT", defaultYear: "04", defaultYearBg: "#dc2626", defaultMainX: 0.072, noBorder: true },
+  { code: "KS", name: "Kansas", slogan: "SUNFLOWER STATE", topText: "KANSAS", bottomText: "", sampleMain: "TDA 505", bgTop: "#0284c7", bgBottom: "#f59e0b", accent: "#0b0d12", text: "#07080a", topColor: "#0b0d12", bottomColor: "#0b0d12", bar: "#0284c7", landmark: "Kansas Capitol & Golden Wheat", authenticPlate: true, defaultCounty: "JO", topScaleMult: 1.85, noBorder: true },
+  { code: "KY", name: "Kentucky", slogan: "Bluegrass State", topText: "Kentucky", bottomText: "Bluegrass State", sampleMain: "DSP 454", bgTop: "#d9dce0", bgBottom: "#cfd3d8", accent: "#0546a0", text: "#0340a8", topColor: "#0546a0", bottomColor: "#0546a0", bar: "#0546a0", landmark: "Twin Spires & Bluegrass Mare", authenticPlate: true, defaultCounty: "MARSHALL", topScaleMult: 1.72, bottomScaleMult: 1.52, noBorder: true },
+  { code: "LA", name: "Louisiana", slogan: "Sportsman's Paradise", topText: "Louisiana", bottomText: "Sportsman's Paradise", sampleMain: "NNR 611", bgTop: "#dce6f0", bgBottom: "#f5c7c2", accent: "#c92228", text: "#14181f", topColor: "#c92228", bottomColor: "#c92228", bar: "#14181f", landmark: "Brown Pelican & Sunset", authenticPlate: true, topScaleMult: 2.05, bottomScaleMult: 1.24, noBorder: true },
+  { code: "ME", name: "Maine", slogan: "Vacationland", topText: "", bottomText: "", sampleMain: "LEE·243", bgTop: "#f1f3f5", bgBottom: "#3e7853", accent: "#dc2626", text: "#090a0d", topColor: "#090a0d", bottomColor: "#090a0d", bar: "#090a0d", landmark: "Chickadee & Vacationland", authenticPlate: true, defaultMainX: 0.072, noBorder: true },
   { code: "MD", name: "Maryland", slogan: "Maryland Proud", topText: "", bottomText: "", sampleMain: "6DM9699", bgTop: "#eef1f5", bgBottom: "#dc2626", accent: "#b91c1c", text: "#0b090e", topColor: "#b91c1c", bottomColor: "#0b090e", bar: "#b91c1c", landmark: "Waving Maryland Flag", authenticPlate: true, noBorder: true },
   { code: "MI", name: "Michigan", slogan: "THE MACKINAC BRIDGE", topText: "", bottomText: "", sampleMain: "ANM 923", bgTop: "#f8fafc", bgBottom: "#f59e0b", accent: "#0055a5", text: "#0a0c10", topColor: "#0a0c10", bottomColor: "#0a0c10", bar: "#0055a5", landmark: "Pure Michigan & Mackinac Bridge", authenticPlate: true, noBorder: true },
   { code: "MN", name: "Minnesota", slogan: "10,000 lakes", topText: "", bottomText: "", sampleMain: "8AFROG", bgTop: "#93d2f5", bgBottom: "#fcf3e6", accent: "#0d358e", text: "#0d358e", topColor: "#0d358e", bottomColor: "#0d358e", bar: "#0d358e", landmark: "Explore Minnesota · 10,000 Lakes", authenticPlate: true, noBorder: true },
@@ -1518,49 +1518,17 @@ export function getLicensePlateTextBoxes(b, d) {
       y: item.cy - item.h / 2,
     }));
 
-  if (d.category === "Modern US (50 States)" && ["CA", "MA", "NH", "NY", "TX", "FL", "CO", "AZ", "HI", "NC", "CT", "AL", "AR", "DE", "AK", "DC", "GA", "ID", "KS", "KY", "LA", "ME", "WY"].includes(d.usStateCode)) {
+  if (d.category === "Modern US (50 States)" && ["KS", "KY", "WY"].includes(d.usStateCode)) {
     const decals = getAuthenticStateDecalBoxes(fx, fy, fw, fh, d.usStateCode);
-    if (decals) {
-      if (decals.regCounty) {
-        textBoxes.unshift({
-          key: "regCounty",
-          str: d.regCounty ?? "",
-          cx: decals.regCounty.x + decals.regCounty.w / 2,
-          cy: decals.regCounty.y + decals.regCounty.h / 2,
-          ...decals.regCounty,
-          isDecal: true,
-        });
-      }
-      if (decals.regMonth) {
-        textBoxes.unshift({
-          key: "regMonth",
-          str: d.regMonth ?? "",
-          cx: decals.regMonth.x + decals.regMonth.w / 2,
-          cy: decals.regMonth.y + decals.regMonth.h / 2,
-          ...decals.regMonth,
-          isDecal: true,
-        });
-      }
-      if (decals.regYear) {
-        textBoxes.unshift({
-          key: "regYear",
-          str: d.regYear ?? "",
-          cx: decals.regYear.x + decals.regYear.w / 2,
-          cy: decals.regYear.y + decals.regYear.h / 2,
-          ...decals.regYear,
-          isDecal: true,
-        });
-      }
-    }
-    // For split-center plates (NY, TX, FL), adjust main text box to the left flank so clicking left hits Main and clicking right hits Date!
-    if (["NY", "TX", "FL", "DE", "GA"].includes(d.usStateCode)) {
-      const mainBox = textBoxes.find((tb) => tb.key === "main");
-      if (mainBox) {
-        const leftW = d.usStateCode === "NY" ? fw * 0.38 : fw * 0.32;
-        mainBox.x = fx + fw * 0.055 + (d.mainX || 0) * fw;
-        mainBox.w = leftW;
-        mainBox.cx = mainBox.x + leftW / 2;
-      }
+    if (decals && decals.regCounty) {
+      textBoxes.unshift({
+        key: "regCounty",
+        str: d.regCounty ?? "",
+        cx: decals.regCounty.x + decals.regCounty.w / 2,
+        cy: decals.regCounty.y + decals.regCounty.h / 2,
+        ...decals.regCounty,
+        isDecal: true,
+      });
     }
   }
   return textBoxes;
@@ -2333,13 +2301,13 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
     }
 
     // Authentic Kansas main plate text ("TDA 505") split cleanly on either side of the Kansas Capitol dome!
-    if (useAuthenticStateFonts && ["KS", "KY", "LA", "MI", "MS", "MO", "NE", "NJ", "ND", "NM", "OR", "PA", "RI", "SC", "SD", "TN", "UT", "VT"].includes(stCode) && key === "main" && /\s+/.test(text)) {
+    if (useAuthenticStateFonts && ["NY", "FL", "TX", "DE", "GA", "KS", "KY", "LA", "MI", "MS", "MO", "NE", "NJ", "ND", "NM", "OR", "PA", "RI", "SC", "SD", "TN", "UT", "VT"].includes(stCode) && key === "main" && /\s+/.test(text)) {
       const parts = text.split(/\s+/);
       const leftWord = parts[0];
       const rightWord = parts.slice(1).join(" ");
-      const halfMaxW = stCode === "MS" || stCode === "SC" ? fw * 0.31 : stCode === "NM" ? fw * 0.3 : stCode === "OR" || stCode === "TN" || stCode === "VT" ? fw * 0.34 : fw * 0.37;
-      const leftRatio = stCode === "MS" ? 0.19 : stCode === "SC" ? 0.215 : stCode === "NM" ? 0.205 : stCode === "OR" || stCode === "TN" || stCode === "VT" ? 0.225 : 0.245;
-      const rightRatio = stCode === "MS" ? 0.81 : stCode === "SC" ? 0.785 : stCode === "NM" ? 0.795 : stCode === "OR" || stCode === "TN" || stCode === "VT" ? 0.775 : 0.755;
+      const halfMaxW = stCode === "MS" || stCode === "SC" ? fw * 0.31 : stCode === "NM" ? fw * 0.3 : stCode === "OR" || stCode === "TN" || stCode === "VT" || stCode === "TX" || stCode === "FL" || stCode === "GA" ? fw * 0.33 : fw * 0.37;
+      const leftRatio = stCode === "MS" ? 0.19 : stCode === "SC" ? 0.215 : stCode === "NM" ? 0.205 : stCode === "OR" || stCode === "TN" || stCode === "VT" || stCode === "TX" || stCode === "FL" || stCode === "GA" ? 0.22 : 0.245;
+      const rightRatio = stCode === "MS" ? 0.81 : stCode === "SC" ? 0.785 : stCode === "NM" ? 0.795 : stCode === "OR" || stCode === "TN" || stCode === "VT" || stCode === "TX" || stCode === "FL" || stCode === "GA" ? 0.78 : 0.755;
       const ksPx = Math.round(fitSize(leftWord.length >= rightWord.length ? leftWord : rightWord, fh * 0.37 * mainScale, halfMaxW, 0.44));
       octx.font = getRowFontSpec("main", ksPx);
       if ("letterSpacing" in octx) octx.letterSpacing = `${5 * (fw / 560)}px`;
@@ -2348,7 +2316,7 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
           octx.save();
           octx.lineWidth = Math.max(3, ksPx * 0.048);
           octx.lineJoin = "round";
-          octx.strokeStyle = stCode === "NM" ? "rgba(6,78,99,0.55)" : stCode === "TN" ? "rgba(4,15,45,0.72)" : stCode === "VT" ? "rgba(4,47,28,0.72)" : "rgba(255,255,255,0.92)";
+          octx.strokeStyle = stCode === "NM" ? "rgba(6,78,99,0.55)" : stCode === "DE" ? "rgba(2,16,42,0.72)" : stCode === "TN" ? "rgba(4,15,45,0.72)" : stCode === "VT" ? "rgba(4,47,28,0.72)" : "rgba(255,255,255,0.92)";
           octx.shadowColor = "rgba(15,23,42,0.34)";
           octx.shadowBlur = 5;
           octx.shadowOffsetX = 2.5;
@@ -2825,7 +2793,7 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
     !forPrintProduction &&
     !artworkOnly &&
     d.category === "Modern US (50 States)" &&
-    ["CA", "MA", "NH", "NY", "TX", "FL", "CO", "AZ", "HI", "NC", "CT", "AL", "AR", "DE", "AK", "DC", "GA", "ID", "KS", "KY", "LA", "ME", "WY"].includes(d.usStateCode)
+    ["KS", "KY", "WY"].includes(d.usStateCode)
   ) {
     const decals = getAuthenticStateDecalBoxes(fx, fy, fw, fh, d.usStateCode);
     if (decals) {
