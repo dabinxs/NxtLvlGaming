@@ -24,9 +24,9 @@ export const US_STATES_PLATES = [
   { code: "NC", name: "North Carolina", slogan: "NORTH CAROLINA", topText: "First in Flight", bottomText: "NORTH CAROLINA", sampleMain: "RYZ-2429", bgTop: "#f7f9fb", bgBottom: "#eef2f5", accent: "#3b97dc", text: "#1242a8", topColor: "#c91f28", bottomColor: "#a61c24", bar: "#1242a8", landmark: "First in Flight Wright Flyer", authenticPlate: true, defaultYear: "26", defaultYearBg: "#14a8a2", topScaleMult: 1.48, bottomScaleMult: 1.5, noBorder: true },
   { code: "CT", name: "Connecticut", slogan: "Constitution State", topText: "Connecticut", bottomText: "Constitution State", sampleMain: "879·UYP", bgTop: "#4aa3dc", bgBottom: "#f3f5f1", accent: "#182d6b", text: "#162a68", topColor: "#182d6b", bottomColor: "#182d6b", bar: "#182d6b", landmark: "Classic Constitution State", authenticPlate: true, defaultYear: "", defaultYearBg: "#182d6b", topScaleMult: 1.55, bottomScaleMult: 1.42, noBorder: true },
   { code: "AL", name: "Alabama", slogan: "GOD BLESS AMERICA", topText: "ALABAMA", bottomText: "GOD BLESS AMERICA", sampleMain: "BB80872", bgTop: "#dfe3e8", bgBottom: "#d5dae0", accent: "#be313b", text: "#1b3fa0", topColor: "#1e429f", bottomColor: "#1a398a", bar: "#1e429f", landmark: "God Bless America Flag Plate", authenticPlate: true, defaultMonth: "FEB", defaultYear: "26", defaultYearBg: "#c92a2a", topScaleMult: 1.52, bottomScaleMult: 1.28, noBorder: true },
-  { code: "AK", name: "Alaska", slogan: "THE LAST FRONTIER", bgTop: "#fde047", bgBottom: "#f59e0b", accent: "#172554", text: "#172554", topColor: "#172554", bottomColor: "#172554", bar: "#1e3a8a", landmark: "Aurora & Big Dipper" },
-  { code: "AR", name: "Arkansas", slogan: "THE NATURAL STATE", bgTop: "#bfdbfe", bgBottom: "#f0fdf4", accent: "#15803d", text: "#991b1b", topColor: "#1e3a8a", bottomColor: "#14532d", bar: "#1e40af", landmark: "Diamond & Ozarks" },
-  { code: "DE", name: "Delaware", slogan: "THE FIRST STATE", bgTop: "#0f172a", bgBottom: "#1e293b", accent: "#facc15", text: "#facc15", topColor: "#fef08a", bottomColor: "#fef08a", bar: "#ca8a04", landmark: "Colonial Gold & Lighthouse" },
+  { code: "AK", name: "Alaska", slogan: "The Last Frontier", topText: "ALASKA", bottomText: "The Last Frontier", sampleMain: "DHL 809", bgTop: "#ecc048", bgBottom: "#d49b24", accent: "#0b1d4a", text: "#0b1d52", topColor: "#0c1e4a", bottomColor: "#0c1e4a", bar: "#0b1d4a", landmark: "Classic Gold Flag Plate", authenticPlate: true, defaultMonth: "OCT", defaultYear: "26", defaultYearBg: "#e6eff5", topScaleMult: 1.75, bottomScaleMult: 1.42, noBorder: true },
+  { code: "AR", name: "Arkansas", slogan: "The Natural State", topText: "Arkansas", bottomText: "The Natural State", sampleMain: "355 OCT", bgTop: "#7ab7d7", bgBottom: "#d8dee3", accent: "#8b1322", text: "#09090b", topColor: "#8b1322", bottomColor: "#8b1322", bar: "#8b1322", landmark: "Natural State Diamond Plate", authenticPlate: true, defaultMonth: "6", defaultYear: "26", defaultYearBg: "#dc2626", topScaleMult: 2.15, bottomScaleMult: 1.42, noBorder: true },
+  { code: "DE", name: "Delaware", slogan: "DELAWARE", topText: "THE FIRST STATE", bottomText: "DELAWARE", sampleMain: "EST", bgTop: "#052c5c", bgBottom: "#032147", accent: "#f8ee98", text: "#f8ee98", topColor: "#f8ee98", bottomColor: "#f8ee98", bar: "#f8ee98", landmark: "Classic Colonial Navy & Gold", authenticPlate: true, splitMainDate: true, defaultYear: "1787", topScaleMult: 1.32, bottomScaleMult: 1.72, noBorder: true },
   { code: "DC", name: "Washington, D.C.", slogan: "TAXATION WITHOUT REPRESENTATION", bgTop: "#ffffff", bgBottom: "#f8fafc", accent: "#dc2626", text: "#1e3a8a", topColor: "#dc2626", bottomColor: "#1e3a8a", bar: "#dc2626", landmark: "Capitol Dome & DC Stars" },
   { code: "GA", name: "Georgia", slogan: "PEACH STATE", bgTop: "#ffedd5", bgBottom: "#fefce8", accent: "#ea580c", text: "#0f172a", topColor: "#c2410c", bottomColor: "#14532d", bar: "#ea580c", landmark: "Georgia Peach & Pines" },
   { code: "ID", name: "Idaho", slogan: "SCENIC IDAHO", bgTop: "#fecaca", bgBottom: "#dbeafe", accent: "#1e3a8a", text: "#1e3a8a", topColor: "#ffffff", bottomColor: "#ffffff", bar: "#dc2626", landmark: "Sawtooth Peaks Tri-Band" },
@@ -1513,7 +1513,7 @@ export function getLicensePlateTextBoxes(b, d) {
       y: item.cy - item.h / 2,
     }));
 
-  if (d.category === "Modern US (50 States)" && ["CA", "MA", "NH", "NY", "TX", "FL", "CO", "AZ", "HI", "NC", "CT", "AL"].includes(d.usStateCode)) {
+  if (d.category === "Modern US (50 States)" && ["CA", "MA", "NH", "NY", "TX", "FL", "CO", "AZ", "HI", "NC", "CT", "AL", "AR", "DE", "AK"].includes(d.usStateCode)) {
     const decals = getAuthenticStateDecalBoxes(fx, fy, fw, fh, d.usStateCode);
     if (decals) {
       if (decals.regMonth) {
@@ -1538,7 +1538,7 @@ export function getLicensePlateTextBoxes(b, d) {
       }
     }
     // For split-center plates (NY, TX, FL), adjust main text box to the left flank so clicking left hits Main and clicking right hits Date!
-    if (["NY", "TX", "FL"].includes(d.usStateCode)) {
+    if (["NY", "TX", "FL", "DE"].includes(d.usStateCode)) {
       const mainBox = textBoxes.find((tb) => tb.key === "main");
       if (mainBox) {
         const leftW = d.usStateCode === "NY" ? fw * 0.38 : fw * 0.32;
@@ -1921,6 +1921,12 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
       ? 0.155
       : useAuthenticStateFonts && stCode === "AL"
       ? 0.145
+      : useAuthenticStateFonts && stCode === "AR"
+      ? 0.18
+      : useAuthenticStateFonts && stCode === "DE"
+      ? 0.185
+      : useAuthenticStateFonts && stCode === "AK"
+      ? 0.165
       : useAuthenticStateFonts && stCode === "NH"
       ? 0.112
       : 0.125;
@@ -1933,6 +1939,12 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
       ? 0.535
       : useAuthenticStateFonts && stCode === "FL"
       ? 0.52
+      : useAuthenticStateFonts && stCode === "DE"
+      ? 0.515
+      : useAuthenticStateFonts && stCode === "AR"
+      ? 0.555
+      : useAuthenticStateFonts && stCode === "AK"
+      ? 0.56
       : useAuthenticStateFonts && stCode === "MA"
       ? 0.52
       : useAuthenticStateFonts && stCode === "NH"
@@ -1951,6 +1963,12 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
       ? 0.858
       : useAuthenticStateFonts && stCode === "AL"
       ? 0.855
+      : useAuthenticStateFonts && stCode === "DE"
+      ? 0.805
+      : useAuthenticStateFonts && stCode === "AR"
+      ? 0.88
+      : useAuthenticStateFonts && stCode === "AK"
+      ? 0.885
       : useAuthenticStateFonts && ["NH", "MA", "NY", "TX", "FL"].includes(stCode)
       ? 0.858
       : 0.885;
@@ -1958,6 +1976,8 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
   const splitMainLeftX =
     stCode === "NY"
       ? fx + fw * 0.252
+      : stCode === "DE"
+      ? fx + fw * 0.24
       : stCode === "TX"
       ? fx + fw * 0.225
       : fx + fw * 0.205;
@@ -2087,6 +2107,18 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
         if (key === "main") return `600 ${px}px "Oswald", "Arial Narrow", sans-serif`;
         return `700 ${px}px "Oswald", "Arial Narrow", sans-serif`;
       }
+      if (stCode === "AR") {
+        if (key === "top" || key === "bottom") return `800 ${px}px "Playfair Display", Georgia, serif`;
+        return `600 ${px}px "Oswald", "Arial Narrow", sans-serif`;
+      }
+      if (stCode === "DE") {
+        if (key === "main") return `600 ${px}px "Oswald", "Arial Narrow", sans-serif`;
+        return `800 ${px}px "Inter", Arial, sans-serif`;
+      }
+      if (stCode === "AK") {
+        if (key === "top" || key === "bottom") return `800 ${px}px "Playfair Display", Georgia, serif`;
+        return `600 ${px}px "Oswald", "Arial Narrow", sans-serif`;
+      }
     }
     return `${d.emboss ? "900" : "700"} ${px}px ${font}`;
   };
@@ -2108,6 +2140,48 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
           y: y - boxH / 2,
           w: placeholderW,
           h: boxH,
+        });
+      }
+      return;
+    }
+
+    // Authentic Alaska main plate text ("DHL 809") split cleanly on either side of the center waving Alaska flag!
+    if (useAuthenticStateFonts && stCode === "AK" && key === "main" && /\s+/.test(text)) {
+      const parts = text.split(/\s+/);
+      const leftWord = parts[0];
+      const rightWord = parts.slice(1).join(" ");
+      const akPx = Math.round(fitSize(leftWord.length >= rightWord.length ? leftWord : rightWord, fh * 0.49 * mainScale, fw * 0.36, 0.45));
+      octx.font = getRowFontSpec("main", akPx);
+      if ("letterSpacing" in octx) octx.letterSpacing = `${4 * (fw / 560)}px`;
+      const drawAkHalf = (word, wx) => {
+        if (d.emboss) {
+          octx.save();
+          octx.lineWidth = Math.max(4, akPx * 0.068);
+          octx.lineJoin = "round";
+          octx.strokeStyle = "rgba(255,248,210,0.85)";
+          octx.shadowColor = "rgba(15,23,42,0.34)";
+          octx.shadowBlur = 5;
+          octx.shadowOffsetX = 2.5;
+          octx.shadowOffsetY = 3.5;
+          octx.strokeText(word, wx, y, fw * 0.36);
+          octx.restore();
+        }
+        octx.shadowColor = "transparent";
+        octx.shadowBlur = 0;
+        octx.fillStyle = color;
+        octx.fillText(word, wx, y, fw * 0.36);
+      };
+      const shiftX = (d.mainX || 0) * fw;
+      drawAkHalf(leftWord, fx + fw * 0.235 + shiftX);
+      drawAkHalf(rightWord, fx + fw * 0.765 + shiftX);
+      if (activeTextKey === key || hoveredTextKey === key) {
+        textOverlayBoxes.push({
+          key,
+          isActive: activeTextKey === key,
+          x: fx + fw * 0.05 + shiftX,
+          y: y - akPx * 0.62,
+          w: fw * 0.9,
+          h: akPx * 1.24,
         });
       }
       return;
@@ -2218,7 +2292,7 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
         octx.save();
         octx.lineWidth = Math.max(4.5, size * 0.072);
         octx.lineJoin = "round";
-        octx.strokeStyle = "rgba(255,255,255,0.92)";
+        octx.strokeStyle = stCode === "DE" ? "rgba(2, 16, 42, 0.72)" : "rgba(255,255,255,0.92)";
         octx.shadowColor = "rgba(15,23,42,0.34)";
         octx.shadowBlur = 6;
         octx.shadowOffsetX = 3;
@@ -2230,7 +2304,7 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
         octx.save();
         octx.lineWidth = Math.max(1.8, size * 0.025);
         octx.lineJoin = "round";
-        octx.strokeStyle = "rgba(255,255,255,0.55)";
+        octx.strokeStyle = stCode === "DE" ? "rgba(120, 165, 220, 0.36)" : "rgba(255,255,255,0.55)";
         octx.strokeText(text, x - 1, y - 1.5, maxW);
         octx.restore();
       }
@@ -2282,6 +2356,8 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
       const rightX =
         stCode === "NY"
           ? fx + fw * 0.752
+          : stCode === "DE"
+          ? fx + fw * 0.715
           : stCode === "TX"
           ? fx + fw * 0.722
           : fx + fw * 0.73;
@@ -2298,8 +2374,8 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
         octx.save();
         octx.lineWidth = Math.max(4, rightSize * 0.065);
         octx.lineJoin = "round";
-        octx.strokeStyle = "rgba(255,255,255,0.88)";
-        octx.shadowColor = "rgba(15,23,42,0.28)";
+        octx.strokeStyle = stCode === "DE" ? "rgba(2, 16, 42, 0.72)" : "rgba(255,255,255,0.88)";
+        octx.shadowColor = "rgba(15,23,42,0.34)";
         octx.shadowBlur = 5;
         octx.shadowOffsetX = 2.5;
         octx.shadowOffsetY = 3.5;
@@ -2356,7 +2432,7 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
     !forPrintProduction &&
     !artworkOnly &&
     d.category === "Modern US (50 States)" &&
-    ["CA", "MA", "NH", "NY", "TX", "FL", "CO", "AZ", "HI", "NC", "CT", "AL"].includes(d.usStateCode)
+    ["CA", "MA", "NH", "NY", "TX", "FL", "CO", "AZ", "HI", "NC", "CT", "AL", "AR", "DE", "AK"].includes(d.usStateCode)
   ) {
     const decals = getAuthenticStateDecalBoxes(fx, fy, fw, fh, d.usStateCode);
     if (decals) {

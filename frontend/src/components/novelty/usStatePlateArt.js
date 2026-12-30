@@ -574,6 +574,23 @@ export function getAuthenticStateDecalBoxes(fx, fy, fw, fh, code) {
       regYear: { x: fx + fw * 0.81, y: fy + fh * 0.722, w: fw * 0.13, h: fh * 0.2 },
     };
   }
+  if (code === "AR") {
+    return {
+      regMonth: { x: fx + fw * 0.052, y: fy + fh * 0.095, w: fw * 0.13, h: fh * 0.178 },
+      regYear: { x: fx + fw * 0.816, y: fy + fh * 0.1, w: fw * 0.128, h: fh * 0.175 },
+    };
+  }
+  if (code === "DE") {
+    return {
+      regYear: { x: fx + fw * 0.51, y: fy + fh * 0.29, w: fw * 0.42, h: fh * 0.46 },
+    };
+  }
+  if (code === "AK") {
+    return {
+      regMonth: { x: fx + fw * 0.054, y: fy + fh * 0.036, w: fw * 0.09, h: fh * 0.168 },
+      regYear: { x: fx + fw * 0.858, y: fy + fh * 0.028, w: fw * 0.094, h: fh * 0.172 },
+    };
+  }
   return null;
 }
 
@@ -756,50 +773,120 @@ export function drawDetailedUsStateBackground(ctx, fx, fy, fw, fh, d, st) {
     }
 
     case "AK": {
-      // Alaska — Golden Last Frontier Aurora + Big Dipper + North Star + Denali snow peaks
-      const aurora = ctx.createLinearGradient(fx, fy + fh * 0.15, fx + fw, fy + fh * 0.55);
-      aurora.addColorStop(0, "transparent");
-      aurora.addColorStop(0.28, "#34d399");
-      aurora.addColorStop(0.55, "#22d3ee");
-      aurora.addColorStop(0.8, "#a78bfa");
-      aurora.addColorStop(1, "transparent");
+      // Alaska — Exact The Last Frontier photo template: rich golden-amber reflective aluminum,
+      // center waving navy Alaska Flag on flagpole with Big Dipper + North Star, top-left blue OCT & top-right white year decals!
+      const akGrad = ctx.createLinearGradient(fx, fy, fx, fy + fh);
+      akGrad.addColorStop(0, c1);
+      akGrad.addColorStop(0.55, "#e6b43c");
+      akGrad.addColorStop(1, c2);
+      ctx.fillStyle = akGrad;
+      ctx.fillRect(fx, fy, fw, fh);
+
+      // Subtle embossed corner sticker well ridges (just like real Alaska stamped plates)
       ctx.save();
-      ctx.globalAlpha = alpha * 0.34;
-      ctx.fillStyle = aurora;
+      ctx.strokeStyle = "rgba(120, 53, 15, 0.22)";
+      ctx.lineWidth = Math.max(2, fh * 0.008);
       ctx.beginPath();
-      ctx.moveTo(fx, fy + fh * 0.48);
-      ctx.bezierCurveTo(fx + fw * 0.28, fy + fh * 0.12, fx + fw * 0.66, fy + fh * 0.52, fx + fw, fy + fh * 0.22);
-      ctx.lineTo(fx + fw, fy + fh * 0.48);
-      ctx.bezierCurveTo(fx + fw * 0.65, fy + fh * 0.68, fx + fw * 0.3, fy + fh * 0.34, fx, fy + fh * 0.62);
-      ctx.closePath();
-      ctx.fill();
+      ctx.moveTo(fx + fw * 0.015, fy + fh * 0.22);
+      ctx.lineTo(fx + fw * 0.165, fy + fh * 0.22);
+      ctx.lineTo(fx + fw * 0.165, fy + fh * 0.02);
+      ctx.moveTo(fx + fw * 0.835, fy + fh * 0.02);
+      ctx.lineTo(fx + fw * 0.835, fy + fh * 0.215);
+      ctx.lineTo(fx + fw * 0.985, fy + fh * 0.215);
+      ctx.stroke();
       ctx.restore();
 
-      // Big Dipper + Polaris
+      // Iconic center waving Alaska state flag on flagpole with curled halyard rope & 8 golden stars!
       ctx.save();
-      ctx.fillStyle = accent;
-      ctx.globalAlpha = alpha * 0.72;
-      const dipper = [
-        [0.14, 0.38, 0.023],
-        [0.23, 0.42, 0.023],
-        [0.31, 0.48, 0.023],
-        [0.41, 0.54, 0.023],
-        [0.43, 0.67, 0.023],
-        [0.58, 0.65, 0.023],
-        [0.6, 0.52, 0.023],
-        [0.85, 0.24, 0.052],
+      const poleX = fx + fw * 0.458;
+      const poleTop = fy + fh * 0.365;
+      const poleBot = fy + fh * 0.655;
+      const flagW = fw * 0.118 * scale;
+      const flagH = fh * 0.215 * scale;
+
+      // Flagpole + finial ball + looped halyard rope
+      ctx.strokeStyle = "#0b1d4a";
+      ctx.fillStyle = "#0b1d4a";
+      ctx.lineWidth = Math.max(2.5, fw * 0.0055);
+      ctx.beginPath();
+      ctx.moveTo(poleX, poleTop);
+      ctx.lineTo(poleX, poleBot);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(poleX, poleTop, Math.max(3, fw * 0.007), 0, Math.PI * 2);
+      ctx.fill();
+      ctx.lineWidth = Math.max(1.8, fw * 0.0035);
+      ctx.beginPath();
+      ctx.moveTo(poleX, poleTop + flagH * 0.06);
+      ctx.bezierCurveTo(poleX - fw * 0.022, poleTop + flagH * 0.25, poleX - fw * 0.024, poleTop + flagH * 0.56, poleX, poleTop + flagH * 0.68);
+      ctx.stroke();
+
+      // Waving navy Alaska flag silhouette
+      ctx.beginPath();
+      ctx.moveTo(poleX + fw * 0.004, poleTop + flagH * 0.05);
+      ctx.bezierCurveTo(poleX + flagW * 0.42, poleTop - flagH * 0.08, poleX + flagW * 0.72, poleTop + flagH * 0.34, poleX + flagW, poleTop + flagH * 0.36);
+      ctx.quadraticCurveTo(poleX + flagW * 0.9, poleTop + flagH * 0.72, poleX + flagW * 0.96, poleTop + flagH * 1.16);
+      ctx.bezierCurveTo(poleX + flagW * 0.65, poleTop + flagH * 0.95, poleX + flagW * 0.35, poleTop + flagH * 0.85, poleX + fw * 0.004, poleTop + flagH * 0.94);
+      ctx.closePath();
+      ctx.fill();
+
+      // Golden Big Dipper + North Star inside the waving Alaska flag
+      ctx.fillStyle = "#facc15";
+      const akStars = [
+        [0.18, 0.42, 0.014], [0.29, 0.48, 0.014], [0.39, 0.56, 0.014],
+        [0.5, 0.66, 0.014], [0.52, 0.82, 0.014], [0.68, 0.84, 0.014],
+        [0.71, 0.66, 0.014], [0.8, 0.44, 0.022], // North Star
       ];
-      dipper.forEach(([rx, ry, rr]) => {
-        drawStar(ctx, fx + fw * rx, fy + fh * ry, fh * rr * scale, fh * rr * 0.42 * scale, 5);
+      akStars.forEach(([sx, sy, sr]) => {
+        drawStar(ctx, poleX + flagW * sx, poleTop + flagH * sy, fh * sr * scale, fh * sr * 0.45 * scale, 5);
         ctx.fill();
       });
       ctx.restore();
 
-      drawMountainRange(
-        ctx, fx, fy, fw, fh,
-        [[0, 0.88], [0.16, 0.66], [0.3, 0.8], [0.5, 0.56], [0.68, 0.76], [0.84, 0.62], [1, 0.84]],
-        accent, alpha * 0.34, "#ffffff"
-      );
+      drawStampedAluminumRim(ctx, fx, fy, fw, fh, alpha * 0.82);
+
+      // Top-left editable royal-blue Alaska Month sticker (default: OCT)
+      const akMonth = (d.regMonth !== undefined ? d.regMonth : "OCT").trim();
+      if (akMonth) {
+        ctx.save();
+        const mx = fx + fw * 0.054;
+        const my = fy + fh * 0.036;
+        const mw = fw * 0.09;
+        const mh = fh * 0.168;
+        ctx.fillStyle = "#0d2d9c";
+        ctx.fillRect(mx, my, mw, mh);
+        ctx.fillStyle = d.regMonthColor || "#ffffff";
+        ctx.font = `700 ${Math.round(mh * 0.52)}px "Oswald", Arial, sans-serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(akMonth.slice(0, 6), mx + mw * 0.5, my + mh * 0.54, mw * 0.86);
+        ctx.restore();
+      }
+
+      // Top-right editable white Alaska Year/Date sticker (default: 26)
+      const akYear = (d.regYear !== undefined ? d.regYear : "26").trim();
+      if (akYear) {
+        ctx.save();
+        const yx = fx + fw * 0.858;
+        const yy = fy + fh * 0.028;
+        const yw = fw * 0.094;
+        const yh = fh * 0.172;
+        ctx.fillStyle = d.regYearBg || "#e6eff5";
+        ctx.strokeStyle = "#0f172a";
+        ctx.lineWidth = Math.max(1.5, fh * 0.005);
+        ctx.beginPath();
+        ctx.roundRect(yx, yy, yw, yh, 5);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = d.regYearColor || "#0b1d4a";
+        ctx.font = `700 ${Math.round(yh * 0.17)}px monospace`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("H429888", yx + yw * 0.5, yy + yh * 0.22, yw * 0.86);
+        ctx.font = `800 ${Math.round(yh * 0.56)}px "Inter", "Oswald", Arial, sans-serif`;
+        ctx.fillText(akYear.slice(0, 6), yx + yw * 0.5, yy + yh * 0.65, yw * 0.86);
+        ctx.restore();
+      }
       break;
     }
 
@@ -909,44 +996,129 @@ export function drawDetailedUsStateBackground(ctx, fx, fy, fw, fh, d, st) {
     }
 
     case "AR": {
-      // Arkansas — The Natural State sparkling faceted diamond watermark + Ozark emerald hills
-      const cx = fx + fw * 0.5;
-      const cy = fy + fh * 0.51;
-      const dw = fh * 0.62 * scale;
-      const dh = fh * 0.52 * scale;
+      // Arkansas — Exact The Natural State photo template: sky-blue top fading smoothly to pearlescent metallic silver,
+      // detailed engraved silver faceted diamond watermark centered, top-left white month "6" & top-right red year decals!
+      const arGrad = ctx.createLinearGradient(fx, fy, fx, fy + fh);
+      arGrad.addColorStop(0, c1);
+      arGrad.addColorStop(0.28, "#a6d1e6");
+      arGrad.addColorStop(0.5, c2);
+      arGrad.addColorStop(1, "#cfd6dc");
+      ctx.fillStyle = arGrad;
+      ctx.fillRect(fx, fy, fw, fh);
+
+      // Detailed realistic engraved silver-grey faceted diamond watermark in exact center
       ctx.save();
-      ctx.strokeStyle = accent;
-      ctx.fillStyle = "#ffffff";
-      ctx.globalAlpha = alpha * 0.34;
+      const cx = fx + fw * 0.5;
+      const cy = fy + fh * 0.54;
+      const dw = fw * 0.3 * scale;
+      const dh = fh * 0.4 * scale;
+      const topY = cy - dh * 0.48;
+      const girdleY = cy - dh * 0.16;
+      const botY = cy + dh * 0.52;
+
+      // Soft translucent metallic facet fills
+      const dg = ctx.createLinearGradient(cx - dw * 0.5, topY, cx + dw * 0.5, botY);
+      dg.addColorStop(0, "rgba(148, 163, 184, 0.34)");
+      dg.addColorStop(0.5, "rgba(255, 255, 255, 0.42)");
+      dg.addColorStop(1, "rgba(100, 116, 139, 0.36)");
+      ctx.fillStyle = dg;
+      ctx.globalAlpha = alpha * 0.85;
       ctx.beginPath();
-      ctx.moveTo(cx - dw * 0.36, cy - dh * 0.46);
-      ctx.lineTo(cx + dw * 0.36, cy - dh * 0.46);
-      ctx.lineTo(cx + dw * 0.54, cy - dh * 0.12);
-      ctx.lineTo(cx, cy + dh * 0.54);
-      ctx.lineTo(cx - dw * 0.54, cy - dh * 0.12);
+      ctx.moveTo(cx - dw * 0.34, topY);
+      ctx.lineTo(cx + dw * 0.34, topY);
+      ctx.lineTo(cx + dw * 0.52, girdleY);
+      ctx.lineTo(cx, botY);
+      ctx.lineTo(cx - dw * 0.52, girdleY);
       ctx.closePath();
       ctx.fill();
-      ctx.globalAlpha = alpha * 0.46;
-      ctx.lineWidth = Math.max(2, fh * 0.01);
+
+      // Crisp geometric diamond crown & pavilion facet lines
+      ctx.strokeStyle = "rgba(100, 116, 139, 0.52)";
+      ctx.lineWidth = Math.max(1.2, fh * 0.0045);
       ctx.stroke();
       ctx.beginPath();
-      ctx.moveTo(cx - dw * 0.54, cy - dh * 0.12);
-      ctx.lineTo(cx + dw * 0.54, cy - dh * 0.12);
-      ctx.moveTo(cx - dw * 0.24, cy - dh * 0.46);
-      ctx.lineTo(cx - dw * 0.18, cy - dh * 0.12);
-      ctx.lineTo(cx, cy + dh * 0.54);
-      ctx.moveTo(cx + dw * 0.24, cy - dh * 0.46);
-      ctx.lineTo(cx + dw * 0.18, cy - dh * 0.12);
-      ctx.lineTo(cx, cy + dh * 0.54);
+      // Girdle & table
+      ctx.moveTo(cx - dw * 0.52, girdleY);
+      ctx.lineTo(cx + dw * 0.52, girdleY);
+      ctx.moveTo(cx - dw * 0.24, topY);
+      ctx.lineTo(cx - dw * 0.32, girdleY);
+      ctx.lineTo(cx, botY);
+      ctx.moveTo(cx + dw * 0.24, topY);
+      ctx.lineTo(cx + dw * 0.32, girdleY);
+      ctx.lineTo(cx, botY);
+      // Inner crown & pavilion star facets
+      ctx.moveTo(cx - dw * 0.14, topY);
+      ctx.lineTo(cx - dw * 0.12, girdleY);
+      ctx.lineTo(cx, botY);
+      ctx.moveTo(cx + dw * 0.14, topY);
+      ctx.lineTo(cx + dw * 0.12, girdleY);
+      ctx.lineTo(cx, botY);
+      ctx.moveTo(cx - dw * 0.34, topY);
+      ctx.lineTo(cx - dw * 0.12, girdleY);
+      ctx.moveTo(cx + dw * 0.34, topY);
+      ctx.lineTo(cx + dw * 0.12, girdleY);
+      ctx.moveTo(cx, topY);
+      ctx.lineTo(cx - dw * 0.12, girdleY);
+      ctx.moveTo(cx, topY);
+      ctx.lineTo(cx + dw * 0.12, girdleY);
       ctx.stroke();
       ctx.restore();
 
-      drawMountainRange(
-        ctx, fx, fy, fw, fh,
-        [[0, 0.82], [0.22, 0.7], [0.44, 0.79], [0.7, 0.68], [0.9, 0.78], [1, 0.74]],
-        accent, alpha * 0.32
-      );
-      drawWaveBand(ctx, fx, fy, fw, fh, 0.86, 0.025, 3, 0.6, "#1d4ed8", alpha * 0.34);
+      drawStampedAluminumRim(ctx, fx, fy, fw, fh, alpha * 0.94);
+
+      // Top-left editable white Arkansas month sticker (default: "6" in crimson)
+      const arMonth = (d.regMonth !== undefined ? d.regMonth : "6").trim();
+      if (arMonth) {
+        ctx.save();
+        const mx = fx + fw * 0.052;
+        const my = fy + fh * 0.095;
+        const mw = fw * 0.13;
+        const mh = fh * 0.178;
+        ctx.fillStyle = "#eceff2";
+        ctx.strokeStyle = "rgba(100, 116, 139, 0.55)";
+        ctx.lineWidth = Math.max(1.2, fh * 0.004);
+        ctx.fillRect(mx, my, mw, mh);
+        ctx.strokeRect(mx, my, mw, mh);
+        ctx.save();
+        ctx.translate(mx + mw * 0.13, my + mh * 0.5);
+        ctx.rotate(-Math.PI / 2);
+        ctx.fillStyle = "#b91c1c";
+        ctx.font = `700 ${Math.round(mh * 0.16)}px Arial, sans-serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("JUN-ARK", 0, 0);
+        ctx.restore();
+        ctx.fillStyle = d.regMonthColor || "#b91c1c";
+        ctx.font = `700 ${Math.round(mh * (arMonth.length > 2 ? 0.48 : 0.78))}px "Inter", Arial, sans-serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(arMonth.slice(0, 6), mx + mw * 0.56, my + mh * 0.53, mw * 0.68);
+        ctx.restore();
+      }
+
+      // Top-right editable crimson-red Arkansas year sticker (default: "26")
+      const arYear = (d.regYear !== undefined ? d.regYear : "26").trim();
+      if (arYear) {
+        ctx.save();
+        const yx = fx + fw * 0.816;
+        const yy = fy + fh * 0.1;
+        const yw = fw * 0.128;
+        const yh = fh * 0.175;
+        ctx.fillStyle = d.regYearBg || "#dc2626";
+        ctx.fillRect(yx, yy, yw, yh);
+        ctx.fillStyle = d.regYearColor || "#111827";
+        ctx.font = `800 ${Math.round(yh * (arYear.length > 2 ? 0.46 : 0.66))}px "Oswald", Arial, sans-serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(arYear.slice(0, 6), yx + yw * 0.5, yy + yh * 0.55, yw * 0.64);
+        ctx.save();
+        ctx.translate(yx + yw * 0.88, yy + yh * 0.5);
+        ctx.rotate(-Math.PI / 2);
+        ctx.font = `700 ${Math.round(yh * 0.14)}px Arial, sans-serif`;
+        ctx.fillText("ARKANSAS", 0, 0, yh * 0.85);
+        ctx.restore();
+        ctx.restore();
+      }
       break;
     }
 
@@ -1213,32 +1385,64 @@ export function drawDetailedUsStateBackground(ctx, fx, fy, fw, fh, d, st) {
     }
 
     case "DE": {
-      // Delaware — Iconic Colonial Navy & Gold First State collector plate with ornate gold frame & diamond crest
+      // Delaware — Exact The First State photo template: deep colonial navy blue enamel,
+      // bold butter-gold rounded perimeter border, embossed inner navy channel, and embossed butter-gold
+      // Delaware state silhouette centered between EST & 1787 (NO top-right "Classic" text!)
+      const deGrad = ctx.createLinearGradient(fx, fy, fx, fy + fh);
+      deGrad.addColorStop(0, c1);
+      deGrad.addColorStop(1, c2);
+      ctx.fillStyle = deGrad;
+      ctx.fillRect(fx, fy, fw, fh);
+
+      // Bold butter-gold outer perimeter border
       ctx.save();
-      ctx.strokeStyle = accent;
-      ctx.globalAlpha = alpha * 0.82;
-      ctx.lineWidth = Math.max(3, fh * 0.015);
+      const br = Math.min(fw, fh) * 0.068;
+      ctx.strokeStyle = accent || "#f8ee98";
+      ctx.lineWidth = Math.max(6, fh * 0.032);
       ctx.beginPath();
-      ctx.roundRect(fx + fw * 0.025, fy + fh * 0.045, fw * 0.95, fh * 0.91, 14);
+      ctx.roundRect(fx + fw * 0.018, fy + fh * 0.032, fw * 0.964, fh * 0.936, br);
       ctx.stroke();
 
-      ctx.lineWidth = Math.max(1.2, fh * 0.005);
+      // Recessed inner navy stamped channel highlight/shadow
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.16)";
+      ctx.lineWidth = Math.max(2, fh * 0.01);
       ctx.beginPath();
-      ctx.roundRect(fx + fw * 0.04, fy + fh * 0.075, fw * 0.92, fh * 0.85, 10);
+      ctx.roundRect(fx + fw * 0.034, fy + fh * 0.064, fw * 0.932, fh * 0.872, Math.max(6, br * 0.72));
+      ctx.stroke();
+      ctx.strokeStyle = "rgba(0, 0, 0, 0.38)";
+      ctx.lineWidth = Math.max(2, fh * 0.01);
+      ctx.beginPath();
+      ctx.roundRect(fx + fw * 0.038, fy + fh * 0.072, fw * 0.924, fh * 0.856, Math.max(6, br * 0.68));
       ctx.stroke();
 
-      // Gold diamond watermark in center
-      ctx.fillStyle = accent;
-      ctx.globalAlpha = alpha * 0.12;
-      ctx.beginPath();
-      ctx.moveTo(fx + fw * 0.5, fy + fh * 0.2);
-      ctx.lineTo(fx + fw * 0.68, fy + fh * 0.51);
-      ctx.lineTo(fx + fw * 0.5, fy + fh * 0.82);
-      ctx.lineTo(fx + fw * 0.32, fy + fh * 0.51);
-      ctx.closePath();
+      // Authentic embossed butter-gold Delaware state silhouette centered between EST & 1787
+      const dx = fx + fw * 0.422;
+      const dy = fy + fh * 0.36;
+      const dw = fw * 0.072 * scale;
+      const dh = fh * 0.305 * scale;
+      const drawDeShape = (ox, oy) => {
+        ctx.beginPath();
+        ctx.moveTo(dx + ox + dw * 0.08, dy + oy + dh * 0.08);
+        ctx.quadraticCurveTo(dx + ox + dw * 0.34, dy + oy - dh * 0.04, dx + ox + dw * 0.64, dy + oy + dh * 0.03);
+        ctx.quadraticCurveTo(dx + ox + dw * 0.42, dy + oy + dh * 0.18, dx + ox + dw * 0.42, dy + oy + dh * 0.34);
+        ctx.quadraticCurveTo(dx + ox + dw * 0.64, dy + oy + dh * 0.56, dx + ox + dw * 0.78, dy + oy + dh * 0.75);
+        ctx.lineTo(dx + ox + dw * 0.96, dy + oy + dh * 0.76);
+        ctx.lineTo(dx + ox + dw * 0.92, dy + oy + dh * 1.0);
+        ctx.lineTo(dx + ox + dw * 0.12, dy + oy + dh * 1.0);
+        ctx.lineTo(dx + ox + dw * 0.06, dy + oy + dh * 0.14);
+        ctx.closePath();
+      };
+      // Stamped emboss drop shadow behind Delaware state silhouette
+      ctx.fillStyle = "rgba(0, 12, 32, 0.58)";
+      drawDeShape(-fw * 0.005, -fh * 0.008);
+      ctx.fill();
+      ctx.fillStyle = "rgba(120, 160, 210, 0.35)";
+      drawDeShape(-fw * 0.003, -fh * 0.006);
+      ctx.fill();
+      ctx.fillStyle = accent || "#f8ee98";
+      drawDeShape(0, 0);
       ctx.fill();
       ctx.restore();
-      drawLighthouse(ctx, fx + fw * 0.88, fy + fh * 0.86, fh * 0.42 * scale, "#f8fafc", accent, "#fef08a", alpha * 0.34);
       break;
     }
 
@@ -2653,7 +2857,7 @@ export function drawDetailedUsStateBackground(ctx, fx, fy, fw, fh, d, st) {
   }
 
   // Subtle authentic registration corner tab accent (CA, MA, NH draw their own exact photo-authentic decals)
-  if (!["CA", "MA", "NH", "NY", "TX", "FL", "CO", "AZ", "HI", "NC", "CT", "AL"].includes(code)) {
+  if (!["CA", "MA", "NH", "NY", "TX", "FL", "CO", "AZ", "HI", "NC", "CT", "AL", "AR", "DE", "AK"].includes(code)) {
     drawCornerRegistrationTab(ctx, fx, fy, fw, fh, st?.text || accent, alpha * 0.2);
   }
 
