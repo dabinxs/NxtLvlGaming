@@ -51,22 +51,32 @@ if (typeof window !== "undefined") {
 
 function drawStampedAluminumRim(ctx, fx, fy, fw, fh, alpha = 1) {
   ctx.save();
+  // Subtle diagonal retroreflective metallic sheen across plate face
+  const metalSheen = ctx.createLinearGradient(fx, fy, fx + fw * 0.85, fy + fh);
+  metalSheen.addColorStop(0, "rgba(255, 255, 255, 0.22)");
+  metalSheen.addColorStop(0.32, "rgba(255, 255, 255, 0.04)");
+  metalSheen.addColorStop(0.6, "rgba(255, 255, 255, 0.12)");
+  metalSheen.addColorStop(1, "rgba(15, 23, 42, 0.09)");
+  ctx.fillStyle = metalSheen;
+  ctx.globalAlpha = alpha * 0.75;
+  ctx.fillRect(fx, fy, fw, fh);
+
+  // Realistic 3D stamped outer channel + raised aluminum bead + inner drop shadow
   ctx.globalAlpha = alpha;
-  // Soft recessed outer metallic channel + raised inner bead (matches real DMV stamped aluminum plates)
-  const r = Math.min(fw, fh) * 0.055;
-  ctx.strokeStyle = "rgba(148, 163, 184, 0.55)";
-  ctx.lineWidth = Math.max(4, fh * 0.022);
+  const r = Math.min(fw, fh) * 0.056;
+  ctx.strokeStyle = "rgba(100, 116, 139, 0.52)";
+  ctx.lineWidth = Math.max(4.5, fh * 0.024);
   ctx.beginPath();
-  ctx.roundRect(fx + fw * 0.012, fy + fh * 0.024, fw * 0.976, fh * 0.952, r);
+  ctx.roundRect(fx + fw * 0.011, fy + fh * 0.022, fw * 0.978, fh * 0.956, r);
   ctx.stroke();
 
-  ctx.strokeStyle = "rgba(255, 255, 255, 0.85)";
-  ctx.lineWidth = Math.max(2, fh * 0.009);
+  ctx.strokeStyle = "rgba(255, 255, 255, 0.9)";
+  ctx.lineWidth = Math.max(2.2, fh * 0.01);
   ctx.beginPath();
-  ctx.roundRect(fx + fw * 0.019, fy + fh * 0.036, fw * 0.962, fh * 0.928, Math.max(4, r * 0.82));
+  ctx.roundRect(fx + fw * 0.018, fy + fh * 0.035, fw * 0.964, fh * 0.93, Math.max(4, r * 0.82));
   ctx.stroke();
 
-  ctx.strokeStyle = "rgba(100, 116, 139, 0.34)";
+  ctx.strokeStyle = "rgba(71, 85, 105, 0.36)";
   ctx.lineWidth = Math.max(1.5, fh * 0.006);
   ctx.beginPath();
   ctx.roundRect(fx + fw * 0.025, fy + fh * 0.048, fw * 0.95, fh * 0.904, Math.max(3, r * 0.72));
@@ -548,6 +558,22 @@ export function getAuthenticStateDecalBoxes(fx, fy, fw, fh, code) {
       regYear: { x: fx + fw * 0.822, y: fy + fh * 0.143, w: fw * 0.138, h: fh * 0.068 },
     };
   }
+  if (code === "NC") {
+    return {
+      regYear: { x: fx + fw * 0.816, y: fy + fh * 0.068, w: fw * 0.132, h: fh * 0.205 },
+    };
+  }
+  if (code === "CT") {
+    return {
+      regYear: { x: fx + fw * 0.835, y: fy + fh * 0.068, w: fw * 0.125, h: fh * 0.17 },
+    };
+  }
+  if (code === "AL") {
+    return {
+      regMonth: { x: fx + fw * 0.04, y: fy + fh * 0.728, w: fw * 0.132, h: fh * 0.2 },
+      regYear: { x: fx + fw * 0.81, y: fy + fh * 0.722, w: fw * 0.13, h: fh * 0.2 },
+    };
+  }
   return null;
 }
 
@@ -578,14 +604,154 @@ export function drawDetailedUsStateBackground(ctx, fx, fy, fw, fh, d, st) {
 
   switch (code) {
     case "AL": {
-      // Alabama — Sweet Home Gulf Coast sunrise, turquoise shoreline, cotton/magnolia crest
-      drawSunburst(ctx, fx + fw * 0.5, fy + fh * 0.58, fh * 0.42 * scale, "#fde68a", alpha * 0.65, 16);
-      drawWaveBand(ctx, fx, fy, fw, fh, 0.72, 0.035 * scale, 3, 0.4, "#38bdf8", alpha * 0.38);
-      drawWaveBand(ctx, fx, fy, fw, fh, 0.82, 0.028 * scale, 4, 1.8, accent, alpha * 0.52);
-      drawWaveBand(ctx, fx, fy, fw, fh, 0.91, 0.018, 2.5, 0.2, "#fef3c7", alpha * 0.62);
-      drawPalmTree(ctx, fx + fw * 0.1, fy + fh * 0.89, fh * 0.48 * scale, fw * 0.03, "#0c4a6e", alpha * 0.45);
-      drawPalmTree(ctx, fx + fw * 0.91, fy + fh * 0.9, fh * 0.42 * scale, -fw * 0.03, "#0c4a6e", alpha * 0.4);
-      drawAuthenticHeaderTrim(ctx, fx, fy, fw, fh, bar, alpha * 0.5, "band");
+      // Alabama — Exact photo template: realistic brushed silver-white aluminum, softly faded waving US Flag
+      // watermark across the plate, top-right crimson "HEART OF DIXIE" heart badge, bottom-left red FEB & bottom-right red year decals!
+      const alBase = ctx.createLinearGradient(fx, fy, fx, fy + fh);
+      alBase.addColorStop(0, c1);
+      alBase.addColorStop(0.5, "#eceff3");
+      alBase.addColorStop(1, c2);
+      ctx.fillStyle = alBase;
+      ctx.fillRect(fx, fy, fw, fh);
+
+      // Subtle vertical/horizontal brushed aluminum micro-lines
+      ctx.save();
+      ctx.strokeStyle = "rgba(100, 116, 139, 0.07)";
+      ctx.lineWidth = 1;
+      for (let i = 0; i < 42; i += 1) {
+        const lx = fx + (i / 42) * fw;
+        ctx.beginPath();
+        ctx.moveTo(lx, fy);
+        ctx.lineTo(lx, fy + fh);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // Softly muted waving American Flag graphic sweeping behind plate text
+      ctx.save();
+      ctx.globalAlpha = alpha * 0.34;
+      const stripeCount = 13;
+      const stripeH = (fh * 0.86) / stripeCount;
+      for (let s = 0; s < stripeCount; s += 1) {
+        if (s % 2 !== 0) continue;
+        const y0 = fy + fh * 0.08 + s * stripeH;
+        ctx.fillStyle = "#b91c1c";
+        ctx.beginPath();
+        for (let i = 0; i <= 36; i += 1) {
+          const t = i / 36;
+          const x = fx + fw * (0.03 + t * 0.92);
+          const wave = Math.sin(t * Math.PI * 2.1 - 0.3) * fh * 0.075 + t * fh * 0.09;
+          if (i === 0) ctx.moveTo(x, y0 + wave);
+          else ctx.lineTo(x, y0 + wave);
+        }
+        for (let i = 36; i >= 0; i -= 1) {
+          const t = i / 36;
+          const x = fx + fw * (0.03 + t * 0.92);
+          const wave = Math.sin(t * Math.PI * 2.1 - 0.3) * fh * 0.075 + t * fh * 0.09;
+          ctx.lineTo(x, y0 + stripeH * 0.92 + wave);
+        }
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      // Waving blue star canton sweeping diagonally down on left flank
+      ctx.fillStyle = "#1e40af";
+      ctx.globalAlpha = alpha * 0.42;
+      ctx.beginPath();
+      ctx.moveTo(fx + fw * 0.03, fy + fh * 0.07);
+      ctx.quadraticCurveTo(fx + fw * 0.16, fy + fh * 0.06, fx + fw * 0.28, fy + fh * 0.44);
+      ctx.lineTo(fx + fw * 0.34, fy + fh * 0.72);
+      ctx.quadraticCurveTo(fx + fw * 0.2, fy + fh * 0.56, fx + fw * 0.03, fy + fh * 0.54);
+      ctx.closePath();
+      ctx.fill();
+
+      // White stars inside the flag canton
+      ctx.fillStyle = "#ffffff";
+      ctx.globalAlpha = alpha * 0.65;
+      const flagStars = [
+        [0.06, 0.12], [0.11, 0.16], [0.16, 0.22],
+        [0.07, 0.24], [0.13, 0.28], [0.19, 0.35],
+        [0.08, 0.36], [0.14, 0.42], [0.21, 0.48],
+        [0.09, 0.47], [0.16, 0.52], [0.24, 0.58],
+      ];
+      flagStars.forEach(([rx, ry]) => {
+        drawStar(ctx, fx + fw * rx, fy + fh * ry, fh * 0.028 * scale, fh * 0.012 * scale, 5);
+        ctx.fill();
+      });
+      ctx.restore();
+
+      // Top-right iconic crimson "HEART OF DIXIE" heart badge
+      ctx.save();
+      const hx = fx + fw * 0.858;
+      const hy = fy + fh * 0.145;
+      const hs = fh * 0.095 * scale;
+      ctx.fillStyle = "#be313b";
+      ctx.globalAlpha = Math.min(1, alpha * 0.94);
+      ctx.beginPath();
+      ctx.moveTo(hx, hy + hs * 0.95);
+      ctx.bezierCurveTo(hx - hs * 1.4, hy + hs * 0.12, hx - hs * 1.15, hy - hs * 0.95, hx, hy - hs * 0.32);
+      ctx.bezierCurveTo(hx + hs * 1.15, hy - hs * 0.95, hx + hs * 1.4, hy + hs * 0.12, hx, hy + hs * 0.95);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = "#ffffff";
+      ctx.font = `700 ${Math.round(hs * 0.32)}px "Inter", Arial, sans-serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("HEART", hx, hy - hs * 0.22);
+      ctx.fillText("OF", hx, hy + hs * 0.08);
+      ctx.fillText("DIXIE", hx, hy + hs * 0.38);
+      ctx.restore();
+
+      drawStampedAluminumRim(ctx, fx, fy, fw, fh, alpha * 0.92);
+
+      // Bottom-left editable crimson-red ALABAMA month sticker (default: FEB)
+      const alMonth = (d.regMonth !== undefined ? d.regMonth : "FEB").trim();
+      if (alMonth) {
+        ctx.save();
+        const mx = fx + fw * 0.04;
+        const my = fy + fh * 0.728;
+        const mw = fw * 0.132;
+        const mh = fh * 0.2;
+        ctx.fillStyle = "#dc2626";
+        ctx.beginPath();
+        ctx.roundRect(mx, my, mw, mh, 4);
+        ctx.fill();
+        ctx.fillStyle = d.regMonthColor || "#ffffff";
+        ctx.font = `700 ${Math.round(mh * 0.16)}px Arial, sans-serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("ALABAMA", mx + mw * 0.5, my + mh * 0.18, mw * 0.88);
+        ctx.font = `800 ${Math.round(mh * 0.6)}px "Oswald", Arial, sans-serif`;
+        ctx.fillText(alMonth.slice(0, 6), mx + mw * 0.5, my + mh * 0.62, mw * 0.88);
+        ctx.restore();
+      }
+
+      // Bottom-right editable crimson-red ALABAMA year sticker (default: 26)
+      const alYear = (d.regYear !== undefined ? d.regYear : "26").trim();
+      if (alYear) {
+        ctx.save();
+        const yx = fx + fw * 0.81;
+        const yy = fy + fh * 0.722;
+        const yw = fw * 0.13;
+        const yh = fh * 0.2;
+        ctx.fillStyle = d.regYearBg || "#c92a2a";
+        ctx.beginPath();
+        ctx.roundRect(yx, yy, yw, yh, 4);
+        ctx.fill();
+        ctx.fillStyle = d.regYearColor || "#ffffff";
+        ctx.font = `800 ${Math.round(yh * 0.54)}px "Oswald", Arial, sans-serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(alYear.slice(0, 6), yx + yw * 0.42, yy + yh * 0.42, yw * 0.68);
+        ctx.save();
+        ctx.translate(yx + yw * 0.84, yy + yh * 0.42);
+        ctx.rotate(Math.PI / 2);
+        ctx.font = `700 ${Math.round(yh * 0.2)}px Arial, sans-serif`;
+        ctx.fillText("ALA", 0, 0);
+        ctx.restore();
+        ctx.font = `700 ${Math.round(yh * 0.17)}px monospace`;
+        ctx.fillText("02-071770", yx + yw * 0.5, yy + yh * 0.84, yw * 0.86);
+        ctx.restore();
+      }
       break;
     }
 
@@ -979,30 +1145,70 @@ export function drawDetailedUsStateBackground(ctx, fx, fy, fw, fh, d, st) {
     }
 
     case "CT": {
-      // Connecticut — Signature serene cobalt-to-white ocean fade + Charter Oak silhouette + Sound wave
+      // Connecticut — Exact Constitution State photo template: serene sky-blue to pearlescent-cream vertical fade,
+      // crisp deep navy rounded outer border, iconic top-left Connecticut state silhouette, optional editable date decal!
       const ctGrad = ctx.createLinearGradient(fx, fy, fx, fy + fh);
       ctGrad.addColorStop(0, c1);
-      ctGrad.addColorStop(0.42, "#dbeafe");
+      ctGrad.addColorStop(0.32, "#7ec1e6");
+      ctGrad.addColorStop(0.68, "#e6f1f5");
       ctGrad.addColorStop(1, c2);
       ctx.fillStyle = ctGrad;
       ctx.fillRect(fx, fy, fw, fh);
 
-      // Stylized Charter Oak emblem on left & maritime compass rose on right
+      // Authentic Connecticut dark navy outer rounded border
       ctx.save();
-      ctx.fillStyle = accent;
-      ctx.globalAlpha = alpha * 0.18;
-      const ox = fx + fw * 0.14;
-      const oy = fy + fh * 0.58;
-      ctx.fillRect(ox - fw * 0.014, oy, fw * 0.028, fh * 0.22);
-      [[0, -0.08, 0.11], [-0.07, -0.02, 0.08], [0.07, -0.02, 0.08], [-0.04, -0.13, 0.075], [0.04, -0.13, 0.075]].forEach(([dx, dy, dr]) => {
-        ctx.beginPath();
-        ctx.arc(ox + fw * dx, oy + fh * dy, fh * dr * scale, 0, Math.PI * 2);
-        ctx.fill();
-      });
+      const br = Math.min(fw, fh) * 0.06;
+      ctx.strokeStyle = d.borderColor || "#182d6b";
+      ctx.lineWidth = Math.max(4.5, fh * 0.022);
+      ctx.beginPath();
+      ctx.roundRect(fx + fw * 0.015, fy + fh * 0.028, fw * 0.97, fh * 0.944, br);
+      ctx.stroke();
       ctx.restore();
 
-      drawWaveBand(ctx, fx, fy, fw, fh, 0.85, 0.022, 3, 0.5, accent, alpha * 0.26);
-      drawAuthenticHeaderTrim(ctx, fx, fy, fw, fh, bar, alpha * 0.5, "line");
+      // Iconic top-left Connecticut state silhouette (rectangle with classic southwest panhandle!)
+      ctx.save();
+      ctx.fillStyle = accent || "#182d6b";
+      ctx.globalAlpha = Math.min(1, alpha * 0.96);
+      const sx = fx + fw * 0.066;
+      const sy = fy + fh * 0.095;
+      const sw = fw * 0.098 * scale;
+      const sh = fh * 0.145 * scale;
+      ctx.beginPath();
+      ctx.moveTo(sx + sw * 0.14, sy);
+      ctx.lineTo(sx + sw * 0.98, sy + sh * 0.02);
+      ctx.lineTo(sx + sw * 0.95, sy + sh * 0.7);
+      ctx.lineTo(sx + sw * 0.72, sy + sh * 0.76);
+      ctx.lineTo(sx + sw * 0.36, sy + sh * 0.85);
+      ctx.lineTo(sx + sw * 0.1, sy + sh * 1.04); // signature SW panhandle tip
+      ctx.lineTo(sx, sy + sh * 0.92);
+      ctx.lineTo(sx + sw * 0.08, sy + sh * 0.74);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+
+      drawStampedAluminumRim(ctx, fx, fy, fw, fh, alpha * 0.65);
+
+      // Optional top-right editable registration date sticker (clean blank by default like photo; appears immediately if user enters a date!)
+      const ctYear = (d.regYear !== undefined ? d.regYear : "").trim();
+      if (ctYear) {
+        ctx.save();
+        const yx = fx + fw * 0.835;
+        const yy = fy + fh * 0.068;
+        const yw = fw * 0.125;
+        const yh = fh * 0.17;
+        ctx.fillStyle = d.regYearBg || "#182d6b";
+        ctx.beginPath();
+        ctx.roundRect(yx, yy, yw, yh, 4);
+        ctx.fill();
+        ctx.fillStyle = d.regYearColor || "#ffffff";
+        ctx.font = `700 ${Math.round(yh * 0.18)}px Arial, sans-serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("CONNECTICUT", yx + yw * 0.5, yy + yh * 0.22, yw * 0.88);
+        ctx.font = `800 ${Math.round(yh * 0.52)}px "Oswald", Arial, sans-serif`;
+        ctx.fillText(ctYear.slice(0, 6), yx + yw * 0.5, yy + yh * 0.64, yw * 0.86);
+        ctx.restore();
+      }
       break;
     }
 
@@ -1852,37 +2058,143 @@ export function drawDetailedUsStateBackground(ctx, fx, fy, fw, fh, d, st) {
     }
 
     case "NC": {
-      // North Carolina — First in Flight Wright Flyer biplane silhouette + sweeping Kitty Hawk clouds & contrails
-      ctx.save();
-      ctx.strokeStyle = accent;
-      ctx.globalAlpha = alpha * 0.34;
-      ctx.lineWidth = Math.max(3.5, fh * 0.018);
-      ctx.beginPath();
-      ctx.moveTo(fx + fw * 0.04, fy + fh * 0.74);
-      ctx.quadraticCurveTo(fx + fw * 0.45, fy + fh * 0.28, fx + fw * 0.94, fy + fh * 0.42);
-      ctx.stroke();
-      ctx.lineWidth = Math.max(2, fh * 0.009);
-      ctx.beginPath();
-      ctx.moveTo(fx + fw * 0.08, fy + fh * 0.8);
-      ctx.quadraticCurveTo(fx + fw * 0.48, fy + fh * 0.38, fx + fw * 0.92, fy + fh * 0.52);
-      ctx.stroke();
+      // North Carolina — Exact First in Flight photo template: crisp white reflective aluminum,
+      // detailed sky-blue Wright Brothers biplane angling upward across top center, sweeping Kitty Hawk sea-oats
+      // grass blades & blue sandy shore along bottom, and iconic teal NC state-outline registration year sticker!
+      const ncBase = ctx.createLinearGradient(fx, fy, fx, fy + fh);
+      ncBase.addColorStop(0, c1);
+      ncBase.addColorStop(0.55, "#ffffff");
+      ncBase.addColorStop(1, c2);
+      ctx.fillStyle = ncBase;
+      ctx.fillRect(fx, fy, fw, fh);
 
-      // Wright biplane silhouette top-right
-      const bx = fx + fw * 0.78;
-      const by = fy + fh * 0.41;
-      ctx.fillStyle = "#1e3a8a";
-      ctx.globalAlpha = alpha * 0.46;
-      ctx.fillRect(bx - fw * 0.08, by - fh * 0.045, fw * 0.16, fh * 0.018);
-      ctx.fillRect(bx - fw * 0.075, by + fh * 0.015, fw * 0.15, fh * 0.018);
-      [-0.05, -0.02, 0.02, 0.05].forEach((ox) => {
-        ctx.fillRect(bx + fw * ox, by - fh * 0.045, fw * 0.006, fh * 0.078);
+      // Detailed angled sky-blue Wright Flyer biplane behind "First in Flight"
+      ctx.save();
+      const bx = fx + fw * 0.495;
+      const by = fy + fh * 0.195;
+      ctx.translate(bx, by);
+      ctx.rotate(-0.27);
+      const bw = fw * 0.31 * scale;
+      const bh = fh * 0.16 * scale;
+      ctx.strokeStyle = "#3b97dc";
+      ctx.fillStyle = "#3b97dc";
+      ctx.globalAlpha = alpha * 0.85;
+      // Upper & lower curved biplane wings
+      ctx.lineWidth = Math.max(4, fh * 0.018);
+      ctx.beginPath();
+      ctx.moveTo(-bw * 0.5, -bh * 0.45);
+      ctx.quadraticCurveTo(0, -bh * 0.62, bw * 0.5, -bh * 0.45);
+      ctx.stroke();
+      ctx.lineWidth = Math.max(3.5, fh * 0.015);
+      ctx.beginPath();
+      ctx.moveTo(-bw * 0.52, bh * 0.36);
+      ctx.quadraticCurveTo(0, bh * 0.22, bw * 0.52, bh * 0.36);
+      ctx.stroke();
+      // Vertical struts & cross-bracing rigging wires
+      ctx.lineWidth = Math.max(1.5, fh * 0.006);
+      [-0.44, -0.32, -0.18, -0.04, 0.1, 0.24, 0.38, 0.46].forEach((rx) => {
+        ctx.beginPath();
+        ctx.moveTo(bw * rx, -bh * 0.52);
+        ctx.lineTo(bw * rx, bh * 0.36);
+        ctx.stroke();
       });
+      ctx.lineWidth = Math.max(1, fh * 0.004);
+      [-0.44, -0.18, 0.1, 0.32].forEach((rx) => {
+        ctx.beginPath();
+        ctx.moveTo(bw * rx, -bh * 0.5);
+        ctx.lineTo(bw * (rx + 0.14), bh * 0.34);
+        ctx.moveTo(bw * (rx + 0.14), -bh * 0.5);
+        ctx.lineTo(bw * rx, bh * 0.34);
+        ctx.stroke();
+      });
+      // Twin landing skids & front canard rudder
+      ctx.lineWidth = Math.max(2.2, fh * 0.009);
+      ctx.beginPath();
+      ctx.moveTo(-bw * 0.28, bh * 0.66);
+      ctx.lineTo(bw * 0.26, bh * 0.5);
+      ctx.moveTo(-bw * 0.36, bh * 0.56);
+      ctx.lineTo(bw * 0.16, bh * 0.42);
+      ctx.stroke();
       ctx.restore();
-      drawMountainRange(
-        ctx, fx, fy, fw, fh,
-        [[0, 0.9], [0.22, 0.76], [0.48, 0.84], [0.76, 0.78], [1, 0.9]],
-        "#1d4ed8", alpha * 0.18
-      );
+
+      // Sweeping sky-blue Kitty Hawk coastal dune sea-oats grass & shoreline along the entire bottom!
+      ctx.save();
+      ctx.fillStyle = "#3b97dc";
+      ctx.strokeStyle = "#3b97dc";
+      ctx.globalAlpha = alpha * 0.85;
+      // Uneven sandy shoreline base strip
+      ctx.beginPath();
+      ctx.moveTo(fx + fw * 0.025, fy + fh * 0.945);
+      ctx.lineTo(fx + fw * 0.025, fy + fh * 0.865);
+      for (let i = 0; i <= 32; i += 1) {
+        const t = i / 32;
+        const gy = fy + fh * (0.865 + Math.sin(t * Math.PI * 7) * 0.022 + Math.cos(t * Math.PI * 13) * 0.012);
+        ctx.lineTo(fx + fw * (0.025 + t * 0.95), gy);
+      }
+      ctx.lineTo(fx + fw * 0.975, fy + fh * 0.945);
+      ctx.closePath();
+      ctx.fill();
+
+      // Sweeping wind-blown Kitty Hawk dune grass blades arching across lower plate
+      ctx.lineWidth = Math.max(1.4, fh * 0.0055);
+      ctx.lineCap = "round";
+      for (let i = 0; i < 46; i += 1) {
+        const gx = fx + fw * (0.035 + (i / 45) * 0.93);
+        const hBlade = fh * (0.14 + ((i * 37) % 16) * 0.012) * scale;
+        const lean = -fw * (0.028 + ((i * 19) % 10) * 0.004);
+        ctx.beginPath();
+        ctx.moveTo(gx, fy + fh * 0.9);
+        ctx.quadraticCurveTo(gx + lean * 0.35, fy + fh * 0.9 - hBlade * 0.62, gx + lean, fy + fh * 0.9 - hBlade);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      drawStampedAluminumRim(ctx, fx, fy, fw, fh, alpha * 0.88);
+
+      // Top-right iconic teal NC registration sticker with white North Carolina state silhouette & editable Date!
+      const ncYear = (d.regYear !== undefined ? d.regYear : "26").trim();
+      if (ncYear) {
+        ctx.save();
+        const yx = fx + fw * 0.816;
+        const yy = fy + fh * 0.068;
+        const yw = fw * 0.132;
+        const yh = fh * 0.205;
+        ctx.fillStyle = d.regYearBg || "#14a8a2";
+        ctx.beginPath();
+        ctx.roundRect(yx, yy, yw, yh, 4);
+        ctx.fill();
+
+        // Stylized white North Carolina state outline at top of sticker
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.moveTo(yx + yw * 0.06, yy + yh * 0.38);
+        ctx.lineTo(yx + yw * 0.34, yy + yh * 0.12);
+        ctx.lineTo(yx + yw * 0.92, yy + yh * 0.1);
+        ctx.lineTo(yx + yw * 0.95, yy + yh * 0.32);
+        ctx.lineTo(yx + yw * 0.72, yy + yh * 0.54);
+        ctx.lineTo(yx + yw * 0.52, yy + yh * 0.42);
+        ctx.lineTo(yx + yw * 0.28, yy + yh * 0.45);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = d.regYearBg || "#14a8a2";
+        ctx.font = `800 ${Math.round(yh * 0.24)}px "Inter", Arial, sans-serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("NC", yx + yw * 0.62, yy + yh * 0.28);
+
+        // Editable Year / Date on lower-left of teal sticker
+        ctx.fillStyle = d.regYearColor || "#ffffff";
+        ctx.font = `700 ${Math.round(yh * 0.36)}px "Oswald", Arial, sans-serif`;
+        ctx.fillText(ncYear.slice(0, 6), yx + yw * 0.18, yy + yh * 0.76, yw * 0.32);
+
+        // White serial rectangle on lower-right
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(yx + yw * 0.34, yy + yh * 0.58, yw * 0.6, yh * 0.33);
+        ctx.fillStyle = "#18181b";
+        ctx.font = `700 ${Math.round(yh * 0.16)}px monospace`;
+        ctx.fillText("PX21065", yx + yw * 0.64, yy + yh * 0.75, yw * 0.55);
+        ctx.restore();
+      }
       break;
     }
 
@@ -2341,7 +2653,7 @@ export function drawDetailedUsStateBackground(ctx, fx, fy, fw, fh, d, st) {
   }
 
   // Subtle authentic registration corner tab accent (CA, MA, NH draw their own exact photo-authentic decals)
-  if (!["CA", "MA", "NH", "NY", "TX", "FL", "CO", "AZ", "HI"].includes(code)) {
+  if (!["CA", "MA", "NH", "NY", "TX", "FL", "CO", "AZ", "HI", "NC", "CT", "AL"].includes(code)) {
     drawCornerRegistrationTab(ctx, fx, fy, fw, fh, st?.text || accent, alpha * 0.2);
   }
 
