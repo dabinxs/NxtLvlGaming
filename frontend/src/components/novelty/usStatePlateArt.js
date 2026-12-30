@@ -30,6 +30,7 @@ const STATE_ART_URLS = {
   sdBg: "/novelty-templates/sd-plate-bg.png",
   tnBg: "/novelty-templates/tn-plate-bg.png",
   utBg: "/novelty-templates/ut-plate-bg.png",
+  vtBg: "/novelty-templates/vt-plate-bg.png",
 };
 const stateArtImages = {};
 const stateArtReadyListeners = new Set();
@@ -3379,20 +3380,18 @@ export function drawDetailedUsStateBackground(ctx, fx, fy, fw, fh, d, st) {
     }
 
     case "VT": {
-      // Vermont — Iconic rich Forest Green plate with Green Mountain ridges, golden maple leaf watermark & white pinstripe frame
-      drawMountainRange(
-        ctx, fx, fy, fw, fh,
-        [[0, 0.84], [0.22, 0.58], [0.46, 0.74], [0.72, 0.52], [0.9, 0.72], [1, 0.82]],
-        "#86efac", alpha * 0.22
-      );
-      // Golden maple leaf watermark on left
-      ctx.save();
-      ctx.fillStyle = "#fde047";
-      ctx.globalAlpha = alpha * 0.28;
-      drawStar(ctx, fx + fw * 0.14, fy + fh * 0.5, fh * 0.16 * scale, fh * 0.08 * scale, 7);
-      ctx.fill();
-      ctx.restore();
-      drawAuthenticHeaderTrim(ctx, fx, fy, fw, fh, "#ffffff", alpha * 0.62, "double");
+      // Vermont — Exact Image 1 Forest Green & White Pine Tree background (clean, no date decals!)
+      const vtBgImg = getStateArtImage("vtBg");
+      if (vtBgImg) {
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, alpha + 0.08);
+        ctx.drawImage(vtBgImg, fx, fy, fw, fh);
+        ctx.restore();
+      } else {
+        ctx.fillStyle = "#064e31";
+        ctx.fillRect(fx, fy, fw, fh);
+      }
+      drawStampedAluminumRim(ctx, fx, fy, fw, fh, alpha * 0.28);
       break;
     }
 
@@ -3519,7 +3518,7 @@ export function drawDetailedUsStateBackground(ctx, fx, fy, fw, fh, d, st) {
   }
 
   // Subtle authentic registration corner tab accent (CA, MA, NH draw their own exact photo-authentic decals)
-  if (!["CA", "MA", "NH", "NY", "TX", "FL", "CO", "AZ", "HI", "NC", "CT", "AL", "AR", "DE", "AK", "DC", "GA", "ID", "IL", "IN", "IA", "KS", "KY", "LA", "ME", "MD", "MI", "MN", "MS", "MO", "MT", "NE", "NV", "NJ", "ND", "NM", "OH", "OK", "OR", "PA", "RI", "SC", "SD", "TN", "UT"].includes(code)) {
+  if (!["CA", "MA", "NH", "NY", "TX", "FL", "CO", "AZ", "HI", "NC", "CT", "AL", "AR", "DE", "AK", "DC", "GA", "ID", "IL", "IN", "IA", "KS", "KY", "LA", "ME", "MD", "MI", "MN", "MS", "MO", "MT", "NE", "NV", "NJ", "ND", "NM", "OH", "OK", "OR", "PA", "RI", "SC", "SD", "TN", "UT", "VT"].includes(code)) {
     drawCornerRegistrationTab(ctx, fx, fy, fw, fh, st?.text || accent, alpha * 0.2);
   }
 

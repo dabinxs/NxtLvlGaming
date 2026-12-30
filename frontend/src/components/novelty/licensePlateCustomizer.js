@@ -57,7 +57,7 @@ export const US_STATES_PLATES = [
   { code: "SD", name: "South Dakota", slogan: "GREAT FACES. GREAT PLACES.", topText: "", bottomText: "", sampleMain: "1NU 656", bgTop: "#0066cc", bgBottom: "#d6d3ce", accent: "#dc2626", text: "#122e66", topColor: "#dc2626", bottomColor: "#dc2626", bar: "#0066cc", landmark: "Mount Rushmore · Great Faces", authenticPlate: true, noBorder: true },
   { code: "TN", name: "Tennessee", slogan: "THE VOLUNTEER STATE", topText: "", bottomText: "", sampleMain: "TEN 1796", bgTop: "#081c4b", bgBottom: "#051238", accent: "#ef4444", text: "#ffffff", topColor: "#ffffff", bottomColor: "#ffffff", bar: "#ffffff", landmark: "Midnight Navy & Tri-Star", authenticPlate: true, noBorder: true },
   { code: "UT", name: "Utah", slogan: "LIFE ELEVATED", topText: "", bottomText: "", sampleMain: "Z82 2AA", bgTop: "#38bdf8", bgBottom: "#ea580c", accent: "#ea580c", text: "#0a2a72", topColor: "#0b0d12", bottomColor: "#0b0d12", bar: "#ea580c", landmark: "Delicate Arch · Life Elevated", authenticPlate: true, noBorder: true },
-  { code: "VT", name: "Vermont", slogan: "GREEN MOUNTAIN STATE", bgTop: "#15803d", bgBottom: "#14532d", accent: "#86efac", text: "#ffffff", topColor: "#ffffff", bottomColor: "#fef08a", bar: "#f8fafc", landmark: "Green Mountains & Maple" },
+  { code: "VT", name: "Vermont", slogan: "Green Mountain State", topText: "", bottomText: "", sampleMain: "4CB 3A", bgTop: "#064e31", bgBottom: "#053f27", accent: "#ffffff", text: "#ffffff", topColor: "#ffffff", bottomColor: "#ffffff", bar: "#ffffff", landmark: "Forest Green · Pine Tree", authenticPlate: true, noBorder: true },
   { code: "VA", name: "Virginia", slogan: "VIRGINIA IS FOR LOVERS", bgTop: "#ffffff", bgBottom: "#eff6ff", accent: "#dc2626", text: "#1e3a8a", topColor: "#1e3a8a", bottomColor: "#dc2626", bar: "#dc2626", landmark: "Blue Ridge & Dogwood" },
   { code: "WA", name: "Washington", slogan: "EVERGREEN STATE", bgTop: "#bae6fd", bgBottom: "#f8fafc", accent: "#15803d", text: "#1e3a8a", topColor: "#1e3a8a", bottomColor: "#14532d", bar: "#15803d", landmark: "Mount Rainier" },
   { code: "WV", name: "West Virginia", slogan: "WILD, WONDERFUL", bgTop: "#f8fafc", bgBottom: "#fefce8", accent: "#1e3a8a", text: "#1e3a8a", topColor: "#facc15", bottomColor: "#1e3a8a", bar: "#eab308", landmark: "New River Gorge Bridge" },
@@ -2051,6 +2051,8 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
       ? 0.52
       : useAuthenticStateFonts && stCode === "UT"
       ? 0.56
+      : useAuthenticStateFonts && stCode === "VT"
+      ? 0.525
       : useAuthenticStateFonts && stCode === "MA"
       ? 0.52
       : useAuthenticStateFonts && stCode === "NH"
@@ -2285,7 +2287,7 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
         if (key === "main") return `400 ${px}px "Oswald", "Arial Narrow", sans-serif`;
         return `700 ${px}px "Playfair Display", Georgia, serif`;
       }
-      if (stCode === "ME" || stCode === "MD" || stCode === "MI" || stCode === "MN" || stCode === "MS" || stCode === "MO" || stCode === "MT" || stCode === "NE" || stCode === "NV" || stCode === "NJ" || stCode === "ND" || stCode === "NM" || stCode === "OH" || stCode === "OK" || stCode === "OR" || stCode === "PA" || stCode === "RI" || stCode === "SC" || stCode === "SD" || stCode === "TN" || stCode === "UT") {
+      if (stCode === "ME" || stCode === "MD" || stCode === "MI" || stCode === "MN" || stCode === "MS" || stCode === "MO" || stCode === "MT" || stCode === "NE" || stCode === "NV" || stCode === "NJ" || stCode === "ND" || stCode === "NM" || stCode === "OH" || stCode === "OK" || stCode === "OR" || stCode === "PA" || stCode === "RI" || stCode === "SC" || stCode === "SD" || stCode === "TN" || stCode === "UT" || stCode === "VT") {
         if (key === "main") return `400 ${px}px "Oswald", "Arial Narrow", sans-serif`;
         return `700 ${px}px "Playfair Display", Georgia, serif`;
       }
@@ -2317,13 +2319,13 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
     }
 
     // Authentic Kansas main plate text ("TDA 505") split cleanly on either side of the Kansas Capitol dome!
-    if (useAuthenticStateFonts && ["KS", "KY", "LA", "MI", "MS", "MO", "NE", "NJ", "ND", "NM", "OR", "PA", "RI", "SC", "SD", "TN", "UT"].includes(stCode) && key === "main" && /\s+/.test(text)) {
+    if (useAuthenticStateFonts && ["KS", "KY", "LA", "MI", "MS", "MO", "NE", "NJ", "ND", "NM", "OR", "PA", "RI", "SC", "SD", "TN", "UT", "VT"].includes(stCode) && key === "main" && /\s+/.test(text)) {
       const parts = text.split(/\s+/);
       const leftWord = parts[0];
       const rightWord = parts.slice(1).join(" ");
-      const halfMaxW = stCode === "MS" || stCode === "SC" ? fw * 0.31 : stCode === "NM" ? fw * 0.3 : stCode === "OR" || stCode === "TN" ? fw * 0.34 : fw * 0.37;
-      const leftRatio = stCode === "MS" ? 0.19 : stCode === "SC" ? 0.215 : stCode === "NM" ? 0.205 : stCode === "OR" || stCode === "TN" ? 0.225 : 0.245;
-      const rightRatio = stCode === "MS" ? 0.81 : stCode === "SC" ? 0.785 : stCode === "NM" ? 0.795 : stCode === "OR" || stCode === "TN" ? 0.775 : 0.755;
+      const halfMaxW = stCode === "MS" || stCode === "SC" ? fw * 0.31 : stCode === "NM" ? fw * 0.3 : stCode === "OR" || stCode === "TN" || stCode === "VT" ? fw * 0.34 : fw * 0.37;
+      const leftRatio = stCode === "MS" ? 0.19 : stCode === "SC" ? 0.215 : stCode === "NM" ? 0.205 : stCode === "OR" || stCode === "TN" || stCode === "VT" ? 0.225 : 0.245;
+      const rightRatio = stCode === "MS" ? 0.81 : stCode === "SC" ? 0.785 : stCode === "NM" ? 0.795 : stCode === "OR" || stCode === "TN" || stCode === "VT" ? 0.775 : 0.755;
       const ksPx = Math.round(fitSize(leftWord.length >= rightWord.length ? leftWord : rightWord, fh * 0.37 * mainScale, halfMaxW, 0.44));
       octx.font = getRowFontSpec("main", ksPx);
       if ("letterSpacing" in octx) octx.letterSpacing = `${5 * (fw / 560)}px`;
@@ -2332,7 +2334,7 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
           octx.save();
           octx.lineWidth = Math.max(3, ksPx * 0.048);
           octx.lineJoin = "round";
-          octx.strokeStyle = stCode === "NM" ? "rgba(6,78,99,0.55)" : stCode === "TN" ? "rgba(4,15,45,0.72)" : "rgba(255,255,255,0.92)";
+          octx.strokeStyle = stCode === "NM" ? "rgba(6,78,99,0.55)" : stCode === "TN" ? "rgba(4,15,45,0.72)" : stCode === "VT" ? "rgba(4,47,28,0.72)" : "rgba(255,255,255,0.92)";
           octx.shadowColor = "rgba(15,23,42,0.34)";
           octx.shadowBlur = 5;
           octx.shadowOffsetX = 2.5;
