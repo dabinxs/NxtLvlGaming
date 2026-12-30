@@ -44,7 +44,7 @@ export const US_STATES_PLATES = [
   { code: "MO", name: "Missouri", slogan: "SHOW ME STATE", topText: "", bottomText: "", sampleMain: "FF2 C9E", bgTop: "#eef2f6", bgBottom: "#6cc5f0", accent: "#0d2d74", text: "#0d2d74", topColor: "#0d2d74", bottomColor: "#0d2d74", bar: "#0d2d74", landmark: "Show Me State & Bluebird", authenticPlate: true, defaultMainSize: 1.04, noBorder: true },
   { code: "MT", name: "Montana", slogan: "Big Sky", topText: "", bottomText: "", sampleMain: "2P·2653S", bgTop: "#005eab", bgBottom: "#f5eedc", accent: "#f59e0b", text: "#0c1a48", topColor: "#f5eedc", bottomColor: "#005eab", bar: "#005eab", landmark: "Big Sky Sunset & Steer Skull", authenticPlate: true, defaultMainSize: 1.04, noBorder: true },
   { code: "NE", name: "Nebraska", slogan: "CORNHUSKER STATE", topText: "", bottomText: "", sampleMain: "567 AND", bgTop: "#facc15", bgBottom: "#f2f1eb", accent: "#c8102e", text: "#102472", topColor: "#c8102e", bottomColor: "#102472", bar: "#102472", landmark: "Chimney Rock & Skyline Sunset", authenticPlate: true, defaultMainSize: 1.04, noBorder: true },
-  { code: "NV", name: "Nevada", slogan: "HOME MEANS NEVADA", bgTop: "#7dd3fc", bgBottom: "#fed7aa", accent: "#0369a1", text: "#0f172a", topColor: "#0c4a6e", bottomColor: "#ffffff", bar: "#0369a1", landmark: "Sierra Nevada Twilight" },
+  { code: "NV", name: "Nevada", slogan: "THE SILVER STATE", topText: "", bottomText: "", sampleMain: "284·NXY", bgTop: "#f97316", bgBottom: "#0c4a6e", accent: "#0a1d5e", text: "#0a1d5e", topColor: "#0a1d5e", bottomColor: "#ffffff", bar: "#0a1d5e", landmark: "Sierra Sunset · The Silver State", authenticPlate: true, defaultMainSize: 1.06, noBorder: true },
   { code: "NJ", name: "New Jersey", slogan: "GARDEN STATE", bgTop: "#fde68a", bgBottom: "#fefce8", accent: "#ca8a04", text: "#0f172a", topColor: "#713f12", bottomColor: "#1e3a8a", bar: "#ca8a04", landmark: "Cape May Lighthouse" },
   { code: "NM", name: "New Mexico", slogan: "LAND OF ENCHANTMENT", bgTop: "#fde047", bgBottom: "#facc15", accent: "#b91c1c", text: "#b91c1c", topColor: "#b91c1c", bottomColor: "#b91c1c", bar: "#b91c1c", landmark: "Zia Sun Symbol" },
   { code: "ND", name: "North Dakota", slogan: "PEACE GARDEN STATE", bgTop: "#7dd3fc", bgBottom: "#fde68a", accent: "#b45309", text: "#0f172a", topColor: "#0c4a6e", bottomColor: "#78350f", bar: "#0369a1", landmark: "Badlands & Bison" },
@@ -2023,6 +2023,8 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
       ? 0.54
       : useAuthenticStateFonts && stCode === "NE"
       ? 0.615
+      : useAuthenticStateFonts && stCode === "NV"
+      ? 0.54
       : useAuthenticStateFonts && stCode === "MA"
       ? 0.52
       : useAuthenticStateFonts && stCode === "NH"
@@ -2256,7 +2258,7 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
         if (key === "main") return `600 ${px}px "Oswald", "Arial Narrow", sans-serif`;
         return `700 ${px}px "Playfair Display", Georgia, serif`;
       }
-      if (stCode === "ME" || stCode === "MD" || stCode === "MI" || stCode === "MN" || stCode === "MS" || stCode === "MO" || stCode === "MT" || stCode === "NE") {
+      if (stCode === "ME" || stCode === "MD" || stCode === "MI" || stCode === "MN" || stCode === "MS" || stCode === "MO" || stCode === "MT" || stCode === "NE" || stCode === "NV") {
         if (key === "main") return `600 ${px}px "Oswald", "Arial Narrow", sans-serif`;
         return `700 ${px}px "Playfair Display", Georgia, serif`;
       }

@@ -17,6 +17,7 @@ const STATE_ART_URLS = {
   moBg: "/novelty-templates/mo-plate-bg.png",
   mtBg: "/novelty-templates/mt-plate-bg.png",
   neBg: "/novelty-templates/ne-plate-bg.png",
+  nvBg: "/novelty-templates/nv-plate-bg.png",
 };
 const stateArtImages = {};
 const stateArtReadyListeners = new Set();
@@ -2782,25 +2783,22 @@ export function drawDetailedUsStateBackground(ctx, fx, fy, fw, fh, d, st) {
     }
 
     case "NV": {
-      // Nevada — Dramatic Sierra Nevada sunset desert ridges + silver-blue alpine twilight & glowing Battle Born star
-      const nvGrad = ctx.createLinearGradient(fx, fy, fx, fy + fh);
-      nvGrad.addColorStop(0, c1);
-      nvGrad.addColorStop(0.52, c2);
-      nvGrad.addColorStop(1, "#0369a1");
-      ctx.fillStyle = nvGrad;
-      ctx.fillRect(fx, fy, fw, fh);
-
-      drawMountainRange(
-        ctx, fx, fy, fw, fh,
-        [[0, 0.78], [0.2, 0.52], [0.38, 0.72], [0.58, 0.48], [0.78, 0.7], [0.92, 0.54], [1, 0.76]],
-        "#0c4a6e", alpha * 0.38, "#fef3c7"
-      );
-      ctx.save();
-      ctx.fillStyle = "#ffffff";
-      ctx.globalAlpha = alpha * 0.45;
-      drawStar(ctx, fx + fw * 0.13, fy + fh * 0.28, fh * 0.08 * scale, fh * 0.034 * scale, 5);
-      ctx.fill();
-      ctx.restore();
+      // Nevada — Exact Image 1 Sierra Nevada Sunset & The Silver State background (clean, no date decals!)
+      const nvBgImg = getStateArtImage("nvBg");
+      if (nvBgImg) {
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, alpha + 0.08);
+        ctx.drawImage(nvBgImg, fx, fy, fw, fh);
+        ctx.restore();
+      } else {
+        const nvFallback = ctx.createLinearGradient(fx, fy, fx, fy + fh);
+        nvFallback.addColorStop(0, c1);
+        nvFallback.addColorStop(0.55, c2);
+        nvFallback.addColorStop(1, "#0c4a6e");
+        ctx.fillStyle = nvFallback;
+        ctx.fillRect(fx, fy, fw, fh);
+      }
+      drawStampedAluminumRim(ctx, fx, fy, fw, fh, alpha * 0.45);
       break;
     }
 
@@ -3619,7 +3617,7 @@ export function drawDetailedUsStateBackground(ctx, fx, fy, fw, fh, d, st) {
   }
 
   // Subtle authentic registration corner tab accent (CA, MA, NH draw their own exact photo-authentic decals)
-  if (!["CA", "MA", "NH", "NY", "TX", "FL", "CO", "AZ", "HI", "NC", "CT", "AL", "AR", "DE", "AK", "DC", "GA", "ID", "IL", "IN", "IA", "KS", "KY", "LA", "ME", "MD", "MI", "MN", "MS", "MO", "MT", "NE"].includes(code)) {
+  if (!["CA", "MA", "NH", "NY", "TX", "FL", "CO", "AZ", "HI", "NC", "CT", "AL", "AR", "DE", "AK", "DC", "GA", "ID", "IL", "IN", "IA", "KS", "KY", "LA", "ME", "MD", "MI", "MN", "MS", "MO", "MT", "NE", "NV"].includes(code)) {
     drawCornerRegistrationTab(ctx, fx, fy, fw, fh, st?.text || accent, alpha * 0.2);
   }
 
