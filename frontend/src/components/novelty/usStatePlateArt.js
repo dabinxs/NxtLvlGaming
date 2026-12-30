@@ -27,6 +27,7 @@ const STATE_ART_URLS = {
   paBg: "/novelty-templates/pa-plate-bg.png",
   riBg: "/novelty-templates/ri-plate-bg.png",
   scBg: "/novelty-templates/sc-plate-bg.png",
+  sdBg: "/novelty-templates/sd-plate-bg.png",
 };
 const stateArtImages = {};
 const stateArtReadyListeners = new Set();
@@ -3275,20 +3276,18 @@ export function drawDetailedUsStateBackground(ctx, fx, fy, fw, fh, d, st) {
     }
 
     case "SD": {
-      // South Dakota — Iconic Mount Rushmore granite ridge silhouette + Black Hills pine horizon & prairie sunset
-      drawSunburst(ctx, fx + fw * 0.5, fy + fh * 0.48, fh * 0.44 * scale, "#fde68a", alpha * 0.55, 14);
-      // Mount Rushmore stylized 4-crest granite cliff silhouette
-      drawMountainRange(
-        ctx, fx, fy, fw, fh,
-        [
-          [0, 0.85], [0.18, 0.62], [0.28, 0.52], [0.35, 0.58], [0.43, 0.48],
-          [0.51, 0.56], [0.58, 0.49], [0.66, 0.56], [0.74, 0.52], [0.85, 0.68], [1, 0.84],
-        ],
-        "#78350f", alpha * 0.34, "#fef3c7"
-      );
-      for (let i = 0; i < 8; i += 1) {
-        drawPineTree(ctx, fx + fw * (0.06 + i * 0.125), fy + fh * 0.98, fh * 0.22, "#14532d", alpha * 0.38);
+      // South Dakota — Exact Image 1 Mount Rushmore & Great Faces. Great Places. background (clean, no date decals!)
+      const sdBgImg = getStateArtImage("sdBg");
+      if (sdBgImg) {
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, alpha + 0.08);
+        ctx.drawImage(sdBgImg, fx, fy, fw, fh);
+        ctx.restore();
+      } else {
+        ctx.fillStyle = "#0284c7";
+        ctx.fillRect(fx, fy, fw, fh);
       }
+      drawStampedAluminumRim(ctx, fx, fy, fw, fh, alpha * 0.35);
       break;
     }
 
@@ -3554,7 +3553,7 @@ export function drawDetailedUsStateBackground(ctx, fx, fy, fw, fh, d, st) {
   }
 
   // Subtle authentic registration corner tab accent (CA, MA, NH draw their own exact photo-authentic decals)
-  if (!["CA", "MA", "NH", "NY", "TX", "FL", "CO", "AZ", "HI", "NC", "CT", "AL", "AR", "DE", "AK", "DC", "GA", "ID", "IL", "IN", "IA", "KS", "KY", "LA", "ME", "MD", "MI", "MN", "MS", "MO", "MT", "NE", "NV", "NJ", "ND", "NM", "OH", "OK", "OR", "PA", "RI", "SC"].includes(code)) {
+  if (!["CA", "MA", "NH", "NY", "TX", "FL", "CO", "AZ", "HI", "NC", "CT", "AL", "AR", "DE", "AK", "DC", "GA", "ID", "IL", "IN", "IA", "KS", "KY", "LA", "ME", "MD", "MI", "MN", "MS", "MO", "MT", "NE", "NV", "NJ", "ND", "NM", "OH", "OK", "OR", "PA", "RI", "SC", "SD"].includes(code)) {
     drawCornerRegistrationTab(ctx, fx, fy, fw, fh, st?.text || accent, alpha * 0.2);
   }
 
