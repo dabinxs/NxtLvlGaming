@@ -1,6 +1,12 @@
-// Authentic New Hampshire Moose Conservation artwork loader + ready listeners
-let nhMooseImg = null;
-let nhMooseLoaded = false;
+// Authentic state plate artwork preloader (NH Moose, NY Liberty, TX Flag & Shape, FL Oranges) + ready listeners
+const STATE_ART_URLS = {
+  nhMoose: "/novelty-templates/nh-moose-art.png",
+  nyLiberty: "/novelty-templates/ny-liberty-art.png",
+  txFlag: "/novelty-templates/tx-flag-art.png",
+  txShape: "/novelty-templates/tx-shape-art.png",
+  flOranges: "/novelty-templates/fl-oranges-art.png",
+};
+const stateArtImages = {};
 const stateArtReadyListeners = new Set();
 
 export function onStateArtReady(cb) {
@@ -15,15 +21,25 @@ function notifyStateArtReady() {
   });
 }
 
+function getStateArtImage(key) {
+  if (typeof window === "undefined") return null;
+  if (!stateArtImages[key] && STATE_ART_URLS[key]) {
+    const img = new window.Image();
+    img.crossOrigin = "anonymous";
+    img._loaded = false;
+    img.onload = () => {
+      img._loaded = true;
+      notifyStateArtReady();
+    };
+    img.src = STATE_ART_URLS[key];
+    stateArtImages[key] = img;
+  }
+  const entry = stateArtImages[key];
+  return entry && entry._loaded && entry.naturalWidth > 0 ? entry : null;
+}
+
 function ensureNhMooseLoaded() {
-  if (typeof window === "undefined" || nhMooseImg) return;
-  nhMooseImg = new window.Image();
-  nhMooseImg.crossOrigin = "anonymous";
-  nhMooseImg.onload = () => {
-    nhMooseLoaded = true;
-    notifyStateArtReady();
-  };
-  nhMooseImg.src = "/novelty-templates/nh-moose-art.png";
+  Object.keys(STATE_ART_URLS).forEach((k) => getStateArtImage(k));
 }
 
 if (typeof window !== "undefined") {
@@ -499,6 +515,21 @@ export function getAuthenticStateDecalBoxes(fx, fy, fw, fh, code) {
       regYear: { x: fx + fw * 0.864, y: fy + fh * 0.745, w: fw * 0.092, h: fh * 0.185 },
     };
   }
+  if (code === "NY") {
+    return {
+      regYear: { x: fx + fw * 0.565, y: fy + fh * 0.30, w: fw * 0.375, h: fh * 0.46 },
+    };
+  }
+  if (code === "TX") {
+    return {
+      regYear: { x: fx + fw * 0.505, y: fy + fh * 0.31, w: fw * 0.435, h: fh * 0.47 },
+    };
+  }
+  if (code === "FL") {
+    return {
+      regYear: { x: fx + fw * 0.52, y: fy + fh * 0.27, w: fw * 0.42, h: fh * 0.50 },
+    };
+  }
   return null;
 }
 
@@ -873,40 +904,49 @@ export function drawDetailedUsStateBackground(ctx, fx, fy, fw, fh, d, st) {
     }
 
     case "FL": {
-      // Florida — Iconic centered glowing Florida Oranges & white orange blossoms + green leaves + turquoise wave
-      drawSunburst(ctx, fx + fw * 0.5, fy + fh * 0.52, fh * 0.46 * scale, "#fde047", alpha * 0.45, 16);
-      const cx = fx + fw * 0.5;
-      const cy = fy + fh * 0.52;
-      const r = fh * 0.21 * scale;
+      // Florida — Exact Classic photo template: crisp white enamel, forest green perimeter border,
+      // embossed inner rim, authentic center Florida oranges & blossoms (NO top-right "Classic" watermark!)
+      const flGrad = ctx.createLinearGradient(fx, fy, fx, fy + fh);
+      flGrad.addColorStop(0, c1);
+      flGrad.addColorStop(1, c2);
+      ctx.fillStyle = flGrad;
+      ctx.fillRect(fx, fy, fw, fh);
+
+      // Forest green outer rounded perimeter border
       ctx.save();
-      // Glossy Florida oranges
-      [[-r * 0.48, r * 0.14, r * 0.92], [r * 0.48, -r * 0.04, r]].forEach(([ox, oy, or]) => {
-        const og = ctx.createRadialGradient(cx + ox - or * 0.3, cy + oy - or * 0.3, or * 0.1, cx + ox, cy + oy, or);
-        og.addColorStop(0, "#fdba74");
-        og.addColorStop(0.55, accent);
-        og.addColorStop(1, "#c2410c");
-        ctx.fillStyle = og;
-        ctx.globalAlpha = alpha * 0.58;
-        ctx.beginPath();
-        ctx.arc(cx + ox, cy + oy, or, 0, Math.PI * 2);
-        ctx.fill();
-      });
-      // Emerald citrus leaves
-      ctx.fillStyle = "#15803d";
-      ctx.globalAlpha = alpha * 0.62;
-      [[-0.7, -0.7, -0.6], [0.72, -0.8, 0.5], [0.1, -0.92, 0.1]].forEach(([lx, ly, rot]) => {
+      const br = Math.min(fw, fh) * 0.065;
+      ctx.strokeStyle = d.borderColor || "#244c2e";
+      ctx.lineWidth = Math.max(5, fh * 0.024);
+      ctx.beginPath();
+      ctx.roundRect(fx + fw * 0.012, fy + fh * 0.024, fw * 0.976, fh * 0.952, br);
+      ctx.stroke();
+      ctx.restore();
+
+      drawStampedAluminumRim(ctx, fx, fy, fw, fh, alpha * 0.55);
+
+      // Authentic center Florida oranges & white blossoms illustration
+      const flArt = getStateArtImage("flOranges");
+      if (flArt) {
         ctx.save();
-        ctx.translate(cx + lx * r, cy + ly * r);
-        ctx.rotate(rot);
+        ctx.globalAlpha = Math.min(1, alpha + 0.08);
+        ctx.drawImage(
+          flArt,
+          fx + fw * 0.344,
+          fy + fh * 0.305,
+          fw * 0.172 * Math.min(1.15, scale),
+          fh * 0.425 * Math.min(1.15, scale)
+        );
+        ctx.restore();
+      } else {
+        // Fallback citrus glow while PNG loads
+        ctx.save();
+        ctx.fillStyle = "#f97316";
+        ctx.globalAlpha = alpha * 0.75;
         ctx.beginPath();
-        ctx.ellipse(0, 0, r * 0.52, r * 0.22, 0, 0, Math.PI * 2);
+        ctx.arc(fx + fw * 0.42, fy + fh * 0.54, fh * 0.14, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
-      });
-      ctx.restore();
-      drawBlossom(ctx, cx - r * 0.95, cy + r * 0.3, r * 0.38, "#ffffff", "#facc15", 5, alpha * 0.65);
-      drawBlossom(ctx, cx + r * 0.95, cy + r * 0.45, r * 0.34, "#ffffff", "#facc15", 5, alpha * 0.65);
-      drawWaveBand(ctx, fx, fy, fw, fh, 0.87, 0.022, 3.5, 0.5, "#10b981", alpha * 0.26);
+      }
       break;
     }
 
@@ -1429,11 +1469,12 @@ export function drawDetailedUsStateBackground(ctx, fx, fy, fw, fh, d, st) {
       ctx.restore();
 
       // Authentic illustrated New Hampshire Moose on mossy rocky shoreline (left flank)
-      if (nhMooseImg && nhMooseLoaded && nhMooseImg.naturalWidth > 0) {
+      const mooseArt = getStateArtImage("nhMoose");
+      if (mooseArt) {
         ctx.save();
         ctx.globalAlpha = Math.min(1, alpha + 0.08);
         ctx.drawImage(
-          nhMooseImg,
+          mooseArt,
           fx + fw * 0.014,
           fy + fh * 0.135,
           fw * 0.278 * Math.min(1.15, scale),
@@ -1555,30 +1596,46 @@ export function drawDetailedUsStateBackground(ctx, fx, fy, fw, fh, d, st) {
     }
 
     case "NY": {
-      // New York — Iconic Excelsior Navy & Empire Gold bands + Statue of Liberty crown/torch & NYC skyline + Niagara mist
+      // New York — Exact Classic Liberty photo template: crisp white enamel, navy outer perimeter border,
+      // bold crimson top & bottom stripes, iconic red Statue of Liberty center graphic (NO top-right "Classic" text!)
+      const nyGrad = ctx.createLinearGradient(fx, fy, fx, fy + fh);
+      nyGrad.addColorStop(0, c1);
+      nyGrad.addColorStop(1, c2);
+      ctx.fillStyle = nyGrad;
+      ctx.fillRect(fx, fy, fw, fh);
+
+      // Bold crimson top & bottom horizontal accent bars inside the navy perimeter border
       ctx.save();
-      ctx.fillStyle = "#0f2859";
-      ctx.globalAlpha = alpha * 0.9;
-      ctx.fillRect(fx, fy, fw, fh * 0.22);
-      ctx.fillRect(fx, fy + fh * 0.81, fw, fh * 0.19);
-      ctx.fillStyle = "#facc15";
-      ctx.fillRect(fx, fy + fh * 0.21, fw, fh * 0.032);
-      ctx.fillRect(fx, fy + fh * 0.785, fw, fh * 0.03);
+      ctx.fillStyle = accent || "#c92a2a";
+      ctx.globalAlpha = alpha;
+      ctx.fillRect(fx + fw * 0.015, fy + fh * 0.038, fw * 0.97, fh * 0.038);
+      ctx.fillRect(fx + fw * 0.015, fy + fh * 0.924, fw * 0.97, fh * 0.038);
+
+      // Crisp navy blue outer rounded perimeter border
+      const br = Math.min(fw, fh) * 0.065;
+      ctx.strokeStyle = d.borderColor || "#284b86";
+      ctx.lineWidth = Math.max(5, fh * 0.024);
+      ctx.beginPath();
+      ctx.roundRect(fx + fw * 0.012, fy + fh * 0.022, fw * 0.976, fh * 0.956, br);
+      ctx.stroke();
       ctx.restore();
 
-      drawSkyline(
-        ctx, fx, fy, fw, fh,
-        [
-          [0.08, 0.04, 0.28, 0],
-          [0.13, 0.048, 0.42, 0.14], // One WTC
-          [0.185, 0.04, 0.3, 0],
-          [0.75, 0.04, 0.31, 0],
-          [0.798, 0.05, 0.44, 0.16], // Empire State Building
-          [0.855, 0.04, 0.26, 0],
-        ],
-        "#0f2859",
-        alpha * 0.24
-      );
+      drawStampedAluminumRim(ctx, fx, fy, fw, fh, alpha * 0.5);
+
+      // Iconic red Statue of Liberty center graphic
+      const nyArt = getStateArtImage("nyLiberty");
+      if (nyArt) {
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, alpha + 0.08);
+        ctx.drawImage(
+          nyArt,
+          fx + fw * 0.445,
+          fy + fh * 0.145,
+          fw * 0.135 * Math.min(1.15, scale),
+          fh * 0.65 * Math.min(1.15, scale)
+        );
+        ctx.restore();
+      }
       break;
     }
 
@@ -1848,27 +1905,55 @@ export function drawDetailedUsStateBackground(ctx, fx, fy, fw, fh, d, st) {
     }
 
     case "TX": {
-      // Texas — Crisp iconic Lone Star emblem + subtle Texas desert/hill-country sunset & red-white-blue heritage frame
+      // Texas — Exact Classic photo template: crisp white enamel, navy blue perimeter border,
+      // top-left waving Texas flag + center red Texas state silhouette (NO top-right "Classic" watermark!)
+      const txGrad = ctx.createLinearGradient(fx, fy, fx, fy + fh);
+      txGrad.addColorStop(0, c1);
+      txGrad.addColorStop(1, c2);
+      ctx.fillStyle = txGrad;
+      ctx.fillRect(fx, fy, fw, fh);
+
+      // Crisp navy blue outer rounded perimeter border
       ctx.save();
-      ctx.fillStyle = "#1e3a8a";
-      ctx.globalAlpha = alpha * 0.22;
-      ctx.fillRect(fx, fy, fw * 0.24, fh);
-      ctx.fillStyle = "#dc2626";
-      ctx.globalAlpha = alpha * 0.16;
-      ctx.fillRect(fx + fw * 0.24, fy + fh * 0.52, fw * 0.76, fh * 0.48);
-
-      // Iconic bold Lone Star on left + subtle big ghost star in center
-      ctx.fillStyle = "#1e3a8a";
-      ctx.globalAlpha = alpha * 0.52;
-      drawStar(ctx, fx + fw * 0.12, fy + fh * 0.51, fh * 0.17 * scale, fh * 0.072 * scale, 5);
-      ctx.fill();
-
-      ctx.fillStyle = accent;
-      ctx.globalAlpha = alpha * 0.1;
-      drawStar(ctx, fx + fw * 0.5, fy + fh * 0.52, fh * 0.38 * scale, fh * 0.16 * scale, 5);
-      ctx.fill();
+      const br = Math.min(fw, fh) * 0.065;
+      ctx.strokeStyle = d.borderColor || "#284b86";
+      ctx.lineWidth = Math.max(5, fh * 0.024);
+      ctx.beginPath();
+      ctx.roundRect(fx + fw * 0.012, fy + fh * 0.024, fw * 0.976, fh * 0.952, br);
+      ctx.stroke();
       ctx.restore();
-      drawAuthenticHeaderTrim(ctx, fx, fy, fw, fh, "#0f172a", alpha * 0.42, "double");
+
+      drawStampedAluminumRim(ctx, fx, fy, fw, fh, alpha * 0.55);
+
+      // Top-left waving Texas flag
+      const txFlagArt = getStateArtImage("txFlag");
+      if (txFlagArt) {
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, alpha + 0.08);
+        ctx.drawImage(
+          txFlagArt,
+          fx + fw * 0.235,
+          fy + fh * 0.068,
+          fw * 0.215 * Math.min(1.15, scale),
+          fh * 0.26 * Math.min(1.15, scale)
+        );
+        ctx.restore();
+      }
+
+      // Center red Texas state silhouette
+      const txShapeArt = getStateArtImage("txShape");
+      if (txShapeArt) {
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, alpha + 0.08);
+        ctx.drawImage(
+          txShapeArt,
+          fx + fw * 0.392,
+          fy + fh * 0.485,
+          fw * 0.106 * Math.min(1.15, scale),
+          fh * 0.195 * Math.min(1.15, scale)
+        );
+        ctx.restore();
+      }
       break;
     }
 
@@ -2044,7 +2129,7 @@ export function drawDetailedUsStateBackground(ctx, fx, fy, fw, fh, d, st) {
   }
 
   // Subtle authentic registration corner tab accent (CA, MA, NH draw their own exact photo-authentic decals)
-  if (!["CA", "MA", "NH"].includes(code)) {
+  if (!["CA", "MA", "NH", "NY", "TX", "FL"].includes(code)) {
     drawCornerRegistrationTab(ctx, fx, fy, fw, fh, st?.text || accent, alpha * 0.2);
   }
 

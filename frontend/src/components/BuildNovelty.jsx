@@ -3344,7 +3344,7 @@ const BuildNovelty = () => {
     if (selectedProductId !== "license-plate" || advancedProductPreview) return null;
     const hasRegDecals =
       plateDesign.category === "Modern US (50 States)" &&
-      ["CA", "MA", "NH"].includes(plateDesign.usStateCode);
+      ["CA", "MA", "NH", "NY", "TX", "FL"].includes(plateDesign.usStateCode);
     if (!activePlateTextKey) {
       return (
         <div
@@ -3392,27 +3392,40 @@ const BuildNovelty = () => {
 
   const renderPlateInlineTextBar = () => {
     if (selectedProductId !== "license-plate" || advancedProductPreview) return null;
-    const hasRegDecals =
+    const hasMonthDecal =
       plateDesign.category === "Modern US (50 States)" &&
       ["CA", "MA", "NH"].includes(plateDesign.usStateCode);
+    const hasYearDecal =
+      plateDesign.category === "Modern US (50 States)" &&
+      ["CA", "MA", "NH", "NY", "TX", "FL"].includes(plateDesign.usStateCode);
+    const isSplitDateState =
+      plateDesign.category === "Modern US (50 States)" &&
+      ["NY", "TX", "FL"].includes(plateDesign.usStateCode);
     const defaultMonthVal =
       plateDesign.usStateCode === "MA" ? "FEB" : plateDesign.usStateCode === "CA" ? "MAR" : "2";
-    const defaultYearVal = plateDesign.usStateCode === "MA" ? "26" : "2026";
+    const defaultYearVal =
+      plateDesign.usStateCode === "MA"
+        ? "26"
+        : plateDesign.usStateCode === "NY"
+        ? "1788"
+        : plateDesign.usStateCode === "TX" || plateDesign.usStateCode === "FL"
+        ? "1845"
+        : "2026";
     const defaultYearBgVal =
       plateDesign.usStateCode === "MA" ? "#d9ad07" : plateDesign.usStateCode === "CA" ? "#14b8a6" : "#dfc053";
 
-    // Clean 1-tap quick picker before clicking any word or Month/Date sticker on the plate
+    // Clean 1-tap quick picker before clicking any word or Month/Date on the plate
     if (!activePlateTextKey) {
       const quickRows = [
         ["top", "Top", plateDesign.top || "Add top text"],
         ["main", "Main", plateDesign.main || "Add main text"],
-        ["bottom", "Bottom", plateDesign.bottom || "Add bottom text"],
-        ...(hasRegDecals
-          ? [
-              ["regMonth", "Month", (plateDesign.regMonth !== undefined ? plateDesign.regMonth : defaultMonthVal) || "None"],
-              ["regYear", "Date", (plateDesign.regYear !== undefined ? plateDesign.regYear : defaultYearVal) || "None"],
-            ]
+        ...(hasYearDecal
+          ? [["regYear", "Date", (plateDesign.regYear !== undefined ? plateDesign.regYear : defaultYearVal) || "None"]]
           : []),
+        ...(hasMonthDecal
+          ? [["regMonth", "Month", (plateDesign.regMonth !== undefined ? plateDesign.regMonth : defaultMonthVal) || "None"]]
+          : []),
+        ["bottom", "Bottom", plateDesign.bottom || "Add bottom text"],
       ];
       return (
         <div
@@ -3448,8 +3461,9 @@ const BuildNovelty = () => {
     const tabItems = [
       ["top", "Top"],
       ["main", "Main"],
+      ...(hasYearDecal ? [["regYear", "Date"]] : []),
+      ...(hasMonthDecal ? [["regMonth", "Month"]] : []),
       ["bottom", "Bottom"],
-      ...(hasRegDecals ? [["regMonth", "Month"], ["regYear", "Date"]] : []),
     ];
 
     if (isDecalKey) {
@@ -3467,6 +3481,10 @@ const BuildNovelty = () => {
           : plateDesign.usStateCode === "CA"
           ? "#163b8c"
           : "#275d38"
+        : plateDesign.usStateCode === "FL"
+        ? "#244c2e"
+        : plateDesign.usStateCode === "NY" || plateDesign.usStateCode === "TX"
+        ? "#284b86"
         : "#111827";
       const quickOptions = isMonth
         ? plateDesign.usStateCode === "NH"
@@ -3474,6 +3492,10 @@ const BuildNovelty = () => {
           : ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"]
         : plateDesign.usStateCode === "MA"
         ? ["24", "25", "26", "27", "28", "11"]
+        : plateDesign.usStateCode === "NY"
+        ? ["1788", "2026", "2025", "2024", "2000", "1999"]
+        : plateDesign.usStateCode === "TX" || plateDesign.usStateCode === "FL"
+        ? ["1845", "2026", "2025", "2024", "2000", "1999"]
         : ["2024", "2025", "2026", "2027", "2028", "2012"];
 
       return (
@@ -3548,7 +3570,7 @@ const BuildNovelty = () => {
               />
             </label>
 
-            {!isMonth && (
+            {!isMonth && !isSplitDateState && (
               <label className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-[#030a14] px-2 py-1 text-[10px] font-semibold text-white/80 cursor-pointer">
                 <span>Sticker</span>
                 <input

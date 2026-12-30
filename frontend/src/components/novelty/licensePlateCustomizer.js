@@ -15,9 +15,9 @@ export const US_STATES_PLATES = [
   { code: "NH", name: "New Hampshire", slogan: "LIVE FREE OR DIE", topText: "LIVE FREE OR DIE", bottomText: "New Hampshire", sampleMain: "50H04", bgTop: "#eef4f8", bgBottom: "#d8eaf5", accent: "#275d38", text: "#0d8c57", topColor: "#275d38", bottomColor: "#2b6447", bar: "#275d38", landmark: "Moose Conservation Plate", authenticPlate: true, defaultMonth: "2", defaultYear: "2026", defaultYearBg: "#dfc053", defaultMainX: 0.135, defaultMainY: -0.04, defaultMainSize: 0.96, topScaleMult: 1.08, bottomScaleMult: 1.35, noBorder: true },
   { code: "MA", name: "Massachusetts", slogan: "The Spirit of America", topText: "Massachusetts", bottomText: "The Spirit of America", sampleMain: "99N K92", bgTop: "#f1f3f6", bgBottom: "#e5e8ed", accent: "#b8141a", text: "#b8141a", topColor: "#0057b8", bottomColor: "#0057b8", bar: "#0057b8", landmark: "The Spirit of America", authenticPlate: true, defaultMonth: "FEB", defaultYear: "26", defaultYearBg: "#d9ad07", topScaleMult: 1.62, bottomScaleMult: 1.36, noBorder: true },
   { code: "CA", name: "California", slogan: "Golden State", topText: "California", bottomText: "", sampleMain: "6MBV006", bgTop: "#eff1f4", bgBottom: "#e4e7ec", accent: "#c61d14", text: "#0d2864", topColor: "#c61d14", bottomColor: "#0d2864", bar: "#0d2864", landmark: "Classic Red Script Plate", authenticPlate: true, defaultMonth: "MAR", defaultYear: "2026", defaultYearBg: "#14b8a6", defaultMainY: 0.08, topScaleMult: 2.0, noBorder: true },
-  { code: "NY", name: "New York", slogan: "EXCELSIOR", bgTop: "#f8fafc", bgBottom: "#e2e8f0", accent: "#0f2859", text: "#0f2859", topColor: "#facc15", bottomColor: "#facc15", bar: "#0f2859", landmark: "NYC Skyline & Empire Gold" },
-  { code: "FL", name: "Florida", slogan: "SUNSHINE STATE", bgTop: "#ecfdf5", bgBottom: "#fff7ed", accent: "#f97316", text: "#047857", topColor: "#047857", bottomColor: "#ea580c", bar: "#f97316", landmark: "Florida Citrus & Blossoms" },
-  { code: "TX", name: "Texas", slogan: "THE LONE STAR STATE", bgTop: "#f8fafc", bgBottom: "#f1f5f9", accent: "#1e3a8a", text: "#0f172a", topColor: "#1e3a8a", bottomColor: "#b91c1c", bar: "#dc2626", landmark: "Lone Star Heritage" },
+  { code: "NY", name: "New York", slogan: "EMPIRE STATE", topText: "NEW YORK", bottomText: "EMPIRE STATE", sampleMain: "EST-", bgTop: "#ffffff", bgBottom: "#f8fafc", accent: "#c92a2a", text: "#284b86", topColor: "#284b86", bottomColor: "#284b86", bar: "#284b86", landmark: "Classic Liberty Plate", authenticPlate: true, splitMainDate: true, defaultYear: "1788", topScaleMult: 1.55, bottomScaleMult: 1.25, noBorder: true },
+  { code: "FL", name: "Florida", slogan: "SUNSHINE STATE", topText: "FLORIDA", bottomText: "SUNSHINE STATE", sampleMain: "EST", bgTop: "#ffffff", bgBottom: "#f8fafc", accent: "#f97316", text: "#244c2e", topColor: "#244c2e", bottomColor: "#244c2e", bar: "#244c2e", landmark: "Classic Citrus Sunshine", authenticPlate: true, splitMainDate: true, defaultYear: "1845", topScaleMult: 1.38, bottomScaleMult: 1.28, noBorder: true },
+  { code: "TX", name: "Texas", slogan: "THE LONE STAR STATE", topText: "TEXAS", bottomText: "THE LONE STAR STATE", sampleMain: "EST", bgTop: "#ffffff", bgBottom: "#f8fafc", accent: "#c92a2a", text: "#284b86", topColor: "#284b86", bottomColor: "#284b86", bar: "#284b86", landmark: "Classic Flag & Lone Star", authenticPlate: true, splitMainDate: true, defaultYear: "1845", topScaleMult: 1.65, bottomScaleMult: 1.15, noBorder: true },
   { code: "CO", name: "Colorado", slogan: "COLORFUL COLORADO", bgTop: "#dcfce7", bgBottom: "#ffffff", accent: "#166534", text: "#14532d", topColor: "#ffffff", bottomColor: "#14532d", bar: "#166534", landmark: "Rocky Mountain Peaks" },
   { code: "AZ", name: "Arizona", slogan: "GRAND CANYON STATE", bgTop: "#fed7aa", bgBottom: "#c4b5fd", accent: "#9a3412", text: "#3b0764", topColor: "#7c2d12", bottomColor: "#fef08a", bar: "#c2410c", landmark: "Grand Canyon & Saguaro" },
   { code: "HI", name: "Hawaii", slogan: "ALOHA STATE", bgTop: "#ffffff", bgBottom: "#fefce8", accent: "#ef4444", text: "#0f172a", topColor: "#0284c7", bottomColor: "#047857", bar: "#0ea5e9", landmark: "Aloha Rainbow & Palms" },
@@ -1513,13 +1513,39 @@ export function getLicensePlateTextBoxes(b, d) {
       y: item.cy - item.h / 2,
     }));
 
-  if (d.category === "Modern US (50 States)" && ["CA", "MA", "NH"].includes(d.usStateCode)) {
+  if (d.category === "Modern US (50 States)" && ["CA", "MA", "NH", "NY", "TX", "FL"].includes(d.usStateCode)) {
     const decals = getAuthenticStateDecalBoxes(fx, fy, fw, fh, d.usStateCode);
     if (decals) {
-      textBoxes.unshift(
-        { key: "regMonth", str: d.regMonth ?? "", cx: decals.regMonth.x + decals.regMonth.w / 2, cy: decals.regMonth.y + decals.regMonth.h / 2, ...decals.regMonth, isDecal: true },
-        { key: "regYear", str: d.regYear ?? "", cx: decals.regYear.x + decals.regYear.w / 2, cy: decals.regYear.y + decals.regYear.h / 2, ...decals.regYear, isDecal: true }
-      );
+      if (decals.regMonth) {
+        textBoxes.unshift({
+          key: "regMonth",
+          str: d.regMonth ?? "",
+          cx: decals.regMonth.x + decals.regMonth.w / 2,
+          cy: decals.regMonth.y + decals.regMonth.h / 2,
+          ...decals.regMonth,
+          isDecal: true,
+        });
+      }
+      if (decals.regYear) {
+        textBoxes.unshift({
+          key: "regYear",
+          str: d.regYear ?? "",
+          cx: decals.regYear.x + decals.regYear.w / 2,
+          cy: decals.regYear.y + decals.regYear.h / 2,
+          ...decals.regYear,
+          isDecal: true,
+        });
+      }
+    }
+    // For split-center plates (NY, TX, FL), adjust main text box to the left flank so clicking left hits Main and clicking right hits Date!
+    if (["NY", "TX", "FL"].includes(d.usStateCode)) {
+      const mainBox = textBoxes.find((tb) => tb.key === "main");
+      if (mainBox) {
+        const leftW = d.usStateCode === "NY" ? fw * 0.38 : fw * 0.32;
+        mainBox.x = fx + fw * 0.055 + (d.mainX || 0) * fw;
+        mainBox.w = leftW;
+        mainBox.cx = mainBox.x + leftW / 2;
+      }
     }
   }
   return textBoxes;
@@ -1835,9 +1861,14 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
     : d.holes && !isEuro
     ? fw * 0.44
     : fw * 0.82;
+  const isSplitMainDate = useAuthenticStateFonts && Boolean(activeStateObj?.splitMainDate);
   const mainMaxW =
     useAuthenticStateFonts && activeStateObj?.code === "NH"
       ? fw * 0.64
+      : isSplitMainDate
+      ? activeStateObj?.code === "NY"
+        ? fw * 0.38
+        : fw * 0.31
       : fw * 0.88 - leftShift * 1.4;
 
   const topBottomX =
@@ -1872,6 +1903,12 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
   const topBaseY =
     useAuthenticStateFonts && stCode === "CA"
       ? 0.175
+      : useAuthenticStateFonts && stCode === "TX"
+      ? 0.195
+      : useAuthenticStateFonts && stCode === "NY"
+      ? 0.175
+      : useAuthenticStateFonts && stCode === "FL"
+      ? 0.155
       : useAuthenticStateFonts && stCode === "MA"
       ? 0.145
       : useAuthenticStateFonts && stCode === "NH"
@@ -1880,43 +1917,58 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
   const mainBaseY =
     useAuthenticStateFonts && stCode === "CA"
       ? 0.56
+      : useAuthenticStateFonts && stCode === "TX"
+      ? 0.555
+      : useAuthenticStateFonts && stCode === "NY"
+      ? 0.535
+      : useAuthenticStateFonts && stCode === "FL"
+      ? 0.52
       : useAuthenticStateFonts && stCode === "MA"
       ? 0.52
       : useAuthenticStateFonts && stCode === "NH"
       ? 0.495
       : 0.515;
   const bottomBaseY =
-    useAuthenticStateFonts && stCode === "NH"
-      ? 0.875
-      : useAuthenticStateFonts && stCode === "MA"
-      ? 0.875
+    useAuthenticStateFonts && ["NH", "MA", "NY", "TX", "FL"].includes(stCode)
+      ? 0.858
       : 0.885;
+
+  const splitMainLeftX =
+    stCode === "NY"
+      ? fx + fw * 0.252
+      : stCode === "TX"
+      ? fx + fw * 0.225
+      : fx + fw * 0.205;
+  const effectiveTopX =
+    useAuthenticStateFonts && stCode === "TX" ? fx + fw * 0.605 : topBottomX;
+  const effectiveTopMaxW =
+    useAuthenticStateFonts && stCode === "TX" ? fw * 0.33 : sideCorridorMaxW;
 
   const rows = [
     {
       key: "top",
       str: d.top,
-      x: topBottomX + (d.topX || 0) * fw,
+      x: effectiveTopX + (d.topX || 0) * fw,
       y: fy + fh * topBaseY + (d.topY || 0) * fh,
       size: fitSize(
         d.top,
         fh * 0.095 * topMult * topScale,
-        sideCorridorMaxW,
-        useAuthenticStateFonts && (stCode === "CA" || stCode === "MA") ? 0.5 : 0.62
+        effectiveTopMaxW,
+        useAuthenticStateFonts && ["CA", "MA", "NY", "TX"].includes(stCode) ? 0.48 : 0.62
       ),
-      maxW: sideCorridorMaxW,
+      maxW: effectiveTopMaxW,
       color: d.topColor || mainTextColor,
     },
     {
       key: "main",
       str: d.main,
-      x: mainX + (d.mainX || 0) * fw,
+      x: (isSplitMainDate ? splitMainLeftX : mainX) + (d.mainX || 0) * fw,
       y: fy + fh * mainBaseY + (d.mainY || 0) * fh,
       size: fitSize(
         d.main,
-        fh * (useAuthenticStateFonts ? 0.48 : 0.35) * mainScale,
+        fh * (isSplitMainDate ? 0.52 : useAuthenticStateFonts ? 0.48 : 0.35) * mainScale,
         mainMaxW,
-        useAuthenticStateFonts ? 0.46 : 0.63
+        useAuthenticStateFonts ? 0.44 : 0.63
       ),
       maxW: mainMaxW,
       color: d.mainColor || mainTextColor,
@@ -1954,6 +2006,21 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
         if (key === "main") return `600 ${px}px "Oswald", "Arial Narrow", sans-serif`;
         return `700 ${px}px "Playfair Display", Georgia, serif`;
       }
+      if (stCode === "NY") {
+        if (key === "top") return `700 ${px}px "Oswald", "Arial Narrow", sans-serif`;
+        if (key === "main") return `600 ${px}px "Oswald", "Arial Narrow", sans-serif`;
+        return `800 ${px}px "Inter", Arial, sans-serif`;
+      }
+      if (stCode === "TX") {
+        if (key === "top") return `700 ${px}px "Oswald", "Arial Narrow", sans-serif`;
+        if (key === "main") return `600 ${px}px "Oswald", "Arial Narrow", sans-serif`;
+        return `700 ${px}px "Oswald", "Inter", Arial, sans-serif`;
+      }
+      if (stCode === "FL") {
+        if (key === "top") return `800 ${px}px "Inter", Arial, sans-serif`;
+        if (key === "main") return `600 ${px}px "Oswald", "Arial Narrow", sans-serif`;
+        return `700 ${px}px "Oswald", "Inter", Arial, sans-serif`;
+      }
     }
     return `${d.emboss ? "900" : "700"} ${px}px ${font}`;
   };
@@ -1974,6 +2041,47 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
           x: boxX,
           y: y - boxH / 2,
           w: placeholderW,
+          h: boxH,
+        });
+      }
+      return;
+    }
+
+    // Authentic New York "NEW   YORK" split cleanly on either side of Statue of Liberty's torch!
+    if (useAuthenticStateFonts && stCode === "NY" && key === "top" && /^new\s+york$/i.test(text)) {
+      const nyTopPx = Math.round(size * 1.15);
+      octx.font = `700 ${nyTopPx}px "Oswald", "Arial Narrow", sans-serif`;
+      if ("letterSpacing" in octx) octx.letterSpacing = `${3 * (fw / 560)}px`;
+      const drawEmb = (word, wx) => {
+        if (d.emboss) {
+          octx.save();
+          octx.lineWidth = Math.max(3, nyTopPx * 0.06);
+          octx.lineJoin = "round";
+          octx.strokeStyle = "rgba(255,255,255,0.9)";
+          octx.shadowColor = "rgba(15,23,42,0.28)";
+          octx.shadowBlur = 4;
+          octx.shadowOffsetX = 2;
+          octx.shadowOffsetY = 2.5;
+          octx.strokeText(word, wx, y, fw * 0.24);
+          octx.restore();
+        }
+        octx.shadowColor = "transparent";
+        octx.shadowBlur = 0;
+        octx.fillStyle = color;
+        octx.fillText(word, wx, y, fw * 0.24);
+      };
+      const shiftX = (d.topX || 0) * fw;
+      drawEmb("NEW", fx + fw * 0.345 + shiftX);
+      drawEmb("YORK", fx + fw * 0.625 + shiftX);
+      if (activeTextKey === key || hoveredTextKey === key) {
+        const boxW = fw * 0.54;
+        const boxH = nyTopPx * 1.25;
+        textOverlayBoxes.push({
+          key,
+          isActive: activeTextKey === key,
+          x: fx + fw * 0.23 + shiftX,
+          y: y - boxH / 2,
+          w: boxW,
           h: boxH,
         });
       }
@@ -2013,10 +2121,14 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
     octx.font = getRowFontSpec(key, size);
     if ("letterSpacing" in octx) {
       const sp =
-        useAuthenticStateFonts && stCode === "NH" && key === "top"
+        useAuthenticStateFonts && stCode === "FL" && key === "top"
+          ? 8 * (fw / 560)
+          : useAuthenticStateFonts && stCode === "NH" && key === "top"
           ? 5.5 * (fw / 560)
+          : useAuthenticStateFonts && ["NY", "TX", "FL"].includes(stCode) && key === "bottom"
+          ? 3.5 * (fw / 560)
           : useAuthenticStateFonts && key === "main"
-          ? 4.5 * (fw / 560)
+          ? (isSplitMainDate ? 3.5 : 4.5) * (fw / 560)
           : useAuthenticStateFonts && (stCode === "CA" || stCode === "MA") && key !== "main"
           ? 0.5 * (fw / 560)
           : (d.spacing ?? 2) * (fw / 560);
@@ -2065,6 +2177,52 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
       });
     }
   });
+
+  // Render editable right-side Date/Year ("1788" for NY, "1845" for TX & FL) flanking the center emblem!
+  if (isSplitMainDate) {
+    const rawYear = (d.regYear !== undefined ? d.regYear : activeStateObj.defaultYear || "2026").trim().slice(0, 6);
+    if (rawYear) {
+      const rightX =
+        stCode === "NY"
+          ? fx + fw * 0.752
+          : stCode === "TX"
+          ? fx + fw * 0.722
+          : fx + fw * 0.73;
+      const rightMaxW = stCode === "NY" ? fw * 0.37 : fw * 0.41;
+      const rightY = fy + fh * mainBaseY + (d.mainY || 0) * fh;
+      const rightSize = fitSize(rawYear, fh * 0.52 * mainScale, rightMaxW, 0.44);
+      octx.font = getRowFontSpec("main", rightSize);
+      octx.textAlign = "center";
+      octx.textBaseline = "middle";
+      if ("letterSpacing" in octx) {
+        octx.letterSpacing = `${3.5 * (fw / 560)}px`;
+      }
+      if (d.emboss) {
+        octx.save();
+        octx.lineWidth = Math.max(4, rightSize * 0.065);
+        octx.lineJoin = "round";
+        octx.strokeStyle = "rgba(255,255,255,0.88)";
+        octx.shadowColor = "rgba(15,23,42,0.28)";
+        octx.shadowBlur = 5;
+        octx.shadowOffsetX = 2.5;
+        octx.shadowOffsetY = 3.5;
+        octx.strokeText(rawYear, rightX, rightY, rightMaxW);
+        octx.restore();
+        octx.fillStyle = "rgba(255,255,255,0.68)";
+        octx.fillText(rawYear, rightX, rightY - Math.max(1.5, rightSize * 0.025), rightMaxW);
+        octx.shadowColor = "rgba(0,0,0,0.32)";
+        octx.shadowBlur = 3;
+        octx.shadowOffsetX = 1.5;
+        octx.shadowOffsetY = 2.5;
+      } else {
+        octx.shadowColor = "transparent";
+        octx.shadowBlur = 0;
+      }
+      octx.fillStyle = d.regYearColor || d.mainColor || mainTextColor;
+      octx.fillText(rawYear, rightX, rightY, rightMaxW);
+    }
+  }
+
   octx.restore();
 
   if (artworkOnly) {
@@ -2101,12 +2259,12 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
     !forPrintProduction &&
     !artworkOnly &&
     d.category === "Modern US (50 States)" &&
-    ["CA", "MA", "NH"].includes(d.usStateCode)
+    ["CA", "MA", "NH", "NY", "TX", "FL"].includes(d.usStateCode)
   ) {
     const decals = getAuthenticStateDecalBoxes(fx, fy, fw, fh, d.usStateCode);
     if (decals) {
       ["regMonth", "regYear"].forEach((dk) => {
-        if (activeTextKey === dk || hoveredTextKey === dk) {
+        if (decals[dk] && (activeTextKey === dk || hoveredTextKey === dk)) {
           const box = decals[dk];
           textOverlayBoxes.push({
             key: dk,
