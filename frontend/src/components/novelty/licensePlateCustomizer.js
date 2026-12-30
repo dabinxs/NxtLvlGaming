@@ -59,7 +59,7 @@ export const US_STATES_PLATES = [
   { code: "UT", name: "Utah", slogan: "LIFE ELEVATED", topText: "", bottomText: "", sampleMain: "Z82 2AA", bgTop: "#38bdf8", bgBottom: "#ea580c", accent: "#ea580c", text: "#0a2a72", topColor: "#0b0d12", bottomColor: "#0b0d12", bar: "#ea580c", landmark: "Delicate Arch · Life Elevated", authenticPlate: true, noBorder: true },
   { code: "VT", name: "Vermont", slogan: "Green Mountain State", topText: "", bottomText: "", sampleMain: "4CB 3A", bgTop: "#064e31", bgBottom: "#053f27", accent: "#ffffff", text: "#ffffff", topColor: "#ffffff", bottomColor: "#ffffff", bar: "#ffffff", landmark: "Forest Green · Pine Tree", authenticPlate: true, noBorder: true },
   { code: "VA", name: "Virginia", slogan: "VIRGINIA IS FOR LOVERS", topText: "", bottomText: "", sampleMain: "ABC 123", bgTop: "#f4f5f7", bgBottom: "#eef0f3", accent: "#dc2626", text: "#0a2885", topColor: "#0a2885", bottomColor: "#0b0d12", bar: "#0a2885", landmark: "Virginia Is For Lovers", authenticPlate: true, noBorder: true },
-  { code: "WA", name: "Washington", slogan: "EVERGREEN STATE", bgTop: "#bae6fd", bgBottom: "#f8fafc", accent: "#15803d", text: "#1e3a8a", topColor: "#1e3a8a", bottomColor: "#14532d", bar: "#15803d", landmark: "Mount Rainier" },
+  { code: "WA", name: "Washington", slogan: "EVERGREEN STATE", topText: "", bottomText: "", sampleMain: "954-ZDX", bgTop: "#f1f5f9", bgBottom: "#67b2e0", accent: "#b91c1c", text: "#0d2357", topColor: "#b91c1c", bottomColor: "#b91c1c", bar: "#0d2357", landmark: "Mount Rainier · Evergreen State", authenticPlate: true, noBorder: true },
   { code: "WV", name: "West Virginia", slogan: "WILD, WONDERFUL", bgTop: "#f8fafc", bgBottom: "#fefce8", accent: "#1e3a8a", text: "#1e3a8a", topColor: "#facc15", bottomColor: "#1e3a8a", bar: "#eab308", landmark: "New River Gorge Bridge" },
   { code: "WI", name: "Wisconsin", slogan: "AMERICA'S DAIRYLAND", bgTop: "#e0f2fe", bgBottom: "#fef9c3", accent: "#b91c1c", text: "#0f172a", topColor: "#b91c1c", bottomColor: "#1e3a8a", bar: "#b91c1c", landmark: "Red Barn & Sailboat" },
   { code: "WY", name: "Wyoming", slogan: "EQUALITY STATE", bgTop: "#7dd3fc", bgBottom: "#fef3c7", accent: "#1e3a8a", text: "#1e3a8a", topColor: "#1e3a8a", bottomColor: "#78350f", bar: "#1e3a8a", landmark: "Grand Tetons & Bronco" },
@@ -2055,6 +2055,8 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
       ? 0.525
       : useAuthenticStateFonts && stCode === "VA"
       ? 0.525
+      : useAuthenticStateFonts && stCode === "WA"
+      ? 0.525
       : useAuthenticStateFonts && stCode === "MA"
       ? 0.52
       : useAuthenticStateFonts && stCode === "NH"
@@ -2289,7 +2291,7 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
         if (key === "main") return `400 ${px}px "Oswald", "Arial Narrow", sans-serif`;
         return `700 ${px}px "Playfair Display", Georgia, serif`;
       }
-      if (stCode === "ME" || stCode === "MD" || stCode === "MI" || stCode === "MN" || stCode === "MS" || stCode === "MO" || stCode === "MT" || stCode === "NE" || stCode === "NV" || stCode === "NJ" || stCode === "ND" || stCode === "NM" || stCode === "OH" || stCode === "OK" || stCode === "OR" || stCode === "PA" || stCode === "RI" || stCode === "SC" || stCode === "SD" || stCode === "TN" || stCode === "UT" || stCode === "VT" || stCode === "VA") {
+      if (stCode === "ME" || stCode === "MD" || stCode === "MI" || stCode === "MN" || stCode === "MS" || stCode === "MO" || stCode === "MT" || stCode === "NE" || stCode === "NV" || stCode === "NJ" || stCode === "ND" || stCode === "NM" || stCode === "OH" || stCode === "OK" || stCode === "OR" || stCode === "PA" || stCode === "RI" || stCode === "SC" || stCode === "SD" || stCode === "TN" || stCode === "UT" || stCode === "VT" || stCode === "VA" || stCode === "WA") {
         if (key === "main") return `400 ${px}px "Oswald", "Arial Narrow", sans-serif`;
         return `700 ${px}px "Playfair Display", Georgia, serif`;
       }

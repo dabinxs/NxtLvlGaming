@@ -32,6 +32,7 @@ const STATE_ART_URLS = {
   utBg: "/novelty-templates/ut-plate-bg.png",
   vtBg: "/novelty-templates/vt-plate-bg.png",
   vaBg: "/novelty-templates/va-plate-bg.png",
+  waBg: "/novelty-templates/wa-plate-bg.png",
 };
 const stateArtImages = {};
 const stateArtReadyListeners = new Set();
@@ -3413,15 +3414,18 @@ export function drawDetailedUsStateBackground(ctx, fx, fy, fw, fh, d, st) {
     }
 
     case "WA": {
-      // Washington — Iconic towering snow-capped Mount Rainier centered over Puget Sound evergreen pines!
-      drawMountainRange(
-        ctx, fx, fy, fw, fh,
-        [[0, 0.86], [0.22, 0.68], [0.44, 0.4], [0.5, 0.34], [0.56, 0.4], [0.78, 0.68], [1, 0.84]],
-        "#334155", alpha * 0.34, "#ffffff"
-      );
-      for (let i = 0; i < 11; i += 1) {
-        drawPineTree(ctx, fx + fw * (0.04 + i * 0.092), fy + fh * 0.98, fh * (0.22 + (i % 3) * 0.06), "#14532d", alpha * 0.45);
+      // Washington — Exact Image 1 Mount Rainier & Evergreen State background (clean, no date decals!)
+      const waBgImg = getStateArtImage("waBg");
+      if (waBgImg) {
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, alpha + 0.08);
+        ctx.drawImage(waBgImg, fx, fy, fw, fh);
+        ctx.restore();
+      } else {
+        ctx.fillStyle = "#f1f5f9";
+        ctx.fillRect(fx, fy, fw, fh);
       }
+      drawStampedAluminumRim(ctx, fx, fy, fw, fh, alpha * 0.35);
       break;
     }
 
@@ -3522,7 +3526,7 @@ export function drawDetailedUsStateBackground(ctx, fx, fy, fw, fh, d, st) {
   }
 
   // Subtle authentic registration corner tab accent (CA, MA, NH draw their own exact photo-authentic decals)
-  if (!["CA", "MA", "NH", "NY", "TX", "FL", "CO", "AZ", "HI", "NC", "CT", "AL", "AR", "DE", "AK", "DC", "GA", "ID", "IL", "IN", "IA", "KS", "KY", "LA", "ME", "MD", "MI", "MN", "MS", "MO", "MT", "NE", "NV", "NJ", "ND", "NM", "OH", "OK", "OR", "PA", "RI", "SC", "SD", "TN", "UT", "VT", "VA"].includes(code)) {
+  if (!["CA", "MA", "NH", "NY", "TX", "FL", "CO", "AZ", "HI", "NC", "CT", "AL", "AR", "DE", "AK", "DC", "GA", "ID", "IL", "IN", "IA", "KS", "KY", "LA", "ME", "MD", "MI", "MN", "MS", "MO", "MT", "NE", "NV", "NJ", "ND", "NM", "OH", "OK", "OR", "PA", "RI", "SC", "SD", "TN", "UT", "VT", "VA", "WA"].includes(code)) {
     drawCornerRegistrationTab(ctx, fx, fy, fw, fh, st?.text || accent, alpha * 0.2);
   }
 
