@@ -13,6 +13,7 @@ const STATE_ART_URLS = {
   mdBg: "/novelty-templates/md-plate-bg.png",
   miBg: "/novelty-templates/mi-plate-bg.png",
   mnBg: "/novelty-templates/mn-plate-bg.png",
+  msBg: "/novelty-templates/ms-plate-bg.png",
 };
 const stateArtImages = {};
 const stateArtReadyListeners = new Set();
@@ -2700,11 +2701,22 @@ export function drawDetailedUsStateBackground(ctx, fx, fy, fw, fh, d, st) {
     }
 
     case "MS": {
-      // Mississippi — Luminous blooming white-and-gold Magnolia blossom centered on warm golden-cream river sky
-      drawBlossom(ctx, fx + fw * 0.5, fy + fh * 0.52, fh * 0.36 * scale, "#ffffff", "#f59e0b", 8, alpha * 0.72);
-      drawBlossom(ctx, fx + fw * 0.5, fy + fh * 0.52, fh * 0.26 * scale, "#fef3c7", "#b45309", 8, alpha * 0.55);
-      drawWaveBand(ctx, fx, fy, fw, fh, 0.85, 0.024, 3, 0.4, "#1e3a8a", alpha * 0.24);
-      drawAuthenticHeaderTrim(ctx, fx, fy, fw, fh, "#ca8a04", alpha * 0.65, "double");
+      // Mississippi — Exact Image 1 Magnolia & Gold-to-Emerald gradient background (clean, no date decals!)
+      const msBgImg = getStateArtImage("msBg");
+      if (msBgImg) {
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, alpha + 0.08);
+        ctx.drawImage(msBgImg, fx, fy, fw, fh);
+        ctx.restore();
+      } else {
+        const msFallback = ctx.createLinearGradient(fx, fy, fx + fw, fy);
+        msFallback.addColorStop(0, c1);
+        msFallback.addColorStop(0.5, "#f3f4f6");
+        msFallback.addColorStop(1, c2);
+        ctx.fillStyle = msFallback;
+        ctx.fillRect(fx, fy, fw, fh);
+      }
+      drawStampedAluminumRim(ctx, fx, fy, fw, fh, alpha * 0.35);
       break;
     }
 
@@ -3607,7 +3619,7 @@ export function drawDetailedUsStateBackground(ctx, fx, fy, fw, fh, d, st) {
   }
 
   // Subtle authentic registration corner tab accent (CA, MA, NH draw their own exact photo-authentic decals)
-  if (!["CA", "MA", "NH", "NY", "TX", "FL", "CO", "AZ", "HI", "NC", "CT", "AL", "AR", "DE", "AK", "DC", "GA", "ID", "IL", "IN", "IA", "KS", "KY", "LA", "ME", "MD", "MI", "MN"].includes(code)) {
+  if (!["CA", "MA", "NH", "NY", "TX", "FL", "CO", "AZ", "HI", "NC", "CT", "AL", "AR", "DE", "AK", "DC", "GA", "ID", "IL", "IN", "IA", "KS", "KY", "LA", "ME", "MD", "MI", "MN", "MS"].includes(code)) {
     drawCornerRegistrationTab(ctx, fx, fy, fw, fh, st?.text || accent, alpha * 0.2);
   }
 

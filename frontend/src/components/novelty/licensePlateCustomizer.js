@@ -40,7 +40,7 @@ export const US_STATES_PLATES = [
   { code: "MD", name: "Maryland", slogan: "Maryland Proud", topText: "", bottomText: "", sampleMain: "6DM9699", bgTop: "#eef1f5", bgBottom: "#dc2626", accent: "#b91c1c", text: "#0b090e", topColor: "#b91c1c", bottomColor: "#0b090e", bar: "#b91c1c", landmark: "Waving Maryland Flag", authenticPlate: true, defaultMainSize: 1.08, noBorder: true },
   { code: "MI", name: "Michigan", slogan: "THE MACKINAC BRIDGE", topText: "", bottomText: "", sampleMain: "ANM 923", bgTop: "#f8fafc", bgBottom: "#f59e0b", accent: "#0055a5", text: "#0a0c10", topColor: "#0a0c10", bottomColor: "#0a0c10", bar: "#0055a5", landmark: "Pure Michigan & Mackinac Bridge", authenticPlate: true, defaultMainSize: 1.04, noBorder: true },
   { code: "MN", name: "Minnesota", slogan: "10,000 lakes", topText: "", bottomText: "", sampleMain: "8AFROG", bgTop: "#93d2f5", bgBottom: "#fcf3e6", accent: "#0d358e", text: "#0d358e", topColor: "#0d358e", bottomColor: "#0d358e", bar: "#0d358e", landmark: "Explore Minnesota · 10,000 Lakes", authenticPlate: true, defaultMainSize: 1.06, noBorder: true },
-  { code: "MS", name: "Mississippi", slogan: "THE MAGNOLIA STATE", bgTop: "#dbeafe", bgBottom: "#fef3c7", accent: "#ca8a04", text: "#1e3a8a", topColor: "#1e3a8a", bottomColor: "#92400e", bar: "#1e3a8a", landmark: "Blooming Magnolia" },
+  { code: "MS", name: "Mississippi", slogan: "THE MAGNOLIA STATES", topText: "", bottomText: "", sampleMain: "HJK 151", bgTop: "#facc15", bgBottom: "#1b8a5a", accent: "#084c3e", text: "#084c3e", topColor: "#084c3e", bottomColor: "#084c3e", bar: "#084c3e", landmark: "Magnolia Blossom & Emerald Fade", authenticPlate: true, defaultMainSize: 1.02, noBorder: true },
   { code: "MO", name: "Missouri", slogan: "SHOW-ME STATE", bgTop: "#dbeafe", bgBottom: "#ffffff", accent: "#b91c1c", text: "#1e3a8a", topColor: "#1e3a8a", bottomColor: "#ffffff", bar: "#b91c1c", landmark: "St. Louis Gateway Arch" },
   { code: "MT", name: "Montana", slogan: "BIG SKY COUNTRY", bgTop: "#60a5fa", bgBottom: "#eff6ff", accent: "#1e3a8a", text: "#0f172a", topColor: "#ffffff", bottomColor: "#1e3a8a", bar: "#1e3a8a", landmark: "Glacier National Peaks" },
   { code: "NE", name: "Nebraska", slogan: "CORNHUSKER STATE", bgTop: "#e0f2fe", bgBottom: "#fef08a", accent: "#ca8a04", text: "#1e3a8a", topColor: "#92400e", bottomColor: "#1e3a8a", bar: "#ca8a04", landmark: "Chimney Rock Sunrise" },
@@ -2015,6 +2015,8 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
       ? 0.515
       : useAuthenticStateFonts && stCode === "MN"
       ? 0.56
+      : useAuthenticStateFonts && stCode === "MS"
+      ? 0.49
       : useAuthenticStateFonts && stCode === "MA"
       ? 0.52
       : useAuthenticStateFonts && stCode === "NH"
@@ -2248,7 +2250,7 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
         if (key === "main") return `600 ${px}px "Oswald", "Arial Narrow", sans-serif`;
         return `700 ${px}px "Playfair Display", Georgia, serif`;
       }
-      if (stCode === "ME" || stCode === "MD" || stCode === "MI" || stCode === "MN") {
+      if (stCode === "ME" || stCode === "MD" || stCode === "MI" || stCode === "MN" || stCode === "MS") {
         if (key === "main") return `600 ${px}px "Oswald", "Arial Narrow", sans-serif`;
         return `700 ${px}px "Playfair Display", Georgia, serif`;
       }
@@ -2279,11 +2281,14 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
     }
 
     // Authentic Kansas main plate text ("TDA 505") split cleanly on either side of the Kansas Capitol dome!
-    if (useAuthenticStateFonts && ["KS", "KY", "LA", "MI"].includes(stCode) && key === "main" && /\s+/.test(text)) {
+    if (useAuthenticStateFonts && ["KS", "KY", "LA", "MI", "MS"].includes(stCode) && key === "main" && /\s+/.test(text)) {
       const parts = text.split(/\s+/);
       const leftWord = parts[0];
       const rightWord = parts.slice(1).join(" ");
-      const ksPx = Math.round(fitSize(leftWord.length >= rightWord.length ? leftWord : rightWord, fh * 0.52 * mainScale, fw * 0.37, 0.44));
+      const halfMaxW = stCode === "MS" ? fw * 0.31 : fw * 0.37;
+      const leftRatio = stCode === "MS" ? 0.19 : 0.245;
+      const rightRatio = stCode === "MS" ? 0.81 : 0.755;
+      const ksPx = Math.round(fitSize(leftWord.length >= rightWord.length ? leftWord : rightWord, fh * 0.52 * mainScale, halfMaxW, 0.44));
       octx.font = getRowFontSpec("main", ksPx);
       if ("letterSpacing" in octx) octx.letterSpacing = `${5 * (fw / 560)}px`;
       const drawKsHalf = (word, wx) => {
@@ -2296,17 +2301,17 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
           octx.shadowBlur = 5;
           octx.shadowOffsetX = 2.5;
           octx.shadowOffsetY = 3.5;
-          octx.strokeText(word, wx, y, fw * 0.37);
+          octx.strokeText(word, wx, y, halfMaxW);
           octx.restore();
         }
         octx.shadowColor = "transparent";
         octx.shadowBlur = 0;
         octx.fillStyle = color;
-        octx.fillText(word, wx, y, fw * 0.37);
+        octx.fillText(word, wx, y, halfMaxW);
       };
       const shiftX = (d.mainX || 0) * fw;
-      drawKsHalf(leftWord, fx + fw * 0.245 + shiftX);
-      drawKsHalf(rightWord, fx + fw * 0.755 + shiftX);
+      drawKsHalf(leftWord, fx + fw * leftRatio + shiftX);
+      drawKsHalf(rightWord, fx + fw * rightRatio + shiftX);
       if (activeTextKey === key || hoveredTextKey === key) {
         textOverlayBoxes.push({
           key,
