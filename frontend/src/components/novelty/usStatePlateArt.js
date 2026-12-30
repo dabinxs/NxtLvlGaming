@@ -5,6 +5,7 @@ const STATE_ART_URLS = {
   txFlag: "/novelty-templates/tx-flag-art.png",
   txShape: "/novelty-templates/tx-shape-art.png",
   flOranges: "/novelty-templates/fl-oranges-art.png",
+  gaPeach: "/novelty-templates/ga-peach-art.png",
 };
 const stateArtImages = {};
 const stateArtReadyListeners = new Set();
@@ -589,6 +590,23 @@ export function getAuthenticStateDecalBoxes(fx, fy, fw, fh, code) {
     return {
       regMonth: { x: fx + fw * 0.054, y: fy + fh * 0.036, w: fw * 0.09, h: fh * 0.168 },
       regYear: { x: fx + fw * 0.858, y: fy + fh * 0.028, w: fw * 0.094, h: fh * 0.172 },
+    };
+  }
+  if (code === "DC") {
+    return {
+      regMonth: { x: fx + fw * 0.04, y: fy + fh * 0.052, w: fw * 0.125, h: fh * 0.15 },
+      regYear: { x: fx + fw * 0.832, y: fy + fh * 0.052, w: fw * 0.125, h: fh * 0.15 },
+    };
+  }
+  if (code === "GA") {
+    return {
+      regYear: { x: fx + fw * 0.52, y: fy + fh * 0.25, w: fw * 0.42, h: fh * 0.52 },
+    };
+  }
+  if (code === "ID") {
+    return {
+      regYear: { x: fx + fw * 0.796, y: fy + fh * 0.792, w: fw * 0.068, h: fh * 0.168 },
+      regMonth: { x: fx + fw * 0.864, y: fy + fh * 0.792, w: fw * 0.106, h: fh * 0.168 },
     };
   }
   return null;
@@ -1447,37 +1465,67 @@ export function drawDetailedUsStateBackground(ctx, fx, fy, fw, fh, d, st) {
     }
 
     case "DC": {
-      // Washington, D.C. — Crisp marble-white with bold crimson DC twin bars, 3 stars & Capitol Dome skyline
+      // Washington, D.C. — Exact photo template: clean reflective silver-white aluminum, twin crimson horizontal
+      // divider lines, iconic center DC Flag (3 red stars over 2 red bars), and editable corner registration boxes!
+      const dcBase = ctx.createLinearGradient(fx, fy, fx, fy + fh);
+      dcBase.addColorStop(0, c1);
+      dcBase.addColorStop(0.55, "#f3f5f7");
+      dcBase.addColorStop(1, c2);
+      ctx.fillStyle = dcBase;
+      ctx.fillRect(fx, fy, fw, fh);
+
+      // Bold crimson horizontal top & bottom divider bars
       ctx.save();
-      ctx.fillStyle = accent;
-      ctx.globalAlpha = alpha * 0.86;
-      ctx.fillRect(fx, fy + fh * 0.2, fw, fh * 0.042);
-      ctx.fillRect(fx, fy + fh * 0.76, fw, fh * 0.042);
-      [0.24, 0.5, 0.76].forEach((rx) => {
-        drawStar(ctx, fx + fw * rx, fy + fh * 0.12, fh * 0.052 * scale, fh * 0.022 * scale, 5);
+      ctx.fillStyle = accent || "#cc2229";
+      ctx.globalAlpha = Math.min(1, alpha * 0.96);
+      ctx.fillRect(fx + fw * 0.032, fy + fh * 0.215, fw * 0.936, Math.max(4, fh * 0.016));
+      ctx.fillRect(fx + fw * 0.032, fy + fh * 0.778, fw * 0.936, Math.max(4, fh * 0.016));
+
+      // Iconic center DC Flag emblem (3 crimson stars over 2 crimson horizontal bars) cleanly between DA and 9836!
+      const flagX = fx + fw * 0.308;
+      const flagW = fw * 0.112 * scale;
+      [0.16, 0.5, 0.84].forEach((rx) => {
+        drawStar(ctx, flagX + flagW * rx, fy + fh * 0.422, fh * 0.038 * scale, fh * 0.016 * scale, 5);
         ctx.fill();
       });
-
-      // Subtle Capitol Dome & Washington Monument watermark in background
-      ctx.fillStyle = "#1e3a8a";
-      ctx.globalAlpha = alpha * 0.14;
-      const cx = fx + fw * 0.5;
-      const base = fy + fh * 0.76;
-      ctx.beginPath();
-      ctx.arc(cx, base - fh * 0.16, fh * 0.16 * scale, Math.PI, 0);
-      ctx.fill();
-      ctx.fillRect(cx - fw * 0.16, base - fh * 0.16, fw * 0.32, fh * 0.16);
-      ctx.fillRect(cx - fw * 0.015, base - fh * 0.38, fw * 0.03, fh * 0.08);
-      // Washington Monument obelisk
-      ctx.beginPath();
-      ctx.moveTo(fx + fw * 0.84, base);
-      ctx.lineTo(fx + fw * 0.845, base - fh * 0.44);
-      ctx.lineTo(fx + fw * 0.855, base - fh * 0.48);
-      ctx.lineTo(fx + fw * 0.865, base - fh * 0.44);
-      ctx.lineTo(fx + fw * 0.87, base);
-      ctx.closePath();
-      ctx.fill();
+      ctx.fillRect(flagX, fy + fh * 0.482, flagW, fh * 0.044);
+      ctx.fillRect(flagX, fy + fh * 0.562, flagW, fh * 0.044);
       ctx.restore();
+
+      drawStampedAluminumRim(ctx, fx, fy, fw, fh, alpha * 0.92);
+
+      // Top-left & Top-right corner boxes ("SEE WINDOW STICKER" by default — or custom Month / Date when edited!)
+      const dcMonth = (d.regMonth !== undefined ? d.regMonth : "").trim();
+      const dcYear = (d.regYear !== undefined ? d.regYear : "").trim();
+      const drawDcCornerBox = (bx, val, isRight) => {
+        ctx.save();
+        const by = fy + fh * 0.052;
+        const bw = fw * 0.125;
+        const bh = fh * 0.148;
+        ctx.strokeStyle = "rgba(100, 116, 139, 0.32)";
+        ctx.lineWidth = Math.max(1, fh * 0.004);
+        ctx.strokeRect(bx, by, bw, bh);
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        if (val) {
+          if (isRight && d.regYearBg) {
+            ctx.fillStyle = d.regYearBg;
+            ctx.fillRect(bx, by, bw, bh);
+          }
+          ctx.fillStyle = isRight ? (d.regYearColor || "#1648a8") : (d.regMonthColor || "#1648a8");
+          ctx.font = `800 ${Math.round(bh * 0.62)}px "Oswald", Arial, sans-serif`;
+          ctx.fillText(val.slice(0, 6), bx + bw * 0.5, by + bh * 0.54, bw * 0.88);
+        } else {
+          ctx.fillStyle = "#1648a8";
+          ctx.font = `700 ${Math.round(bh * 0.24)}px "Inter", Arial, sans-serif`;
+          ctx.fillText("SEE", bx + bw * 0.5, by + bh * 0.23, bw * 0.9);
+          ctx.fillText("WINDOW", bx + bw * 0.5, by + bh * 0.5, bw * 0.9);
+          ctx.fillText("STICKER", bx + bw * 0.5, by + bh * 0.78, bw * 0.9);
+        }
+        ctx.restore();
+      };
+      drawDcCornerBox(fx + fw * 0.04, dcMonth, false);
+      drawDcCornerBox(fx + fw * 0.832, dcYear, true);
       break;
     }
 
@@ -1529,32 +1577,39 @@ export function drawDetailedUsStateBackground(ctx, fx, fy, fw, fh, d, st) {
     }
 
     case "GA": {
-      // Georgia — Iconic blushing Georgia Peach centered + Blue Ridge pine ridge + warm sunrise sky
-      drawSunburst(ctx, fx + fw * 0.5, fy + fh * 0.48, fh * 0.48 * scale, "#fed7aa", alpha * 0.6, 12);
-      const cx = fx + fw * 0.5;
-      const cy = fy + fh * 0.53;
-      const pr = fh * 0.27 * scale;
+      // Georgia — Exact Classic Peach State photo template: crisp white enamel, brick-crimson rounded outer
+      // perimeter border, embossed inner rim, and authentic center Georgia Peach & leaves (NO top-right "Classic" text!)
+      const gaBase = ctx.createLinearGradient(fx, fy, fx, fy + fh);
+      gaBase.addColorStop(0, c1);
+      gaBase.addColorStop(1, c2);
+      ctx.fillStyle = gaBase;
+      ctx.fillRect(fx, fy, fw, fh);
+
+      // Brick-crimson outer rounded perimeter border
       ctx.save();
-      const pg = ctx.createRadialGradient(cx - pr * 0.25, cy - pr * 0.25, pr * 0.1, cx, cy, pr * 1.1);
-      pg.addColorStop(0, "#fde68a");
-      pg.addColorStop(0.55, "#fb923c");
-      pg.addColorStop(1, accent);
-      ctx.fillStyle = pg;
-      ctx.globalAlpha = alpha * 0.54;
+      const br = Math.min(fw, fh) * 0.065;
+      ctx.strokeStyle = d.borderColor || "#be2d31";
+      ctx.lineWidth = Math.max(5.5, fh * 0.026);
       ctx.beginPath();
-      ctx.moveTo(cx, cy - pr * 0.82);
-      ctx.bezierCurveTo(cx + pr * 1.15, cy - pr * 1.05, cx + pr * 1.25, cy + pr * 0.52, cx, cy + pr * 0.98);
-      ctx.bezierCurveTo(cx - pr * 1.25, cy + pr * 0.52, cx - pr * 1.15, cy - pr * 1.05, cx, cy - pr * 0.82);
-      ctx.fill();
-      ctx.fillStyle = "#16a34a";
-      ctx.globalAlpha = alpha * 0.6;
-      ctx.beginPath();
-      ctx.ellipse(cx + pr * 0.38, cy - pr * 0.88, pr * 0.42, pr * 0.16, -0.45, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.roundRect(fx + fw * 0.012, fy + fh * 0.024, fw * 0.976, fh * 0.952, br);
+      ctx.stroke();
       ctx.restore();
-      for (let i = 0; i < 6; i += 1) {
-        drawPineTree(ctx, fx + fw * (0.06 + i * 0.036), fy + fh, fh * (0.24 + (i % 2) * 0.08), "#14532d", alpha * 0.34);
-        drawPineTree(ctx, fx + fw * (0.94 - i * 0.036), fy + fh, fh * (0.24 + (i % 2) * 0.08), "#14532d", alpha * 0.34);
+
+      drawStampedAluminumRim(ctx, fx, fy, fw, fh, alpha * 0.55);
+
+      // Authentic extracted Georgia Peach & twin green leaves illustration
+      const gaArt = getStateArtImage("gaPeach");
+      if (gaArt) {
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, alpha + 0.08);
+        ctx.drawImage(
+          gaArt,
+          fx + fw * 0.34,
+          fy + fh * 0.3,
+          fw * 0.19 * Math.min(1.15, scale),
+          fh * 0.42 * Math.min(1.15, scale)
+        );
+        ctx.restore();
       }
       break;
     }
@@ -1631,25 +1686,95 @@ export function drawDetailedUsStateBackground(ctx, fx, fy, fw, fh, d, st) {
     }
 
     case "ID": {
-      // Idaho — Iconic Red-White-Blue tri-band horizon with Sawtooth Mountain peaks & evergreens
-      ctx.save();
+      // Idaho — Exact Scenic Idaho / Famous Potatoes photo template: rich crimson top fading smoothly to snow white,
+      // cobalt-blue snow-flecked Sawtooth mountain range, dense midnight-navy pine treeline + towering right pine tree,
+      // and bottom-right white editable Year + Month decal!
       const idGrad = ctx.createLinearGradient(fx, fy, fx, fy + fh);
-      idGrad.addColorStop(0, "#dc2626");
-      idGrad.addColorStop(0.24, "#fca5a5");
-      idGrad.addColorStop(0.48, "#ffffff");
-      idGrad.addColorStop(0.76, "#93c5fd");
-      idGrad.addColorStop(1, "#1e3a8a");
+      idGrad.addColorStop(0, c1);
+      idGrad.addColorStop(0.26, "#c21c27");
+      idGrad.addColorStop(0.42, "#f8fafc");
+      idGrad.addColorStop(0.7, "#eef2f6");
+      idGrad.addColorStop(1, "#091746");
       ctx.fillStyle = idGrad;
-      ctx.globalAlpha = alpha * 0.78;
       ctx.fillRect(fx, fy, fw, fh);
+
+      // Cobalt-blue jagged Sawtooth Mountain range across lower-mid plate
+      const idPeaks = [
+        [0, 0.59], [0.06, 0.65], [0.11, 0.6], [0.16, 0.66], [0.22, 0.65],
+        [0.29, 0.72], [0.36, 0.68], [0.44, 0.76], [0.51, 0.7], [0.59, 0.66],
+        [0.67, 0.59], [0.74, 0.63], [0.84, 0.59], [0.92, 0.55], [1, 0.6],
+      ];
+      drawMountainRange(ctx, fx, fy, fw, fh, idPeaks, "#5582d0", Math.min(1, alpha * 0.96), "#f8fafc");
+
+      // Dense midnight-navy forest base & jagged evergreen treeline across the bottom
+      ctx.save();
+      ctx.fillStyle = "#091746";
+      ctx.globalAlpha = Math.min(1, alpha * 0.98);
+      ctx.fillRect(fx, fy + fh * 0.825, fw, fh * 0.175);
+      for (let i = 0; i < 34; i += 1) {
+        const tx = fx + fw * (0.01 + (i / 33) * 0.98);
+        const th = fh * (0.075 + ((i * 29) % 10) * 0.008);
+        drawPineTree(ctx, tx, fy + fh * 0.84, th, "#091746", 0.98);
+      }
+      // Iconic towering tall navy evergreen pine tree silhouette rising on the far right flank!
+      drawPineTree(ctx, fx + fw * 0.935, fy + fh * 0.84, fh * 0.49 * scale, "#07143d", 0.98);
+      drawPineTree(ctx, fx + fw * 0.885, fy + fh * 0.84, fh * 0.2 * scale, "#07143d", 0.96);
+      drawPineTree(ctx, fx + fw * 0.78, fy + fh * 0.84, fh * 0.14 * scale, "#07143d", 0.95);
       ctx.restore();
-      drawMountainRange(
-        ctx, fx, fy, fw, fh,
-        [[0, 0.84], [0.18, 0.56], [0.32, 0.74], [0.5, 0.5], [0.68, 0.72], [0.84, 0.54], [1, 0.8]],
-        "#1e3a8a", alpha * 0.36, "#ffffff"
-      );
-      for (let i = 0; i < 9; i += 1) {
-        drawPineTree(ctx, fx + fw * (0.05 + i * 0.11), fy + fh * 0.98, fh * (0.18 + (i % 3) * 0.06), "#14532d", alpha * 0.45);
+
+      drawStampedAluminumRim(ctx, fx, fy, fw, fh, alpha * 0.75);
+
+      // Bottom-right editable white Idaho Year + Month sticker (vertical blue Year + big bold blue Month + serial!)
+      const idMonth = (d.regMonth !== undefined ? d.regMonth : "8").trim();
+      const idYear = (d.regYear !== undefined ? d.regYear : "26").trim();
+      if (idMonth || idYear) {
+        ctx.save();
+        const sx = fx + fw * 0.796;
+        const sy = fy + fh * 0.792;
+        const sw = fw * 0.174;
+        const sh = fh * 0.168;
+        ctx.fillStyle = d.regYearBg || "#f1f5f9";
+        ctx.strokeStyle = "rgba(15, 23, 42, 0.35)";
+        ctx.lineWidth = Math.max(1.2, fh * 0.004);
+        ctx.beginPath();
+        ctx.roundRect(sx, sy, sw, sh, 6);
+        ctx.fill();
+        ctx.stroke();
+
+        // Vertical blue Year on left of sticker
+        if (idYear) {
+          ctx.save();
+          ctx.translate(sx + sw * 0.15, sy + sh * 0.52);
+          ctx.rotate(-Math.PI / 2);
+          ctx.fillStyle = d.regYearColor || "#2544d6";
+          ctx.font = `800 ${Math.round(sh * 0.34)}px "Inter", Arial, sans-serif`;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(idYear.slice(0, 4), 0, 0, sh * 0.84);
+          ctx.restore();
+        }
+        // Big bold blue Month in center of sticker
+        if (idMonth) {
+          ctx.fillStyle = d.regMonthColor || "#2544d6";
+          ctx.font = `800 ${Math.round(sh * (idMonth.length > 2 ? 0.48 : 0.74))}px "Inter", Arial, sans-serif`;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(idMonth.slice(0, 4), sx + sw * 0.52, sy + sh * 0.54, sw * 0.42);
+        }
+        // Tiny boxed vertical serial on right edge of sticker
+        ctx.strokeStyle = "#2544d6";
+        ctx.lineWidth = 1;
+        ctx.strokeRect(sx + sw * 0.77, sy + sh * 0.14, sw * 0.16, sh * 0.72);
+        ctx.save();
+        ctx.translate(sx + sw * 0.85, sy + sh * 0.5);
+        ctx.rotate(Math.PI / 2);
+        ctx.fillStyle = "#1e293b";
+        ctx.font = `700 ${Math.round(sh * 0.16)}px monospace`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("070893", 0, 0, sh * 0.68);
+        ctx.restore();
+        ctx.restore();
       }
       break;
     }
@@ -2857,7 +2982,7 @@ export function drawDetailedUsStateBackground(ctx, fx, fy, fw, fh, d, st) {
   }
 
   // Subtle authentic registration corner tab accent (CA, MA, NH draw their own exact photo-authentic decals)
-  if (!["CA", "MA", "NH", "NY", "TX", "FL", "CO", "AZ", "HI", "NC", "CT", "AL", "AR", "DE", "AK"].includes(code)) {
+  if (!["CA", "MA", "NH", "NY", "TX", "FL", "CO", "AZ", "HI", "NC", "CT", "AL", "AR", "DE", "AK", "DC", "GA", "ID"].includes(code)) {
     drawCornerRegistrationTab(ctx, fx, fy, fw, fh, st?.text || accent, alpha * 0.2);
   }
 

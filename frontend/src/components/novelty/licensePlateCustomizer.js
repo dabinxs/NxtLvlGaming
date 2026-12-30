@@ -27,9 +27,9 @@ export const US_STATES_PLATES = [
   { code: "AK", name: "Alaska", slogan: "The Last Frontier", topText: "ALASKA", bottomText: "The Last Frontier", sampleMain: "DHL 809", bgTop: "#ecc048", bgBottom: "#d49b24", accent: "#0b1d4a", text: "#0b1d52", topColor: "#0c1e4a", bottomColor: "#0c1e4a", bar: "#0b1d4a", landmark: "Classic Gold Flag Plate", authenticPlate: true, defaultMonth: "OCT", defaultYear: "26", defaultYearBg: "#e6eff5", topScaleMult: 1.75, bottomScaleMult: 1.42, noBorder: true },
   { code: "AR", name: "Arkansas", slogan: "The Natural State", topText: "Arkansas", bottomText: "The Natural State", sampleMain: "355 OCT", bgTop: "#7ab7d7", bgBottom: "#d8dee3", accent: "#8b1322", text: "#09090b", topColor: "#8b1322", bottomColor: "#8b1322", bar: "#8b1322", landmark: "Natural State Diamond Plate", authenticPlate: true, defaultMonth: "6", defaultYear: "26", defaultYearBg: "#dc2626", topScaleMult: 2.15, bottomScaleMult: 1.42, noBorder: true },
   { code: "DE", name: "Delaware", slogan: "DELAWARE", topText: "THE FIRST STATE", bottomText: "DELAWARE", sampleMain: "EST", bgTop: "#052c5c", bgBottom: "#032147", accent: "#f8ee98", text: "#f8ee98", topColor: "#f8ee98", bottomColor: "#f8ee98", bar: "#f8ee98", landmark: "Classic Colonial Navy & Gold", authenticPlate: true, splitMainDate: true, defaultYear: "1787", topScaleMult: 1.32, bottomScaleMult: 1.72, noBorder: true },
-  { code: "DC", name: "Washington, D.C.", slogan: "TAXATION WITHOUT REPRESENTATION", bgTop: "#ffffff", bgBottom: "#f8fafc", accent: "#dc2626", text: "#1e3a8a", topColor: "#dc2626", bottomColor: "#1e3a8a", bar: "#dc2626", landmark: "Capitol Dome & DC Stars" },
-  { code: "GA", name: "Georgia", slogan: "PEACH STATE", bgTop: "#ffedd5", bgBottom: "#fefce8", accent: "#ea580c", text: "#0f172a", topColor: "#c2410c", bottomColor: "#14532d", bar: "#ea580c", landmark: "Georgia Peach & Pines" },
-  { code: "ID", name: "Idaho", slogan: "SCENIC IDAHO", bgTop: "#fecaca", bgBottom: "#dbeafe", accent: "#1e3a8a", text: "#1e3a8a", topColor: "#ffffff", bottomColor: "#ffffff", bar: "#dc2626", landmark: "Sawtooth Peaks Tri-Band" },
+  { code: "DC", name: "Washington, D.C.", slogan: "TAXATION WITHOUT REPRESENTATION", topText: "WASHINGTON, DC", bottomText: "TAXATION WITHOUT REPRESENTATION", sampleMain: "DA 9836", bgTop: "#eef0f2", bgBottom: "#e5e8ec", accent: "#cc2229", text: "#1648a8", topColor: "#1648a8", bottomColor: "#1648a8", bar: "#cc2229", landmark: "DC Flag & Taxation Slogan", authenticPlate: true, defaultMonth: "", defaultYear: "", defaultYearBg: "#f8fafc", topScaleMult: 1.48, bottomScaleMult: 1.42, noBorder: true },
+  { code: "GA", name: "Georgia", slogan: "PEACH STATE", topText: "GEORGIA", bottomText: "PEACH STATE", sampleMain: "EST", bgTop: "#ffffff", bgBottom: "#f8fafc", accent: "#be2d31", text: "#be2d31", topColor: "#be2d31", bottomColor: "#be2d31", bar: "#be2d31", landmark: "Classic Georgia Peach Plate", authenticPlate: true, splitMainDate: true, defaultYear: "1788", topScaleMult: 1.5, bottomScaleMult: 1.38, noBorder: true },
+  { code: "ID", name: "Idaho", slogan: "FAMOUS POTATOES", topText: "Scenic IDAHO", bottomText: "FAMOUS POTATOES", sampleMain: "15 496", bgTop: "#a8101c", bgBottom: "#091746", accent: "#5582d0", text: "#081442", topColor: "#f8fafc", bottomColor: "#ffffff", bar: "#091746", landmark: "Scenic Idaho Famous Potatoes", authenticPlate: true, defaultMonth: "8", defaultYear: "26", defaultYearBg: "#f1f5f9", topScaleMult: 1.65, bottomScaleMult: 1.25, noBorder: true },
   { code: "IL", name: "Illinois", slogan: "LAND OF LINCOLN", bgTop: "#93c5fd", bgBottom: "#ffffff", accent: "#1e3a8a", text: "#991b1b", topColor: "#1e3a8a", bottomColor: "#1e3a8a", bar: "#1e3a8a", landmark: "Chicago Skyline" },
   { code: "IN", name: "Indiana", slogan: "CROSSROADS OF AMERICA", bgTop: "#dbeafe", bgBottom: "#fef9c3", accent: "#1d4ed8", text: "#1e3a8a", topColor: "#1e3a8a", bottomColor: "#1e3a8a", bar: "#1e40af", landmark: "Indy Checkered & Torch" },
   { code: "IA", name: "Iowa", slogan: "HAWKEYE STATE", bgTop: "#7dd3fc", bgBottom: "#ecfccb", accent: "#15803d", text: "#0f172a", topColor: "#0c4a6e", bottomColor: "#ffffff", bar: "#1d4ed8", landmark: "Sunrise Barn & Windmill" },
@@ -1513,7 +1513,7 @@ export function getLicensePlateTextBoxes(b, d) {
       y: item.cy - item.h / 2,
     }));
 
-  if (d.category === "Modern US (50 States)" && ["CA", "MA", "NH", "NY", "TX", "FL", "CO", "AZ", "HI", "NC", "CT", "AL", "AR", "DE", "AK"].includes(d.usStateCode)) {
+  if (d.category === "Modern US (50 States)" && ["CA", "MA", "NH", "NY", "TX", "FL", "CO", "AZ", "HI", "NC", "CT", "AL", "AR", "DE", "AK", "DC", "GA", "ID"].includes(d.usStateCode)) {
     const decals = getAuthenticStateDecalBoxes(fx, fy, fw, fh, d.usStateCode);
     if (decals) {
       if (decals.regMonth) {
@@ -1538,7 +1538,7 @@ export function getLicensePlateTextBoxes(b, d) {
       }
     }
     // For split-center plates (NY, TX, FL), adjust main text box to the left flank so clicking left hits Main and clicking right hits Date!
-    if (["NY", "TX", "FL", "DE"].includes(d.usStateCode)) {
+    if (["NY", "TX", "FL", "DE", "GA"].includes(d.usStateCode)) {
       const mainBox = textBoxes.find((tb) => tb.key === "main");
       if (mainBox) {
         const leftW = d.usStateCode === "NY" ? fw * 0.38 : fw * 0.32;
@@ -1927,6 +1927,12 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
       ? 0.185
       : useAuthenticStateFonts && stCode === "AK"
       ? 0.165
+      : useAuthenticStateFonts && stCode === "DC"
+      ? 0.125
+      : useAuthenticStateFonts && stCode === "GA"
+      ? 0.135
+      : useAuthenticStateFonts && stCode === "ID"
+      ? 0.145
       : useAuthenticStateFonts && stCode === "NH"
       ? 0.112
       : 0.125;
@@ -1945,6 +1951,12 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
       ? 0.555
       : useAuthenticStateFonts && stCode === "AK"
       ? 0.56
+      : useAuthenticStateFonts && stCode === "DC"
+      ? 0.515
+      : useAuthenticStateFonts && stCode === "GA"
+      ? 0.525
+      : useAuthenticStateFonts && stCode === "ID"
+      ? 0.52
       : useAuthenticStateFonts && stCode === "MA"
       ? 0.52
       : useAuthenticStateFonts && stCode === "NH"
@@ -1969,6 +1981,12 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
       ? 0.88
       : useAuthenticStateFonts && stCode === "AK"
       ? 0.885
+      : useAuthenticStateFonts && stCode === "DC"
+      ? 0.87
+      : useAuthenticStateFonts && stCode === "GA"
+      ? 0.858
+      : useAuthenticStateFonts && stCode === "ID"
+      ? 0.905
       : useAuthenticStateFonts && ["NH", "MA", "NY", "TX", "FL"].includes(stCode)
       ? 0.858
       : 0.885;
@@ -2027,6 +2045,14 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
           ? fw * 0.48
           : useAuthenticStateFonts && stCode === "AZ"
           ? fw * 0.37
+          : useAuthenticStateFonts && stCode === "DC"
+          ? fw * 0.91
+          : useAuthenticStateFonts && stCode === "ID"
+          ? fw * 0.54
+          : useAuthenticStateFonts && stCode === "DC"
+          ? fw * 0.91
+          : useAuthenticStateFonts && stCode === "ID"
+          ? fw * 0.54
           : useAuthenticStateFonts && stCode === "NC"
           ? fw * 0.82
           : useAuthenticStateFonts && stCode === "NC"
@@ -2119,6 +2145,17 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
         if (key === "top" || key === "bottom") return `800 ${px}px "Playfair Display", Georgia, serif`;
         return `600 ${px}px "Oswald", "Arial Narrow", sans-serif`;
       }
+      if (stCode === "DC") {
+        return `700 ${px}px "Oswald", "Arial Narrow", sans-serif`;
+      }
+      if (stCode === "GA") {
+        if (key === "main") return `600 ${px}px "Oswald", "Arial Narrow", sans-serif`;
+        return `800 ${px}px "Inter", Arial, sans-serif`;
+      }
+      if (stCode === "ID") {
+        if (key === "main") return `600 ${px}px "Oswald", "Arial Narrow", sans-serif`;
+        return `700 ${px}px "Playfair Display", Georgia, serif`;
+      }
     }
     return `${d.emboss ? "900" : "700"} ${px}px ${font}`;
   };
@@ -2140,6 +2177,78 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
           y: y - boxH / 2,
           w: placeholderW,
           h: boxH,
+        });
+      }
+      return;
+    }
+
+    // Authentic Washington, D.C. main text ("DA 9836") split cleanly on either side of the red DC Flag emblem!
+    if (useAuthenticStateFonts && stCode === "DC" && key === "main" && /\s+/.test(text)) {
+      const parts = text.split(/\s+/);
+      const leftWord = parts[0];
+      const rightWord = parts.slice(1).join(" ");
+      const dcPx = Math.round(fitSize(rightWord, fh * 0.51 * mainScale, fw * 0.48, 0.44));
+      octx.font = getRowFontSpec("main", dcPx);
+      if ("letterSpacing" in octx) octx.letterSpacing = `${4 * (fw / 560)}px`;
+      const drawDcHalf = (word, wx, mw) => {
+        if (d.emboss) {
+          octx.save();
+          octx.lineWidth = Math.max(3, dcPx * 0.05);
+          octx.lineJoin = "round";
+          octx.strokeStyle = "rgba(255,255,255,0.85)";
+          octx.shadowColor = "rgba(15,23,42,0.22)";
+          octx.shadowBlur = 3;
+          octx.shadowOffsetX = 1.5;
+          octx.shadowOffsetY = 2;
+          octx.strokeText(word, wx, y, mw);
+          octx.restore();
+        }
+        octx.shadowColor = "transparent";
+        octx.shadowBlur = 0;
+        octx.fillStyle = color;
+        octx.fillText(word, wx, y, mw);
+      };
+      const shiftX = (d.mainX || 0) * fw;
+      drawDcHalf(leftWord, fx + fw * 0.165 + shiftX, fw * 0.24);
+      drawDcHalf(rightWord, fx + fw * 0.688 + shiftX, fw * 0.48);
+      if (activeTextKey === key || hoveredTextKey === key) {
+        textOverlayBoxes.push({
+          key,
+          isActive: activeTextKey === key,
+          x: fx + fw * 0.04 + shiftX,
+          y: y - dcPx * 0.6,
+          w: fw * 0.91,
+          h: dcPx * 1.2,
+        });
+      }
+      return;
+    }
+
+    // Authentic Idaho top header: flowing cursive "Scenic" + bold classic serif "IDAHO"!
+    if (useAuthenticStateFonts && stCode === "ID" && key === "top" && /^scenic\s+idaho$/i.test(text)) {
+      const idPx = Math.round(size * 1.15);
+      const scPx = Math.round(size * 1.05);
+      const shiftX = (d.topX || 0) * fw;
+      octx.shadowColor = "rgba(0,0,0,0.22)";
+      octx.shadowBlur = 3;
+      octx.fillStyle = color;
+      octx.save();
+      octx.translate(fx + fw * 0.235 + shiftX, y + fh * 0.02);
+      octx.rotate(-0.14);
+      octx.font = `700 ${scPx}px "Kaushan Script", "Brush Script MT", cursive`;
+      octx.fillText("Scenic", 0, 0, fw * 0.24);
+      octx.restore();
+      if ("letterSpacing" in octx) octx.letterSpacing = `${2.5 * (fw / 560)}px`;
+      octx.font = `700 ${idPx}px "Playfair Display", Georgia, serif`;
+      octx.fillText("IDAHO", fx + fw * 0.505 + shiftX, y, fw * 0.36);
+      if (activeTextKey === key || hoveredTextKey === key) {
+        textOverlayBoxes.push({
+          key,
+          isActive: activeTextKey === key,
+          x: fx + fw * 0.11 + shiftX,
+          y: y - idPx * 0.65,
+          w: fw * 0.58,
+          h: idPx * 1.35,
         });
       }
       return;
@@ -2261,7 +2370,7 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
     octx.font = getRowFontSpec(key, size);
     if ("letterSpacing" in octx) {
       const sp =
-        useAuthenticStateFonts && (stCode === "FL" || stCode === "AZ") && key === "top"
+        useAuthenticStateFonts && (stCode === "FL" || stCode === "AZ" || stCode === "GA") && key === "top"
           ? (stCode === "AZ" ? 6 : 8) * (fw / 560)
           : useAuthenticStateFonts && stCode === "CO" && key === "bottom"
           ? 5.5 * (fw / 560)
@@ -2432,7 +2541,7 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
     !forPrintProduction &&
     !artworkOnly &&
     d.category === "Modern US (50 States)" &&
-    ["CA", "MA", "NH", "NY", "TX", "FL", "CO", "AZ", "HI", "NC", "CT", "AL", "AR", "DE", "AK"].includes(d.usStateCode)
+    ["CA", "MA", "NH", "NY", "TX", "FL", "CO", "AZ", "HI", "NC", "CT", "AL", "AR", "DE", "AK", "DC", "GA", "ID"].includes(d.usStateCode)
   ) {
     const decals = getAuthenticStateDecalBoxes(fx, fy, fw, fh, d.usStateCode);
     if (decals) {
