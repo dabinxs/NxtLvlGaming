@@ -24,6 +24,7 @@ const STATE_ART_URLS = {
   ohBg: "/novelty-templates/oh-plate-bg.png",
   okBg: "/novelty-templates/ok-plate-bg.png",
   orBg: "/novelty-templates/or-plate-bg.png",
+  paBg: "/novelty-templates/pa-plate-bg.png",
 };
 const stateArtImages = {};
 const stateArtReadyListeners = new Set();
@@ -3220,31 +3221,18 @@ export function drawDetailedUsStateBackground(ctx, fx, fy, fw, fh, d, st) {
     }
 
     case "PA": {
-      // Pennsylvania — Unmistakable navy-white-gold tricolor heritage bands + crisp Keystone watermark emblem
-      ctx.save();
-      ctx.fillStyle = "#1e3a8a";
-      ctx.globalAlpha = alpha * 0.88;
-      ctx.fillRect(fx, fy, fw, fh * 0.22);
-      ctx.fillStyle = "#facc15";
-      ctx.fillRect(fx, fy + fh * 0.8, fw, fh * 0.2);
-
-      // Centered Keystone watermark
-      const cx = fx + fw * 0.5;
-      const cy = fy + fh * 0.51;
-      const kw = fh * 0.44 * scale;
-      const kh = fh * 0.46 * scale;
-      ctx.fillStyle = accent;
-      ctx.globalAlpha = alpha * 0.18;
-      ctx.beginPath();
-      ctx.moveTo(cx - kw * 0.44, cy - kh * 0.5);
-      ctx.lineTo(cx + kw * 0.44, cy - kh * 0.5);
-      ctx.lineTo(cx + kw * 0.56, cy - kh * 0.22);
-      ctx.lineTo(cx + kw * 0.35, cy + kh * 0.5);
-      ctx.lineTo(cx - kw * 0.35, cy + kh * 0.5);
-      ctx.lineTo(cx - kw * 0.56, cy - kh * 0.22);
-      ctx.closePath();
-      ctx.fill();
-      ctx.restore();
+      // Pennsylvania — Exact Image 1 blue-white-gold tricolor & centered Keystone background (clean, no date decals!)
+      const paBgImg = getStateArtImage("paBg");
+      if (paBgImg) {
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, alpha + 0.08);
+        ctx.drawImage(paBgImg, fx, fy, fw, fh);
+        ctx.restore();
+      } else {
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(fx, fy, fw, fh);
+      }
+      drawStampedAluminumRim(ctx, fx, fy, fw, fh, alpha * 0.32);
       break;
     }
 
@@ -3583,7 +3571,7 @@ export function drawDetailedUsStateBackground(ctx, fx, fy, fw, fh, d, st) {
   }
 
   // Subtle authentic registration corner tab accent (CA, MA, NH draw their own exact photo-authentic decals)
-  if (!["CA", "MA", "NH", "NY", "TX", "FL", "CO", "AZ", "HI", "NC", "CT", "AL", "AR", "DE", "AK", "DC", "GA", "ID", "IL", "IN", "IA", "KS", "KY", "LA", "ME", "MD", "MI", "MN", "MS", "MO", "MT", "NE", "NV", "NJ", "ND", "NM", "OH", "OK", "OR"].includes(code)) {
+  if (!["CA", "MA", "NH", "NY", "TX", "FL", "CO", "AZ", "HI", "NC", "CT", "AL", "AR", "DE", "AK", "DC", "GA", "ID", "IL", "IN", "IA", "KS", "KY", "LA", "ME", "MD", "MI", "MN", "MS", "MO", "MT", "NE", "NV", "NJ", "ND", "NM", "OH", "OK", "OR", "PA"].includes(code)) {
     drawCornerRegistrationTab(ctx, fx, fy, fw, fh, st?.text || accent, alpha * 0.2);
   }
 

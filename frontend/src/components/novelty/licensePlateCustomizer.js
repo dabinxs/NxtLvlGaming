@@ -51,7 +51,7 @@ export const US_STATES_PLATES = [
   { code: "OH", name: "Ohio", slogan: "THE BUCKEYE STATE", topText: "", bottomText: "", sampleMain: "EST·1803", bgTop: "#f8fafc", bgBottom: "#f1f5f9", accent: "#004a99", text: "#004a99", topColor: "#004a99", bottomColor: "#004a99", bar: "#004a99", landmark: "Classic White & Blue Buckeye State", authenticPlate: true, noBorder: true },
   { code: "OK", name: "Oklahoma", slogan: "NATIVE AMERICA", topText: "", bottomText: "", sampleMain: "608GQO", bgTop: "#f8fafc", bgBottom: "#003087", accent: "#8e0d1e", text: "#8e0d1e", topColor: "#0b0d12", bottomColor: "#ffffff", bar: "#003087", landmark: "Sacred Rain Arrow · Native America", authenticPlate: true, defaultMainX: 0.115, noBorder: true },
   { code: "OR", name: "Oregon", slogan: "BEAVER STATE", topText: "", bottomText: "", sampleMain: "EST 1859", bgTop: "#b0d6f2", bgBottom: "#9ec9ea", accent: "#173e7a", text: "#173e7a", topColor: "#173e7a", bottomColor: "#173e7a", bar: "#173e7a", landmark: "Douglas Fir · Beaver State", authenticPlate: true, noBorder: true },
-  { code: "PA", name: "Pennsylvania", slogan: "KEYSTONE STATE", bgTop: "#ffffff", bgBottom: "#f8fafc", accent: "#1e3a8a", text: "#1e3a8a", topColor: "#ffffff", bottomColor: "#1e3a8a", bar: "#eab308", landmark: "Keystone Tricolor" },
+  { code: "PA", name: "Pennsylvania", slogan: "KEYSTONE STATE", topText: "", bottomText: "", sampleMain: "ABC 1234", bgTop: "#0284c7", bgBottom: "#facc15", accent: "#0a316e", text: "#0a316e", topColor: "#ffffff", bottomColor: "#0a316e", bar: "#0a316e", landmark: "Keystone Tricolor", authenticPlate: true, noBorder: true },
   { code: "RI", name: "Rhode Island", slogan: "OCEAN STATE", bgTop: "#e0f2fe", bgBottom: "#7dd3fc", accent: "#0369a1", text: "#0c4a6e", topColor: "#0369a1", bottomColor: "#ffffff", bar: "#0369a1", landmark: "Ocean Waves & Anchor" },
   { code: "SC", name: "South Carolina", slogan: "WHILE I BREATHE, I HOPE", bgTop: "#93c5fd", bgBottom: "#fed7aa", accent: "#1e40af", text: "#1e3a8a", topColor: "#1e3a8a", bottomColor: "#1e3a8a", bar: "#1e40af", landmark: "Palmetto & Crescent Moon" },
   { code: "SD", name: "South Dakota", slogan: "GREAT FACES, GREAT PLACES", bgTop: "#bae6fd", bgBottom: "#fef3c7", accent: "#92400e", text: "#1e3a8a", topColor: "#991b1b", bottomColor: "#1e3a8a", bar: "#b91c1c", landmark: "Mount Rushmore Ridge" },
@@ -2039,6 +2039,8 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
       ? 0.535
       : useAuthenticStateFonts && stCode === "OR"
       ? 0.49
+      : useAuthenticStateFonts && stCode === "PA"
+      ? 0.5
       : useAuthenticStateFonts && stCode === "MA"
       ? 0.52
       : useAuthenticStateFonts && stCode === "NH"
@@ -2273,7 +2275,7 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
         if (key === "main") return `400 ${px}px "Oswald", "Arial Narrow", sans-serif`;
         return `700 ${px}px "Playfair Display", Georgia, serif`;
       }
-      if (stCode === "ME" || stCode === "MD" || stCode === "MI" || stCode === "MN" || stCode === "MS" || stCode === "MO" || stCode === "MT" || stCode === "NE" || stCode === "NV" || stCode === "NJ" || stCode === "ND" || stCode === "NM" || stCode === "OH" || stCode === "OK" || stCode === "OR") {
+      if (stCode === "ME" || stCode === "MD" || stCode === "MI" || stCode === "MN" || stCode === "MS" || stCode === "MO" || stCode === "MT" || stCode === "NE" || stCode === "NV" || stCode === "NJ" || stCode === "ND" || stCode === "NM" || stCode === "OH" || stCode === "OK" || stCode === "OR" || stCode === "PA") {
         if (key === "main") return `400 ${px}px "Oswald", "Arial Narrow", sans-serif`;
         return `700 ${px}px "Playfair Display", Georgia, serif`;
       }
@@ -2305,7 +2307,7 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
     }
 
     // Authentic Kansas main plate text ("TDA 505") split cleanly on either side of the Kansas Capitol dome!
-    if (useAuthenticStateFonts && ["KS", "KY", "LA", "MI", "MS", "MO", "NE", "NJ", "ND", "NM", "OR"].includes(stCode) && key === "main" && /\s+/.test(text)) {
+    if (useAuthenticStateFonts && ["KS", "KY", "LA", "MI", "MS", "MO", "NE", "NJ", "ND", "NM", "OR", "PA"].includes(stCode) && key === "main" && /\s+/.test(text)) {
       const parts = text.split(/\s+/);
       const leftWord = parts[0];
       const rightWord = parts.slice(1).join(" ");
