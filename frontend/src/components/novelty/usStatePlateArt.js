@@ -14,6 +14,7 @@ const STATE_ART_URLS = {
   miBg: "/novelty-templates/mi-plate-bg.png",
   mnBg: "/novelty-templates/mn-plate-bg.png",
   msBg: "/novelty-templates/ms-plate-bg.png",
+  moBg: "/novelty-templates/mo-plate-bg.png",
 };
 const stateArtImages = {};
 const stateArtReadyListeners = new Set();
@@ -2721,24 +2722,21 @@ export function drawDetailedUsStateBackground(ctx, fx, fy, fw, fh, d, st) {
     }
 
     case "MO": {
-      // Missouri — Iconic soaring St. Louis Gateway Arch over Mississippi River waves & red-white-blue ribbon
-      const cx = fx + fw * 0.5;
-      const base = fy + fh * 0.86;
-      ctx.save();
-      ctx.strokeStyle = "#64748b";
-      ctx.globalAlpha = alpha * 0.34;
-      ctx.lineWidth = Math.max(8, fh * 0.045 * scale);
-      ctx.beginPath();
-      ctx.moveTo(cx - fw * 0.2, base);
-      ctx.bezierCurveTo(cx - fw * 0.13, fy + fh * 0.16, cx + fw * 0.13, fy + fh * 0.16, cx + fw * 0.2, base);
-      ctx.stroke();
-      ctx.strokeStyle = "#ffffff";
-      ctx.globalAlpha = alpha * 0.48;
-      ctx.lineWidth = Math.max(3, fh * 0.015);
-      ctx.stroke();
-      ctx.restore();
-      drawWaveBand(ctx, fx, fy, fw, fh, 0.83, 0.022, 3, 0.3, "#1d4ed8", alpha * 0.34);
-      drawWaveBand(ctx, fx, fy, fw, fh, 0.91, 0.018, 3, 1.5, "#dc2626", alpha * 0.38);
+      // Missouri — Exact Image 1 Show Me State, Missouri outline & Eastern Bluebird background (clean, no date decals!)
+      const moBgImg = getStateArtImage("moBg");
+      if (moBgImg) {
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, alpha + 0.08);
+        ctx.drawImage(moBgImg, fx, fy, fw, fh);
+        ctx.restore();
+      } else {
+        const moFallback = ctx.createLinearGradient(fx, fy, fx, fy + fh);
+        moFallback.addColorStop(0, c1);
+        moFallback.addColorStop(1, c2);
+        ctx.fillStyle = moFallback;
+        ctx.fillRect(fx, fy, fw, fh);
+      }
+      drawStampedAluminumRim(ctx, fx, fy, fw, fh, alpha * 0.45);
       break;
     }
 
@@ -3619,7 +3617,7 @@ export function drawDetailedUsStateBackground(ctx, fx, fy, fw, fh, d, st) {
   }
 
   // Subtle authentic registration corner tab accent (CA, MA, NH draw their own exact photo-authentic decals)
-  if (!["CA", "MA", "NH", "NY", "TX", "FL", "CO", "AZ", "HI", "NC", "CT", "AL", "AR", "DE", "AK", "DC", "GA", "ID", "IL", "IN", "IA", "KS", "KY", "LA", "ME", "MD", "MI", "MN", "MS"].includes(code)) {
+  if (!["CA", "MA", "NH", "NY", "TX", "FL", "CO", "AZ", "HI", "NC", "CT", "AL", "AR", "DE", "AK", "DC", "GA", "ID", "IL", "IN", "IA", "KS", "KY", "LA", "ME", "MD", "MI", "MN", "MS", "MO"].includes(code)) {
     drawCornerRegistrationTab(ctx, fx, fy, fw, fh, st?.text || accent, alpha * 0.2);
   }
 
