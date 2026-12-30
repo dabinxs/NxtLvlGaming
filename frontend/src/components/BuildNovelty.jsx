@@ -3353,7 +3353,7 @@ const BuildNovelty = () => {
     if (selectedProductId !== "license-plate" || advancedProductPreview) return null;
     const hasRegDecals =
       plateDesign.category === "Modern US (50 States)" &&
-      ["CA", "MA", "NH", "NY", "TX", "FL", "CO", "AZ", "HI", "NC", "CT", "AL", "AR", "DE", "AK", "DC", "GA", "ID", "IL", "IN", "IA", "KS", "KY", "LA", "ME"].includes(plateDesign.usStateCode);
+      ["CA", "MA", "NH", "NY", "TX", "FL", "CO", "AZ", "HI", "NC", "CT", "AL", "AR", "DE", "AK", "DC", "GA", "ID", "KS", "KY", "LA", "ME"].includes(plateDesign.usStateCode);
     if (!activePlateTextKey) {
       return (
         <div
@@ -3409,7 +3409,7 @@ const BuildNovelty = () => {
       plateDesign.category === "Modern US (50 States)" && ["KS", "KY", "WY"].includes(plateDesign.usStateCode);
     const hasMonthDecal =
       plateDesign.category === "Modern US (50 States)" &&
-      ["CA", "MA", "NH", "CO", "AZ", "HI", "AL", "AR", "AK", "DC", "ID", "IN", "KS", "KY", "LA", "ME"].includes(plateDesign.usStateCode);
+      ["CA", "MA", "NH", "CO", "AZ", "HI", "AL", "AR", "AK", "DC", "ID", "KS", "KY", "LA", "ME"].includes(plateDesign.usStateCode);
     const hasYearDecal =
       plateDesign.category === "Modern US (50 States)" &&
       ["CA", "MA", "NH", "NY", "TX", "FL", "CO", "AZ", "HI", "NC", "CT", "AL", "AR", "DE", "AK", "DC", "GA", "ID", "IL", "IN", "IA", "KS", "KY", "LA", "ME"].includes(plateDesign.usStateCode);
