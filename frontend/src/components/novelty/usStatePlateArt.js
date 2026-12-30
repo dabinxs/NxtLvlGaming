@@ -20,6 +20,7 @@ const STATE_ART_URLS = {
   nvBg: "/novelty-templates/nv-plate-bg.png",
   njBg: "/novelty-templates/nj-plate-bg.png",
   ndBg: "/novelty-templates/nd-plate-bg.png",
+  nmBg: "/novelty-templates/nm-plate-bg.png",
 };
 const stateArtImages = {};
 const stateArtReadyListeners = new Set();
@@ -2948,38 +2949,18 @@ export function drawDetailedUsStateBackground(ctx, fx, fy, fw, fh, d, st) {
     }
 
     case "NM": {
-      // New Mexico — Iconic Turquoise / Sunburst plate with unmistakable bold Zia Sun symbol & Southwest desert border!
-      const cx = fx + fw * 0.5;
-      const cy = fy + fh * 0.52;
-      const r = fh * 0.14 * scale;
-      ctx.save();
-      ctx.strokeStyle = accent;
-      ctx.fillStyle = accent;
-      ctx.globalAlpha = alpha * 0.48;
-      ctx.lineWidth = Math.max(4, fh * 0.02);
-      ctx.beginPath();
-      ctx.arc(cx, cy, r, 0, Math.PI * 2);
-      ctx.stroke();
-
-      // 4 cardinal groups of 4 Zia rays
-      [0, Math.PI / 2, Math.PI, (Math.PI * 3) / 2].forEach((dir) => {
+      // New Mexico — Exact Image 1 Turquoise Centennial Zia Sun background (clean, no date decals!)
+      const nmBgImg = getStateArtImage("nmBg");
+      if (nmBgImg) {
         ctx.save();
-        ctx.translate(cx, cy);
-        ctx.rotate(dir);
-        [-1.5, -0.5, 0.5, 1.5].forEach((offset, idx) => {
-          const rayLen = idx === 1 || idx === 2 ? r * 1.9 : r * 1.48;
-          ctx.lineWidth = Math.max(3, fh * 0.015);
-          ctx.beginPath();
-          ctx.moveTo(r * 1.12, offset * fh * 0.036);
-          ctx.lineTo(r + rayLen, offset * fh * 0.036);
-          ctx.stroke();
-        });
+        ctx.globalAlpha = Math.min(1, alpha + 0.08);
+        ctx.drawImage(nmBgImg, fx, fy, fw, fh);
         ctx.restore();
-      });
-      // Southwest stepped geometric corner border
-      ctx.lineWidth = Math.max(2.5, fh * 0.011);
-      ctx.strokeRect(fx + fw * 0.026, fy + fh * 0.05, fw * 0.948, fh * 0.9);
-      ctx.restore();
+      } else {
+        ctx.fillStyle = c1;
+        ctx.fillRect(fx, fy, fw, fh);
+      }
+      drawStampedAluminumRim(ctx, fx, fy, fw, fh, alpha * 0.28);
       break;
     }
 
@@ -3618,7 +3599,7 @@ export function drawDetailedUsStateBackground(ctx, fx, fy, fw, fh, d, st) {
   }
 
   // Subtle authentic registration corner tab accent (CA, MA, NH draw their own exact photo-authentic decals)
-  if (!["CA", "MA", "NH", "NY", "TX", "FL", "CO", "AZ", "HI", "NC", "CT", "AL", "AR", "DE", "AK", "DC", "GA", "ID", "IL", "IN", "IA", "KS", "KY", "LA", "ME", "MD", "MI", "MN", "MS", "MO", "MT", "NE", "NV", "NJ", "ND"].includes(code)) {
+  if (!["CA", "MA", "NH", "NY", "TX", "FL", "CO", "AZ", "HI", "NC", "CT", "AL", "AR", "DE", "AK", "DC", "GA", "ID", "IL", "IN", "IA", "KS", "KY", "LA", "ME", "MD", "MI", "MN", "MS", "MO", "MT", "NE", "NV", "NJ", "ND", "NM"].includes(code)) {
     drawCornerRegistrationTab(ctx, fx, fy, fw, fh, st?.text || accent, alpha * 0.2);
   }
 

@@ -46,7 +46,7 @@ export const US_STATES_PLATES = [
   { code: "NE", name: "Nebraska", slogan: "CORNHUSKER STATE", topText: "", bottomText: "", sampleMain: "567 AND", bgTop: "#facc15", bgBottom: "#f2f1eb", accent: "#c8102e", text: "#102472", topColor: "#c8102e", bottomColor: "#102472", bar: "#102472", landmark: "Chimney Rock & Skyline Sunset", authenticPlate: true, noBorder: true },
   { code: "NV", name: "Nevada", slogan: "THE SILVER STATE", topText: "", bottomText: "", sampleMain: "284·NXY", bgTop: "#f97316", bgBottom: "#0c4a6e", accent: "#0a1d5e", text: "#0a1d5e", topColor: "#0a1d5e", bottomColor: "#ffffff", bar: "#0a1d5e", landmark: "Sierra Sunset · The Silver State", authenticPlate: true, noBorder: true },
   { code: "NJ", name: "New Jersey", slogan: "Garden State", topText: "", bottomText: "", sampleMain: "K47 EGC", bgTop: "#facc15", bgBottom: "#f6f2e4", accent: "#0b0d14", text: "#0b0d14", topColor: "#0b0d14", bottomColor: "#0b0d14", bar: "#0b0d14", landmark: "Garden State Gold Fade", authenticPlate: true, noBorder: true },
-  { code: "NM", name: "New Mexico", slogan: "LAND OF ENCHANTMENT", bgTop: "#fde047", bgBottom: "#facc15", accent: "#b91c1c", text: "#b91c1c", topColor: "#b91c1c", bottomColor: "#b91c1c", bar: "#b91c1c", landmark: "Zia Sun Symbol" },
+  { code: "NM", name: "New Mexico", slogan: "LAND OF ENCHANTMENT", topText: "", bottomText: "", sampleMain: "LLJ 608", bgTop: "#00a6c7", bgBottom: "#0095b6", accent: "#fef001", text: "#fef001", topColor: "#ffffff", bottomColor: "#fef001", bar: "#fef001", landmark: "Centennial Turquoise & Zia Sun", authenticPlate: true, noBorder: true },
   { code: "ND", name: "North Dakota", slogan: "PEACE GARDEN STATE", topText: "", bottomText: "", sampleMain: "DRK 434", bgTop: "#f3f1ea", bgBottom: "#facc15", accent: "#0d4a8c", text: "#0b0d12", topColor: "#0d4a8c", bottomColor: "#78350f", bar: "#0b0d12", landmark: "Discover the Spirit · Bison & Wheat", authenticPlate: true, noBorder: true },
   { code: "OH", name: "Ohio", slogan: "BIRTHPLACE OF AVIATION", bgTop: "#dbeafe", bgBottom: "#fefce8", accent: "#dc2626", text: "#1e3a8a", topColor: "#ffffff", bottomColor: "#1e3a8a", bar: "#dc2626", landmark: "Ohio Burgee & Farmland" },
   { code: "OK", name: "Oklahoma", slogan: "NATIVE AMERICA", bgTop: "#38bdf8", bgBottom: "#e0f2fe", accent: "#0284c7", text: "#0f172a", topColor: "#ffffff", bottomColor: "#7c2d12", bar: "#0284c7", landmark: "Scissor-Tailed Flycatcher" },
@@ -2029,6 +2029,8 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
       ? 0.505
       : useAuthenticStateFonts && stCode === "ND"
       ? 0.48
+      : useAuthenticStateFonts && stCode === "NM"
+      ? 0.435
       : useAuthenticStateFonts && stCode === "MA"
       ? 0.52
       : useAuthenticStateFonts && stCode === "NH"
@@ -2263,7 +2265,7 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
         if (key === "main") return `400 ${px}px "Oswald", "Arial Narrow", sans-serif`;
         return `700 ${px}px "Playfair Display", Georgia, serif`;
       }
-      if (stCode === "ME" || stCode === "MD" || stCode === "MI" || stCode === "MN" || stCode === "MS" || stCode === "MO" || stCode === "MT" || stCode === "NE" || stCode === "NV" || stCode === "NJ" || stCode === "ND") {
+      if (stCode === "ME" || stCode === "MD" || stCode === "MI" || stCode === "MN" || stCode === "MS" || stCode === "MO" || stCode === "MT" || stCode === "NE" || stCode === "NV" || stCode === "NJ" || stCode === "ND" || stCode === "NM") {
         if (key === "main") return `400 ${px}px "Oswald", "Arial Narrow", sans-serif`;
         return `700 ${px}px "Playfair Display", Georgia, serif`;
       }
@@ -2295,13 +2297,13 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
     }
 
     // Authentic Kansas main plate text ("TDA 505") split cleanly on either side of the Kansas Capitol dome!
-    if (useAuthenticStateFonts && ["KS", "KY", "LA", "MI", "MS", "MO", "NE", "NJ", "ND"].includes(stCode) && key === "main" && /\s+/.test(text)) {
+    if (useAuthenticStateFonts && ["KS", "KY", "LA", "MI", "MS", "MO", "NE", "NJ", "ND", "NM"].includes(stCode) && key === "main" && /\s+/.test(text)) {
       const parts = text.split(/\s+/);
       const leftWord = parts[0];
       const rightWord = parts.slice(1).join(" ");
-      const halfMaxW = stCode === "MS" ? fw * 0.31 : fw * 0.37;
-      const leftRatio = stCode === "MS" ? 0.19 : 0.245;
-      const rightRatio = stCode === "MS" ? 0.81 : 0.755;
+      const halfMaxW = stCode === "MS" ? fw * 0.31 : stCode === "NM" ? fw * 0.3 : fw * 0.37;
+      const leftRatio = stCode === "MS" ? 0.19 : stCode === "NM" ? 0.205 : 0.245;
+      const rightRatio = stCode === "MS" ? 0.81 : stCode === "NM" ? 0.795 : 0.755;
       const ksPx = Math.round(fitSize(leftWord.length >= rightWord.length ? leftWord : rightWord, fh * 0.37 * mainScale, halfMaxW, 0.44));
       octx.font = getRowFontSpec("main", ksPx);
       if ("letterSpacing" in octx) octx.letterSpacing = `${5 * (fw / 560)}px`;
@@ -2310,7 +2312,7 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
           octx.save();
           octx.lineWidth = Math.max(3, ksPx * 0.048);
           octx.lineJoin = "round";
-          octx.strokeStyle = "rgba(255,255,255,0.92)";
+          octx.strokeStyle = stCode === "NM" ? "rgba(6,78,99,0.55)" : "rgba(255,255,255,0.92)";
           octx.shadowColor = "rgba(15,23,42,0.34)";
           octx.shadowBlur = 5;
           octx.shadowOffsetX = 2.5;
