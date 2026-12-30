@@ -155,8 +155,8 @@ export default function LicensePlateControls({ design, setDesign, bounds, active
             {field("top", "Top header text", "e.g. COMPANY / STATE NAME")}
             {field("main", "Main plate text (up to 14 chars)", "e.g. YOUR BRAND")}
             {field("bottom", "Bottom slogan / tagline", "e.g. YOURCITY / SLOGAN")}
-            {isUsStateMode && ["CA", "MA", "NH", "NY", "TX", "FL", "CO", "AZ", "HI", "NC", "CT", "AL", "AR", "DE", "AK", "DC", "GA", "ID", "IL", "IN", "IA", "KS", "KY"].includes(design.usStateCode) && (
-              <div className={`grid ${["CA", "MA", "NH", "CO", "AZ", "HI", "AL", "AR", "AK", "DC", "ID", "IN", "KS", "KY"].includes(design.usStateCode) ? "grid-cols-2" : "grid-cols-1"} gap-2 rounded-xl border border-[#0099FF]/30 bg-[#040c18] p-2.5`}>
+            {isUsStateMode && ["CA", "MA", "NH", "NY", "TX", "FL", "CO", "AZ", "HI", "NC", "CT", "AL", "AR", "DE", "AK", "DC", "GA", "ID", "IL", "IN", "IA", "KS", "KY", "LA"].includes(design.usStateCode) && (
+              <div className={`grid ${["CA", "MA", "NH", "CO", "AZ", "HI", "AL", "AR", "AK", "DC", "ID", "IN", "KS", "KY", "LA"].includes(design.usStateCode) ? "grid-cols-2" : "grid-cols-1"} gap-2 rounded-xl border border-[#0099FF]/30 bg-[#040c18] p-2.5`}>
                 {["KS", "KY"].includes(design.usStateCode) && (
                   <label className="grid gap-1 text-[10px] font-bold uppercase tracking-wider text-[#7dd3fc]">
                     <span>County Sticker</span>
@@ -170,7 +170,7 @@ export default function LicensePlateControls({ design, setDesign, bounds, active
                     />
                   </label>
                 )}
-                {["CA", "MA", "NH", "CO", "AZ", "HI", "AL", "AR", "AK", "DC", "ID", "IN", "KS", "KY"].includes(design.usStateCode) && (
+                {["CA", "MA", "NH", "CO", "AZ", "HI", "AL", "AR", "AK", "DC", "ID", "IN", "KS", "KY", "LA"].includes(design.usStateCode) && (
                   <label className="grid gap-1 text-[10px] font-bold uppercase tracking-wider text-[#7dd3fc]">
                     <span>Month Sticker</span>
                     <input
@@ -657,8 +657,8 @@ export default function LicensePlateControls({ design, setDesign, bounds, active
                   Mirror / flip background artwork
                 </label>
 
-                {isUsStateMode && ["CA", "MA", "NH", "NY", "TX", "FL", "CO", "AZ", "HI", "NC", "CT", "AL", "AR", "DE", "AK", "DC", "GA", "ID", "IL", "IN", "IA", "KS", "KY"].includes(design.usStateCode) && (
-                  <div className={`grid ${["CA", "MA", "NH", "CO", "AZ", "HI", "AL", "AR", "AK", "DC", "ID", "IN", "KS", "KY"].includes(design.usStateCode) ? "grid-cols-2" : "grid-cols-1"} gap-2 border-t border-white/10 pt-2.5`}>
+                {isUsStateMode && ["CA", "MA", "NH", "NY", "TX", "FL", "CO", "AZ", "HI", "NC", "CT", "AL", "AR", "DE", "AK", "DC", "GA", "ID", "IL", "IN", "IA", "KS", "KY", "LA"].includes(design.usStateCode) && (
+                  <div className={`grid ${["CA", "MA", "NH", "CO", "AZ", "HI", "AL", "AR", "AK", "DC", "ID", "IN", "KS", "KY", "LA"].includes(design.usStateCode) ? "grid-cols-2" : "grid-cols-1"} gap-2 border-t border-white/10 pt-2.5`}>
                     {["KS", "KY"].includes(design.usStateCode) && (
                       <label className="grid gap-1 text-[10px] font-bold uppercase tracking-wider text-[#7dd3fc]">
                         <span>County Sticker</span>
@@ -672,7 +672,7 @@ export default function LicensePlateControls({ design, setDesign, bounds, active
                         />
                       </label>
                     )}
-                    {["CA", "MA", "NH", "CO", "AZ", "HI", "AL", "AR", "AK", "DC", "ID", "IN", "KS", "KY"].includes(design.usStateCode) && (
+                    {["CA", "MA", "NH", "CO", "AZ", "HI", "AL", "AR", "AK", "DC", "ID", "IN", "KS", "KY", "LA"].includes(design.usStateCode) && (
                       <label className="grid gap-1 text-[10px] font-bold uppercase tracking-wider text-[#7dd3fc]">
                         <span>Month Sticker</span>
                         <input

@@ -8,6 +8,7 @@ const STATE_ART_URLS = {
   gaPeach: "/novelty-templates/ga-peach-art.png",
   ksBg: "/novelty-templates/ks-plate-bg.png",
   kyBg: "/novelty-templates/ky-plate-bg.png",
+  laBg: "/novelty-templates/la-plate-bg.png",
 };
 const stateArtImages = {};
 const stateArtReadyListeners = new Set();
@@ -639,6 +640,12 @@ export function getAuthenticStateDecalBoxes(fx, fy, fw, fh, code) {
       regCounty: { x: fx + fw * 0.34, y: fy + fh * 0.185, w: fw * 0.3, h: fh * 0.092 },
       regYear: { x: fx + fw * 0.82, y: fy + fh * 0.785, w: fw * 0.055, h: fh * 0.16 },
       regMonth: { x: fx + fw * 0.875, y: fy + fh * 0.785, w: fw * 0.072, h: fh * 0.16 },
+    };
+  }
+  if (code === "LA") {
+    return {
+      regMonth: { x: fx + fw * 0.818, y: fy + fh * 0.758, w: fw * 0.044, h: fh * 0.178 },
+      regYear: { x: fx + fw * 0.862, y: fy + fh * 0.758, w: fw * 0.086, h: fh * 0.178 },
     };
   }
   return null;
@@ -2420,31 +2427,66 @@ export function drawDetailedUsStateBackground(ctx, fx, fy, fw, fh, d, st) {
     }
 
     case "LA": {
-      // Louisiana — Iconic Gold Fleur-de-Lis centered + Bayou twilight cypress silhouette & river sheen
-      const cx = fx + fw * 0.5;
-      const cy = fy + fh * 0.52;
-      const s = fh * 0.29 * scale;
-      ctx.save();
-      ctx.fillStyle = "#eab308";
-      ctx.globalAlpha = alpha * 0.38;
-      // Central spear petal
-      ctx.beginPath();
-      ctx.moveTo(cx, cy - s * 1.05);
-      ctx.bezierCurveTo(cx + s * 0.36, cy - s * 0.4, cx + s * 0.22, cy + s * 0.35, cx, cy + s * 0.85);
-      ctx.bezierCurveTo(cx - s * 0.22, cy + s * 0.35, cx - s * 0.36, cy - s * 0.4, cx, cy - s * 1.05);
-      ctx.fill();
-      // Left & right sweeping curls
-      [-1, 1].forEach((dir) => {
+      // Louisiana — Exact Image 1 Pelican & Sunset Gradient background + Image 2 bottom-right APR / 12 sticker!
+      const laBgImg = getStateArtImage("laBg");
+      if (laBgImg) {
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, alpha + 0.08);
+        ctx.drawImage(laBgImg, fx, fy, fw, fh);
+        ctx.restore();
+      } else {
+        const laFallback = ctx.createLinearGradient(fx, fy, fx, fy + fh);
+        laFallback.addColorStop(0, c1);
+        laFallback.addColorStop(0.6, "#f7f3eb");
+        laFallback.addColorStop(1, c2);
+        ctx.fillStyle = laFallback;
+        ctx.fillRect(fx, fy, fw, fh);
+      }
+
+      drawStampedAluminumRim(ctx, fx, fy, fw, fh, alpha * 0.45);
+
+      // Bottom-right editable white Louisiana registration sticker (vertical APR + LOUISIANA + 12 + NNR611)
+      const laMonth = (d.regMonth !== undefined ? d.regMonth : "APR").trim();
+      const laYear = (d.regYear !== undefined ? d.regYear : "12").trim();
+      if (laMonth || laYear) {
+        ctx.save();
+        const sx = fx + fw * 0.818;
+        const sy = fy + fh * 0.758;
+        const sw = fw * 0.13;
+        const sh = fh * 0.178;
+        ctx.fillStyle = d.regYearBg || "#eef1f5";
+        ctx.strokeStyle = "rgba(100, 116, 139, 0.52)";
+        ctx.lineWidth = Math.max(1.2, fh * 0.004);
         ctx.beginPath();
-        ctx.moveTo(cx, cy + s * 0.1);
-        ctx.bezierCurveTo(cx + dir * s * 0.95, cy - s * 0.65, cx + dir * s * 1.05, cy + s * 0.45, cx + dir * s * 0.45, cy + s * 0.45);
-        ctx.bezierCurveTo(cx + dir * s * 0.6, cy + s * 0.1, cx + dir * s * 0.32, cy - s * 0.1, cx, cy + s * 0.35);
+        ctx.roundRect(sx, sy, sw, sh, 5);
         ctx.fill();
-      });
-      ctx.fillRect(cx - s * 0.42, cy + s * 0.25, s * 0.84, s * 0.15);
-      ctx.restore();
-      drawWaveBand(ctx, fx, fy, fw, fh, 0.84, 0.025, 3, 0.8, accent, alpha * 0.28);
-      drawAuthenticHeaderTrim(ctx, fx, fy, fw, fh, bar, alpha * 0.55, "line");
+        ctx.stroke();
+
+        // Vertically stacked Month letters ("A / P / R") along the left edge of the sticker
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        if (laMonth) {
+          const letters = laMonth.slice(0, 4).split("");
+          ctx.fillStyle = d.regMonthColor || "#0f2347";
+          ctx.font = `800 ${Math.round(sh * 0.27)}px "Oswald", Arial, sans-serif`;
+          letters.forEach((ch, idx) => {
+            const ly = sy + sh * (0.28 + idx * (0.56 / Math.max(2, letters.length - 1)));
+            ctx.fillText(ch, sx + sw * 0.16, ly);
+          });
+        }
+
+        // Top-right tiny "LOUISIANA" + huge bold Year ("12") + bottom serial ("NNR611")
+        ctx.fillStyle = d.regYearColor || "#0f2347";
+        ctx.font = `800 ${Math.round(sh * 0.14)}px Arial, sans-serif`;
+        ctx.fillText("LOUISIANA", sx + sw * 0.58, sy + sh * 0.17, sw * 0.68);
+        if (laYear) {
+          ctx.font = `800 ${Math.round(sh * (laYear.length > 2 ? 0.36 : 0.54))}px "Inter", "Oswald", Arial, sans-serif`;
+          ctx.fillText(laYear.slice(0, 6), sx + sw * 0.58, sy + sh * 0.53, sw * 0.66);
+        }
+        ctx.font = `700 ${Math.round(sh * 0.15)}px monospace`;
+        ctx.fillText("NNR611", sx + sw * 0.58, sy + sh * 0.87, sw * 0.66);
+        ctx.restore();
+      }
       break;
     }
 
@@ -3496,7 +3538,7 @@ export function drawDetailedUsStateBackground(ctx, fx, fy, fw, fh, d, st) {
   }
 
   // Subtle authentic registration corner tab accent (CA, MA, NH draw their own exact photo-authentic decals)
-  if (!["CA", "MA", "NH", "NY", "TX", "FL", "CO", "AZ", "HI", "NC", "CT", "AL", "AR", "DE", "AK", "DC", "GA", "ID", "IL", "IN", "IA", "KS", "KY"].includes(code)) {
+  if (!["CA", "MA", "NH", "NY", "TX", "FL", "CO", "AZ", "HI", "NC", "CT", "AL", "AR", "DE", "AK", "DC", "GA", "ID", "IL", "IN", "IA", "KS", "KY", "LA"].includes(code)) {
     drawCornerRegistrationTab(ctx, fx, fy, fw, fh, st?.text || accent, alpha * 0.2);
   }
 
