@@ -34,6 +34,7 @@ const STATE_ART_URLS = {
   vaBg: "/novelty-templates/va-plate-bg.png",
   waBg: "/novelty-templates/wa-plate-bg.png",
   wvBg: "/novelty-templates/wv-plate-bg.png",
+  wiBg: "/novelty-templates/wi-plate-bg.png",
 };
 const stateArtImages = {};
 const stateArtReadyListeners = new Set();
@@ -3447,32 +3448,18 @@ export function drawDetailedUsStateBackground(ctx, fx, fy, fw, fh, d, st) {
     }
 
     case "WI": {
-      // Wisconsin — Iconic America's Dairyland red barn & silo + sparkling Lake Michigan sailboat & golden sunrise
-      drawSunburst(ctx, fx + fw * 0.72, fy + fh * 0.36, fh * 0.3 * scale, "#fde047", alpha * 0.55, 12);
-      drawWaveBand(ctx, fx, fy, fw, fh, 0.78, 0.03, 2.6, 0.5, "#16a34a", alpha * 0.32);
-      drawWaveBand(ctx, fx, fy, fw, fh, 0.86, 0.02, 3.6, 1.4, "#0284c7", alpha * 0.38);
-      drawBarn(ctx, fx + fw * 0.14, fy + fh * 0.84, fw * 0.12 * scale, fh * 0.26 * scale, "#b91c1c", alpha * 0.56);
-      // Sailboat on Lake Michigan right side
-      ctx.save();
-      ctx.fillStyle = "#ffffff";
-      ctx.globalAlpha = alpha * 0.7;
-      const sx = fx + fw * 0.86;
-      const sy = fy + fh * 0.84;
-      ctx.beginPath();
-      ctx.moveTo(sx, sy - fh * 0.22);
-      ctx.lineTo(sx + fw * 0.045, sy - fh * 0.04);
-      ctx.lineTo(sx, sy - fh * 0.04);
-      ctx.closePath();
-      ctx.fill();
-      ctx.fillStyle = "#1e3a8a";
-      ctx.beginPath();
-      ctx.moveTo(sx - fw * 0.035, sy - fh * 0.03);
-      ctx.lineTo(sx + fw * 0.055, sy - fh * 0.03);
-      ctx.lineTo(sx + fw * 0.04, sy + fh * 0.02);
-      ctx.lineTo(sx - fw * 0.02, sy + fh * 0.02);
-      ctx.closePath();
-      ctx.fill();
-      ctx.restore();
+      // Photo-authentic Wisconsin "America's Dairyland" plate template (no date decals)
+      const wiImg = getStateArtImage("wiBg");
+      if (wiImg) {
+        ctx.save();
+        ctx.globalAlpha = 1;
+        ctx.drawImage(wiImg, fx, fy, fw, fh);
+        ctx.restore();
+      } else {
+        ctx.fillStyle = "#f8fafc";
+        ctx.fillRect(fx, fy, fw, fh);
+      }
+      drawStampedAluminumRim(ctx, fx, fy, fw, fh, alpha * 0.35);
       break;
     }
 
@@ -3510,7 +3497,7 @@ export function drawDetailedUsStateBackground(ctx, fx, fy, fw, fh, d, st) {
   }
 
   // Subtle authentic registration corner tab accent (CA, MA, NH draw their own exact photo-authentic decals)
-  if (!["CA", "MA", "NH", "NY", "TX", "FL", "CO", "AZ", "HI", "NC", "CT", "AL", "AR", "DE", "AK", "DC", "GA", "ID", "IL", "IN", "IA", "KS", "KY", "LA", "ME", "MD", "MI", "MN", "MS", "MO", "MT", "NE", "NV", "NJ", "ND", "NM", "OH", "OK", "OR", "PA", "RI", "SC", "SD", "TN", "UT", "VT", "VA", "WA", "WV"].includes(code)) {
+  if (!["CA", "MA", "NH", "NY", "TX", "FL", "CO", "AZ", "HI", "NC", "CT", "AL", "AR", "DE", "AK", "DC", "GA", "ID", "IL", "IN", "IA", "KS", "KY", "LA", "ME", "MD", "MI", "MN", "MS", "MO", "MT", "NE", "NV", "NJ", "ND", "NM", "OH", "OK", "OR", "PA", "RI", "SC", "SD", "TN", "UT", "VT", "VA", "WA", "WV", "WI"].includes(code)) {
     drawCornerRegistrationTab(ctx, fx, fy, fw, fh, st?.text || accent, alpha * 0.2);
   }
 

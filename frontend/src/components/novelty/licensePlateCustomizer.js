@@ -61,7 +61,7 @@ export const US_STATES_PLATES = [
   { code: "VA", name: "Virginia", slogan: "VIRGINIA IS FOR LOVERS", topText: "", bottomText: "", sampleMain: "ABC 123", bgTop: "#f4f5f7", bgBottom: "#eef0f3", accent: "#dc2626", text: "#0a2885", topColor: "#0a2885", bottomColor: "#0b0d12", bar: "#0a2885", landmark: "Virginia Is For Lovers", authenticPlate: true, noBorder: true },
   { code: "WA", name: "Washington", slogan: "EVERGREEN STATE", topText: "", bottomText: "", sampleMain: "954-ZDX", bgTop: "#f1f5f9", bgBottom: "#67b2e0", accent: "#b91c1c", text: "#0d2357", topColor: "#b91c1c", bottomColor: "#b91c1c", bar: "#0d2357", landmark: "Mount Rainier · Evergreen State", authenticPlate: true, noBorder: true },
   { code: "WV", name: "West Virginia", slogan: "Wild, Wonderful", topText: "", bottomText: "", sampleMain: "ABC 123", bgTop: "#041e42", bgBottom: "#f5f7f9", accent: "#041e42", text: "#041e42", topColor: "#ffffff", bottomColor: "#041e42", bar: "#041e42", landmark: "Wild, Wonderful · Navy Bar", authenticPlate: true, noBorder: true },
-  { code: "WI", name: "Wisconsin", slogan: "AMERICA'S DAIRYLAND", bgTop: "#e0f2fe", bgBottom: "#fef9c3", accent: "#b91c1c", text: "#0f172a", topColor: "#b91c1c", bottomColor: "#1e3a8a", bar: "#b91c1c", landmark: "Red Barn & Sailboat" },
+  { code: "WI", name: "Wisconsin", slogan: "America's Dairyland", topText: "", bottomText: "", sampleMain: "ABC 123", bgTop: "#f8fafc", bgBottom: "#f1f5f9", accent: "#b91c1c", text: "#0b0d12", topColor: "#b91c1c", bottomColor: "#b91c1c", bar: "#0038a8", landmark: "America's Dairyland · Red Barn", authenticPlate: true, noBorder: true },
   { code: "WY", name: "Wyoming", slogan: "EQUALITY STATE", bgTop: "#7dd3fc", bgBottom: "#fef3c7", accent: "#1e3a8a", text: "#1e3a8a", topColor: "#1e3a8a", bottomColor: "#78350f", bar: "#1e3a8a", landmark: "Grand Tetons & Bronco" },
 ];
 
@@ -2059,6 +2059,8 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
       ? 0.525
       : useAuthenticStateFonts && stCode === "WV"
       ? 0.51
+      : useAuthenticStateFonts && stCode === "WI"
+      ? 0.57
       : useAuthenticStateFonts && stCode === "MA"
       ? 0.52
       : useAuthenticStateFonts && stCode === "NH"
@@ -2293,7 +2295,7 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
         if (key === "main") return `400 ${px}px "Oswald", "Arial Narrow", sans-serif`;
         return `700 ${px}px "Playfair Display", Georgia, serif`;
       }
-      if (stCode === "ME" || stCode === "MD" || stCode === "MI" || stCode === "MN" || stCode === "MS" || stCode === "MO" || stCode === "MT" || stCode === "NE" || stCode === "NV" || stCode === "NJ" || stCode === "ND" || stCode === "NM" || stCode === "OH" || stCode === "OK" || stCode === "OR" || stCode === "PA" || stCode === "RI" || stCode === "SC" || stCode === "SD" || stCode === "TN" || stCode === "UT" || stCode === "VT" || stCode === "VA" || stCode === "WA" || stCode === "WV") {
+      if (stCode === "ME" || stCode === "MD" || stCode === "MI" || stCode === "MN" || stCode === "MS" || stCode === "MO" || stCode === "MT" || stCode === "NE" || stCode === "NV" || stCode === "NJ" || stCode === "ND" || stCode === "NM" || stCode === "OH" || stCode === "OK" || stCode === "OR" || stCode === "PA" || stCode === "RI" || stCode === "SC" || stCode === "SD" || stCode === "TN" || stCode === "UT" || stCode === "VT" || stCode === "VA" || stCode === "WA" || stCode === "WV" || stCode === "WI") {
         if (key === "main") return `400 ${px}px "Oswald", "Arial Narrow", sans-serif`;
         return `700 ${px}px "Playfair Display", Georgia, serif`;
       }
