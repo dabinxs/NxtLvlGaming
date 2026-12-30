@@ -56,7 +56,7 @@ export const US_STATES_PLATES = [
   { code: "SC", name: "South Carolina", slogan: "While I Breath, I Hope", topText: "", bottomText: "", sampleMain: "ABC 123", bgTop: "#2563eb", bgBottom: "#f97316", accent: "#0a2463", text: "#0b0d12", topColor: "#0a2463", bottomColor: "#fef3c7", bar: "#0a2463", landmark: "Palmetto Sunrise & Crescent", authenticPlate: true, noBorder: true },
   { code: "SD", name: "South Dakota", slogan: "GREAT FACES. GREAT PLACES.", topText: "", bottomText: "", sampleMain: "1NU 656", bgTop: "#0066cc", bgBottom: "#d6d3ce", accent: "#dc2626", text: "#122e66", topColor: "#dc2626", bottomColor: "#dc2626", bar: "#0066cc", landmark: "Mount Rushmore · Great Faces", authenticPlate: true, noBorder: true },
   { code: "TN", name: "Tennessee", slogan: "THE VOLUNTEER STATE", topText: "", bottomText: "", sampleMain: "TEN 1796", bgTop: "#081c4b", bgBottom: "#051238", accent: "#ef4444", text: "#ffffff", topColor: "#ffffff", bottomColor: "#ffffff", bar: "#ffffff", landmark: "Midnight Navy & Tri-Star", authenticPlate: true, noBorder: true },
-  { code: "UT", name: "Utah", slogan: "LIFE ELEVATED", bgTop: "#93c5fd", bgBottom: "#fdba74", accent: "#c2410c", text: "#1e3a8a", topColor: "#1e3a8a", bottomColor: "#fef08a", bar: "#c2410c", landmark: "Moab Delicate Arch" },
+  { code: "UT", name: "Utah", slogan: "LIFE ELEVATED", topText: "", bottomText: "", sampleMain: "Z82 2AA", bgTop: "#38bdf8", bgBottom: "#ea580c", accent: "#ea580c", text: "#0a2a72", topColor: "#0b0d12", bottomColor: "#0b0d12", bar: "#ea580c", landmark: "Delicate Arch · Life Elevated", authenticPlate: true, noBorder: true },
   { code: "VT", name: "Vermont", slogan: "GREEN MOUNTAIN STATE", bgTop: "#15803d", bgBottom: "#14532d", accent: "#86efac", text: "#ffffff", topColor: "#ffffff", bottomColor: "#fef08a", bar: "#f8fafc", landmark: "Green Mountains & Maple" },
   { code: "VA", name: "Virginia", slogan: "VIRGINIA IS FOR LOVERS", bgTop: "#ffffff", bgBottom: "#eff6ff", accent: "#dc2626", text: "#1e3a8a", topColor: "#1e3a8a", bottomColor: "#dc2626", bar: "#dc2626", landmark: "Blue Ridge & Dogwood" },
   { code: "WA", name: "Washington", slogan: "EVERGREEN STATE", bgTop: "#bae6fd", bgBottom: "#f8fafc", accent: "#15803d", text: "#1e3a8a", topColor: "#1e3a8a", bottomColor: "#14532d", bar: "#15803d", landmark: "Mount Rainier" },
@@ -2049,6 +2049,8 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
       ? 0.54
       : useAuthenticStateFonts && stCode === "TN"
       ? 0.52
+      : useAuthenticStateFonts && stCode === "UT"
+      ? 0.56
       : useAuthenticStateFonts && stCode === "MA"
       ? 0.52
       : useAuthenticStateFonts && stCode === "NH"
@@ -2283,7 +2285,7 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
         if (key === "main") return `400 ${px}px "Oswald", "Arial Narrow", sans-serif`;
         return `700 ${px}px "Playfair Display", Georgia, serif`;
       }
-      if (stCode === "ME" || stCode === "MD" || stCode === "MI" || stCode === "MN" || stCode === "MS" || stCode === "MO" || stCode === "MT" || stCode === "NE" || stCode === "NV" || stCode === "NJ" || stCode === "ND" || stCode === "NM" || stCode === "OH" || stCode === "OK" || stCode === "OR" || stCode === "PA" || stCode === "RI" || stCode === "SC" || stCode === "SD" || stCode === "TN") {
+      if (stCode === "ME" || stCode === "MD" || stCode === "MI" || stCode === "MN" || stCode === "MS" || stCode === "MO" || stCode === "MT" || stCode === "NE" || stCode === "NV" || stCode === "NJ" || stCode === "ND" || stCode === "NM" || stCode === "OH" || stCode === "OK" || stCode === "OR" || stCode === "PA" || stCode === "RI" || stCode === "SC" || stCode === "SD" || stCode === "TN" || stCode === "UT") {
         if (key === "main") return `400 ${px}px "Oswald", "Arial Narrow", sans-serif`;
         return `700 ${px}px "Playfair Display", Georgia, serif`;
       }
@@ -2315,7 +2317,7 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
     }
 
     // Authentic Kansas main plate text ("TDA 505") split cleanly on either side of the Kansas Capitol dome!
-    if (useAuthenticStateFonts && ["KS", "KY", "LA", "MI", "MS", "MO", "NE", "NJ", "ND", "NM", "OR", "PA", "RI", "SC", "SD", "TN"].includes(stCode) && key === "main" && /\s+/.test(text)) {
+    if (useAuthenticStateFonts && ["KS", "KY", "LA", "MI", "MS", "MO", "NE", "NJ", "ND", "NM", "OR", "PA", "RI", "SC", "SD", "TN", "UT"].includes(stCode) && key === "main" && /\s+/.test(text)) {
       const parts = text.split(/\s+/);
       const leftWord = parts[0];
       const rightWord = parts.slice(1).join(" ");

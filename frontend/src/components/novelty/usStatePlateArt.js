@@ -29,6 +29,7 @@ const STATE_ART_URLS = {
   scBg: "/novelty-templates/sc-plate-bg.png",
   sdBg: "/novelty-templates/sd-plate-bg.png",
   tnBg: "/novelty-templates/tn-plate-bg.png",
+  utBg: "/novelty-templates/ut-plate-bg.png",
 };
 const stateArtImages = {};
 const stateArtReadyListeners = new Set();
@@ -3362,33 +3363,18 @@ export function drawDetailedUsStateBackground(ctx, fx, fy, fw, fh, d, st) {
     }
 
     case "UT": {
-      // Utah — Unmistakable Delicate Arch glowing sandstone silhouette against crimson Moab canyon sky!
-      const utGrad = ctx.createLinearGradient(fx, fy, fx, fy + fh);
-      utGrad.addColorStop(0, c1);
-      utGrad.addColorStop(0.5, "#fb923c");
-      utGrad.addColorStop(1, "#9a3412");
-      ctx.fillStyle = utGrad;
-      ctx.fillRect(fx, fy, fw, fh);
-
-      drawSunburst(ctx, fx + fw * 0.24, fy + fh * 0.42, fh * 0.34 * scale, "#fef08a", alpha * 0.52, 12);
-      // Iconic Delicate Arch on right
-      ctx.save();
-      ctx.fillStyle = "#7c2d12";
-      ctx.globalAlpha = alpha * 0.52;
-      const ax = fx + fw * 0.78;
-      const ab = fy + fh * 0.94;
-      ctx.beginPath();
-      ctx.moveTo(ax - fw * 0.13, ab);
-      ctx.lineTo(ax - fw * 0.1, fy + fh * 0.46);
-      ctx.quadraticCurveTo(ax, fy + fh * 0.28, ax + fw * 0.11, fy + fh * 0.48);
-      ctx.lineTo(ax + fw * 0.14, ab);
-      ctx.lineTo(ax + fw * 0.06, ab);
-      ctx.lineTo(ax + fw * 0.05, fy + fh * 0.56);
-      ctx.quadraticCurveTo(ax, fy + fh * 0.42, ax - fw * 0.045, fy + fh * 0.56);
-      ctx.lineTo(ax - fw * 0.055, ab);
-      ctx.closePath();
-      ctx.fill();
-      ctx.restore();
+      // Utah — Exact Image 1 Moab Delicate Arch & Life Elevated background (clean, no date decals!)
+      const utBgImg = getStateArtImage("utBg");
+      if (utBgImg) {
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, alpha + 0.08);
+        ctx.drawImage(utBgImg, fx, fy, fw, fh);
+        ctx.restore();
+      } else {
+        ctx.fillStyle = "#38bdf8";
+        ctx.fillRect(fx, fy, fw, fh);
+      }
+      drawStampedAluminumRim(ctx, fx, fy, fw, fh, alpha * 0.32);
       break;
     }
 
@@ -3533,7 +3519,7 @@ export function drawDetailedUsStateBackground(ctx, fx, fy, fw, fh, d, st) {
   }
 
   // Subtle authentic registration corner tab accent (CA, MA, NH draw their own exact photo-authentic decals)
-  if (!["CA", "MA", "NH", "NY", "TX", "FL", "CO", "AZ", "HI", "NC", "CT", "AL", "AR", "DE", "AK", "DC", "GA", "ID", "IL", "IN", "IA", "KS", "KY", "LA", "ME", "MD", "MI", "MN", "MS", "MO", "MT", "NE", "NV", "NJ", "ND", "NM", "OH", "OK", "OR", "PA", "RI", "SC", "SD", "TN"].includes(code)) {
+  if (!["CA", "MA", "NH", "NY", "TX", "FL", "CO", "AZ", "HI", "NC", "CT", "AL", "AR", "DE", "AK", "DC", "GA", "ID", "IL", "IN", "IA", "KS", "KY", "LA", "ME", "MD", "MI", "MN", "MS", "MO", "MT", "NE", "NV", "NJ", "ND", "NM", "OH", "OK", "OR", "PA", "RI", "SC", "SD", "TN", "UT"].includes(code)) {
     drawCornerRegistrationTab(ctx, fx, fy, fw, fh, st?.text || accent, alpha * 0.2);
   }
 
