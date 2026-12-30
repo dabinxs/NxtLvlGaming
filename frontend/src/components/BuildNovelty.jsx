@@ -3353,7 +3353,7 @@ const BuildNovelty = () => {
     if (selectedProductId !== "license-plate" || advancedProductPreview) return null;
     const hasRegDecals =
       plateDesign.category === "Modern US (50 States)" &&
-      ["CA", "MA", "NH", "NY", "TX", "FL", "CO", "AZ", "HI", "NC", "CT", "AL", "AR", "DE", "AK", "DC", "GA", "ID", "IL", "IN", "IA", "KS", "KY", "LA"].includes(plateDesign.usStateCode);
+      ["CA", "MA", "NH", "NY", "TX", "FL", "CO", "AZ", "HI", "NC", "CT", "AL", "AR", "DE", "AK", "DC", "GA", "ID", "IL", "IN", "IA", "KS", "KY", "LA", "ME"].includes(plateDesign.usStateCode);
     if (!activePlateTextKey) {
       return (
         <div
@@ -3409,10 +3409,10 @@ const BuildNovelty = () => {
       plateDesign.category === "Modern US (50 States)" && ["KS", "KY"].includes(plateDesign.usStateCode);
     const hasMonthDecal =
       plateDesign.category === "Modern US (50 States)" &&
-      ["CA", "MA", "NH", "CO", "AZ", "HI", "AL", "AR", "AK", "DC", "ID", "IN", "KS", "KY", "LA"].includes(plateDesign.usStateCode);
+      ["CA", "MA", "NH", "CO", "AZ", "HI", "AL", "AR", "AK", "DC", "ID", "IN", "KS", "KY", "LA", "ME"].includes(plateDesign.usStateCode);
     const hasYearDecal =
       plateDesign.category === "Modern US (50 States)" &&
-      ["CA", "MA", "NH", "NY", "TX", "FL", "CO", "AZ", "HI", "NC", "CT", "AL", "AR", "DE", "AK", "DC", "GA", "ID", "IL", "IN", "IA", "KS", "KY", "LA"].includes(plateDesign.usStateCode);
+      ["CA", "MA", "NH", "NY", "TX", "FL", "CO", "AZ", "HI", "NC", "CT", "AL", "AR", "DE", "AK", "DC", "GA", "ID", "IL", "IN", "IA", "KS", "KY", "LA", "ME"].includes(plateDesign.usStateCode);
     const isSplitDateState =
       plateDesign.category === "Modern US (50 States)" &&
       ["NY", "TX", "FL", "DE", "GA"].includes(plateDesign.usStateCode);
@@ -3427,7 +3427,7 @@ const BuildNovelty = () => {
         ? "FLT"
         : plateDesign.usStateCode === "HI"
         ? "JAN"
-        : plateDesign.usStateCode === "AK"
+        : plateDesign.usStateCode === "AK" || plateDesign.usStateCode === "ME"
         ? "OCT"
         : plateDesign.usStateCode === "AR"
         ? "6"
@@ -3451,6 +3451,8 @@ const BuildNovelty = () => {
         ? "98"
         : plateDesign.usStateCode === "LA"
         ? "12"
+        : plateDesign.usStateCode === "ME"
+        ? "04"
         : plateDesign.usStateCode === "GA"
         ? "1788"
         : plateDesign.usStateCode === "DC"
@@ -3479,7 +3481,7 @@ const BuildNovelty = () => {
         ? "#c92a2a"
         : plateDesign.usStateCode === "CT"
         ? "#182d6b"
-        : plateDesign.usStateCode === "AR"
+        : plateDesign.usStateCode === "AR" || plateDesign.usStateCode === "ME"
         ? "#dc2626"
         : plateDesign.usStateCode === "AK"
         ? "#e6eff5"
@@ -3588,8 +3590,8 @@ const BuildNovelty = () => {
           : plateDesign.usStateCode === "AZ"
           ? ["FLT", "JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"]
           : ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"]
-        : ["MA", "CO", "NC", "AL", "CT", "AR", "AK", "ID", "DC", "IN", "IA", "KS", "KY", "LA"].includes(plateDesign.usStateCode)
-        ? ["12", "98", "03", "24", "25", "26", "27", "28"]
+        : ["MA", "CO", "NC", "AL", "CT", "AR", "AK", "ID", "DC", "IN", "IA", "KS", "KY", "LA", "ME"].includes(plateDesign.usStateCode)
+        ? ["04", "12", "98", "03", "24", "25", "26", "27", "28"]
         : plateDesign.usStateCode === "DE"
         ? ["1787", "2026", "2025", "2024", "2000", "1999"]
         : plateDesign.usStateCode === "IL"

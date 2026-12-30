@@ -9,6 +9,7 @@ const STATE_ART_URLS = {
   ksBg: "/novelty-templates/ks-plate-bg.png",
   kyBg: "/novelty-templates/ky-plate-bg.png",
   laBg: "/novelty-templates/la-plate-bg.png",
+  meBg: "/novelty-templates/me-plate-bg.png",
 };
 const stateArtImages = {};
 const stateArtReadyListeners = new Set();
@@ -646,6 +647,12 @@ export function getAuthenticStateDecalBoxes(fx, fy, fw, fh, code) {
     return {
       regMonth: { x: fx + fw * 0.818, y: fy + fh * 0.758, w: fw * 0.044, h: fh * 0.178 },
       regYear: { x: fx + fw * 0.862, y: fy + fh * 0.758, w: fw * 0.086, h: fh * 0.178 },
+    };
+  }
+  if (code === "ME") {
+    return {
+      regMonth: { x: fx + fw * 0.851, y: fy + fh * 0.032, w: fw * 0.128, h: fh * 0.172 },
+      regYear: { x: fx + fw * 0.854, y: fy + fh * 0.82, w: fw * 0.125, h: fh * 0.149 },
     };
   }
   return null;
@@ -2491,12 +2498,76 @@ export function drawDetailedUsStateBackground(ctx, fx, fy, fw, fh, d, st) {
     }
 
     case "ME": {
-      // Maine — Iconic Pine Tree + Portland Head Lighthouse on rocky Atlantic coast + crisp pine & seafoam sky
-      drawLighthouse(ctx, fx + fw * 0.85, fy + fh * 0.88, fh * 0.52 * scale, "#ffffff", "#b91c1c", "#fef08a", alpha * 0.62);
-      drawPineTree(ctx, fx + fw * 0.13, fy + fh * 0.92, fh * 0.58 * scale, "#14532d", alpha * 0.58);
-      drawPineTree(ctx, fx + fw * 0.22, fy + fh * 0.94, fh * 0.4 * scale, "#166534", alpha * 0.44);
-      drawWaveBand(ctx, fx, fy, fw, fh, 0.86, 0.025, 4, 0.6, "#0284c7", alpha * 0.38);
-      drawAuthenticHeaderTrim(ctx, fx, fy, fw, fh, "#15803d", alpha * 0.6, "line");
+      // Maine — Exact Image 1 Chickadee, Pinecone, MAINE & Vacationland background + Image 2 OCT & red 04 date stickers!
+      const meBgImg = getStateArtImage("meBg");
+      if (meBgImg) {
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, alpha + 0.08);
+        ctx.drawImage(meBgImg, fx, fy, fw, fh);
+        ctx.restore();
+      } else {
+        const meFallback = ctx.createLinearGradient(fx, fy, fx, fy + fh);
+        meFallback.addColorStop(0, c1);
+        meFallback.addColorStop(0.75, "#f1f3f5");
+        meFallback.addColorStop(1, c2);
+        ctx.fillStyle = meFallback;
+        ctx.fillRect(fx, fy, fw, fh);
+      }
+
+      drawStampedAluminumRim(ctx, fx, fy, fw, fh, alpha * 0.32);
+
+      // Top-right editable white Maine Month sticker (default: OCT + serial 0216739)
+      const meMonth = (d.regMonth !== undefined ? d.regMonth : "OCT").trim();
+      if (meMonth) {
+        ctx.save();
+        const mx = fx + fw * 0.851;
+        const my = fy + fh * 0.032;
+        const mw = fw * 0.128;
+        const mh = fh * 0.172;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillStyle = d.regMonthColor || "#0b0d12";
+        ctx.font = `700 ${Math.round(mh * (meMonth.length > 3 ? 0.48 : 0.64))}px "Oswald", "Arial Narrow", sans-serif`;
+        ctx.fillText(meMonth.slice(0, 6), mx + mw * 0.5, my + mh * 0.44, mw * 0.86);
+        ctx.font = `700 ${Math.round(mh * 0.19)}px monospace`;
+        ctx.fillText("0216739", mx + mw * 0.5, my + mh * 0.84, mw * 0.86);
+        ctx.restore();
+      }
+
+      // Bottom-right editable red Maine Year/Date sticker (default: MAINE + 04 + serial 0922274)
+      const meYear = (d.regYear !== undefined ? d.regYear : "04").trim();
+      if (meYear || d.regYearBg) {
+        ctx.save();
+        const yx = fx + fw * 0.854;
+        const yy = fy + fh * 0.82;
+        const yw = fw * 0.125;
+        const yh = fh * 0.149;
+        if (d.regYearBg) {
+          ctx.fillStyle = d.regYearBg;
+          ctx.beginPath();
+          ctx.roundRect(yx + 1, yy + 1, yw - 2, yh - 2, 6);
+          ctx.fill();
+        }
+        if (meYear) {
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillStyle = d.regYearColor || "#0b0d12";
+          ctx.font = `800 ${Math.round(yh * 0.21)}px "Inter", Arial, sans-serif`;
+          ctx.fillText("MAINE", yx + yw * 0.5, yy + yh * 0.19, yw * 0.82);
+
+          // Wide bold Maine year digits ("04") matching Pic 2
+          ctx.save();
+          ctx.translate(yx + yw * 0.5, yy + yh * 0.54);
+          ctx.scale(meYear.length <= 2 ? 1.24 : 1, 1);
+          ctx.font = `900 ${Math.round(yh * (meYear.length > 2 ? 0.36 : 0.46))}px "Inter", "Arial Black", sans-serif`;
+          ctx.fillText(meYear.slice(0, 6), 0, 0, yw * (meYear.length <= 2 ? 0.68 : 0.84));
+          ctx.restore();
+
+          ctx.font = `700 ${Math.round(yh * 0.2)}px monospace`;
+          ctx.fillText("0922274", yx + yw * 0.5, yy + yh * 0.86, yw * 0.84);
+        }
+        ctx.restore();
+      }
       break;
     }
 
@@ -3538,7 +3609,7 @@ export function drawDetailedUsStateBackground(ctx, fx, fy, fw, fh, d, st) {
   }
 
   // Subtle authentic registration corner tab accent (CA, MA, NH draw their own exact photo-authentic decals)
-  if (!["CA", "MA", "NH", "NY", "TX", "FL", "CO", "AZ", "HI", "NC", "CT", "AL", "AR", "DE", "AK", "DC", "GA", "ID", "IL", "IN", "IA", "KS", "KY", "LA"].includes(code)) {
+  if (!["CA", "MA", "NH", "NY", "TX", "FL", "CO", "AZ", "HI", "NC", "CT", "AL", "AR", "DE", "AK", "DC", "GA", "ID", "IL", "IN", "IA", "KS", "KY", "LA", "ME"].includes(code)) {
     drawCornerRegistrationTab(ctx, fx, fy, fw, fh, st?.text || accent, alpha * 0.2);
   }
 

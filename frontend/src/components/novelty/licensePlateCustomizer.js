@@ -36,7 +36,7 @@ export const US_STATES_PLATES = [
   { code: "KS", name: "Kansas", slogan: "SUNFLOWER STATE", topText: "KANSAS", bottomText: "", sampleMain: "TDA 505", bgTop: "#0284c7", bgBottom: "#f59e0b", accent: "#0b0d12", text: "#07080a", topColor: "#0b0d12", bottomColor: "#0b0d12", bar: "#0284c7", landmark: "Kansas Capitol & Golden Wheat", authenticPlate: true, defaultCounty: "JO", defaultMonth: "MAR", defaultYear: "03", defaultYearBg: "#facc15", topScaleMult: 1.85, noBorder: true },
   { code: "KY", name: "Kentucky", slogan: "Bluegrass State", topText: "Kentucky", bottomText: "Bluegrass State", sampleMain: "DSP 454", bgTop: "#d9dce0", bgBottom: "#cfd3d8", accent: "#0546a0", text: "#0340a8", topColor: "#0546a0", bottomColor: "#0546a0", bar: "#0546a0", landmark: "Twin Spires & Bluegrass Mare", authenticPlate: true, defaultCounty: "MARSHALL", defaultMonth: "11", defaultYear: "98", defaultYearBg: "#0a429e", topScaleMult: 1.72, bottomScaleMult: 1.52, noBorder: true },
   { code: "LA", name: "Louisiana", slogan: "Sportsman's Paradise", topText: "Louisiana", bottomText: "Sportsman's Paradise", sampleMain: "NNR 611", bgTop: "#dce6f0", bgBottom: "#f5c7c2", accent: "#c92228", text: "#14181f", topColor: "#c92228", bottomColor: "#c92228", bar: "#14181f", landmark: "Brown Pelican & Sunset", authenticPlate: true, defaultMonth: "APR", defaultYear: "12", defaultYearBg: "#eef1f5", topScaleMult: 2.05, bottomScaleMult: 1.24, noBorder: true },
-  { code: "ME", name: "Maine", slogan: "VACATIONLAND", bgTop: "#e0f2fe", bgBottom: "#dcfce7", accent: "#15803d", text: "#0f172a", topColor: "#14532d", bottomColor: "#0c4a6e", bar: "#15803d", landmark: "Portland Lighthouse & Pine" },
+  { code: "ME", name: "Maine", slogan: "Vacationland", topText: "", bottomText: "", sampleMain: "LEE·243", bgTop: "#f1f3f5", bgBottom: "#3e7853", accent: "#dc2626", text: "#090a0d", topColor: "#090a0d", bottomColor: "#090a0d", bar: "#090a0d", landmark: "Chickadee & Vacationland", authenticPlate: true, defaultMonth: "OCT", defaultYear: "04", defaultYearBg: "#dc2626", defaultMainX: 0.072, defaultMainSize: 1.06, noBorder: true },
   { code: "MD", name: "Maryland", slogan: "OLD LINE STATE", bgTop: "#fefce8", bgBottom: "#ffffff", accent: "#dc2626", text: "#0f172a", topColor: "#b91c1c", bottomColor: "#0f172a", bar: "#dc2626", landmark: "Calvert & Crossland Heraldry" },
   { code: "MI", name: "Michigan", slogan: "PURE MICHIGAN", bgTop: "#bae6fd", bgBottom: "#ffffff", accent: "#0284c7", text: "#1e3a8a", topColor: "#0369a1", bottomColor: "#ffffff", bar: "#0284c7", landmark: "Mackinac Bridge" },
   { code: "MN", name: "Minnesota", slogan: "10,000 LAKES", bgTop: "#bae6fd", bgBottom: "#f0fdf4", accent: "#0369a1", text: "#1e3a8a", topColor: "#0369a1", bottomColor: "#ffffff", bar: "#15803d", landmark: "Northwoods Pine Lakes" },
@@ -1518,7 +1518,7 @@ export function getLicensePlateTextBoxes(b, d) {
       y: item.cy - item.h / 2,
     }));
 
-  if (d.category === "Modern US (50 States)" && ["CA", "MA", "NH", "NY", "TX", "FL", "CO", "AZ", "HI", "NC", "CT", "AL", "AR", "DE", "AK", "DC", "GA", "ID", "IL", "IN", "IA", "KS", "KY", "LA"].includes(d.usStateCode)) {
+  if (d.category === "Modern US (50 States)" && ["CA", "MA", "NH", "NY", "TX", "FL", "CO", "AZ", "HI", "NC", "CT", "AL", "AR", "DE", "AK", "DC", "GA", "ID", "IL", "IN", "IA", "KS", "KY", "LA", "ME"].includes(d.usStateCode)) {
     const decals = getAuthenticStateDecalBoxes(fx, fy, fw, fh, d.usStateCode);
     if (decals) {
       if (decals.regCounty) {
@@ -1886,6 +1886,8 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
   const mainMaxW =
     useAuthenticStateFonts && activeStateObj?.code === "NH"
       ? fw * 0.64
+      : useAuthenticStateFonts && activeStateObj?.code === "ME"
+      ? fw * 0.76
       : isSplitMainDate
       ? activeStateObj?.code === "NY"
         ? fw * 0.38
@@ -2005,6 +2007,8 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
       ? 0.54
       : useAuthenticStateFonts && stCode === "LA"
       ? 0.52
+      : useAuthenticStateFonts && stCode === "ME"
+      ? 0.505
       : useAuthenticStateFonts && stCode === "MA"
       ? 0.52
       : useAuthenticStateFonts && stCode === "NH"
@@ -2235,6 +2239,10 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
       }
       if (stCode === "LA") {
         if (key === "top") return `700 ${px}px "Kaushan Script", "Brush Script MT", cursive`;
+        if (key === "main") return `600 ${px}px "Oswald", "Arial Narrow", sans-serif`;
+        return `700 ${px}px "Playfair Display", Georgia, serif`;
+      }
+      if (stCode === "ME") {
         if (key === "main") return `600 ${px}px "Oswald", "Arial Narrow", sans-serif`;
         return `700 ${px}px "Playfair Display", Georgia, serif`;
       }
@@ -2698,7 +2706,7 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
     !forPrintProduction &&
     !artworkOnly &&
     d.category === "Modern US (50 States)" &&
-    ["CA", "MA", "NH", "NY", "TX", "FL", "CO", "AZ", "HI", "NC", "CT", "AL", "AR", "DE", "AK", "DC", "GA", "ID", "IL", "IN", "IA", "KS", "KY", "LA"].includes(d.usStateCode)
+    ["CA", "MA", "NH", "NY", "TX", "FL", "CO", "AZ", "HI", "NC", "CT", "AL", "AR", "DE", "AK", "DC", "GA", "ID", "IL", "IN", "IA", "KS", "KY", "LA", "ME"].includes(d.usStateCode)
   ) {
     const decals = getAuthenticStateDecalBoxes(fx, fy, fw, fh, d.usStateCode);
     if (decals) {
