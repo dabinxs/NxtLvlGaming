@@ -45,7 +45,7 @@ export const US_STATES_PLATES = [
   { code: "MT", name: "Montana", slogan: "Big Sky", topText: "", bottomText: "", sampleMain: "2P·2653S", bgTop: "#005eab", bgBottom: "#f5eedc", accent: "#f59e0b", text: "#0c1a48", topColor: "#f5eedc", bottomColor: "#005eab", bar: "#005eab", landmark: "Big Sky Sunset & Steer Skull", authenticPlate: true, defaultMainSize: 1.04, noBorder: true },
   { code: "NE", name: "Nebraska", slogan: "CORNHUSKER STATE", topText: "", bottomText: "", sampleMain: "567 AND", bgTop: "#facc15", bgBottom: "#f2f1eb", accent: "#c8102e", text: "#102472", topColor: "#c8102e", bottomColor: "#102472", bar: "#102472", landmark: "Chimney Rock & Skyline Sunset", authenticPlate: true, defaultMainSize: 1.04, noBorder: true },
   { code: "NV", name: "Nevada", slogan: "THE SILVER STATE", topText: "", bottomText: "", sampleMain: "284·NXY", bgTop: "#f97316", bgBottom: "#0c4a6e", accent: "#0a1d5e", text: "#0a1d5e", topColor: "#0a1d5e", bottomColor: "#ffffff", bar: "#0a1d5e", landmark: "Sierra Sunset · The Silver State", authenticPlate: true, defaultMainSize: 1.06, noBorder: true },
-  { code: "NJ", name: "New Jersey", slogan: "GARDEN STATE", bgTop: "#fde68a", bgBottom: "#fefce8", accent: "#ca8a04", text: "#0f172a", topColor: "#713f12", bottomColor: "#1e3a8a", bar: "#ca8a04", landmark: "Cape May Lighthouse" },
+  { code: "NJ", name: "New Jersey", slogan: "Garden State", topText: "", bottomText: "", sampleMain: "K47 EGC", bgTop: "#facc15", bgBottom: "#f6f2e4", accent: "#0b0d14", text: "#0b0d14", topColor: "#0b0d14", bottomColor: "#0b0d14", bar: "#0b0d14", landmark: "Garden State Gold Fade", authenticPlate: true, defaultMainSize: 1.04, noBorder: true },
   { code: "NM", name: "New Mexico", slogan: "LAND OF ENCHANTMENT", bgTop: "#fde047", bgBottom: "#facc15", accent: "#b91c1c", text: "#b91c1c", topColor: "#b91c1c", bottomColor: "#b91c1c", bar: "#b91c1c", landmark: "Zia Sun Symbol" },
   { code: "ND", name: "North Dakota", slogan: "PEACE GARDEN STATE", bgTop: "#7dd3fc", bgBottom: "#fde68a", accent: "#b45309", text: "#0f172a", topColor: "#0c4a6e", bottomColor: "#78350f", bar: "#0369a1", landmark: "Badlands & Bison" },
   { code: "OH", name: "Ohio", slogan: "BIRTHPLACE OF AVIATION", bgTop: "#dbeafe", bgBottom: "#fefce8", accent: "#dc2626", text: "#1e3a8a", topColor: "#ffffff", bottomColor: "#1e3a8a", bar: "#dc2626", landmark: "Ohio Burgee & Farmland" },
@@ -2025,6 +2025,8 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
       ? 0.615
       : useAuthenticStateFonts && stCode === "NV"
       ? 0.54
+      : useAuthenticStateFonts && stCode === "NJ"
+      ? 0.505
       : useAuthenticStateFonts && stCode === "MA"
       ? 0.52
       : useAuthenticStateFonts && stCode === "NH"
@@ -2259,7 +2261,7 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
         if (key === "main") return `400 ${px}px "Oswald", "Arial Narrow", sans-serif`;
         return `700 ${px}px "Playfair Display", Georgia, serif`;
       }
-      if (stCode === "ME" || stCode === "MD" || stCode === "MI" || stCode === "MN" || stCode === "MS" || stCode === "MO" || stCode === "MT" || stCode === "NE" || stCode === "NV") {
+      if (stCode === "ME" || stCode === "MD" || stCode === "MI" || stCode === "MN" || stCode === "MS" || stCode === "MO" || stCode === "MT" || stCode === "NE" || stCode === "NV" || stCode === "NJ") {
         if (key === "main") return `400 ${px}px "Oswald", "Arial Narrow", sans-serif`;
         return `700 ${px}px "Playfair Display", Georgia, serif`;
       }
@@ -2291,7 +2293,7 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
     }
 
     // Authentic Kansas main plate text ("TDA 505") split cleanly on either side of the Kansas Capitol dome!
-    if (useAuthenticStateFonts && ["KS", "KY", "LA", "MI", "MS", "MO", "NE"].includes(stCode) && key === "main" && /\s+/.test(text)) {
+    if (useAuthenticStateFonts && ["KS", "KY", "LA", "MI", "MS", "MO", "NE", "NJ"].includes(stCode) && key === "main" && /\s+/.test(text)) {
       const parts = text.split(/\s+/);
       const leftWord = parts[0];
       const rightWord = parts.slice(1).join(" ");

@@ -18,6 +18,7 @@ const STATE_ART_URLS = {
   mtBg: "/novelty-templates/mt-plate-bg.png",
   neBg: "/novelty-templates/ne-plate-bg.png",
   nvBg: "/novelty-templates/nv-plate-bg.png",
+  njBg: "/novelty-templates/nj-plate-bg.png",
 };
 const stateArtImages = {};
 const stateArtReadyListeners = new Set();
@@ -2927,17 +2928,21 @@ export function drawDetailedUsStateBackground(ctx, fx, fy, fw, fh, d, st) {
     }
 
     case "NJ": {
-      // New Jersey — Iconic Garden State pale-gold vertical fade + Atlantic Cape May Lighthouse & garden contours
-      const njGrad = ctx.createLinearGradient(fx, fy, fx, fy + fh);
-      njGrad.addColorStop(0, c1);
-      njGrad.addColorStop(0.55, c2);
-      njGrad.addColorStop(1, "#ffffff");
-      ctx.fillStyle = njGrad;
-      ctx.fillRect(fx, fy, fw, fh);
-
-      drawLighthouse(ctx, fx + fw * 0.88, fy + fh * 0.88, fh * 0.5 * scale, "#ffffff", "#ca8a04", "#fef08a", alpha * 0.55);
-      drawWaveBand(ctx, fx, fy, fw, fh, 0.85, 0.02, 3.2, 0.4, "#0284c7", alpha * 0.22);
-      drawAuthenticHeaderTrim(ctx, fx, fy, fw, fh, "#ca8a04", alpha * 0.55, "line");
+      // New Jersey — Exact Image 1 Garden State golden-yellow fade & NJ state silhouette background (clean, no date decals!)
+      const njBgImg = getStateArtImage("njBg");
+      if (njBgImg) {
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, alpha + 0.08);
+        ctx.drawImage(njBgImg, fx, fy, fw, fh);
+        ctx.restore();
+      } else {
+        const njFallback = ctx.createLinearGradient(fx, fy, fx, fy + fh);
+        njFallback.addColorStop(0, c1);
+        njFallback.addColorStop(1, c2);
+        ctx.fillStyle = njFallback;
+        ctx.fillRect(fx, fy, fw, fh);
+      }
+      drawStampedAluminumRim(ctx, fx, fy, fw, fh, alpha * 0.4);
       break;
     }
 
@@ -3617,7 +3622,7 @@ export function drawDetailedUsStateBackground(ctx, fx, fy, fw, fh, d, st) {
   }
 
   // Subtle authentic registration corner tab accent (CA, MA, NH draw their own exact photo-authentic decals)
-  if (!["CA", "MA", "NH", "NY", "TX", "FL", "CO", "AZ", "HI", "NC", "CT", "AL", "AR", "DE", "AK", "DC", "GA", "ID", "IL", "IN", "IA", "KS", "KY", "LA", "ME", "MD", "MI", "MN", "MS", "MO", "MT", "NE", "NV"].includes(code)) {
+  if (!["CA", "MA", "NH", "NY", "TX", "FL", "CO", "AZ", "HI", "NC", "CT", "AL", "AR", "DE", "AK", "DC", "GA", "ID", "IL", "IN", "IA", "KS", "KY", "LA", "ME", "MD", "MI", "MN", "MS", "MO", "MT", "NE", "NV", "NJ"].includes(code)) {
     drawCornerRegistrationTab(ctx, fx, fy, fw, fh, st?.text || accent, alpha * 0.2);
   }
 
