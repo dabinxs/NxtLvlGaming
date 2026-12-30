@@ -10,6 +10,7 @@ const STATE_ART_URLS = {
   kyBg: "/novelty-templates/ky-plate-bg.png",
   laBg: "/novelty-templates/la-plate-bg.png",
   meBg: "/novelty-templates/me-plate-bg.png",
+  mdBg: "/novelty-templates/md-plate-bg.png",
 };
 const stateArtImages = {};
 const stateArtReadyListeners = new Set();
@@ -2572,37 +2573,21 @@ export function drawDetailedUsStateBackground(ctx, fx, fy, fw, fh, d, st) {
     }
 
     case "MD": {
-      // Maryland — Unmistakable iconic Calvert gold-and-black diagonal checks & Crossland red-and-white heraldic bottom banner!
-      const bandH = fh * 0.18;
-      ctx.save();
-      ctx.globalAlpha = alpha * 0.82;
-      // Top-left & bottom-right Calvert black/gold diagonal checks
-      const tileW = fw * 0.075;
-      for (let i = 0; i < 7; i += 1) {
-        ctx.fillStyle = i % 2 === 0 ? "#facc15" : "#0f172a";
-        ctx.fillRect(fx + i * tileW, fy + fh - bandH, tileW + 1, bandH * 0.5);
-        ctx.fillStyle = i % 2 === 0 ? "#0f172a" : "#facc15";
-        ctx.fillRect(fx + i * tileW, fy + fh - bandH * 0.5, tileW + 1, bandH * 0.5);
+      // Maryland — Exact Image 1 waving Calvert & Crossland flag + crimson script Maryland background (clean, no date decals!)
+      const mdBgImg = getStateArtImage("mdBg");
+      if (mdBgImg) {
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, alpha + 0.08);
+        ctx.drawImage(mdBgImg, fx, fy, fw, fh);
+        ctx.restore();
+      } else {
+        const mdFallback = ctx.createLinearGradient(fx, fy, fx, fy + fh);
+        mdFallback.addColorStop(0, c1);
+        mdFallback.addColorStop(1, c2);
+        ctx.fillStyle = mdFallback;
+        ctx.fillRect(fx, fy, fw, fh);
       }
-      // Bottom-right Crossland crimson & white quartered blocks
-      for (let i = 7; i < 14; i += 1) {
-        ctx.fillStyle = i % 2 === 0 ? "#dc2626" : "#ffffff";
-        ctx.fillRect(fx + i * tileW, fy + fh - bandH, tileW + 1, bandH * 0.5);
-        ctx.fillStyle = i % 2 === 0 ? "#ffffff" : "#dc2626";
-        ctx.fillRect(fx + i * tileW, fy + fh - bandH * 0.5, tileW + 1, bandH * 0.5);
-      }
-      // Subtle heraldic shield watermark in center
-      ctx.fillStyle = "#facc15";
-      ctx.globalAlpha = alpha * 0.14;
-      ctx.beginPath();
-      ctx.moveTo(fx + fw * 0.38, fy + fh * 0.24);
-      ctx.lineTo(fx + fw * 0.62, fy + fh * 0.24);
-      ctx.lineTo(fx + fw * 0.62, fy + fh * 0.56);
-      ctx.quadraticCurveTo(fx + fw * 0.5, fy + fh * 0.78, fx + fw * 0.38, fy + fh * 0.56);
-      ctx.closePath();
-      ctx.fill();
-      ctx.restore();
-      drawAuthenticHeaderTrim(ctx, fx, fy, fw, fh, "#dc2626", alpha * 0.65, "band");
+      drawStampedAluminumRim(ctx, fx, fy, fw, fh, alpha * 0.62);
       break;
     }
 
@@ -3609,7 +3594,7 @@ export function drawDetailedUsStateBackground(ctx, fx, fy, fw, fh, d, st) {
   }
 
   // Subtle authentic registration corner tab accent (CA, MA, NH draw their own exact photo-authentic decals)
-  if (!["CA", "MA", "NH", "NY", "TX", "FL", "CO", "AZ", "HI", "NC", "CT", "AL", "AR", "DE", "AK", "DC", "GA", "ID", "IL", "IN", "IA", "KS", "KY", "LA", "ME"].includes(code)) {
+  if (!["CA", "MA", "NH", "NY", "TX", "FL", "CO", "AZ", "HI", "NC", "CT", "AL", "AR", "DE", "AK", "DC", "GA", "ID", "IL", "IN", "IA", "KS", "KY", "LA", "ME", "MD"].includes(code)) {
     drawCornerRegistrationTab(ctx, fx, fy, fw, fh, st?.text || accent, alpha * 0.2);
   }
 
