@@ -35,6 +35,7 @@ const STATE_ART_URLS = {
   waBg: "/novelty-templates/wa-plate-bg.png",
   wvBg: "/novelty-templates/wv-plate-bg.png",
   wiBg: "/novelty-templates/wi-plate-bg.png",
+  wyBg: "/novelty-templates/wy-plate-bg.png",
 };
 const stateArtImages = {};
 const stateArtReadyListeners = new Set();
@@ -678,6 +679,11 @@ export function getAuthenticStateDecalBoxes(fx, fy, fw, fh, code) {
     return {
       regMonth: { x: fx + fw * 0.851, y: fy + fh * 0.032, w: fw * 0.128, h: fh * 0.172 },
       regYear: { x: fx + fw * 0.854, y: fy + fh * 0.82, w: fw * 0.125, h: fh * 0.149 },
+    };
+  }
+  if (code === "WY") {
+    return {
+      regCounty: { x: fx + fw * 0.035, y: fy + fh * 0.25, w: fw * 0.115, h: fh * 0.49 },
     };
   }
   return null;
@@ -3464,29 +3470,18 @@ export function drawDetailedUsStateBackground(ctx, fx, fy, fw, fh, d, st) {
     }
 
     case "WY": {
-      // Wyoming — Iconic Grand Tetons jagged snow peaks + Bucking Bronco western silhouette + rustic frontier fence!
-      drawSunburst(ctx, fx + fw * 0.78, fy + fh * 0.34, fh * 0.34 * scale, "#fde68a", alpha * 0.55, 12);
-      drawMountainRange(
-        ctx, fx, fy, fw, fh,
-        [[0, 0.84], [0.16, 0.62], [0.28, 0.42], [0.36, 0.58], [0.48, 0.34], [0.6, 0.58], [0.74, 0.48], [0.88, 0.68], [1, 0.82]],
-        "#1e3a8a", alpha * 0.36, "#ffffff"
-      );
-      // Stylized Western Cowboy Bronco emblem on left
-      ctx.save();
-      ctx.fillStyle = "#1e3a8a";
-      ctx.globalAlpha = alpha * 0.46;
-      const bx = fx + fw * 0.14;
-      const by = fy + fh * 0.58;
-      ctx.beginPath();
-      ctx.ellipse(bx, by, fw * 0.038, fh * 0.052, -0.45, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.beginPath();
-      ctx.arc(bx - fw * 0.01, by - fh * 0.09, fh * 0.028, 0, Math.PI * 2);
-      ctx.fill();
-      // Cowboy hat brim
-      ctx.fillRect(bx - fw * 0.035, by - fh * 0.115, fw * 0.05, fh * 0.012);
-      ctx.restore();
-      drawAuthenticHeaderTrim(ctx, fx, fy, fw, fh, "#92400e", alpha * 0.55, "double");
+      // Photo-authentic Wyoming Bucking Horse & Grand Tetons plate template (no date decals)
+      const wyImg = getStateArtImage("wyBg");
+      if (wyImg) {
+        ctx.save();
+        ctx.globalAlpha = 1;
+        ctx.drawImage(wyImg, fx, fy, fw, fh);
+        ctx.restore();
+      } else {
+        ctx.fillStyle = "#e6edf4";
+        ctx.fillRect(fx, fy, fw, fh);
+      }
+      drawStampedAluminumRim(ctx, fx, fy, fw, fh, alpha * 0.35);
       break;
     }
 
@@ -3497,7 +3492,7 @@ export function drawDetailedUsStateBackground(ctx, fx, fy, fw, fh, d, st) {
   }
 
   // Subtle authentic registration corner tab accent (CA, MA, NH draw their own exact photo-authentic decals)
-  if (!["CA", "MA", "NH", "NY", "TX", "FL", "CO", "AZ", "HI", "NC", "CT", "AL", "AR", "DE", "AK", "DC", "GA", "ID", "IL", "IN", "IA", "KS", "KY", "LA", "ME", "MD", "MI", "MN", "MS", "MO", "MT", "NE", "NV", "NJ", "ND", "NM", "OH", "OK", "OR", "PA", "RI", "SC", "SD", "TN", "UT", "VT", "VA", "WA", "WV", "WI"].includes(code)) {
+  if (!["CA", "MA", "NH", "NY", "TX", "FL", "CO", "AZ", "HI", "NC", "CT", "AL", "AR", "DE", "AK", "DC", "GA", "ID", "IL", "IN", "IA", "KS", "KY", "LA", "ME", "MD", "MI", "MN", "MS", "MO", "MT", "NE", "NV", "NJ", "ND", "NM", "OH", "OK", "OR", "PA", "RI", "SC", "SD", "TN", "UT", "VT", "VA", "WA", "WV", "WI", "WY"].includes(code)) {
     drawCornerRegistrationTab(ctx, fx, fy, fw, fh, st?.text || accent, alpha * 0.2);
   }
 

@@ -161,17 +161,17 @@ export default function LicensePlateControls({ design, setDesign, bounds, active
             )}
             {field("main", isUsStateMode ? "Plate number (up to 14 chars)" : "Main plate text (up to 14 chars)", "e.g. YOUR PLATE")}
             {!isUsStateMode && field("bottom", "Bottom slogan / tagline", "e.g. YOURCITY / SLOGAN")}
-            {isUsStateMode && ["CA", "MA", "NH", "NY", "TX", "FL", "CO", "AZ", "HI", "NC", "CT", "AL", "AR", "DE", "AK", "DC", "GA", "ID", "IL", "IN", "IA", "KS", "KY", "LA", "ME"].includes(design.usStateCode) && (
+            {isUsStateMode && ["CA", "MA", "NH", "NY", "TX", "FL", "CO", "AZ", "HI", "NC", "CT", "AL", "AR", "DE", "AK", "DC", "GA", "ID", "IL", "IN", "IA", "KS", "KY", "LA", "ME", "WY"].includes(design.usStateCode) && (
               <div className={`grid ${["CA", "MA", "NH", "CO", "AZ", "HI", "AL", "AR", "AK", "DC", "ID", "IN", "KS", "KY", "LA", "ME"].includes(design.usStateCode) ? "grid-cols-2" : "grid-cols-1"} gap-2 rounded-xl border border-[#0099FF]/30 bg-[#040c18] p-2.5`}>
-                {["KS", "KY"].includes(design.usStateCode) && (
+                {["KS", "KY", "WY"].includes(design.usStateCode) && (
                   <label className="grid gap-1 text-[10px] font-bold uppercase tracking-wider text-[#7dd3fc]">
-                    <span>County Sticker</span>
+                    <span>{design.usStateCode === "WY" ? "Left Side Number" : "County Sticker"}</span>
                     <input
                       type="text"
-                      maxLength={14}
+                      maxLength={design.usStateCode === "WY" ? 4 : 14}
                       value={design.regCounty !== undefined ? design.regCounty : activeState.defaultCounty || ""}
                       onChange={(event) => set("regCounty", event.target.value.toUpperCase())}
-                      placeholder="JO"
+                      placeholder={design.usStateCode === "WY" ? "15" : "JO"}
                       className="w-full rounded-lg border border-white/15 bg-[#061426] px-2.5 py-1.5 text-xs font-bold uppercase text-white focus:border-[#0099FF] focus:outline-none"
                     />
                   </label>
@@ -189,17 +189,19 @@ export default function LicensePlateControls({ design, setDesign, bounds, active
                     />
                   </label>
                 )}
-                <label className="grid gap-1 text-[10px] font-bold uppercase tracking-wider text-[#7dd3fc]">
-                  <span>Date / Year</span>
-                  <input
-                    type="text"
-                    maxLength={6}
-                    value={design.regYear !== undefined ? design.regYear : activeState.defaultYear || ""}
-                    onChange={(event) => set("regYear", event.target.value.toUpperCase())}
-                    placeholder={activeState.defaultYear || "2026"}
-                    className="w-full rounded-lg border border-white/15 bg-[#061426] px-2.5 py-1.5 text-xs font-bold uppercase text-white focus:border-[#0099FF] focus:outline-none"
-                  />
-                </label>
+                {design.usStateCode !== "WY" && (
+                  <label className="grid gap-1 text-[10px] font-bold uppercase tracking-wider text-[#7dd3fc]">
+                    <span>Date / Year</span>
+                    <input
+                      type="text"
+                      maxLength={6}
+                      value={design.regYear !== undefined ? design.regYear : activeState.defaultYear || ""}
+                      onChange={(event) => set("regYear", event.target.value.toUpperCase())}
+                      placeholder={activeState.defaultYear || "2026"}
+                      className="w-full rounded-lg border border-white/15 bg-[#061426] px-2.5 py-1.5 text-xs font-bold uppercase text-white focus:border-[#0099FF] focus:outline-none"
+                    />
+                  </label>
+                )}
               </div>
             )}
             {select("Font", "font", PLATE_OPTIONS.fonts)}

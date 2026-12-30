@@ -62,7 +62,7 @@ export const US_STATES_PLATES = [
   { code: "WA", name: "Washington", slogan: "EVERGREEN STATE", topText: "", bottomText: "", sampleMain: "954-ZDX", bgTop: "#f1f5f9", bgBottom: "#67b2e0", accent: "#b91c1c", text: "#0d2357", topColor: "#b91c1c", bottomColor: "#b91c1c", bar: "#0d2357", landmark: "Mount Rainier · Evergreen State", authenticPlate: true, noBorder: true },
   { code: "WV", name: "West Virginia", slogan: "Wild, Wonderful", topText: "", bottomText: "", sampleMain: "ABC 123", bgTop: "#041e42", bgBottom: "#f5f7f9", accent: "#041e42", text: "#041e42", topColor: "#ffffff", bottomColor: "#041e42", bar: "#041e42", landmark: "Wild, Wonderful · Navy Bar", authenticPlate: true, noBorder: true },
   { code: "WI", name: "Wisconsin", slogan: "America's Dairyland", topText: "", bottomText: "", sampleMain: "ABC 123", bgTop: "#f8fafc", bgBottom: "#f1f5f9", accent: "#b91c1c", text: "#0b0d12", topColor: "#b91c1c", bottomColor: "#b91c1c", bar: "#0038a8", landmark: "America's Dairyland · Red Barn", authenticPlate: true, noBorder: true },
-  { code: "WY", name: "Wyoming", slogan: "EQUALITY STATE", bgTop: "#7dd3fc", bgBottom: "#fef3c7", accent: "#1e3a8a", text: "#1e3a8a", topColor: "#1e3a8a", bottomColor: "#78350f", bar: "#1e3a8a", landmark: "Grand Tetons & Bronco" },
+  { code: "WY", name: "Wyoming", slogan: "Equality State", topText: "", bottomText: "", sampleMain: "ABC 123", defaultCounty: "15", bgTop: "#e6edf4", bgBottom: "#80c2b2", accent: "#051d63", text: "#051d63", topColor: "#051d63", bottomColor: "#051d63", bar: "#051d63", landmark: "Bucking Horse & Grand Tetons", authenticPlate: true, defaultMainX: 0.195, noBorder: true },
 ];
 
 export const VINTAGE_US_PLATES = [
@@ -1470,7 +1470,7 @@ export function getLicensePlateTextBoxes(b, d) {
   const fw = pw - inset * 2;
   const fh = ph - inset * 2;
   const sideCorridorMaxW = d.holes && !isEuro ? fw * 0.42 : fw * 0.82;
-  const mainMaxW = fw * 0.88;
+  const mainMaxW = d.category === "Modern US (50 States)" && d.usStateCode === "WY" ? fw * 0.49 : fw * 0.88;
   const align = d.alignment || "center";
   const centerX = fx + fw / 2;
   const topBottomX =
@@ -1518,7 +1518,7 @@ export function getLicensePlateTextBoxes(b, d) {
       y: item.cy - item.h / 2,
     }));
 
-  if (d.category === "Modern US (50 States)" && ["CA", "MA", "NH", "NY", "TX", "FL", "CO", "AZ", "HI", "NC", "CT", "AL", "AR", "DE", "AK", "DC", "GA", "ID", "IL", "IN", "IA", "KS", "KY", "LA", "ME"].includes(d.usStateCode)) {
+  if (d.category === "Modern US (50 States)" && ["CA", "MA", "NH", "NY", "TX", "FL", "CO", "AZ", "HI", "NC", "CT", "AL", "AR", "DE", "AK", "DC", "GA", "ID", "IL", "IN", "IA", "KS", "KY", "LA", "ME", "WY"].includes(d.usStateCode)) {
     const decals = getAuthenticStateDecalBoxes(fx, fy, fw, fh, d.usStateCode);
     if (decals) {
       if (decals.regCounty) {
@@ -1890,6 +1890,8 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
       ? fw * 0.76
       : useAuthenticStateFonts && activeStateObj?.code === "OK"
       ? fw * 0.65
+      : useAuthenticStateFonts && activeStateObj?.code === "WY"
+      ? fw * 0.49
       : isSplitMainDate
       ? activeStateObj?.code === "NY"
         ? fw * 0.38
@@ -2061,6 +2063,8 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
       ? 0.51
       : useAuthenticStateFonts && stCode === "WI"
       ? 0.57
+      : useAuthenticStateFonts && stCode === "WY"
+      ? 0.575
       : useAuthenticStateFonts && stCode === "MA"
       ? 0.52
       : useAuthenticStateFonts && stCode === "NH"
@@ -2295,7 +2299,7 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
         if (key === "main") return `400 ${px}px "Oswald", "Arial Narrow", sans-serif`;
         return `700 ${px}px "Playfair Display", Georgia, serif`;
       }
-      if (stCode === "ME" || stCode === "MD" || stCode === "MI" || stCode === "MN" || stCode === "MS" || stCode === "MO" || stCode === "MT" || stCode === "NE" || stCode === "NV" || stCode === "NJ" || stCode === "ND" || stCode === "NM" || stCode === "OH" || stCode === "OK" || stCode === "OR" || stCode === "PA" || stCode === "RI" || stCode === "SC" || stCode === "SD" || stCode === "TN" || stCode === "UT" || stCode === "VT" || stCode === "VA" || stCode === "WA" || stCode === "WV" || stCode === "WI") {
+      if (stCode === "ME" || stCode === "MD" || stCode === "MI" || stCode === "MN" || stCode === "MS" || stCode === "MO" || stCode === "MT" || stCode === "NE" || stCode === "NV" || stCode === "NJ" || stCode === "ND" || stCode === "NM" || stCode === "OH" || stCode === "OK" || stCode === "OR" || stCode === "PA" || stCode === "RI" || stCode === "SC" || stCode === "SD" || stCode === "TN" || stCode === "UT" || stCode === "VT" || stCode === "VA" || stCode === "WA" || stCode === "WV" || stCode === "WI" || stCode === "WY") {
         if (key === "main") return `400 ${px}px "Oswald", "Arial Narrow", sans-serif`;
         return `700 ${px}px "Playfair Display", Georgia, serif`;
       }
@@ -2727,6 +2731,62 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
     }
   }
 
+  // Render editable left-side stacked Wyoming county prefix number (e.g. "1" over "5")
+  if (useAuthenticStateFonts && stCode === "WY") {
+    const rawLeft = (d.regCounty !== undefined ? d.regCounty : activeStateObj.defaultCounty || "15")
+      .trim()
+      .replace(/\s+/g, "")
+      .slice(0, 4);
+    if (rawLeft) {
+      const wyLeftX = fx + fw * 0.092;
+      const wyLeftMaxW = fw * 0.105;
+      const wyLeftColor = d.regCountyColor || d.mainColor || mainTextColor;
+      const drawWyDigit = (ch, cy, pxSize) => {
+        octx.font = `400 ${Math.round(pxSize)}px "Oswald", "Arial Narrow", sans-serif`;
+        octx.textAlign = "center";
+        octx.textBaseline = "middle";
+        if ("letterSpacing" in octx) octx.letterSpacing = "0px";
+        if (d.emboss) {
+          octx.save();
+          octx.lineWidth = Math.max(2.5, pxSize * 0.055);
+          octx.lineJoin = "round";
+          octx.strokeStyle = "rgba(255,255,255,0.92)";
+          octx.shadowColor = "rgba(15,23,42,0.34)";
+          octx.shadowBlur = 4;
+          octx.shadowOffsetX = 2;
+          octx.shadowOffsetY = 3;
+          octx.strokeText(ch, wyLeftX, cy, wyLeftMaxW);
+          octx.restore();
+          octx.fillStyle = "rgba(255,255,255,0.68)";
+          octx.fillText(ch, wyLeftX, cy - Math.max(1.2, pxSize * 0.024), wyLeftMaxW);
+          octx.shadowColor = "rgba(0,0,0,0.28)";
+          octx.shadowBlur = 2.5;
+          octx.shadowOffsetX = 1.2;
+          octx.shadowOffsetY = 2;
+        } else {
+          octx.shadowColor = "transparent";
+          octx.shadowBlur = 0;
+        }
+        octx.fillStyle = wyLeftColor;
+        octx.fillText(ch, wyLeftX, cy, wyLeftMaxW);
+      };
+      if (rawLeft.length === 1) {
+        drawWyDigit(rawLeft, fy + fh * 0.5, fh * 0.24 * mainScale);
+      } else if (rawLeft.length === 2) {
+        const digitPx = fh * 0.215 * mainScale;
+        drawWyDigit(rawLeft[0], fy + fh * 0.39, digitPx);
+        drawWyDigit(rawLeft[1], fy + fh * 0.615, digitPx);
+      } else {
+        const mid = Math.ceil(rawLeft.length / 2);
+        const topPart = rawLeft.slice(0, mid);
+        const botPart = rawLeft.slice(mid);
+        const digitPx = fitSize(topPart, fh * 0.185 * mainScale, wyLeftMaxW, 0.48);
+        drawWyDigit(topPart, fy + fh * 0.4, digitPx);
+        drawWyDigit(botPart, fy + fh * 0.605, digitPx);
+      }
+    }
+  }
+
   octx.restore();
 
   if (artworkOnly) {
@@ -2763,7 +2823,7 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
     !forPrintProduction &&
     !artworkOnly &&
     d.category === "Modern US (50 States)" &&
-    ["CA", "MA", "NH", "NY", "TX", "FL", "CO", "AZ", "HI", "NC", "CT", "AL", "AR", "DE", "AK", "DC", "GA", "ID", "IL", "IN", "IA", "KS", "KY", "LA", "ME"].includes(d.usStateCode)
+    ["CA", "MA", "NH", "NY", "TX", "FL", "CO", "AZ", "HI", "NC", "CT", "AL", "AR", "DE", "AK", "DC", "GA", "ID", "IL", "IN", "IA", "KS", "KY", "LA", "ME", "WY"].includes(d.usStateCode)
   ) {
     const decals = getAuthenticStateDecalBoxes(fx, fy, fw, fh, d.usStateCode);
     if (decals) {
@@ -2802,7 +2862,7 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
       // Pill badge naming Top / Main / Bottom explicitly
       const zoneTitle =
         box.key === "regCounty"
-          ? "COUNTY"
+          ? stCode === "WY" ? "LEFT #" : "COUNTY"
           : box.key === "regMonth"
           ? "MONTH"
           : box.key === "regYear"

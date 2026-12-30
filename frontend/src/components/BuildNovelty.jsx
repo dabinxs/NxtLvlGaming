@@ -3374,7 +3374,7 @@ const BuildNovelty = () => {
     const isDecalKey = activePlateTextKey === "regCounty" || activePlateTextKey === "regMonth" || activePlateTextKey === "regYear";
     const zoneLabel =
       activePlateTextKey === "regCounty"
-        ? "County Sticker"
+        ? plateDesign.usStateCode === "WY" ? "Left Side Number" : "County Sticker"
         : activePlateTextKey === "regMonth"
         ? "Month Sticker"
         : activePlateTextKey === "regYear"
@@ -3406,7 +3406,7 @@ const BuildNovelty = () => {
   const renderPlateInlineTextBar = () => {
     if (selectedProductId !== "license-plate" || advancedProductPreview) return null;
     const hasCountyDecal =
-      plateDesign.category === "Modern US (50 States)" && ["KS", "KY"].includes(plateDesign.usStateCode);
+      plateDesign.category === "Modern US (50 States)" && ["KS", "KY", "WY"].includes(plateDesign.usStateCode);
     const hasMonthDecal =
       plateDesign.category === "Modern US (50 States)" &&
       ["CA", "MA", "NH", "CO", "AZ", "HI", "AL", "AR", "AK", "DC", "ID", "IN", "KS", "KY", "LA", "ME"].includes(plateDesign.usStateCode);
@@ -3508,7 +3508,7 @@ const BuildNovelty = () => {
           ? [["regYear", "Date", (plateDesign.regYear !== undefined ? plateDesign.regYear : defaultYearVal) || "None"]]
           : []),
         ...(hasCountyDecal
-          ? [["regCounty", "County", (plateDesign.regCounty !== undefined ? plateDesign.regCounty : (plateDesign.usStateCode === "KY" ? "MARSHALL" : "JO")) || "None"]]
+          ? [["regCounty", plateDesign.usStateCode === "WY" ? "Left #" : "County", (plateDesign.regCounty !== undefined ? plateDesign.regCounty : (plateDesign.usStateCode === "WY" ? "15" : plateDesign.usStateCode === "KY" ? "MARSHALL" : "JO")) || "None"]]
           : []),
         ...(hasMonthDecal
           ? [["regMonth", "Month", (plateDesign.regMonth !== undefined ? plateDesign.regMonth : defaultMonthVal) || "None"]]
@@ -3550,7 +3550,7 @@ const BuildNovelty = () => {
       ...(!isUsStateMode ? [["top", "Top"]] : []),
       ["main", isUsStateMode ? "Plate #" : "Main"],
       ...(hasYearDecal ? [["regYear", "Date"]] : []),
-      ...(hasCountyDecal ? [["regCounty", "County"]] : []),
+      ...(hasCountyDecal ? [["regCounty", plateDesign.usStateCode === "WY" ? "Left #" : "County"]] : []),
       ...(hasMonthDecal ? [["regMonth", "Month"]] : []),
       ...(!isUsStateMode ? [["bottom", "Bottom"]] : []),
     ];
@@ -3562,13 +3562,15 @@ const BuildNovelty = () => {
         plateDesign[key] !== undefined
           ? plateDesign[key]
           : isCounty
-          ? (plateDesign.usStateCode === "KY" ? "MARSHALL" : "JO")
+          ? (plateDesign.usStateCode === "WY" ? "15" : plateDesign.usStateCode === "KY" ? "MARSHALL" : "JO")
           : isMonth
           ? defaultMonthVal
           : defaultYearVal;
       const colorKey = isCounty ? "regCountyColor" : isMonth ? "regMonthColor" : "regYearColor";
       const defaultColor = isCounty
-        ? "#0b0d12"
+        ? plateDesign.usStateCode === "WY"
+          ? "#051d63"
+          : "#0b0d12"
         : isMonth
         ? plateDesign.usStateCode === "MA"
           ? "#b8141a"
@@ -3581,7 +3583,9 @@ const BuildNovelty = () => {
         ? "#284b86"
         : "#111827";
       const quickOptions = isCounty
-        ? plateDesign.usStateCode === "KY"
+        ? plateDesign.usStateCode === "WY"
+          ? ["15", "1", "2", "3", "7", "11", "22", "23"]
+          : plateDesign.usStateCode === "KY"
           ? ["MARSHALL", "JEFFERSON", "FAYETTE", "KENTON", "BOONE", "WARREN"]
           : ["JO", "SG", "WY", "SN", "DG", "LV", "RL"]
         : isMonth
@@ -3632,12 +3636,12 @@ const BuildNovelty = () => {
               ref={plateInlineInputRef}
               type="text"
               aria-label={isMonth ? "Edit registration month" : "Edit registration date or year"}
-              maxLength={isCounty ? 14 : 6}
+              maxLength={isCounty ? (plateDesign.usStateCode === "WY" ? 4 : 14) : 6}
               value={val}
               onChange={(e) =>
                 setPlateDesign((current) => ({ ...current, [key]: e.target.value.toUpperCase() }))
               }
-              placeholder={isCounty ? "County (e.g. JO, SG)…" : isMonth ? "Month (e.g. FEB, MAR, 2)…" : "Year (e.g. 03, 26, 2026)…"}
+              placeholder={isCounty ? (plateDesign.usStateCode === "WY" ? "Left # (e.g. 15, 2, 23)…" : "County (e.g. JO, SG)…") : isMonth ? "Month (e.g. FEB, MAR, 2)…" : "Year (e.g. 03, 26, 2026)…"}
               className="min-w-[130px] flex-1 rounded-xl border border-[#38bdf8]/65 bg-[#030a14] px-3 py-2 text-xs sm:text-sm font-bold text-white focus:border-[#38bdf8] focus:outline-none focus:ring-2 focus:ring-[#0099FF]/40"
             />
 
