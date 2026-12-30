@@ -21,6 +21,7 @@ const STATE_ART_URLS = {
   njBg: "/novelty-templates/nj-plate-bg.png",
   ndBg: "/novelty-templates/nd-plate-bg.png",
   nmBg: "/novelty-templates/nm-plate-bg.png",
+  ohBg: "/novelty-templates/oh-plate-bg.png",
 };
 const stateArtImages = {};
 const stateArtReadyListeners = new Set();
@@ -3169,22 +3170,18 @@ export function drawDetailedUsStateBackground(ctx, fx, fy, fw, fh, d, st) {
     }
 
     case "OH": {
-      // Ohio — Birthplace of Aviation sweeping Ohio burgee pennant stripe, biplane & rolling farmland sunrise
-      drawSunburst(ctx, fx + fw * 0.5, fy + fh * 0.64, fh * 0.42 * scale, "#fef08a", alpha * 0.55, 12);
-      // Sweeping crimson & cobalt Ohio ribbon banner at top
-      ctx.save();
-      ctx.fillStyle = "#dc2626";
-      ctx.globalAlpha = alpha * 0.42;
-      ctx.beginPath();
-      ctx.moveTo(fx, fy);
-      ctx.lineTo(fx + fw, fy);
-      ctx.lineTo(fx + fw, fy + fh * 0.16);
-      ctx.quadraticCurveTo(fx + fw * 0.5, fy + fh * 0.28, fx, fy + fh * 0.14);
-      ctx.closePath();
-      ctx.fill();
-      ctx.restore();
-      drawWaveBand(ctx, fx, fy, fw, fh, 0.8, 0.035, 2.5, 0.6, "#16a34a", alpha * 0.3);
-      drawBarn(ctx, fx + fw * 0.85, fy + fh * 0.86, fw * 0.1, fh * 0.22, "#991b1b", alpha * 0.42);
+      // Ohio — Exact Image 1 stamped white & royal-blue OHIO / THE BUCKEYE STATE background (clean, no date decals!)
+      const ohBgImg = getStateArtImage("ohBg");
+      if (ohBgImg) {
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, alpha + 0.08);
+        ctx.drawImage(ohBgImg, fx, fy, fw, fh);
+        ctx.restore();
+      } else {
+        ctx.fillStyle = "#f8fafc";
+        ctx.fillRect(fx, fy, fw, fh);
+      }
+      drawStampedAluminumRim(ctx, fx, fy, fw, fh, alpha * 0.3);
       break;
     }
 
@@ -3599,7 +3596,7 @@ export function drawDetailedUsStateBackground(ctx, fx, fy, fw, fh, d, st) {
   }
 
   // Subtle authentic registration corner tab accent (CA, MA, NH draw their own exact photo-authentic decals)
-  if (!["CA", "MA", "NH", "NY", "TX", "FL", "CO", "AZ", "HI", "NC", "CT", "AL", "AR", "DE", "AK", "DC", "GA", "ID", "IL", "IN", "IA", "KS", "KY", "LA", "ME", "MD", "MI", "MN", "MS", "MO", "MT", "NE", "NV", "NJ", "ND", "NM"].includes(code)) {
+  if (!["CA", "MA", "NH", "NY", "TX", "FL", "CO", "AZ", "HI", "NC", "CT", "AL", "AR", "DE", "AK", "DC", "GA", "ID", "IL", "IN", "IA", "KS", "KY", "LA", "ME", "MD", "MI", "MN", "MS", "MO", "MT", "NE", "NV", "NJ", "ND", "NM", "OH"].includes(code)) {
     drawCornerRegistrationTab(ctx, fx, fy, fw, fh, st?.text || accent, alpha * 0.2);
   }
 

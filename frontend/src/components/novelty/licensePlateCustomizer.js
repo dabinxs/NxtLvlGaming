@@ -48,7 +48,7 @@ export const US_STATES_PLATES = [
   { code: "NJ", name: "New Jersey", slogan: "Garden State", topText: "", bottomText: "", sampleMain: "K47 EGC", bgTop: "#facc15", bgBottom: "#f6f2e4", accent: "#0b0d14", text: "#0b0d14", topColor: "#0b0d14", bottomColor: "#0b0d14", bar: "#0b0d14", landmark: "Garden State Gold Fade", authenticPlate: true, noBorder: true },
   { code: "NM", name: "New Mexico", slogan: "LAND OF ENCHANTMENT", topText: "", bottomText: "", sampleMain: "LLJ 608", bgTop: "#00a6c7", bgBottom: "#0095b6", accent: "#fef001", text: "#fef001", topColor: "#ffffff", bottomColor: "#fef001", bar: "#fef001", landmark: "Centennial Turquoise & Zia Sun", authenticPlate: true, noBorder: true },
   { code: "ND", name: "North Dakota", slogan: "PEACE GARDEN STATE", topText: "", bottomText: "", sampleMain: "DRK 434", bgTop: "#f3f1ea", bgBottom: "#facc15", accent: "#0d4a8c", text: "#0b0d12", topColor: "#0d4a8c", bottomColor: "#78350f", bar: "#0b0d12", landmark: "Discover the Spirit · Bison & Wheat", authenticPlate: true, noBorder: true },
-  { code: "OH", name: "Ohio", slogan: "BIRTHPLACE OF AVIATION", bgTop: "#dbeafe", bgBottom: "#fefce8", accent: "#dc2626", text: "#1e3a8a", topColor: "#ffffff", bottomColor: "#1e3a8a", bar: "#dc2626", landmark: "Ohio Burgee & Farmland" },
+  { code: "OH", name: "Ohio", slogan: "THE BUCKEYE STATE", topText: "", bottomText: "", sampleMain: "EST·1803", bgTop: "#f8fafc", bgBottom: "#f1f5f9", accent: "#004a99", text: "#004a99", topColor: "#004a99", bottomColor: "#004a99", bar: "#004a99", landmark: "Classic White & Blue Buckeye State", authenticPlate: true, noBorder: true },
   { code: "OK", name: "Oklahoma", slogan: "NATIVE AMERICA", bgTop: "#38bdf8", bgBottom: "#e0f2fe", accent: "#0284c7", text: "#0f172a", topColor: "#ffffff", bottomColor: "#7c2d12", bar: "#0284c7", landmark: "Scissor-Tailed Flycatcher" },
   { code: "OR", name: "Oregon", slogan: "PACIFIC WONDERLAND", bgTop: "#bae6fd", bgBottom: "#dcfce7", accent: "#166534", text: "#1e3a8a", topColor: "#1e3a8a", bottomColor: "#14532d", bar: "#166534", landmark: "Douglas Fir & Mt. Hood" },
   { code: "PA", name: "Pennsylvania", slogan: "KEYSTONE STATE", bgTop: "#ffffff", bgBottom: "#f8fafc", accent: "#1e3a8a", text: "#1e3a8a", topColor: "#ffffff", bottomColor: "#1e3a8a", bar: "#eab308", landmark: "Keystone Tricolor" },
@@ -2031,6 +2031,8 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
       ? 0.48
       : useAuthenticStateFonts && stCode === "NM"
       ? 0.435
+      : useAuthenticStateFonts && stCode === "OH"
+      ? 0.495
       : useAuthenticStateFonts && stCode === "MA"
       ? 0.52
       : useAuthenticStateFonts && stCode === "NH"
@@ -2265,7 +2267,7 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
         if (key === "main") return `400 ${px}px "Oswald", "Arial Narrow", sans-serif`;
         return `700 ${px}px "Playfair Display", Georgia, serif`;
       }
-      if (stCode === "ME" || stCode === "MD" || stCode === "MI" || stCode === "MN" || stCode === "MS" || stCode === "MO" || stCode === "MT" || stCode === "NE" || stCode === "NV" || stCode === "NJ" || stCode === "ND" || stCode === "NM") {
+      if (stCode === "ME" || stCode === "MD" || stCode === "MI" || stCode === "MN" || stCode === "MS" || stCode === "MO" || stCode === "MT" || stCode === "NE" || stCode === "NV" || stCode === "NJ" || stCode === "ND" || stCode === "NM" || stCode === "OH") {
         if (key === "main") return `400 ${px}px "Oswald", "Arial Narrow", sans-serif`;
         return `700 ${px}px "Playfair Display", Georgia, serif`;
       }
