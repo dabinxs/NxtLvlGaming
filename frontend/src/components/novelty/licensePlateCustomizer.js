@@ -43,7 +43,7 @@ export const US_STATES_PLATES = [
   { code: "MS", name: "Mississippi", slogan: "THE MAGNOLIA STATES", topText: "", bottomText: "", sampleMain: "HJK 151", bgTop: "#facc15", bgBottom: "#1b8a5a", accent: "#084c3e", text: "#084c3e", topColor: "#084c3e", bottomColor: "#084c3e", bar: "#084c3e", landmark: "Magnolia Blossom & Emerald Fade", authenticPlate: true, defaultMainSize: 1.02, noBorder: true },
   { code: "MO", name: "Missouri", slogan: "SHOW ME STATE", topText: "", bottomText: "", sampleMain: "FF2 C9E", bgTop: "#eef2f6", bgBottom: "#6cc5f0", accent: "#0d2d74", text: "#0d2d74", topColor: "#0d2d74", bottomColor: "#0d2d74", bar: "#0d2d74", landmark: "Show Me State & Bluebird", authenticPlate: true, defaultMainSize: 1.04, noBorder: true },
   { code: "MT", name: "Montana", slogan: "Big Sky", topText: "", bottomText: "", sampleMain: "2P·2653S", bgTop: "#005eab", bgBottom: "#f5eedc", accent: "#f59e0b", text: "#0c1a48", topColor: "#f5eedc", bottomColor: "#005eab", bar: "#005eab", landmark: "Big Sky Sunset & Steer Skull", authenticPlate: true, defaultMainSize: 1.04, noBorder: true },
-  { code: "NE", name: "Nebraska", slogan: "CORNHUSKER STATE", bgTop: "#e0f2fe", bgBottom: "#fef08a", accent: "#ca8a04", text: "#1e3a8a", topColor: "#92400e", bottomColor: "#1e3a8a", bar: "#ca8a04", landmark: "Chimney Rock Sunrise" },
+  { code: "NE", name: "Nebraska", slogan: "CORNHUSKER STATE", topText: "", bottomText: "", sampleMain: "567 AND", bgTop: "#facc15", bgBottom: "#f2f1eb", accent: "#c8102e", text: "#102472", topColor: "#c8102e", bottomColor: "#102472", bar: "#102472", landmark: "Chimney Rock & Skyline Sunset", authenticPlate: true, defaultMainSize: 1.04, noBorder: true },
   { code: "NV", name: "Nevada", slogan: "HOME MEANS NEVADA", bgTop: "#7dd3fc", bgBottom: "#fed7aa", accent: "#0369a1", text: "#0f172a", topColor: "#0c4a6e", bottomColor: "#ffffff", bar: "#0369a1", landmark: "Sierra Nevada Twilight" },
   { code: "NJ", name: "New Jersey", slogan: "GARDEN STATE", bgTop: "#fde68a", bgBottom: "#fefce8", accent: "#ca8a04", text: "#0f172a", topColor: "#713f12", bottomColor: "#1e3a8a", bar: "#ca8a04", landmark: "Cape May Lighthouse" },
   { code: "NM", name: "New Mexico", slogan: "LAND OF ENCHANTMENT", bgTop: "#fde047", bgBottom: "#facc15", accent: "#b91c1c", text: "#b91c1c", topColor: "#b91c1c", bottomColor: "#b91c1c", bar: "#b91c1c", landmark: "Zia Sun Symbol" },
@@ -2021,6 +2021,8 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
       ? 0.5
       : useAuthenticStateFonts && stCode === "MT"
       ? 0.54
+      : useAuthenticStateFonts && stCode === "NE"
+      ? 0.615
       : useAuthenticStateFonts && stCode === "MA"
       ? 0.52
       : useAuthenticStateFonts && stCode === "NH"
@@ -2254,7 +2256,7 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
         if (key === "main") return `600 ${px}px "Oswald", "Arial Narrow", sans-serif`;
         return `700 ${px}px "Playfair Display", Georgia, serif`;
       }
-      if (stCode === "ME" || stCode === "MD" || stCode === "MI" || stCode === "MN" || stCode === "MS" || stCode === "MO" || stCode === "MT") {
+      if (stCode === "ME" || stCode === "MD" || stCode === "MI" || stCode === "MN" || stCode === "MS" || stCode === "MO" || stCode === "MT" || stCode === "NE") {
         if (key === "main") return `600 ${px}px "Oswald", "Arial Narrow", sans-serif`;
         return `700 ${px}px "Playfair Display", Georgia, serif`;
       }
@@ -2285,7 +2287,7 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
     }
 
     // Authentic Kansas main plate text ("TDA 505") split cleanly on either side of the Kansas Capitol dome!
-    if (useAuthenticStateFonts && ["KS", "KY", "LA", "MI", "MS", "MO"].includes(stCode) && key === "main" && /\s+/.test(text)) {
+    if (useAuthenticStateFonts && ["KS", "KY", "LA", "MI", "MS", "MO", "NE"].includes(stCode) && key === "main" && /\s+/.test(text)) {
       const parts = text.split(/\s+/);
       const leftWord = parts[0];
       const rightWord = parts.slice(1).join(" ");

@@ -16,6 +16,7 @@ const STATE_ART_URLS = {
   msBg: "/novelty-templates/ms-plate-bg.png",
   moBg: "/novelty-templates/mo-plate-bg.png",
   mtBg: "/novelty-templates/mt-plate-bg.png",
+  neBg: "/novelty-templates/ne-plate-bg.png",
 };
 const stateArtImages = {};
 const stateArtReadyListeners = new Set();
@@ -2761,23 +2762,22 @@ export function drawDetailedUsStateBackground(ctx, fx, fy, fw, fh, d, st) {
     }
 
     case "NE": {
-      // Nebraska — Iconic Chimney Rock spire silhouette against glowing golden-amber prairie sunrise
-      drawSunburst(ctx, fx + fw * 0.72, fy + fh * 0.42, fh * 0.36 * scale, "#fde047", alpha * 0.58, 12);
-      // Chimney Rock silhouette on left
-      ctx.save();
-      ctx.fillStyle = "#92400e";
-      ctx.globalAlpha = alpha * 0.38;
-      ctx.beginPath();
-      ctx.moveTo(fx + fw * 0.04, fy + fh * 0.88);
-      ctx.lineTo(fx + fw * 0.14, fy + fh * 0.68);
-      ctx.lineTo(fx + fw * 0.155, fy + fh * 0.4);
-      ctx.lineTo(fx + fw * 0.175, fy + fh * 0.4);
-      ctx.lineTo(fx + fw * 0.19, fy + fh * 0.68);
-      ctx.lineTo(fx + fw * 0.3, fy + fh * 0.88);
-      ctx.closePath();
-      ctx.fill();
-      ctx.restore();
-      drawWaveBand(ctx, fx, fy, fw, fh, 0.82, 0.03, 2.4, 0.5, "#ca8a04", alpha * 0.4);
+      // Nebraska — Exact Image 1 Chimney Rock, Windmill & Skyline sunset background (clean, no date decals!)
+      const neBgImg = getStateArtImage("neBg");
+      if (neBgImg) {
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, alpha + 0.08);
+        ctx.drawImage(neBgImg, fx, fy, fw, fh);
+        ctx.restore();
+      } else {
+        const neFallback = ctx.createLinearGradient(fx, fy, fx, fy + fh);
+        neFallback.addColorStop(0, c1);
+        neFallback.addColorStop(0.35, c2);
+        neFallback.addColorStop(1, "#f2f1eb");
+        ctx.fillStyle = neFallback;
+        ctx.fillRect(fx, fy, fw, fh);
+      }
+      drawStampedAluminumRim(ctx, fx, fy, fw, fh, alpha * 0.45);
       break;
     }
 
@@ -3619,7 +3619,7 @@ export function drawDetailedUsStateBackground(ctx, fx, fy, fw, fh, d, st) {
   }
 
   // Subtle authentic registration corner tab accent (CA, MA, NH draw their own exact photo-authentic decals)
-  if (!["CA", "MA", "NH", "NY", "TX", "FL", "CO", "AZ", "HI", "NC", "CT", "AL", "AR", "DE", "AK", "DC", "GA", "ID", "IL", "IN", "IA", "KS", "KY", "LA", "ME", "MD", "MI", "MN", "MS", "MO", "MT"].includes(code)) {
+  if (!["CA", "MA", "NH", "NY", "TX", "FL", "CO", "AZ", "HI", "NC", "CT", "AL", "AR", "DE", "AK", "DC", "GA", "ID", "IL", "IN", "IA", "KS", "KY", "LA", "ME", "MD", "MI", "MN", "MS", "MO", "MT", "NE"].includes(code)) {
     drawCornerRegistrationTab(ctx, fx, fy, fw, fh, st?.text || accent, alpha * 0.2);
   }
 
