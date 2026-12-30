@@ -28,6 +28,7 @@ const STATE_ART_URLS = {
   riBg: "/novelty-templates/ri-plate-bg.png",
   scBg: "/novelty-templates/sc-plate-bg.png",
   sdBg: "/novelty-templates/sd-plate-bg.png",
+  tnBg: "/novelty-templates/tn-plate-bg.png",
 };
 const stateArtImages = {};
 const stateArtReadyListeners = new Set();
@@ -3292,39 +3293,18 @@ export function drawDetailedUsStateBackground(ctx, fx, fy, fw, fh, d, st) {
     }
 
     case "TN": {
-      // Tennessee — Iconic Deep Navy plate with Smoky Mountains misty layered ridges & centered Tri-Star Crimson Medallion!
-      drawMountainRange(
-        ctx, fx, fy, fw, fh,
-        [[0, 0.78], [0.2, 0.54], [0.42, 0.7], [0.65, 0.5], [0.85, 0.68], [1, 0.76]],
-        "#3b82f6", alpha * 0.25
-      );
-      drawMountainRange(
-        ctx, fx, fy, fw, fh,
-        [[0, 0.88], [0.26, 0.66], [0.54, 0.8], [0.78, 0.64], [1, 0.86]],
-        "#0f172a", alpha * 0.42
-      );
-
-      // Iconic Tri-Star crimson medallion with white ring
-      const cx = fx + fw * 0.5;
-      const cy = fy + fh * 0.52;
-      const mr = fh * 0.27 * scale;
-      ctx.save();
-      ctx.fillStyle = accent;
-      ctx.globalAlpha = alpha * 0.34;
-      ctx.beginPath();
-      ctx.arc(cx, cy, mr, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = "#ffffff";
-      ctx.globalAlpha = alpha * 0.48;
-      ctx.lineWidth = Math.max(2.5, fh * 0.012);
-      ctx.stroke();
-      ctx.fillStyle = "#ffffff";
-      ctx.globalAlpha = alpha * 0.55;
-      [[0, -0.44], [-0.4, 0.3], [0.4, 0.3]].forEach(([ox, oy]) => {
-        drawStar(ctx, cx + ox * mr, cy + oy * mr, mr * 0.32, mr * 0.13, 5);
-        ctx.fill();
-      });
-      ctx.restore();
+      // Tennessee — Exact Image 1 Midnight Navy & Tri-Star In God We Trust background (clean, no date decals!)
+      const tnBgImg = getStateArtImage("tnBg");
+      if (tnBgImg) {
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, alpha + 0.08);
+        ctx.drawImage(tnBgImg, fx, fy, fw, fh);
+        ctx.restore();
+      } else {
+        ctx.fillStyle = "#081c4b";
+        ctx.fillRect(fx, fy, fw, fh);
+      }
+      drawStampedAluminumRim(ctx, fx, fy, fw, fh, alpha * 0.28);
       break;
     }
 
@@ -3553,7 +3533,7 @@ export function drawDetailedUsStateBackground(ctx, fx, fy, fw, fh, d, st) {
   }
 
   // Subtle authentic registration corner tab accent (CA, MA, NH draw their own exact photo-authentic decals)
-  if (!["CA", "MA", "NH", "NY", "TX", "FL", "CO", "AZ", "HI", "NC", "CT", "AL", "AR", "DE", "AK", "DC", "GA", "ID", "IL", "IN", "IA", "KS", "KY", "LA", "ME", "MD", "MI", "MN", "MS", "MO", "MT", "NE", "NV", "NJ", "ND", "NM", "OH", "OK", "OR", "PA", "RI", "SC", "SD"].includes(code)) {
+  if (!["CA", "MA", "NH", "NY", "TX", "FL", "CO", "AZ", "HI", "NC", "CT", "AL", "AR", "DE", "AK", "DC", "GA", "ID", "IL", "IN", "IA", "KS", "KY", "LA", "ME", "MD", "MI", "MN", "MS", "MO", "MT", "NE", "NV", "NJ", "ND", "NM", "OH", "OK", "OR", "PA", "RI", "SC", "SD", "TN"].includes(code)) {
     drawCornerRegistrationTab(ctx, fx, fy, fw, fh, st?.text || accent, alpha * 0.2);
   }
 

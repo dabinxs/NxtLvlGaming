@@ -55,7 +55,7 @@ export const US_STATES_PLATES = [
   { code: "RI", name: "Rhode Island", slogan: "Ocean State", topText: "", bottomText: "", sampleMain: "123 456", bgTop: "#cceeff", bgBottom: "#7cc8f5", accent: "#083b6e", text: "#083b6e", topColor: "#083b6e", bottomColor: "#083b6e", bar: "#083b6e", landmark: "Ocean Waves & Anchor", authenticPlate: true, noBorder: true },
   { code: "SC", name: "South Carolina", slogan: "While I Breath, I Hope", topText: "", bottomText: "", sampleMain: "ABC 123", bgTop: "#2563eb", bgBottom: "#f97316", accent: "#0a2463", text: "#0b0d12", topColor: "#0a2463", bottomColor: "#fef3c7", bar: "#0a2463", landmark: "Palmetto Sunrise & Crescent", authenticPlate: true, noBorder: true },
   { code: "SD", name: "South Dakota", slogan: "GREAT FACES. GREAT PLACES.", topText: "", bottomText: "", sampleMain: "1NU 656", bgTop: "#0066cc", bgBottom: "#d6d3ce", accent: "#dc2626", text: "#122e66", topColor: "#dc2626", bottomColor: "#dc2626", bar: "#0066cc", landmark: "Mount Rushmore · Great Faces", authenticPlate: true, noBorder: true },
-  { code: "TN", name: "Tennessee", slogan: "THE VOLUNTEER STATE", bgTop: "#1e3a8a", bgBottom: "#0f172a", accent: "#ef4444", text: "#ffffff", topColor: "#ffffff", bottomColor: "#e2e8f0", bar: "#f8fafc", landmark: "Smoky Mountains & Tri-Star" },
+  { code: "TN", name: "Tennessee", slogan: "THE VOLUNTEER STATE", topText: "", bottomText: "", sampleMain: "TEN 1796", bgTop: "#081c4b", bgBottom: "#051238", accent: "#ef4444", text: "#ffffff", topColor: "#ffffff", bottomColor: "#ffffff", bar: "#ffffff", landmark: "Midnight Navy & Tri-Star", authenticPlate: true, noBorder: true },
   { code: "UT", name: "Utah", slogan: "LIFE ELEVATED", bgTop: "#93c5fd", bgBottom: "#fdba74", accent: "#c2410c", text: "#1e3a8a", topColor: "#1e3a8a", bottomColor: "#fef08a", bar: "#c2410c", landmark: "Moab Delicate Arch" },
   { code: "VT", name: "Vermont", slogan: "GREEN MOUNTAIN STATE", bgTop: "#15803d", bgBottom: "#14532d", accent: "#86efac", text: "#ffffff", topColor: "#ffffff", bottomColor: "#fef08a", bar: "#f8fafc", landmark: "Green Mountains & Maple" },
   { code: "VA", name: "Virginia", slogan: "VIRGINIA IS FOR LOVERS", bgTop: "#ffffff", bgBottom: "#eff6ff", accent: "#dc2626", text: "#1e3a8a", topColor: "#1e3a8a", bottomColor: "#dc2626", bar: "#dc2626", landmark: "Blue Ridge & Dogwood" },
@@ -2047,6 +2047,8 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
       ? 0.49
       : useAuthenticStateFonts && stCode === "SD"
       ? 0.54
+      : useAuthenticStateFonts && stCode === "TN"
+      ? 0.52
       : useAuthenticStateFonts && stCode === "MA"
       ? 0.52
       : useAuthenticStateFonts && stCode === "NH"
@@ -2281,7 +2283,7 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
         if (key === "main") return `400 ${px}px "Oswald", "Arial Narrow", sans-serif`;
         return `700 ${px}px "Playfair Display", Georgia, serif`;
       }
-      if (stCode === "ME" || stCode === "MD" || stCode === "MI" || stCode === "MN" || stCode === "MS" || stCode === "MO" || stCode === "MT" || stCode === "NE" || stCode === "NV" || stCode === "NJ" || stCode === "ND" || stCode === "NM" || stCode === "OH" || stCode === "OK" || stCode === "OR" || stCode === "PA" || stCode === "RI" || stCode === "SC" || stCode === "SD") {
+      if (stCode === "ME" || stCode === "MD" || stCode === "MI" || stCode === "MN" || stCode === "MS" || stCode === "MO" || stCode === "MT" || stCode === "NE" || stCode === "NV" || stCode === "NJ" || stCode === "ND" || stCode === "NM" || stCode === "OH" || stCode === "OK" || stCode === "OR" || stCode === "PA" || stCode === "RI" || stCode === "SC" || stCode === "SD" || stCode === "TN") {
         if (key === "main") return `400 ${px}px "Oswald", "Arial Narrow", sans-serif`;
         return `700 ${px}px "Playfair Display", Georgia, serif`;
       }
@@ -2313,13 +2315,13 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
     }
 
     // Authentic Kansas main plate text ("TDA 505") split cleanly on either side of the Kansas Capitol dome!
-    if (useAuthenticStateFonts && ["KS", "KY", "LA", "MI", "MS", "MO", "NE", "NJ", "ND", "NM", "OR", "PA", "RI", "SC", "SD"].includes(stCode) && key === "main" && /\s+/.test(text)) {
+    if (useAuthenticStateFonts && ["KS", "KY", "LA", "MI", "MS", "MO", "NE", "NJ", "ND", "NM", "OR", "PA", "RI", "SC", "SD", "TN"].includes(stCode) && key === "main" && /\s+/.test(text)) {
       const parts = text.split(/\s+/);
       const leftWord = parts[0];
       const rightWord = parts.slice(1).join(" ");
-      const halfMaxW = stCode === "MS" || stCode === "SC" ? fw * 0.31 : stCode === "NM" ? fw * 0.3 : stCode === "OR" ? fw * 0.34 : fw * 0.37;
-      const leftRatio = stCode === "MS" ? 0.19 : stCode === "SC" ? 0.215 : stCode === "NM" ? 0.205 : stCode === "OR" ? 0.225 : 0.245;
-      const rightRatio = stCode === "MS" ? 0.81 : stCode === "SC" ? 0.785 : stCode === "NM" ? 0.795 : stCode === "OR" ? 0.775 : 0.755;
+      const halfMaxW = stCode === "MS" || stCode === "SC" ? fw * 0.31 : stCode === "NM" ? fw * 0.3 : stCode === "OR" || stCode === "TN" ? fw * 0.34 : fw * 0.37;
+      const leftRatio = stCode === "MS" ? 0.19 : stCode === "SC" ? 0.215 : stCode === "NM" ? 0.205 : stCode === "OR" || stCode === "TN" ? 0.225 : 0.245;
+      const rightRatio = stCode === "MS" ? 0.81 : stCode === "SC" ? 0.785 : stCode === "NM" ? 0.795 : stCode === "OR" || stCode === "TN" ? 0.775 : 0.755;
       const ksPx = Math.round(fitSize(leftWord.length >= rightWord.length ? leftWord : rightWord, fh * 0.37 * mainScale, halfMaxW, 0.44));
       octx.font = getRowFontSpec("main", ksPx);
       if ("letterSpacing" in octx) octx.letterSpacing = `${5 * (fw / 560)}px`;
@@ -2328,7 +2330,7 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
           octx.save();
           octx.lineWidth = Math.max(3, ksPx * 0.048);
           octx.lineJoin = "round";
-          octx.strokeStyle = stCode === "NM" ? "rgba(6,78,99,0.55)" : "rgba(255,255,255,0.92)";
+          octx.strokeStyle = stCode === "NM" ? "rgba(6,78,99,0.55)" : stCode === "TN" ? "rgba(4,15,45,0.72)" : "rgba(255,255,255,0.92)";
           octx.shadowColor = "rgba(15,23,42,0.34)";
           octx.shadowBlur = 5;
           octx.shadowOffsetX = 2.5;
