@@ -31,6 +31,7 @@ const STATE_ART_URLS = {
   tnBg: "/novelty-templates/tn-plate-bg.png",
   utBg: "/novelty-templates/ut-plate-bg.png",
   vtBg: "/novelty-templates/vt-plate-bg.png",
+  vaBg: "/novelty-templates/va-plate-bg.png",
 };
 const stateArtImages = {};
 const stateArtReadyListeners = new Set();
@@ -3396,15 +3397,18 @@ export function drawDetailedUsStateBackground(ctx, fx, fy, fw, fh, d, st) {
     }
 
     case "VA": {
-      // Virginia — Refined Blue Ridge Parkway misty mountain layers + Dogwood blossom emblem & crisp colonial crimson pinstripe
-      drawMountainRange(
-        ctx, fx, fy, fw, fh,
-        [[0, 0.84], [0.22, 0.66], [0.46, 0.78], [0.72, 0.64], [1, 0.82]],
-        "#1e3a8a", alpha * 0.18
-      );
-      drawBlossom(ctx, fx + fw * 0.13, fy + fh * 0.52, fh * 0.14 * scale, "#ffffff", "#facc15", 4, alpha * 0.65);
-      drawBlossom(ctx, fx + fw * 0.87, fy + fh * 0.52, fh * 0.14 * scale, "#ffffff", "#facc15", 4, alpha * 0.65);
-      drawAuthenticHeaderTrim(ctx, fx, fy, fw, fh, "#dc2626", alpha * 0.52, "line");
+      // Virginia — Exact Image 1 crisp white VIRGINIA / VIRGINIA IS FOR LOVERS background (clean, no date decals!)
+      const vaBgImg = getStateArtImage("vaBg");
+      if (vaBgImg) {
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, alpha + 0.08);
+        ctx.drawImage(vaBgImg, fx, fy, fw, fh);
+        ctx.restore();
+      } else {
+        ctx.fillStyle = "#f4f5f7";
+        ctx.fillRect(fx, fy, fw, fh);
+      }
+      drawStampedAluminumRim(ctx, fx, fy, fw, fh, alpha * 0.35);
       break;
     }
 
@@ -3518,7 +3522,7 @@ export function drawDetailedUsStateBackground(ctx, fx, fy, fw, fh, d, st) {
   }
 
   // Subtle authentic registration corner tab accent (CA, MA, NH draw their own exact photo-authentic decals)
-  if (!["CA", "MA", "NH", "NY", "TX", "FL", "CO", "AZ", "HI", "NC", "CT", "AL", "AR", "DE", "AK", "DC", "GA", "ID", "IL", "IN", "IA", "KS", "KY", "LA", "ME", "MD", "MI", "MN", "MS", "MO", "MT", "NE", "NV", "NJ", "ND", "NM", "OH", "OK", "OR", "PA", "RI", "SC", "SD", "TN", "UT", "VT"].includes(code)) {
+  if (!["CA", "MA", "NH", "NY", "TX", "FL", "CO", "AZ", "HI", "NC", "CT", "AL", "AR", "DE", "AK", "DC", "GA", "ID", "IL", "IN", "IA", "KS", "KY", "LA", "ME", "MD", "MI", "MN", "MS", "MO", "MT", "NE", "NV", "NJ", "ND", "NM", "OH", "OK", "OR", "PA", "RI", "SC", "SD", "TN", "UT", "VT", "VA"].includes(code)) {
     drawCornerRegistrationTab(ctx, fx, fy, fw, fh, st?.text || accent, alpha * 0.2);
   }
 
