@@ -7,6 +7,7 @@ const STATE_ART_URLS = {
   flOranges: "/novelty-templates/fl-oranges-art.png",
   gaPeach: "/novelty-templates/ga-peach-art.png",
   ksBg: "/novelty-templates/ks-plate-bg.png",
+  kyBg: "/novelty-templates/ky-plate-bg.png",
 };
 const stateArtImages = {};
 const stateArtReadyListeners = new Set();
@@ -631,6 +632,13 @@ export function getAuthenticStateDecalBoxes(fx, fy, fw, fh, code) {
       regCounty: { x: fx + fw * 0.036, y: fy + fh * 0.058, w: fw * 0.126, h: fh * 0.252 },
       regMonth: { x: fx + fw * 0.826, y: fy + fh * 0.054, w: fw * 0.128, h: fh * 0.132 },
       regYear: { x: fx + fw * 0.814, y: fy + fh * 0.196, w: fw * 0.134, h: fh * 0.136 },
+    };
+  }
+  if (code === "KY") {
+    return {
+      regCounty: { x: fx + fw * 0.34, y: fy + fh * 0.185, w: fw * 0.3, h: fh * 0.092 },
+      regYear: { x: fx + fw * 0.82, y: fy + fh * 0.785, w: fw * 0.055, h: fh * 0.16 },
+      regMonth: { x: fx + fw * 0.875, y: fy + fh * 0.785, w: fw * 0.072, h: fh * 0.16 },
     };
   }
   return null;
@@ -2325,33 +2333,89 @@ export function drawDetailedUsStateBackground(ctx, fx, fy, fw, fh, d, st) {
     }
 
     case "KY": {
-      // Kentucky — Rolling Bluegrass cobalt hills + Churchill Downs Twin Spires + horse-country fence
-      drawWaveBand(ctx, fx, fy, fw, fh, 0.74, 0.048, 2.2, 0.6, "#3b82f6", alpha * 0.34);
-      drawWaveBand(ctx, fx, fy, fw, fh, 0.84, 0.035, 2.6, 2.1, accent, alpha * 0.46);
-      // Iconic Twin Spires silhouette on left & right
-      ctx.save();
-      ctx.fillStyle = accent;
-      ctx.globalAlpha = alpha * 0.32;
-      [0.14, 0.21].forEach((rx) => {
-        const sx = fx + fw * rx;
-        ctx.beginPath();
-        ctx.moveTo(sx, fy + fh * 0.46);
-        ctx.lineTo(sx + fw * 0.022, fy + fh * 0.76);
-        ctx.lineTo(sx - fw * 0.022, fy + fh * 0.76);
-        ctx.closePath();
-        ctx.fill();
-      });
-      // White Kentucky horse farm fence rails
-      ctx.strokeStyle = "#ffffff";
-      ctx.globalAlpha = alpha * 0.55;
-      ctx.lineWidth = Math.max(1.8, fh * 0.008);
-      [0.86, 0.91, 0.95].forEach((ry) => {
-        ctx.beginPath();
-        ctx.moveTo(fx, fy + fh * ry);
-        ctx.lineTo(fx + fw, fy + fh * ry);
-        ctx.stroke();
-      });
-      ctx.restore();
+      // Kentucky — Exact Image 1 Twin Spires & Mare/Foal background + Image 2 MARSHALL county strip & KY 98 11 sticker!
+      const kyBgImg = getStateArtImage("kyBg");
+      if (kyBgImg) {
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, alpha + 0.08);
+        ctx.drawImage(kyBgImg, fx, fy, fw, fh);
+        ctx.restore();
+      } else {
+        const kyFallback = ctx.createLinearGradient(fx, fy, fx, fy + fh);
+        kyFallback.addColorStop(0, c1);
+        kyFallback.addColorStop(1, c2);
+        ctx.fillStyle = kyFallback;
+        ctx.fillRect(fx, fy, fw, fh);
+      }
+
+      // Center blue banner editable County sticker (default: MARSHALL)
+      const kyCounty = (d.regCounty !== undefined ? d.regCounty : "MARSHALL").trim();
+      if (kyCounty) {
+        ctx.save();
+        const cx = fx + fw * 0.345;
+        const cy = fy + fh * 0.192;
+        const cw = fw * 0.29;
+        const ch = fh * 0.078;
+        ctx.fillStyle = "#043c92";
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.35)";
+        ctx.lineWidth = Math.max(1, fh * 0.004);
+        ctx.fillRect(cx, cy, cw, ch);
+        ctx.strokeRect(cx, cy, cw, ch);
+        ctx.fillStyle = d.regCountyColor || "#e8edf3";
+        ctx.font = `800 ${Math.round(ch * 0.78)}px "Inter", Arial, sans-serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(kyCounty.slice(0, 14), cx + cw * 0.5, cy + ch * 0.54, cw * 0.9);
+        ctx.restore();
+      }
+
+      drawStampedAluminumRim(ctx, fx, fy, fw, fh, alpha * 0.72);
+
+      // Bottom-right editable tilted Kentucky registration sticker (KY 98 | 11 | N828890)
+      const kyYear = (d.regYear !== undefined ? d.regYear : "98").trim();
+      const kyMonth = (d.regMonth !== undefined ? d.regMonth : "11").trim();
+      if (kyYear || kyMonth) {
+        ctx.save();
+        const sx = fx + fw * 0.882;
+        const sy = fy + fh * 0.865;
+        const sw = fw * 0.122;
+        const sh = fh * 0.155;
+        ctx.translate(sx, sy);
+        ctx.rotate(0.055);
+        // Subtle red under-sticker edge peeking on top-right just like Pic 2!
+        ctx.fillStyle = "#dc2626";
+        ctx.fillRect(-sw * 0.44, -sh * 0.54, sw * 0.98, sh * 0.94);
+
+        // Main royal-blue Kentucky decal frame
+        ctx.fillStyle = d.regYearBg || "#0a429e";
+        ctx.fillRect(-sw / 2, -sh / 2, sw, sh);
+
+        // Top-left KY + Year
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillStyle = d.regYearColor || "#f8fafc";
+        ctx.font = `700 ${Math.round(sh * 0.18)}px Arial, sans-serif`;
+        ctx.fillText("KY", -sw * 0.31, -sh * 0.31);
+        if (kyYear) {
+          ctx.font = `800 ${Math.round(sh * 0.2)}px "Inter", Arial, sans-serif`;
+          ctx.fillText(kyYear.slice(0, 4), -sw * 0.31, -sh * 0.11, sw * 0.32);
+        }
+
+        // Top-right bold Month ("11")
+        if (kyMonth) {
+          ctx.fillStyle = d.regMonthColor || "#ffffff";
+          ctx.font = `800 ${Math.round(sh * (kyMonth.length > 2 ? 0.36 : 0.48))}px "Inter", "Oswald", Arial, sans-serif`;
+          ctx.fillText(kyMonth.slice(0, 4), sw * 0.16, -sh * 0.16, sw * 0.56);
+        }
+
+        // Bottom white serial strip ("N828890")
+        ctx.fillStyle = "#f1f5f9";
+        ctx.fillRect(-sw * 0.42, sh * 0.08, sw * 0.84, sh * 0.34);
+        ctx.fillStyle = "#111827";
+        ctx.font = `700 ${Math.round(sh * 0.24)}px monospace`;
+        ctx.fillText("N828890", 0, sh * 0.26, sw * 0.8);
+        ctx.restore();
+      }
       break;
     }
 
@@ -3432,7 +3496,7 @@ export function drawDetailedUsStateBackground(ctx, fx, fy, fw, fh, d, st) {
   }
 
   // Subtle authentic registration corner tab accent (CA, MA, NH draw their own exact photo-authentic decals)
-  if (!["CA", "MA", "NH", "NY", "TX", "FL", "CO", "AZ", "HI", "NC", "CT", "AL", "AR", "DE", "AK", "DC", "GA", "ID", "IL", "IN", "IA", "KS"].includes(code)) {
+  if (!["CA", "MA", "NH", "NY", "TX", "FL", "CO", "AZ", "HI", "NC", "CT", "AL", "AR", "DE", "AK", "DC", "GA", "ID", "IL", "IN", "IA", "KS", "KY"].includes(code)) {
     drawCornerRegistrationTab(ctx, fx, fy, fw, fh, st?.text || accent, alpha * 0.2);
   }
 

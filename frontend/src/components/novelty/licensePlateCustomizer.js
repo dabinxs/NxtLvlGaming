@@ -34,7 +34,7 @@ export const US_STATES_PLATES = [
   { code: "IN", name: "Indiana", slogan: "COVERED BRIDGE", topText: "INDIANA", bottomText: "", sampleMain: "425TAQ", bgTop: "#92cbde", bgBottom: "#f5f8fa", accent: "#dc2626", text: "#1b3564", topColor: "#1d355e", bottomColor: "#1d355e", bar: "#1d355e", landmark: "Classic Red Covered Bridge", authenticPlate: true, defaultMonth: "10-28", defaultYear: "26", defaultYearBg: "", topScaleMult: 1.72, noBorder: true },
   { code: "IA", name: "Iowa", slogan: "HAWKEYE STREET", topText: "IOWA", bottomText: "HAWKEYE STREET", sampleMain: "666 XLG", bgTop: "#0d94db", bgBottom: "#e8eef3", accent: "#0b2278", text: "#091d75", topColor: "#0b2278", bottomColor: "#0b2278", bar: "#0b2278", landmark: "Skyline & Twin Silos", authenticPlate: true, defaultYear: "26", defaultYearBg: "#0b2278", topScaleMult: 1.78, bottomScaleMult: 1.38, noBorder: true },
   { code: "KS", name: "Kansas", slogan: "SUNFLOWER STATE", topText: "KANSAS", bottomText: "", sampleMain: "TDA 505", bgTop: "#0284c7", bgBottom: "#f59e0b", accent: "#0b0d12", text: "#07080a", topColor: "#0b0d12", bottomColor: "#0b0d12", bar: "#0284c7", landmark: "Kansas Capitol & Golden Wheat", authenticPlate: true, defaultCounty: "JO", defaultMonth: "MAR", defaultYear: "03", defaultYearBg: "#facc15", topScaleMult: 1.85, noBorder: true },
-  { code: "KY", name: "Kentucky", slogan: "UNBRIDLED SPIRIT", bgTop: "#bfdbfe", bgBottom: "#ffffff", accent: "#1d4ed8", text: "#1e3a8a", topColor: "#1e3a8a", bottomColor: "#ffffff", bar: "#1d4ed8", landmark: "Bluegrass Twin Spires" },
+  { code: "KY", name: "Kentucky", slogan: "Bluegrass State", topText: "Kentucky", bottomText: "Bluegrass State", sampleMain: "DSP 454", bgTop: "#d9dce0", bgBottom: "#cfd3d8", accent: "#0546a0", text: "#0340a8", topColor: "#0546a0", bottomColor: "#0546a0", bar: "#0546a0", landmark: "Twin Spires & Bluegrass Mare", authenticPlate: true, defaultCounty: "MARSHALL", defaultMonth: "11", defaultYear: "98", defaultYearBg: "#0a429e", topScaleMult: 1.72, bottomScaleMult: 1.52, noBorder: true },
   { code: "LA", name: "Louisiana", slogan: "SPORTSMAN'S PARADISE", bgTop: "#eff6ff", bgBottom: "#fef3c7", accent: "#1d4ed8", text: "#1e3a8a", topColor: "#b91c1c", bottomColor: "#1e3a8a", bar: "#dc2626", landmark: "Gold Fleur-de-Lis" },
   { code: "ME", name: "Maine", slogan: "VACATIONLAND", bgTop: "#e0f2fe", bgBottom: "#dcfce7", accent: "#15803d", text: "#0f172a", topColor: "#14532d", bottomColor: "#0c4a6e", bar: "#15803d", landmark: "Portland Lighthouse & Pine" },
   { code: "MD", name: "Maryland", slogan: "OLD LINE STATE", bgTop: "#fefce8", bgBottom: "#ffffff", accent: "#dc2626", text: "#0f172a", topColor: "#b91c1c", bottomColor: "#0f172a", bar: "#dc2626", landmark: "Calvert & Crossland Heraldry" },
@@ -1517,7 +1517,7 @@ export function getLicensePlateTextBoxes(b, d) {
       y: item.cy - item.h / 2,
     }));
 
-  if (d.category === "Modern US (50 States)" && ["CA", "MA", "NH", "NY", "TX", "FL", "CO", "AZ", "HI", "NC", "CT", "AL", "AR", "DE", "AK", "DC", "GA", "ID", "IL", "IN", "IA", "KS"].includes(d.usStateCode)) {
+  if (d.category === "Modern US (50 States)" && ["CA", "MA", "NH", "NY", "TX", "FL", "CO", "AZ", "HI", "NC", "CT", "AL", "AR", "DE", "AK", "DC", "GA", "ID", "IL", "IN", "IA", "KS", "KY"].includes(d.usStateCode)) {
     const decals = getAuthenticStateDecalBoxes(fx, fy, fw, fh, d.usStateCode);
     if (decals) {
       if (decals.regCounty) {
@@ -1955,6 +1955,8 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
       ? 0.2
       : useAuthenticStateFonts && stCode === "KS"
       ? 0.145
+      : useAuthenticStateFonts && stCode === "KY"
+      ? 0.115
       : useAuthenticStateFonts && stCode === "NH"
       ? 0.112
       : 0.125;
@@ -1987,6 +1989,8 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
       ? 0.55
       : useAuthenticStateFonts && stCode === "KS"
       ? 0.585
+      : useAuthenticStateFonts && stCode === "KY"
+      ? 0.54
       : useAuthenticStateFonts && stCode === "MA"
       ? 0.52
       : useAuthenticStateFonts && stCode === "NH"
@@ -2021,6 +2025,8 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
       ? 0.855
       : useAuthenticStateFonts && stCode === "IA"
       ? 0.855
+      : useAuthenticStateFonts && stCode === "KY"
+      ? 0.885
       : useAuthenticStateFonts && ["NH", "MA", "NY", "TX", "FL"].includes(stCode)
       ? 0.858
       : 0.885;
@@ -2203,7 +2209,7 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
         if (key === "main") return `600 ${px}px "Oswald", "Arial Narrow", sans-serif`;
         return `700 ${px}px "Oswald", "Arial Narrow", sans-serif`;
       }
-      if (stCode === "KS") {
+      if (stCode === "KS" || stCode === "KY") {
         if (key === "main") return `600 ${px}px "Oswald", "Arial Narrow", sans-serif`;
         return `700 ${px}px "Playfair Display", Georgia, serif`;
       }
@@ -2234,7 +2240,7 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
     }
 
     // Authentic Kansas main plate text ("TDA 505") split cleanly on either side of the Kansas Capitol dome!
-    if (useAuthenticStateFonts && stCode === "KS" && key === "main" && /\s+/.test(text)) {
+    if (useAuthenticStateFonts && (stCode === "KS" || stCode === "KY") && key === "main" && /\s+/.test(text)) {
       const parts = text.split(/\s+/);
       const leftWord = parts[0];
       const rightWord = parts.slice(1).join(" ");
@@ -2667,7 +2673,7 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
     !forPrintProduction &&
     !artworkOnly &&
     d.category === "Modern US (50 States)" &&
-    ["CA", "MA", "NH", "NY", "TX", "FL", "CO", "AZ", "HI", "NC", "CT", "AL", "AR", "DE", "AK", "DC", "GA", "ID", "IL", "IN", "IA", "KS"].includes(d.usStateCode)
+    ["CA", "MA", "NH", "NY", "TX", "FL", "CO", "AZ", "HI", "NC", "CT", "AL", "AR", "DE", "AK", "DC", "GA", "ID", "IL", "IN", "IA", "KS", "KY"].includes(d.usStateCode)
   ) {
     const decals = getAuthenticStateDecalBoxes(fx, fy, fw, fh, d.usStateCode);
     if (decals) {
