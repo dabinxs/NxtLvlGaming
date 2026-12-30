@@ -152,9 +152,15 @@ export default function LicensePlateControls({ design, setDesign, bounds, active
       <div className="grid gap-3">
         {show("Text") && (
           <>
-            {field("top", "Top header text", "e.g. COMPANY / STATE NAME")}
-            {field("main", "Main plate text (up to 14 chars)", "e.g. YOUR BRAND")}
-            {field("bottom", "Bottom slogan / tagline", "e.g. YOURCITY / SLOGAN")}
+            {isUsStateMode ? (
+              <div className="rounded-lg border border-white/10 bg-white/[0.03] px-2.5 py-2 text-[10px] text-white/60">
+                State name &amp; tagline are locked to preserve authentic plate layout. Edit your <strong className="text-white">Plate Number</strong> &amp; <strong className="text-white">Date</strong> below.
+              </div>
+            ) : (
+              field("top", "Top header text", "e.g. COMPANY / STATE NAME")
+            )}
+            {field("main", isUsStateMode ? "Plate number (up to 14 chars)" : "Main plate text (up to 14 chars)", "e.g. YOUR PLATE")}
+            {!isUsStateMode && field("bottom", "Bottom slogan / tagline", "e.g. YOURCITY / SLOGAN")}
             {isUsStateMode && ["CA", "MA", "NH", "NY", "TX", "FL", "CO", "AZ", "HI", "NC", "CT", "AL", "AR", "DE", "AK", "DC", "GA", "ID", "IL", "IN", "IA", "KS", "KY", "LA"].includes(design.usStateCode) && (
               <div className={`grid ${["CA", "MA", "NH", "CO", "AZ", "HI", "AL", "AR", "AK", "DC", "ID", "IN", "KS", "KY", "LA"].includes(design.usStateCode) ? "grid-cols-2" : "grid-cols-1"} gap-2 rounded-xl border border-[#0099FF]/30 bg-[#040c18] p-2.5`}>
                 {["KS", "KY"].includes(design.usStateCode) && (
@@ -246,38 +252,40 @@ export default function LicensePlateControls({ design, setDesign, bounds, active
                 className="w-full accent-[#0099FF]"
               />
             </label>
-            <div className="grid grid-cols-2 gap-2.5">
-              <label className="grid gap-1 text-xs text-white/70">
-                <span className="flex justify-between">
-                  <span>Top size</span>
-                  <span className="text-[#63baff]">{Math.round((design.topSize ?? 1) * 100)}%</span>
-                </span>
-                <input
-                  type="range"
-                  min="0.6"
-                  max="1.5"
-                  step="0.05"
-                  value={design.topSize ?? 1}
-                  onChange={(event) => set("topSize", Number(event.target.value))}
-                  className="w-full accent-[#0099FF]"
-                />
-              </label>
-              <label className="grid gap-1 text-xs text-white/70">
-                <span className="flex justify-between">
-                  <span>Bottom size</span>
-                  <span className="text-[#63baff]">{Math.round((design.bottomSize ?? 1) * 100)}%</span>
-                </span>
-                <input
-                  type="range"
-                  min="0.6"
-                  max="1.5"
-                  step="0.05"
-                  value={design.bottomSize ?? 1}
-                  onChange={(event) => set("bottomSize", Number(event.target.value))}
-                  className="w-full accent-[#0099FF]"
-                />
-              </label>
-            </div>
+            {!isUsStateMode && (
+              <div className="grid grid-cols-2 gap-2.5">
+                <label className="grid gap-1 text-xs text-white/70">
+                  <span className="flex justify-between">
+                    <span>Top size</span>
+                    <span className="text-[#63baff]">{Math.round((design.topSize ?? 1) * 100)}%</span>
+                  </span>
+                  <input
+                    type="range"
+                    min="0.6"
+                    max="1.5"
+                    step="0.05"
+                    value={design.topSize ?? 1}
+                    onChange={(event) => set("topSize", Number(event.target.value))}
+                    className="w-full accent-[#0099FF]"
+                  />
+                </label>
+                <label className="grid gap-1 text-xs text-white/70">
+                  <span className="flex justify-between">
+                    <span>Bottom size</span>
+                    <span className="text-[#63baff]">{Math.round((design.bottomSize ?? 1) * 100)}%</span>
+                  </span>
+                  <input
+                    type="range"
+                    min="0.6"
+                    max="1.5"
+                    step="0.05"
+                    value={design.bottomSize ?? 1}
+                    onChange={(event) => set("bottomSize", Number(event.target.value))}
+                    className="w-full accent-[#0099FF]"
+                  />
+                </label>
+              </div>
+            )}
             <label className="grid gap-1 text-xs text-white/70">
               <span className="flex justify-between">
                 <span>Letter spacing</span>

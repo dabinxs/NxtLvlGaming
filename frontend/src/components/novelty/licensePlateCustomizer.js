@@ -1509,8 +1509,9 @@ export function getLicensePlateTextBoxes(b, d) {
     },
   ];
 
+  const isUsState = d.category === "Modern US (50 States)";
   const textBoxes = defs
-    .filter((item) => item.str.length > 0)
+    .filter((item) => item.str.length > 0 && (!isUsState || item.key === "main"))
     .map((item) => ({
       ...item,
       x: align === "left" ? item.cx : align === "right" ? item.cx - item.w : item.cx - item.w / 2,
@@ -1567,6 +1568,7 @@ export function getLicensePlateTextBoxes(b, d) {
 
 export function hitTestLicensePlateTextHandle(point, b, d, activeKey) {
   if (!point || !b || !d || !activeKey || activeKey === "regCounty" || activeKey === "regMonth" || activeKey === "regYear") return null;
+  if (d.category === "Modern US (50 States)" && (activeKey === "top" || activeKey === "bottom")) return null;
   const box = getLicensePlateTextBoxes(b, d).find((item) => item.key === activeKey);
   if (!box) return null;
   const corners = [
@@ -1611,13 +1613,18 @@ export function hitTestLicensePlateText(point, b, d) {
       return box.key;
     }
   }
-  // 2. Anywhere on the plate face (+ forgiving 10px edge margin) selects Top / Main / Bottom on 1st click
+  // 2. Plate face vertical zone fallback (US 50 States lock Top state name & Bottom tagline so only Plate # & Date are editable!)
   const metrics = getPlateMetrics(b, d);
   const px = (b.x || 0) + metrics.px;
   const py = (b.y || 0) + metrics.py;
   const { pw, ph } = metrics;
   if (point.x >= px - 10 && point.x <= px + pw + 10 && point.y >= py - 10 && point.y <= py + ph + 10) {
     const relY = (point.y - py) / Math.max(1, ph);
+    if (d.category === "Modern US (50 States)") {
+      // Only middle plate-number band opens main editing; clicking top state name or bottom tagline stays locked!
+      if (relY >= 0.27 && relY <= 0.74) return "main";
+      return null;
+    }
     if (relY < 0.3) return "top";
     if (relY > 0.7) return "bottom";
     return "main";
@@ -1904,8 +1911,11 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
     return Math.min(maxFont, maxWidth / (len * charRatio));
   };
 
-  const activeTextKey = !forPrintProduction && !artworkOnly ? options?.activeTextKey || null : null;
-  const hoveredTextKey = !forPrintProduction && !artworkOnly ? options?.hoveredTextKey || null : null;
+  const isUsStateLocked = d.category === "Modern US (50 States)";
+  const rawActiveKey = !forPrintProduction && !artworkOnly ? options?.activeTextKey || null : null;
+  const rawHoveredKey = !forPrintProduction && !artworkOnly ? options?.hoveredTextKey || null : null;
+  const activeTextKey = isUsStateLocked && (rawActiveKey === "top" || rawActiveKey === "bottom") ? null : rawActiveKey;
+  const hoveredTextKey = isUsStateLocked && (rawHoveredKey === "top" || rawHoveredKey === "bottom") ? null : rawHoveredKey;
   const textOverlayBoxes = [];
   const topScale = Math.max(0.55, Math.min(1.6, d.topSize ?? 1));
   const mainScale = Math.max(0.5, Math.min(1.4, d.mainSize ?? 1));

@@ -2186,6 +2186,15 @@ const BuildNovelty = () => {
   }), []);
 
   useEffect(() => {
+    if (
+      plateDesign.category === "Modern US (50 States)" &&
+      (activePlateTextKey === "top" || activePlateTextKey === "bottom")
+    ) {
+      setActivePlateTextKey(null);
+    }
+  }, [plateDesign.category, activePlateTextKey]);
+
+  useEffect(() => {
     redrawCanvas();
     if (dragRef.current || surfaceDragRef.current || plateTextDragRef.current) return () => clearTimeout(historyCaptureTimerRef.current);
     historyCaptureTimerRef.current = setTimeout(() => {
@@ -3353,8 +3362,10 @@ const BuildNovelty = () => {
         >
           <Type className="h-3 w-3 shrink-0 text-[#38bdf8]" />
           <span className="truncate">
-            {hasRegDecals
-              ? "Click any text or Month/Date sticker on the plate to edit"
+            {plateDesign.category === "Modern US (50 States)"
+              ? hasRegDecals
+                ? "Click the Plate Number or Date sticker on the plate to edit"
+                : "Click the Plate Number on the plate to edit"
               : "Click any text on the plate (Top, Main, or Bottom) to edit"}
           </span>
         </div>
@@ -3484,11 +3495,13 @@ const BuildNovelty = () => {
         ? "#eef1f5"
         : "#dfc053";
 
-    // Clean 1-tap quick picker before clicking any word or Month/Date on the plate
+    const isUsStateMode = plateDesign.category === "Modern US (50 States)";
+
+    // Clean 1-tap quick picker before clicking the plate (US 50 States lock State Name & Tagline!)
     if (!activePlateTextKey) {
       const quickRows = [
-        ["top", "Top", plateDesign.top || "Add top text"],
-        ["main", "Main", plateDesign.main || "Add main text"],
+        ...(!isUsStateMode ? [["top", "Top", plateDesign.top || "Add top text"]] : []),
+        ["main", isUsStateMode ? "Plate #" : "Main", plateDesign.main || "Add plate #"],
         ...(hasYearDecal
           ? [["regYear", "Date", (plateDesign.regYear !== undefined ? plateDesign.regYear : defaultYearVal) || "None"]]
           : []),
@@ -3498,7 +3511,7 @@ const BuildNovelty = () => {
         ...(hasMonthDecal
           ? [["regMonth", "Month", (plateDesign.regMonth !== undefined ? plateDesign.regMonth : defaultMonthVal) || "None"]]
           : []),
-        ["bottom", "Bottom", plateDesign.bottom || "Add bottom text"],
+        ...(!isUsStateMode ? [["bottom", "Bottom", plateDesign.bottom || "Add bottom text"]] : []),
       ];
       return (
         <div
@@ -3507,7 +3520,7 @@ const BuildNovelty = () => {
         >
           <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#7dd3fc]">
             <Type className="h-3.5 w-3.5 shrink-0" />
-            <span>Click a word or date on the plate to edit:</span>
+            <span>{isUsStateMode ? "Click Plate # or Date on the plate to edit:" : "Click a word on the plate to edit:"}</span>
           </span>
           <div className="flex flex-wrap items-center gap-1.5">
             {quickRows.map(([k, label, val]) => (
@@ -3532,12 +3545,12 @@ const BuildNovelty = () => {
     const key = activePlateTextKey;
     const isDecalKey = key === "regCounty" || key === "regMonth" || key === "regYear";
     const tabItems = [
-      ["top", "Top"],
-      ["main", "Main"],
+      ...(!isUsStateMode ? [["top", "Top"]] : []),
+      ["main", isUsStateMode ? "Plate #" : "Main"],
       ...(hasYearDecal ? [["regYear", "Date"]] : []),
       ...(hasCountyDecal ? [["regCounty", "County"]] : []),
       ...(hasMonthDecal ? [["regMonth", "Month"]] : []),
-      ["bottom", "Bottom"],
+      ...(!isUsStateMode ? [["bottom", "Bottom"]] : []),
     ];
 
     if (isDecalKey) {
