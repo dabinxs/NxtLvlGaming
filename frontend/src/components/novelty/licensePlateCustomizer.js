@@ -49,7 +49,7 @@ export const US_STATES_PLATES = [
   { code: "NM", name: "New Mexico", slogan: "LAND OF ENCHANTMENT", topText: "", bottomText: "", sampleMain: "LLJ 608", bgTop: "#00a6c7", bgBottom: "#0095b6", accent: "#fef001", text: "#fef001", topColor: "#ffffff", bottomColor: "#fef001", bar: "#fef001", landmark: "Centennial Turquoise & Zia Sun", authenticPlate: true, noBorder: true },
   { code: "ND", name: "North Dakota", slogan: "PEACE GARDEN STATE", topText: "", bottomText: "", sampleMain: "DRK 434", bgTop: "#f3f1ea", bgBottom: "#facc15", accent: "#0d4a8c", text: "#0b0d12", topColor: "#0d4a8c", bottomColor: "#78350f", bar: "#0b0d12", landmark: "Discover the Spirit · Bison & Wheat", authenticPlate: true, noBorder: true },
   { code: "OH", name: "Ohio", slogan: "THE BUCKEYE STATE", topText: "", bottomText: "", sampleMain: "EST·1803", bgTop: "#f8fafc", bgBottom: "#f1f5f9", accent: "#004a99", text: "#004a99", topColor: "#004a99", bottomColor: "#004a99", bar: "#004a99", landmark: "Classic White & Blue Buckeye State", authenticPlate: true, noBorder: true },
-  { code: "OK", name: "Oklahoma", slogan: "NATIVE AMERICA", bgTop: "#38bdf8", bgBottom: "#e0f2fe", accent: "#0284c7", text: "#0f172a", topColor: "#ffffff", bottomColor: "#7c2d12", bar: "#0284c7", landmark: "Scissor-Tailed Flycatcher" },
+  { code: "OK", name: "Oklahoma", slogan: "NATIVE AMERICA", topText: "", bottomText: "", sampleMain: "608GQO", bgTop: "#f8fafc", bgBottom: "#003087", accent: "#8e0d1e", text: "#8e0d1e", topColor: "#0b0d12", bottomColor: "#ffffff", bar: "#003087", landmark: "Sacred Rain Arrow · Native America", authenticPlate: true, defaultMainX: 0.115, noBorder: true },
   { code: "OR", name: "Oregon", slogan: "PACIFIC WONDERLAND", bgTop: "#bae6fd", bgBottom: "#dcfce7", accent: "#166534", text: "#1e3a8a", topColor: "#1e3a8a", bottomColor: "#14532d", bar: "#166534", landmark: "Douglas Fir & Mt. Hood" },
   { code: "PA", name: "Pennsylvania", slogan: "KEYSTONE STATE", bgTop: "#ffffff", bgBottom: "#f8fafc", accent: "#1e3a8a", text: "#1e3a8a", topColor: "#ffffff", bottomColor: "#1e3a8a", bar: "#eab308", landmark: "Keystone Tricolor" },
   { code: "RI", name: "Rhode Island", slogan: "OCEAN STATE", bgTop: "#e0f2fe", bgBottom: "#7dd3fc", accent: "#0369a1", text: "#0c4a6e", topColor: "#0369a1", bottomColor: "#ffffff", bar: "#0369a1", landmark: "Ocean Waves & Anchor" },
@@ -1888,6 +1888,8 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
       ? fw * 0.64
       : useAuthenticStateFonts && activeStateObj?.code === "ME"
       ? fw * 0.76
+      : useAuthenticStateFonts && activeStateObj?.code === "OK"
+      ? fw * 0.65
       : isSplitMainDate
       ? activeStateObj?.code === "NY"
         ? fw * 0.38
@@ -2033,6 +2035,8 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
       ? 0.435
       : useAuthenticStateFonts && stCode === "OH"
       ? 0.495
+      : useAuthenticStateFonts && stCode === "OK"
+      ? 0.535
       : useAuthenticStateFonts && stCode === "MA"
       ? 0.52
       : useAuthenticStateFonts && stCode === "NH"
@@ -2267,7 +2271,7 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
         if (key === "main") return `400 ${px}px "Oswald", "Arial Narrow", sans-serif`;
         return `700 ${px}px "Playfair Display", Georgia, serif`;
       }
-      if (stCode === "ME" || stCode === "MD" || stCode === "MI" || stCode === "MN" || stCode === "MS" || stCode === "MO" || stCode === "MT" || stCode === "NE" || stCode === "NV" || stCode === "NJ" || stCode === "ND" || stCode === "NM" || stCode === "OH") {
+      if (stCode === "ME" || stCode === "MD" || stCode === "MI" || stCode === "MN" || stCode === "MS" || stCode === "MO" || stCode === "MT" || stCode === "NE" || stCode === "NV" || stCode === "NJ" || stCode === "ND" || stCode === "NM" || stCode === "OH" || stCode === "OK") {
         if (key === "main") return `400 ${px}px "Oswald", "Arial Narrow", sans-serif`;
         return `700 ${px}px "Playfair Display", Georgia, serif`;
       }

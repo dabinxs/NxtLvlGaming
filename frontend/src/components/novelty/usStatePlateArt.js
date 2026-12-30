@@ -22,6 +22,7 @@ const STATE_ART_URLS = {
   ndBg: "/novelty-templates/nd-plate-bg.png",
   nmBg: "/novelty-templates/nm-plate-bg.png",
   ohBg: "/novelty-templates/oh-plate-bg.png",
+  okBg: "/novelty-templates/ok-plate-bg.png",
 };
 const stateArtImages = {};
 const stateArtReadyListeners = new Set();
@@ -3186,29 +3187,18 @@ export function drawDetailedUsStateBackground(ctx, fx, fy, fw, fh, d, st) {
     }
 
     case "OK": {
-      // Oklahoma — Iconic turquoise sky + soaring Scissor-Tailed Flycatcher silhouette + Osage feathered star medallion
-      const cx = fx + fw * 0.5;
-      const cy = fy + fh * 0.52;
-      ctx.save();
-      // Soaring stylized scissor-tail bird watermark
-      ctx.fillStyle = "#ffffff";
-      ctx.globalAlpha = alpha * 0.34;
-      ctx.beginPath();
-      ctx.moveTo(cx - fw * 0.28, cy - fh * 0.12);
-      ctx.quadraticCurveTo(cx - fw * 0.04, cy - fh * 0.24, cx + fw * 0.22, cy - fh * 0.04);
-      ctx.quadraticCurveTo(cx - fw * 0.02, cy + fh * 0.08, cx - fw * 0.28, cy - fh * 0.12);
-      ctx.fill();
-      // Forked scissor tail feathers
-      ctx.strokeStyle = "#ffffff";
-      ctx.lineWidth = Math.max(3, fh * 0.015);
-      ctx.beginPath();
-      ctx.moveTo(cx + fw * 0.12, cy - fh * 0.04);
-      ctx.lineTo(cx + fw * 0.34, cy + fh * 0.12);
-      ctx.moveTo(cx + fw * 0.12, cy - fh * 0.02);
-      ctx.lineTo(cx + fw * 0.31, cy + fh * 0.22);
-      ctx.stroke();
-      ctx.restore();
-      drawWaveBand(ctx, fx, fy, fw, fh, 0.84, 0.025, 2.5, 0.4, "#c2410c", alpha * 0.34);
+      // Oklahoma — Exact Image 1 Sacred Rain Arrow & Native America background (clean, no date decals!)
+      const okBgImg = getStateArtImage("okBg");
+      if (okBgImg) {
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, alpha + 0.08);
+        ctx.drawImage(okBgImg, fx, fy, fw, fh);
+        ctx.restore();
+      } else {
+        ctx.fillStyle = "#f8fafc";
+        ctx.fillRect(fx, fy, fw, fh);
+      }
+      drawStampedAluminumRim(ctx, fx, fy, fw, fh, alpha * 0.32);
       break;
     }
 
@@ -3596,7 +3586,7 @@ export function drawDetailedUsStateBackground(ctx, fx, fy, fw, fh, d, st) {
   }
 
   // Subtle authentic registration corner tab accent (CA, MA, NH draw their own exact photo-authentic decals)
-  if (!["CA", "MA", "NH", "NY", "TX", "FL", "CO", "AZ", "HI", "NC", "CT", "AL", "AR", "DE", "AK", "DC", "GA", "ID", "IL", "IN", "IA", "KS", "KY", "LA", "ME", "MD", "MI", "MN", "MS", "MO", "MT", "NE", "NV", "NJ", "ND", "NM", "OH"].includes(code)) {
+  if (!["CA", "MA", "NH", "NY", "TX", "FL", "CO", "AZ", "HI", "NC", "CT", "AL", "AR", "DE", "AK", "DC", "GA", "ID", "IL", "IN", "IA", "KS", "KY", "LA", "ME", "MD", "MI", "MN", "MS", "MO", "MT", "NE", "NV", "NJ", "ND", "NM", "OH", "OK"].includes(code)) {
     drawCornerRegistrationTab(ctx, fx, fy, fw, fh, st?.text || accent, alpha * 0.2);
   }
 
