@@ -30,9 +30,9 @@ export const US_STATES_PLATES = [
   { code: "DC", name: "Washington, D.C.", slogan: "TAXATION WITHOUT REPRESENTATION", topText: "WASHINGTON, DC", bottomText: "TAXATION WITHOUT REPRESENTATION", sampleMain: "DA 9836", bgTop: "#eef0f2", bgBottom: "#e5e8ec", accent: "#cc2229", text: "#1648a8", topColor: "#1648a8", bottomColor: "#1648a8", bar: "#cc2229", landmark: "DC Flag & Taxation Slogan", authenticPlate: true, defaultMonth: "", defaultYear: "", defaultYearBg: "#f8fafc", topScaleMult: 1.48, bottomScaleMult: 1.42, noBorder: true },
   { code: "GA", name: "Georgia", slogan: "PEACH STATE", topText: "GEORGIA", bottomText: "PEACH STATE", sampleMain: "EST", bgTop: "#ffffff", bgBottom: "#f8fafc", accent: "#be2d31", text: "#be2d31", topColor: "#be2d31", bottomColor: "#be2d31", bar: "#be2d31", landmark: "Classic Georgia Peach Plate", authenticPlate: true, splitMainDate: true, defaultYear: "1788", topScaleMult: 1.5, bottomScaleMult: 1.38, noBorder: true },
   { code: "ID", name: "Idaho", slogan: "FAMOUS POTATOES", topText: "Scenic IDAHO", bottomText: "FAMOUS POTATOES", sampleMain: "15 496", bgTop: "#a8101c", bgBottom: "#091746", accent: "#5582d0", text: "#081442", topColor: "#f8fafc", bottomColor: "#ffffff", bar: "#091746", landmark: "Scenic Idaho Famous Potatoes", authenticPlate: true, defaultMonth: "8", defaultYear: "26", defaultYearBg: "#f1f5f9", topScaleMult: 1.65, bottomScaleMult: 1.25, noBorder: true },
-  { code: "IL", name: "Illinois", slogan: "LAND OF LINCOLN", bgTop: "#93c5fd", bgBottom: "#ffffff", accent: "#1e3a8a", text: "#991b1b", topColor: "#1e3a8a", bottomColor: "#1e3a8a", bar: "#1e3a8a", landmark: "Chicago Skyline" },
-  { code: "IN", name: "Indiana", slogan: "CROSSROADS OF AMERICA", bgTop: "#dbeafe", bgBottom: "#fef9c3", accent: "#1d4ed8", text: "#1e3a8a", topColor: "#1e3a8a", bottomColor: "#1e3a8a", bar: "#1e40af", landmark: "Indy Checkered & Torch" },
-  { code: "IA", name: "Iowa", slogan: "HAWKEYE STATE", bgTop: "#7dd3fc", bgBottom: "#ecfccb", accent: "#15803d", text: "#0f172a", topColor: "#0c4a6e", bottomColor: "#ffffff", bar: "#1d4ed8", landmark: "Sunrise Barn & Windmill" },
+  { code: "IL", name: "Illinois", slogan: "LAND OF LINCOLN", topText: "ILLINOIS", bottomText: "LAND OF LINCOLN", sampleMain: "AN 51743", bgTop: "#1ca5f2", bgBottom: "#eef2f6", accent: "#1ca5f2", text: "#5c0b09", topColor: "#111827", bottomColor: "#111827", bar: "#1ca5f2", landmark: "Land of Lincoln & Chicago", authenticPlate: true, defaultYear: "08-26", defaultYearBg: "#facc15", topScaleMult: 1.55, bottomScaleMult: 1.38, noBorder: true },
+  { code: "IN", name: "Indiana", slogan: "COVERED BRIDGE", topText: "INDIANA", bottomText: "", sampleMain: "425TAQ", bgTop: "#92cbde", bgBottom: "#f5f8fa", accent: "#dc2626", text: "#1b3564", topColor: "#1d355e", bottomColor: "#1d355e", bar: "#1d355e", landmark: "Classic Red Covered Bridge", authenticPlate: true, defaultMonth: "10-28", defaultYear: "26", defaultYearBg: "", topScaleMult: 1.72, noBorder: true },
+  { code: "IA", name: "Iowa", slogan: "HAWKEYE STREET", topText: "IOWA", bottomText: "HAWKEYE STREET", sampleMain: "666 XLG", bgTop: "#0d94db", bgBottom: "#e8eef3", accent: "#0b2278", text: "#091d75", topColor: "#0b2278", bottomColor: "#0b2278", bar: "#0b2278", landmark: "Skyline & Twin Silos", authenticPlate: true, defaultYear: "26", defaultYearBg: "#0b2278", topScaleMult: 1.78, bottomScaleMult: 1.38, noBorder: true },
   { code: "KS", name: "Kansas", slogan: "SUNFLOWER STATE", bgTop: "#7dd3fc", bgBottom: "#fef08a", accent: "#ca8a04", text: "#1e3a8a", topColor: "#0c4a6e", bottomColor: "#713f12", bar: "#0284c7", landmark: "Golden Sunflower" },
   { code: "KY", name: "Kentucky", slogan: "UNBRIDLED SPIRIT", bgTop: "#bfdbfe", bgBottom: "#ffffff", accent: "#1d4ed8", text: "#1e3a8a", topColor: "#1e3a8a", bottomColor: "#ffffff", bar: "#1d4ed8", landmark: "Bluegrass Twin Spires" },
   { code: "LA", name: "Louisiana", slogan: "SPORTSMAN'S PARADISE", bgTop: "#eff6ff", bgBottom: "#fef3c7", accent: "#1d4ed8", text: "#1e3a8a", topColor: "#b91c1c", bottomColor: "#1e3a8a", bar: "#dc2626", landmark: "Gold Fleur-de-Lis" },
@@ -1513,7 +1513,7 @@ export function getLicensePlateTextBoxes(b, d) {
       y: item.cy - item.h / 2,
     }));
 
-  if (d.category === "Modern US (50 States)" && ["CA", "MA", "NH", "NY", "TX", "FL", "CO", "AZ", "HI", "NC", "CT", "AL", "AR", "DE", "AK", "DC", "GA", "ID"].includes(d.usStateCode)) {
+  if (d.category === "Modern US (50 States)" && ["CA", "MA", "NH", "NY", "TX", "FL", "CO", "AZ", "HI", "NC", "CT", "AL", "AR", "DE", "AK", "DC", "GA", "ID", "IL", "IN", "IA"].includes(d.usStateCode)) {
     const decals = getAuthenticStateDecalBoxes(fx, fy, fw, fh, d.usStateCode);
     if (decals) {
       if (decals.regMonth) {
@@ -1933,6 +1933,12 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
       ? 0.135
       : useAuthenticStateFonts && stCode === "ID"
       ? 0.145
+      : useAuthenticStateFonts && stCode === "IL"
+      ? 0.15
+      : useAuthenticStateFonts && stCode === "IN"
+      ? 0.135
+      : useAuthenticStateFonts && stCode === "IA"
+      ? 0.2
       : useAuthenticStateFonts && stCode === "NH"
       ? 0.112
       : 0.125;
@@ -1957,6 +1963,12 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
       ? 0.525
       : useAuthenticStateFonts && stCode === "ID"
       ? 0.52
+      : useAuthenticStateFonts && stCode === "IN"
+      ? 0.48
+      : useAuthenticStateFonts && stCode === "IL"
+      ? 0.545
+      : useAuthenticStateFonts && stCode === "IA"
+      ? 0.55
       : useAuthenticStateFonts && stCode === "MA"
       ? 0.52
       : useAuthenticStateFonts && stCode === "NH"
@@ -1987,6 +1999,10 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
       ? 0.858
       : useAuthenticStateFonts && stCode === "ID"
       ? 0.905
+      : useAuthenticStateFonts && stCode === "IL"
+      ? 0.855
+      : useAuthenticStateFonts && stCode === "IA"
+      ? 0.855
       : useAuthenticStateFonts && ["NH", "MA", "NY", "TX", "FL"].includes(stCode)
       ? 0.858
       : 0.885;
@@ -2156,6 +2172,19 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
         if (key === "main") return `600 ${px}px "Oswald", "Arial Narrow", sans-serif`;
         return `700 ${px}px "Playfair Display", Georgia, serif`;
       }
+      if (stCode === "IL") {
+        if (key === "main") return `600 ${px}px "Oswald", "Arial Narrow", sans-serif`;
+        return `700 ${px}px "Playfair Display", Georgia, serif`;
+      }
+      if (stCode === "IN") {
+        if (key === "top") return `800 ${px}px "Playfair Display", Georgia, serif`;
+        return `600 ${px}px "Oswald", "Arial Narrow", sans-serif`;
+      }
+      if (stCode === "IA") {
+        if (key === "top") return `800 ${px}px "Playfair Display", Georgia, serif`;
+        if (key === "main") return `600 ${px}px "Oswald", "Arial Narrow", sans-serif`;
+        return `700 ${px}px "Oswald", "Arial Narrow", sans-serif`;
+      }
     }
     return `${d.emboss ? "900" : "700"} ${px}px ${font}`;
   };
@@ -2219,6 +2248,39 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
           y: y - dcPx * 0.6,
           w: fw * 0.91,
           h: dcPx * 1.2,
+        });
+      }
+      return;
+    }
+
+    // Authentic Iowa top header: oversized serif capital "I" + bold small-caps "OWA"!
+    if (useAuthenticStateFonts && stCode === "IA" && key === "top" && /^iowa$/i.test(text)) {
+      const bigI = Math.round(size * 1.28);
+      const smallOwa = Math.round(size * 0.92);
+      const shiftX = (d.topX || 0) * fw;
+      octx.shadowColor = "transparent";
+      octx.shadowBlur = 0;
+      octx.fillStyle = color;
+      octx.textAlign = "left";
+      octx.font = `700 ${bigI}px "Playfair Display", Georgia, serif`;
+      const wI = octx.measureText("I").width;
+      octx.font = `700 ${smallOwa}px "Playfair Display", Georgia, serif`;
+      const wOwa = octx.measureText("OWA").width;
+      const totalW = wI + wOwa + 2;
+      const startX = x - totalW / 2 + shiftX;
+      octx.font = `700 ${bigI}px "Playfair Display", Georgia, serif`;
+      octx.fillText("I", startX, y - bigI * 0.04);
+      octx.font = `700 ${smallOwa}px "Playfair Display", Georgia, serif`;
+      octx.fillText("OWA", startX + wI + 2, y + smallOwa * 0.09);
+      octx.textAlign = align;
+      if (activeTextKey === key || hoveredTextKey === key) {
+        textOverlayBoxes.push({
+          key,
+          isActive: activeTextKey === key,
+          x: startX - 12,
+          y: y - bigI * 0.58,
+          w: totalW + 24,
+          h: bigI * 1.15,
         });
       }
       return;
@@ -2378,7 +2440,7 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
           ? 4.5 * (fw / 560)
           : useAuthenticStateFonts && stCode === "NC" && key === "bottom"
           ? 5 * (fw / 560)
-          : useAuthenticStateFonts && stCode === "AL" && key === "top"
+          : useAuthenticStateFonts && ["AL", "IL", "IN"].includes(stCode) && key === "top"
           ? 4 * (fw / 560)
           : useAuthenticStateFonts && stCode === "CT" && key !== "main"
           ? 1.5 * (fw / 560)
@@ -2541,7 +2603,7 @@ export function drawLicensePlate(ctx, _img, b, d, options = {}) {
     !forPrintProduction &&
     !artworkOnly &&
     d.category === "Modern US (50 States)" &&
-    ["CA", "MA", "NH", "NY", "TX", "FL", "CO", "AZ", "HI", "NC", "CT", "AL", "AR", "DE", "AK", "DC", "GA", "ID"].includes(d.usStateCode)
+    ["CA", "MA", "NH", "NY", "TX", "FL", "CO", "AZ", "HI", "NC", "CT", "AL", "AR", "DE", "AK", "DC", "GA", "ID", "IL", "IN", "IA"].includes(d.usStateCode)
   ) {
     const decals = getAuthenticStateDecalBoxes(fx, fy, fw, fh, d.usStateCode);
     if (decals) {

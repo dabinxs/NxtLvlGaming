@@ -609,6 +609,22 @@ export function getAuthenticStateDecalBoxes(fx, fy, fw, fh, code) {
       regMonth: { x: fx + fw * 0.864, y: fy + fh * 0.792, w: fw * 0.106, h: fh * 0.168 },
     };
   }
+  if (code === "IL") {
+    return {
+      regYear: { x: fx + fw * 0.825, y: fy + fh * 0.072, w: fw * 0.136, h: fh * 0.168 },
+    };
+  }
+  if (code === "IN") {
+    return {
+      regMonth: { x: fx + fw * 0.02, y: fy + fh * 0.055, w: fw * 0.165, h: fh * 0.155 },
+      regYear: { x: fx + fw * 0.82, y: fy + fh * 0.055, w: fw * 0.145, h: fh * 0.155 },
+    };
+  }
+  if (code === "IA") {
+    return {
+      regYear: { x: fx + fw * 0.052, y: fy + fh * 0.785, w: fw * 0.125, h: fh * 0.155 },
+    };
+  }
   return null;
 }
 
@@ -1780,86 +1796,412 @@ export function drawDetailedUsStateBackground(ctx, fx, fy, fw, fh, d, st) {
     }
 
     case "IL": {
-      // Illinois — Chicago Willis Tower & Hancock skyline silhouette + Lake Michigan blue fade + Lincoln accent
+      // Illinois — Exact Land of Lincoln photo template: vivid azure sky fading to crisp white,
+      // white Chicago Willis Tower skyline + prairie windmill + Springfield Capitol Dome, left engraved Lincoln portrait,
+      // and top-right tilted golden-yellow editable Date sticker!
       const ilGrad = ctx.createLinearGradient(fx, fy, fx, fy + fh);
       ilGrad.addColorStop(0, c1);
-      ilGrad.addColorStop(0.55, "#ffffff");
-      ilGrad.addColorStop(1, "#e0f2fe");
+      ilGrad.addColorStop(0.36, "#4ec0fa");
+      ilGrad.addColorStop(0.68, "#d9effa");
+      ilGrad.addColorStop(1, c2);
       ctx.fillStyle = ilGrad;
       ctx.fillRect(fx, fy, fw, fh);
 
-      drawSkyline(
-        ctx, fx, fy, fw, fh,
-        [
-          [0.05, 0.045, 0.24, 0],
-          [0.1, 0.05, 0.42, 0.14], // Willis-style twin spire tower
-          [0.155, 0.04, 0.31, 0],
-          [0.2, 0.045, 0.22, 0],
-          [0.72, 0.045, 0.25, 0],
-          [0.77, 0.055, 0.38, 0.1], // Hancock-style spire
-          [0.83, 0.045, 0.28, 0],
-          [0.88, 0.05, 0.2, 0],
-        ],
-        accent,
-        alpha * 0.24
-      );
-      drawWaveBand(ctx, fx, fy, fw, fh, 0.87, 0.015, 3, 0.2, accent, alpha * 0.24);
-      drawAuthenticHeaderTrim(ctx, fx, fy, fw, fh, "#b91c1c", alpha * 0.45, "line");
+      // White Chicago Willis Tower skyline (left-mid) & Springfield State Capitol Dome (right) silhouettes!
+      ctx.save();
+      ctx.fillStyle = "#f4f7fa";
+      ctx.globalAlpha = Math.min(1, alpha * 0.94);
+      // Willis Tower & twin antennas
+      ctx.fillRect(fx + fw * 0.175, fy + fh * 0.2, fw * 0.036, fh * 0.65);
+      ctx.fillRect(fx + fw * 0.184, fy + fh * 0.135, fw * 0.005, fh * 0.07);
+      ctx.fillRect(fx + fw * 0.197, fy + fh * 0.135, fw * 0.005, fh * 0.07);
+      // Downtown Chicago skyline blocks
+      [
+        [0.215, 0.042, 0.44], [0.26, 0.055, 0.56], [0.318, 0.048, 0.48],
+        [0.37, 0.05, 0.42], [0.425, 0.045, 0.34],
+      ].forEach(([rx, rw, rh]) => {
+        ctx.fillRect(fx + fw * rx, fy + fh * (0.85 - rh), fw * rw, fh * rh);
+      });
+      // Subtle prairie windmill in center horizon
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.42)";
+      ctx.lineWidth = Math.max(1.5, fh * 0.006);
+      const wx = fx + fw * 0.515;
+      const wy = fy + fh * 0.52;
+      ctx.beginPath();
+      ctx.moveTo(wx - fw * 0.015, fy + fh * 0.78);
+      ctx.lineTo(wx, wy);
+      ctx.lineTo(wx + fw * 0.015, fy + fh * 0.78);
+      ctx.stroke();
+      for (let b = 0; b < 10; b += 1) {
+        const a = (b / 10) * Math.PI * 2;
+        ctx.beginPath();
+        ctx.moveTo(wx, wy);
+        ctx.lineTo(wx + Math.cos(a) * fh * 0.068, wy + Math.sin(a) * fh * 0.068);
+        ctx.stroke();
+      }
+      // Springfield Illinois State Capitol Dome silhouette on right
+      const cx = fx + fw * 0.775;
+      ctx.beginPath();
+      ctx.arc(cx, fy + fh * 0.46, fw * 0.072, Math.PI, 0);
+      ctx.lineTo(cx + fw * 0.072, fy + fh * 0.85);
+      ctx.lineTo(cx - fw * 0.072, fy + fh * 0.85);
+      ctx.closePath();
+      ctx.fill();
+      // Capitol lantern cupola & spire
+      ctx.fillRect(cx - fw * 0.018, fy + fh * 0.21, fw * 0.036, fh * 0.14);
+      ctx.beginPath();
+      ctx.arc(cx, fy + fh * 0.21, fw * 0.018, Math.PI, 0);
+      ctx.fill();
+      ctx.fillRect(cx - fw * 0.003, fy + fh * 0.09, fw * 0.006, fh * 0.12);
+      ctx.restore();
+
+      // Engraved monochrome Abraham Lincoln portrait & dark charcoal suit peeking from left edge!
+      ctx.save();
+      const lx = fx + fw * 0.032;
+      // Dark tailored suit coat & shoulders
+      ctx.fillStyle = "#33312e";
+      ctx.globalAlpha = alpha * 0.88;
+      ctx.beginPath();
+      ctx.moveTo(lx, fy + fh * 0.94);
+      ctx.lineTo(lx, fy + fh * 0.74);
+      ctx.quadraticCurveTo(lx + fw * 0.14, fy + fh * 0.66, lx + fw * 0.21, fy + fh * 0.82);
+      ctx.lineTo(lx + fw * 0.238, fy + fh * 0.94);
+      ctx.closePath();
+      ctx.fill();
+      // White dress shirt & bowtie
+      ctx.fillStyle = "#e5e7eb";
+      ctx.beginPath();
+      ctx.moveTo(lx, fy + fh * 0.7);
+      ctx.lineTo(lx + fw * 0.08, fy + fh * 0.72);
+      ctx.lineTo(lx + fw * 0.04, fy + fh * 0.84);
+      ctx.lineTo(lx, fy + fh * 0.82);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = "#4b4945";
+      ctx.fillRect(lx, fy + fh * 0.72, fw * 0.045, fh * 0.045);
+
+      // Engraved monochrome Lincoln head, tousled hair & iconic chin beard
+      ctx.fillStyle = "#78756f";
+      ctx.globalAlpha = alpha * 0.82;
+      ctx.beginPath();
+      ctx.ellipse(lx + fw * 0.042, fy + fh * 0.36, fw * 0.068, fh * 0.23, -0.05, 0, Math.PI * 2);
+      ctx.fill();
+      // Pale engraved lit face highlight
+      ctx.fillStyle = "#e6e8ea";
+      ctx.globalAlpha = alpha * 0.9;
+      ctx.beginPath();
+      ctx.ellipse(lx + fw * 0.036, fy + fh * 0.42, fw * 0.052, fh * 0.17, 0.02, 0, Math.PI * 2);
+      ctx.fill();
+      // Iconic beard, brow & eye engraving lines
+      ctx.fillStyle = "#52504c";
+      ctx.globalAlpha = alpha * 0.76;
+      ctx.beginPath();
+      ctx.arc(lx + fw * 0.042, fy + fh * 0.56, fw * 0.046, 0.1, Math.PI - 0.1);
+      ctx.fill();
+      ctx.fillRect(lx + fw * 0.02, fy + fh * 0.38, fw * 0.042, fh * 0.022);
+      ctx.beginPath();
+      ctx.arc(lx + fw * 0.046, fy + fh * 0.415, fw * 0.008, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      drawStampedAluminumRim(ctx, fx, fy, fw, fh, alpha * 0.92);
+
+      // Top-right editable tilted golden-yellow Illinois Date sticker (default: 08-26)
+      const ilYear = (d.regYear !== undefined ? d.regYear : "08-26").trim();
+      if (ilYear) {
+        ctx.save();
+        const sx = fx + fw * 0.893;
+        const sy = fy + fh * 0.156;
+        const sw = fw * 0.136;
+        const sh = fh * 0.168;
+        ctx.translate(sx, sy);
+        ctx.rotate(-0.075);
+        ctx.fillStyle = d.regYearBg || "#facc15";
+        ctx.shadowColor = "rgba(0,0,0,0.16)";
+        ctx.shadowBlur = 4;
+        ctx.beginPath();
+        ctx.roundRect(-sw / 2, -sh / 2, sw, sh, 3);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = d.regYearColor || "#111827";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.font = `700 ${Math.round(sh * 0.16)}px Arial, sans-serif`;
+        ctx.fillText("AN51743", 0, -sh * 0.34, sw * 0.86);
+        ctx.font = `800 ${Math.round(sh * 0.46)}px "Oswald", Arial, sans-serif`;
+        ctx.fillText(ilYear.slice(0, 6), 0, sh * 0.02, sw * 0.88);
+        ctx.font = `700 ${Math.round(sh * 0.15)}px monospace`;
+        ctx.fillText("8HBC29787", 0, sh * 0.35, sw * 0.86);
+        ctx.restore();
+      }
       break;
     }
 
     case "IN": {
-      // Indiana — Iconic Indy 500 checkered racing speed flag + golden torch-and-stars emblem
+      // Indiana — Exact Covered Bridge photo template: soft pale-blue sky with wispy clouds,
+      // lush green creek banks & pines, iconic crimson-red Indiana covered bridge over a winding blue creek,
+      // top-left editable date "10-28", top-right editable year "26", and bottom-right white county badge "64"!
+      const inSky = ctx.createLinearGradient(fx, fy, fx, fy + fh);
+      inSky.addColorStop(0, c1);
+      inSky.addColorStop(0.28, "#cce4ef");
+      inSky.addColorStop(0.55, c2);
+      inSky.addColorStop(1, "#f6f9fb");
+      ctx.fillStyle = inSky;
+      ctx.fillRect(fx, fy, fw, fh);
+
+      // Soft wispy sky clouds
       ctx.save();
-      const sq = Math.max(10, fh * 0.068 * scale);
-      ctx.globalAlpha = alpha * 0.22;
-      for (let col = 0; col < 5; col += 1) {
-        for (let row = 0; row < 12; row += 1) {
-          if ((col + row) % 2 === 0) {
-            ctx.fillStyle = "#0f172a";
-            ctx.fillRect(fx + col * sq, fy + row * sq, sq, sq);
-            ctx.fillRect(fx + fw - (col + 1) * sq, fy + row * sq, sq, sq);
-          }
-        }
-      }
-      // Indiana golden torch ring of stars in center
-      const cx = fx + fw * 0.5;
-      const cy = fy + fh * 0.52;
-      ctx.fillStyle = "#eab308";
-      ctx.globalAlpha = alpha * 0.35;
-      for (let i = 0; i < 12; i += 1) {
-        const a = (i / 12) * Math.PI * 2;
-        drawStar(ctx, cx + Math.cos(a) * fh * 0.28 * scale, cy + Math.sin(a) * fh * 0.28 * scale, fh * 0.032, fh * 0.014, 5);
+      ctx.fillStyle = "#ffffff";
+      ctx.globalAlpha = alpha * 0.78;
+      [[0.23, 0.13, 0.045, 0.015], [0.74, 0.09, 0.045, 0.016], [0.79, 0.17, 0.055, 0.018]].forEach(([rx, ry, rw, rh]) => {
+        ctx.beginPath();
+        ctx.ellipse(fx + fw * rx, fy + fh * ry, fw * rw, fh * rh, 0, 0, Math.PI * 2);
         ctx.fill();
-      }
+      });
       ctx.restore();
-      drawAuthenticHeaderTrim(ctx, fx, fy, fw, fh, accent, alpha * 0.55, "band");
+
+      // Misty background trees on left & right of covered bridge
+      ctx.save();
+      ctx.fillStyle = "#9abaa4";
+      ctx.globalAlpha = alpha * 0.72;
+      [[0.11, 0.81, 0.085], [0.2, 0.83, 0.075], [0.29, 0.79, 0.068], [0.7, 0.8, 0.068], [0.77, 0.82, 0.055], [0.85, 0.8, 0.065]].forEach(([rx, ry, rr]) => {
+        ctx.beginPath();
+        ctx.arc(fx + fw * rx, fy + fh * ry, fh * rr * scale, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.restore();
+
+      // Sparkling light-blue creek flowing beneath the bridge
+      ctx.save();
+      ctx.fillStyle = "#9bd0eb";
+      ctx.globalAlpha = alpha * 0.9;
+      ctx.beginPath();
+      ctx.moveTo(fx + fw * 0.34, fy + fh * 0.98);
+      ctx.quadraticCurveTo(fx + fw * 0.48, fy + fh * 0.84, fx + fw * 0.56, fy + fh * 0.98);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+
+      // Iconic Crimson-Red Indiana Covered Bridge centered at bottom!
+      ctx.save();
+      const bx = fx + fw * 0.29;
+      const bw = fw * 0.37;
+      const by = fy + fh * 0.745;
+      const bh = fh * 0.145;
+      // Stone bridge piers
+      ctx.fillStyle = "#64748b";
+      ctx.fillRect(bx + bw * 0.22, by + bh * 0.78, bw * 0.07, fh * 0.09);
+      ctx.fillRect(bx + bw * 0.7, by + bh * 0.78, bw * 0.07, fh * 0.09);
+      // Red timber covered bridge body
+      ctx.fillStyle = "#dc2626";
+      ctx.fillRect(bx + bw * 0.02, by + bh * 0.26, bw * 0.96, bh * 0.72);
+      // Open upper timber lattice truss gallery
+      ctx.fillStyle = "#e2e8f0";
+      ctx.fillRect(bx + bw * 0.08, by + bh * 0.28, bw * 0.84, bh * 0.22);
+      ctx.strokeStyle = "#475569";
+      ctx.lineWidth = Math.max(1.2, fh * 0.005);
+      for (let t = 0; t < 12; t += 1) {
+        const tx1 = bx + bw * (0.08 + (t / 12) * 0.84);
+        const tx2 = bx + bw * (0.08 + ((t + 1) / 12) * 0.84);
+        ctx.beginPath();
+        ctx.moveTo(tx1, by + bh * 0.5);
+        ctx.lineTo((tx1 + tx2) / 2, by + bh * 0.28);
+        ctx.lineTo(tx2, by + bh * 0.5);
+        ctx.stroke();
+      }
+      // Sloped grey shingled roof
+      ctx.fillStyle = "#d1d5db";
+      ctx.strokeStyle = "#475569";
+      ctx.lineWidth = Math.max(1.5, fh * 0.006);
+      ctx.beginPath();
+      ctx.moveTo(bx, by + bh * 0.28);
+      ctx.lineTo(bx + bw * 0.02, by);
+      ctx.lineTo(bx + bw * 0.98, by);
+      ctx.lineTo(bx + bw, by + bh * 0.28);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+
+      // Deep forest-green foreground riverbanks & framing evergreen trees on left & right flanks
+      ctx.save();
+      ctx.fillStyle = "#206638";
+      ctx.globalAlpha = Math.min(1, alpha * 0.96);
+      // Left bank
+      ctx.beginPath();
+      ctx.moveTo(fx, fy + fh);
+      ctx.lineTo(fx, fy + fh * 0.86);
+      ctx.quadraticCurveTo(fx + fw * 0.24, fy + fh * 0.84, fx + fw * 0.4, fy + fh);
+      ctx.closePath();
+      ctx.fill();
+      // Right bank
+      ctx.beginPath();
+      ctx.moveTo(fx + fw, fy + fh);
+      ctx.lineTo(fx + fw, fy + fh * 0.82);
+      ctx.quadraticCurveTo(fx + fw * 0.72, fy + fh * 0.84, fx + fw * 0.56, fy + fh);
+      ctx.closePath();
+      ctx.fill();
+      drawPineTree(ctx, fx + fw * 0.028, fy + fh * 0.92, fh * 0.42 * scale, "#1d5c32", 0.95);
+      drawPineTree(ctx, fx + fw * 0.97, fy + fh * 0.92, fh * 0.46 * scale, "#1d5c32", 0.95);
+      ctx.restore();
+
+      // Bottom-right white Indiana county badge ("64")
+      ctx.save();
+      const cbX = fx + fw * 0.83;
+      const cbY = fy + fh * 0.79;
+      const cbW = fw * 0.135;
+      const cbH = fh * 0.19;
+      ctx.fillStyle = "#f8fafc";
+      ctx.beginPath();
+      ctx.roundRect(cbX, cbY, cbW, cbH, 8);
+      ctx.fill();
+      ctx.fillStyle = "#1b3564";
+      ctx.font = `800 ${Math.round(cbH * 0.68)}px "Inter", Arial, sans-serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("64", cbX + cbW * 0.5, cbY + cbH * 0.54);
+      ctx.restore();
+
+      drawStampedAluminumRim(ctx, fx, fy, fw, fh, alpha * 0.75);
+
+      // Top-left editable navy expiration Month-Day (default: 10-28)
+      const inMonth = (d.regMonth !== undefined ? d.regMonth : "10-28").trim();
+      if (inMonth) {
+        ctx.save();
+        ctx.fillStyle = d.regMonthColor || "#1b3564";
+        ctx.font = `700 ${Math.round(fh * 0.135)}px "Oswald", Arial, sans-serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(inMonth.slice(0, 6), fx + fw * 0.095, fy + fh * 0.135, fw * 0.16);
+        ctx.restore();
+      }
+
+      // Top-right editable navy Year (default: 26)
+      const inYear = (d.regYear !== undefined ? d.regYear : "26").trim();
+      if (inYear) {
+        ctx.save();
+        if (d.regYearBg) {
+          ctx.fillStyle = d.regYearBg;
+          ctx.fillRect(fx + fw * 0.83, fy + fh * 0.06, fw * 0.125, fh * 0.145);
+        }
+        ctx.fillStyle = d.regYearColor || "#1b3564";
+        ctx.font = `800 ${Math.round(fh * 0.145)}px "Inter", "Oswald", Arial, sans-serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(inYear.slice(0, 6), fx + fw * 0.892, fy + fh * 0.135, fw * 0.13);
+        ctx.restore();
+      }
       break;
     }
 
     case "IA": {
-      // Iowa — Iconic Rural Sunrise over emerald rolling hills, red barn, silo & sparkling river
-      drawSunburst(ctx, fx + fw * 0.22, fy + fh * 0.34, fh * 0.32 * scale, "#fef08a", alpha * 0.6, 12);
-      drawWaveBand(ctx, fx, fy, fw, fh, 0.72, 0.045, 2.2, 0.3, "#22c55e", alpha * 0.36);
-      drawWaveBand(ctx, fx, fy, fw, fh, 0.82, 0.032, 2.8, 1.9, "#15803d", alpha * 0.52);
-      drawBarn(ctx, fx + fw * 0.16, fy + fh * 0.84, fw * 0.12 * scale, fh * 0.26 * scale, "#991b1b", alpha * 0.58);
-      // Wind turbine on right hill
+      // Iowa — Exact photo template: vibrant azure sky fading smoothly into crisp white,
+      // soft white Des Moines city skyline silhouette behind IOWA, warm-grey engraved barn & twin domed silos on right,
+      // center faint security thread, and bottom-left editable Date sticker (bottom text defaults to "HAWKEYE STREET"!)
+      const iaSky = ctx.createLinearGradient(fx, fy, fx, fy + fh);
+      iaSky.addColorStop(0, c1);
+      iaSky.addColorStop(0.24, "#4aaee3");
+      iaSky.addColorStop(0.45, c2);
+      iaSky.addColorStop(1, "#dfe5ea");
+      ctx.fillStyle = iaSky;
+      ctx.fillRect(fx, fy, fw, fh);
+
+      // Soft pale-white city skyline silhouette behind IOWA
       ctx.save();
-      ctx.strokeStyle = "#1e3a8a";
-      ctx.globalAlpha = alpha * 0.45;
-      ctx.lineWidth = Math.max(2, fh * 0.009);
-      const tx = fx + fw * 0.85;
-      const ty = fy + fh * 0.52;
+      ctx.fillStyle = "#e8f2f8";
+      ctx.globalAlpha = alpha * 0.72;
       ctx.beginPath();
-      ctx.moveTo(tx, fy + fh * 0.84);
-      ctx.lineTo(tx, ty);
+      ctx.moveTo(fx + fw * 0.28, fy + fh * 0.6);
+      ctx.lineTo(fx + fw * 0.28, fy + fh * 0.22);
+      ctx.lineTo(fx + fw * 0.36, fy + fh * 0.17);
+      ctx.lineTo(fx + fw * 0.42, fy + fh * 0.22);
+      ctx.lineTo(fx + fw * 0.42, fy + fh * 0.27);
+      ctx.lineTo(fx + fw * 0.56, fy + fh * 0.27);
+      ctx.lineTo(fx + fw * 0.56, fy + fh * 0.16);
+      ctx.lineTo(fx + fw * 0.7, fy + fh * 0.16);
+      ctx.lineTo(fx + fw * 0.7, fy + fh * 0.28);
+      ctx.lineTo(fx + fw * 0.74, fy + fh * 0.28);
+      ctx.lineTo(fx + fw * 0.79, fy + fh * 0.21);
+      ctx.lineTo(fx + fw * 0.85, fy + fh * 0.28);
+      ctx.lineTo(fx + fw * 0.85, fy + fh * 0.6);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+
+      // Subtle vertical wavy security thread down center of Iowa plate
+      ctx.save();
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.24)";
+      ctx.lineWidth = Math.max(1.2, fw * 0.003);
+      ctx.beginPath();
+      for (let i = 0; i <= 32; i += 1) {
+        const t = i / 32;
+        const x = fx + fw * 0.49 + Math.sin(t * Math.PI * 8) * fw * 0.012;
+        const y = fy + fh * (0.04 + t * 0.92);
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
       ctx.stroke();
-      for (let b = 0; b < 3; b += 1) {
-        const a = -Math.PI / 2 + (b * Math.PI * 2) / 3 + 0.35;
+      ctx.restore();
+
+      // Warm-grey engraved rural Iowa farmstead (barn center + twin domed grain silos on right flank!)
+      ctx.save();
+      ctx.strokeStyle = "#8a857c";
+      ctx.fillStyle = "#9e9990";
+      ctx.globalAlpha = alpha * 0.58;
+      // Horizon farm field contour
+      ctx.lineWidth = Math.max(1.4, fh * 0.005);
+      ctx.beginPath();
+      ctx.moveTo(fx + fw * 0.18, fy + fh * 0.79);
+      ctx.quadraticCurveTo(fx + fw * 0.5, fy + fh * 0.74, fx + fw * 0.96, fy + fh * 0.79);
+      ctx.stroke();
+
+      // Classic gambrel barn in center-bottom
+      drawBarn(ctx, fx + fw * 0.49, fy + fh * 0.77, fw * 0.11 * scale, fh * 0.18 * scale, "#8a857c", alpha * 0.52);
+
+      // Tall iconic twin domed farm silos on right flank
+      const drawSilo = (sx, sw, topY, botY) => {
+        ctx.strokeStyle = "#8a857c";
+        ctx.lineWidth = Math.max(1.6, fh * 0.006);
+        ctx.strokeRect(sx, topY, sw, botY - topY);
         ctx.beginPath();
-        ctx.moveTo(tx, ty);
-        ctx.lineTo(tx + Math.cos(a) * fh * 0.15, ty + Math.sin(a) * fh * 0.15);
+        ctx.arc(sx + sw / 2, topY, sw / 2, Math.PI, 0);
         ctx.stroke();
+        // Horizontal silo hoop bands
+        for (let b = 1; b <= 6; b += 1) {
+          const by = topY + ((botY - topY) * b) / 7;
+          ctx.beginPath();
+          ctx.moveTo(sx, by);
+          ctx.lineTo(sx + sw, by);
+          ctx.stroke();
+        }
+      };
+      drawSilo(fx + fw * 0.855, fw * 0.068 * scale, fy + fh * 0.42, fy + fh * 0.79);
+      drawSilo(fx + fw * 0.805, fw * 0.052 * scale, fy + fh * 0.46, fy + fh * 0.79);
+      // Outbuilding shed on far right
+      ctx.strokeRect(fx + fw * 0.86, fy + fh * 0.71, fw * 0.105, fh * 0.085);
+      ctx.restore();
+
+      drawStampedAluminumRim(ctx, fx, fy, fw, fh, alpha * 0.88);
+
+      // Bottom-left editable Iowa registration sticker well (silver metallic base + editable Date!)
+      const iaYear = (d.regYear !== undefined ? d.regYear : "26").trim();
+      ctx.save();
+      const yx = fx + fw * 0.052;
+      const yy = fy + fh * 0.785;
+      const yw = fw * 0.125;
+      const yh = fh * 0.155;
+      ctx.fillStyle = d.regYearBg || (iaYear ? "#0b2278" : "#9ca3af");
+      ctx.beginPath();
+      ctx.roundRect(yx, yy, yw, yh, 5);
+      ctx.fill();
+      if (iaYear) {
+        ctx.fillStyle = d.regYearColor || "#ffffff";
+        ctx.font = `700 ${Math.round(yh * 0.2)}px Arial, sans-serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("IOWA", yx + yw * 0.5, yy + yh * 0.24, yw * 0.86);
+        ctx.font = `800 ${Math.round(yh * 0.56)}px "Oswald", Arial, sans-serif`;
+        ctx.fillText(iaYear.slice(0, 6), yx + yw * 0.5, yy + yh * 0.66, yw * 0.86);
       }
       ctx.restore();
       break;
@@ -2982,7 +3324,7 @@ export function drawDetailedUsStateBackground(ctx, fx, fy, fw, fh, d, st) {
   }
 
   // Subtle authentic registration corner tab accent (CA, MA, NH draw their own exact photo-authentic decals)
-  if (!["CA", "MA", "NH", "NY", "TX", "FL", "CO", "AZ", "HI", "NC", "CT", "AL", "AR", "DE", "AK", "DC", "GA", "ID"].includes(code)) {
+  if (!["CA", "MA", "NH", "NY", "TX", "FL", "CO", "AZ", "HI", "NC", "CT", "AL", "AR", "DE", "AK", "DC", "GA", "ID", "IL", "IN", "IA"].includes(code)) {
     drawCornerRegistrationTab(ctx, fx, fy, fw, fh, st?.text || accent, alpha * 0.2);
   }
 
