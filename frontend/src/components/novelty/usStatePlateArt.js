@@ -23,6 +23,7 @@ const STATE_ART_URLS = {
   nmBg: "/novelty-templates/nm-plate-bg.png",
   ohBg: "/novelty-templates/oh-plate-bg.png",
   okBg: "/novelty-templates/ok-plate-bg.png",
+  orBg: "/novelty-templates/or-plate-bg.png",
 };
 const stateArtImages = {};
 const stateArtReadyListeners = new Set();
@@ -3203,22 +3204,18 @@ export function drawDetailedUsStateBackground(ctx, fx, fy, fw, fh, d, st) {
     }
 
     case "OR": {
-      // Oregon — Iconic centered towering Douglas Fir evergreen tree + Mt. Hood alpine silhouette & Pacific lavender-peach sky
-      const orGrad = ctx.createLinearGradient(fx, fy, fx, fy + fh);
-      orGrad.addColorStop(0, c1);
-      orGrad.addColorStop(0.5, "#fde68a");
-      orGrad.addColorStop(1, c2);
-      ctx.fillStyle = orGrad;
-      ctx.fillRect(fx, fy, fw, fh);
-
-      drawMountainRange(
-        ctx, fx, fy, fw, fh,
-        [[0, 0.85], [0.2, 0.68], [0.5, 0.42], [0.8, 0.7], [1, 0.86]],
-        "#475569", alpha * 0.24, "#ffffff"
-      );
-      drawPineTree(ctx, fx + fw * 0.5, fy + fh * 0.92, fh * 0.68 * scale, "#14532d", alpha * 0.44);
-      drawPineTree(ctx, fx + fw * 0.12, fy + fh * 0.95, fh * 0.36 * scale, "#166534", alpha * 0.35);
-      drawPineTree(ctx, fx + fw * 0.88, fy + fh * 0.95, fh * 0.36 * scale, "#166534", alpha * 0.35);
+      // Oregon — Exact Image 1 sky-blue Douglas Fir & Beaver State background (clean, no date decals!)
+      const orBgImg = getStateArtImage("orBg");
+      if (orBgImg) {
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, alpha + 0.08);
+        ctx.drawImage(orBgImg, fx, fy, fw, fh);
+        ctx.restore();
+      } else {
+        ctx.fillStyle = "#b0d6f2";
+        ctx.fillRect(fx, fy, fw, fh);
+      }
+      drawStampedAluminumRim(ctx, fx, fy, fw, fh, alpha * 0.32);
       break;
     }
 
@@ -3586,7 +3583,7 @@ export function drawDetailedUsStateBackground(ctx, fx, fy, fw, fh, d, st) {
   }
 
   // Subtle authentic registration corner tab accent (CA, MA, NH draw their own exact photo-authentic decals)
-  if (!["CA", "MA", "NH", "NY", "TX", "FL", "CO", "AZ", "HI", "NC", "CT", "AL", "AR", "DE", "AK", "DC", "GA", "ID", "IL", "IN", "IA", "KS", "KY", "LA", "ME", "MD", "MI", "MN", "MS", "MO", "MT", "NE", "NV", "NJ", "ND", "NM", "OH", "OK"].includes(code)) {
+  if (!["CA", "MA", "NH", "NY", "TX", "FL", "CO", "AZ", "HI", "NC", "CT", "AL", "AR", "DE", "AK", "DC", "GA", "ID", "IL", "IN", "IA", "KS", "KY", "LA", "ME", "MD", "MI", "MN", "MS", "MO", "MT", "NE", "NV", "NJ", "ND", "NM", "OH", "OK", "OR"].includes(code)) {
     drawCornerRegistrationTab(ctx, fx, fy, fw, fh, st?.text || accent, alpha * 0.2);
   }
 
