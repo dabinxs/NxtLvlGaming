@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { ArrowUpRight, ArrowLeft, Check, Camera, Upload, Type, Undo2, Sticker, Redo2, Expand, CircleHelp, X, ChevronRight, RotateCcw, Download, SlidersHorizontal, Layers, Minus } from "lucide-react";
+import { ArrowUpRight, ArrowLeft, Check, Camera, Upload, Type, Undo2, Sticker, Redo2, Expand, CircleHelp, X, ChevronRight, RotateCcw, Download, SlidersHorizontal, Layers, Minus, Trash2, Copy, FlipHorizontal, Crosshair, Sparkles } from "lucide-react";
 import "./guidedStudio.css";
 
 // Step labels are independent from the existing editor's section names.
@@ -75,6 +75,15 @@ export default function GuidedStudio({ id, back, reset, preview, views, apply, r
   const [index, setIndex] = useState(-1);
   const [section, setSection] = useState(0);
 
+  const extra = {
+    "pillow-dolls": tools.outfits,
+    "stamped-rings": ["Rose gold", "Brushed silver"],
+    "laser-keychains": ["Rectangle", "Dog tag"],
+    "sequence-pillows": ["Rose gold", "Purple"],
+    "license-plate": [],
+  }[id] || ["Royal blue", "Pink"];
+  const templates = [first,second,...extra];
+  const item = tools.selected;
   const [dialog, open] = useState("");
   const [progress, mark] = useState({});
   const close = () => open("");
@@ -98,9 +107,20 @@ export default function GuidedStudio({ id, back, reset, preview, views, apply, r
   const photo = !["stamped-rings","custom-bracelets","intention-bracelets","laser-keychains","sequence-pillows"].includes(id);
   return <main className="gs gs-studio">
     {dialog && <StudioDialog close={close} title={{
-      leave: "Go back to products?", reset: "Start over?", help: "How to customize", zoom: "Design preview", send: "Send your design?"
+      layers: "Your layers", adjust: "Edit selection", leave: "Go back to products?", reset: "Start over?", help: "How to customize", zoom: "Design preview", send: "Send your design?"
     }[dialog]}>
-      {dialog==="send" ? <>
+      {dialog==="layers" ? <div className="gs-stack">
+        {tools.items.map((layer,i) => <div key={layer.id}>
+          <button aria-pressed={item?.id===layer.id} onClick={() => { tools.select(layer); close(); }}>
+            {layer.imgObj ? <img src={layer.imgObj.src} alt=""/> : <b>{layer.symbol || "T"}</b>}
+            <span>{layer.name || layer.text || "Artwork"}<small>{layer.hatView || "Canvas"} · Layer {tools.items.length-i}</small></span>
+          </button>
+          <button className="gs-delete" aria-label={"Delete " + (layer.name || "layer")} onClick={() => tools.remove(layer.id)}><Trash2 size={18}/></button>
+        </div>)}
+        {tools.removePattern && ["left","right"].filter(side => tools.patterns[side].enabled).map(side =>
+          <div key={side}><span>{side} sock pattern</span><button className="gs-delete" onClick={() => tools.removePattern(side)}>Remove</button></div>)}
+        {!tools.items.length && !tools.removePattern && <p>There are no layers left.</p>}
+      </div> : dialog==="send" ? <>
         <p>This will use your one ticket for the event. Check your {title.toLowerCase()} before sending.</p>
         <div className="gs-actions">
           <button onClick={close}>Keep editing</button>
@@ -133,12 +153,14 @@ export default function GuidedStudio({ id, back, reset, preview, views, apply, r
     {ticket && <button className="gs-ticket" onClick={showTicket}>Ticket #{ticket.ticketNumber} · View live status</button>}
     {!editing && <section className="gs-start">
       <h1>Choose a template</h1><p>{guides[id][1]}</p>
-      <div className="gs-grid">{[first, second].map((name,i) =>
+      <div className="gs-row gs-starter"><span><Sparkles size={16}/> {templates.length} looks</span>
+        <button onClick={() => start(0)}>Create your own <ArrowUpRight size={16}/></button></div>
+      <div className="gs-grid">{templates.map((name,i) =>
         <button key={name} onClick={() => start(i+1)}>
           <canvas width={480} height={330} className="w-full" ref={canvas => { if (canvas) tools.draw(canvas, i+1); }}/>
           <span>{name}<ArrowUpRight size={18}/></span>
         </button>)}</div>
-      <button className="gs-primary" onClick={() => start(0)}>Create your own</button>
+
     </section>}
     <div className="gs-work" hidden={!editing}>
       <div className="gs-left">
@@ -150,8 +172,22 @@ export default function GuidedStudio({ id, back, reset, preview, views, apply, r
           <button aria-label="Expand preview" onClick={() => open("zoom")}><Expand size={16}/></button>
         </div>
         <div className="gs-views">{views}</div>
+        {index!==last && (tools.items.length>0 || tools.removePattern) && <div className="gs-object">
+          <button aria-label="Your layers" onClick={() => open("layers")}><Layers size={17}/>{tools.items.length || "Pattern"}</button>
+          {item ? <>
+            <button aria-label="Center selection" onClick={tools.center}><Crosshair size={18}/></button>
+            <button aria-label="Flip horizontally" onClick={tools.flip}><FlipHorizontal size={18}/></button>
+            {item.category!=="Chains" && <button aria-label="Duplicate selection" onClick={tools.duplicate}><Copy size={17}/></button>}
+            <button className="gs-delete" aria-label="Delete selection" onClick={() => tools.remove(item.id)}><Trash2 size={16}/> Delete</button>
+            <button aria-label="Deselect" onClick={tools.deselect}><X size={17}/></button>
+          </> : <button onClick={() => open("layers")}>Select or remove artwork <ChevronRight size={15}/></button>}
+        </div>}
       </div>
       {editing && <section className="gs-right">
+        <div className="gs-progress"><span>STEP {index+1} / {steps.length}</span>
+          <div><i style={{width: ((index+1)*100/steps.length)+"%"}}/></div>
+          <span>{index===last ? "Final check" : "Next · " + steps[index+1].label}</span>
+        </div>
         <nav aria-label="Customization steps">{steps.map(({label},i) =>
           <button key={label} aria-current={i===index ? "step" : undefined} onClick={() => go(i)}>
             <b>{i===index || !progress[i] ? i+1 : progress[i]==="skip" ? <Minus size={15}/> : <Check size={15}/>}</b>{label}
@@ -178,8 +214,24 @@ export default function GuidedStudio({ id, back, reset, preview, views, apply, r
             </div>}
             {current.tabs.length>1 && <div className="gs-tabs">{current.tabs.map((name,i) =>
               <button key={name} aria-pressed={i===section} onClick={() => { setSection(i); tools.activate(name); }}>{name}</button>)}</div>}
+            {id==="pillow-dolls" && item?.imgObj && <div className="gs-tabs">
+              <button className="gs-primary" onClick={tools.fitFace}>Fit photo to face</button>
+              {item.roundCrop && <button onClick={() => {
+                const ratio = item.imgObj.naturalWidth/item.imgObj.naturalHeight;
+                const width = Math.min(160, 240*ratio);
+                tools.update({roundCrop:false, width, height:width/ratio, x:item.x+(item.width-width)/2,
+                  y:item.y+(item.height-width/ratio)/2, cropZoom:1});
+              }}>Restore full photo</button>}
+            </div>}
+            {item && adjustment && <details className="gs-adjust" key={item.id}>
+              <summary><SlidersHorizontal size={16}/> Adjust {item.name || "selection"}</summary>
+              {tools.filtersSupported && item.imgObj && !item.catalogId && <div className="gs-tabs">
+                {[["Original","none"], ["Mono","grayscale(1)"], ["Warm","sepia(.65)"], ["Pop","contrast(1.15) saturate(1.6)"]].map(([label,look]) =>
+                  <button key={look} aria-pressed={(item.look || "none")===look} onClick={() => tools.update({look})}>{label}</button>)}
+              </div>}
+              {adjustment}
+            </details>}
             {renderPanel(tab)}
-            {photo && adjustment}
             {photo && <details><summary>More photo tools</summary>
               <div className="gs-tabs"><button onClick={tools.fuse}>Fuse two images</button>{tools.cutout && <button onClick={tools.cutout}>Head cutout</button>}</div>
             </details>}

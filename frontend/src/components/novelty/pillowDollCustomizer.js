@@ -33,6 +33,10 @@ export const PILLOW_DOLL_OPTIONS = {
   shoes: ["Sneakers", "Boots", "Sandals", "Dress Shoes", "High Tops", "Slippers"],
   voodooStyles: ["Classic Voodoo", "Mystic Robe", "Rag Dress", "Shaman"],
   premadeOutfits: [
+    { id: "campus-spirit", name: "Campus Spirit", top: "Hoodie", topColor: "#452987", bottom: "Sweatpants", bottomColor: "#f3b631", shoe: "High Tops", shoeColor: "#ffffff", accent: "hoodie" },
+    { id: "spring-break", name: "Spring Break", top: "Tank Top", topColor: "#00a6ac", bottom: "Board Shorts", bottomColor: "#fc6475", shoe: "Sandals", shoeColor: "#172a4a", accent: "floral" },
+    { id: "formal-night", name: "Formal Night", top: "Suit Jacket", topColor: "#832848", bottom: "Dress Pants", bottomColor: "#171727", shoe: "Dress Shoes", shoeColor: "#151a23", accent: "tie" },
+    { id: "game-day", name: "Game Day", top: "Long Sleeve", topColor: "#1464c8", bottom: "Shorts", bottomColor: "#fcfcfc", shoe: "Sneakers", shoeColor: "#ef5437", accent: "cheer" },
     { id: "tee-jeans", name: "Tee & Jeans", top: "T-Shirt", topColor: "#0088ee", bottom: "Jeans", bottomColor: "#244c8a", shoe: "Sneakers", shoeColor: "#f8fafc", accent: "none" },
     { id: "polo-khakis", name: "Polo & Khakis", top: "Polo", topColor: "#1d3557", bottom: "Chinos", bottomColor: "#c8a97e", shoe: "Dress Shoes", shoeColor: "#5c3a21", accent: "collar" },
     { id: "leather-jeans", name: "Leather & Jeans", top: "Leather Jacket", topColor: "#1f242b", bottom: "Jeans", bottomColor: "#1d3b6e", shoe: "Boots", shoeColor: "#18181b", accent: "zipper" },

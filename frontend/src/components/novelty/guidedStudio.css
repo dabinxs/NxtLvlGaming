@@ -137,3 +137,46 @@ body:has(.gs-dialog[open]){overflow:hidden}
 .gs-filter{flex-wrap:nowrap;overflow:auto;scrollbar-width:none}
 .gs-filter button{flex:none}
 @media(max-width:430px){.gs-filter{gap:4px}.gs-filter button{font-size:11px;padding:8px}}
+
+/* Guided studio: keep layer actions beside the artwork at every breakpoint. */
+.gs-object,.gs-stack>div,.gs-stack button,.gs-object button,.gs-adjust summary,.gs-starter span,.gs-progress{display:flex;align-items:center;gap:6px}
+.gs-object,.gs-stack>div{background:#102b44;justify-content:space-between;border-radius:14px;border:1px solid #2e5776;padding:4px;margin-top:6px}
+.gs-object button,.gs-stack button{padding:0 10px;justify-content:center;min-height:42px;min-width:40px;font-size:13px;border-radius:10px}
+.gs-delete{background:#592840;color:#ffc5ca}
+.gs-object button:hover,.gs-stack button:hover{background:#285480}
+.gs-stack{max-height:62dvh;overflow:auto}
+.gs-stack>div{padding:7px}
+.gs-stack button:first-child{justify-content:start;text-align:left;min-width:0;flex:1}
+.gs-stack button[aria-pressed=true]{background:#245586}
+.gs-stack img,.gs-stack b{width:38px;height:38px;object-fit:contain;display:grid;place-items:center;background:#0a1c30;border-radius:8px}
+.gs-stack span{overflow-wrap:anywhere}
+.gs-stack small{display:block;color:#9ec8ef;text-transform:capitalize}
+.gs-adjust{background:#0e2c48;border:1px solid #38709c;border-radius:12px;padding:0 12px;margin:10px 0}
+.gs-adjust summary{font-weight:600;overflow-wrap:anywhere}
+.gs-progress{font-size:11px;font-weight:600;letter-spacing:.035em;color:#addbff;margin-bottom:18px;gap:14px}
+.gs-progress div{flex:1;height:4px;border-radius:6px;background:#24445f}
+.gs-progress i{display:block;height:100%;background:linear-gradient(90deg,#287bff,#62ede1);border-radius:inherit}
+.gs-right nav [aria-current] b{box-shadow:0 0 0 5px #238cff27,0 3px 16px #008cff66;background:linear-gradient(135deg,#25acff,#1354dd)}
+.gs-starter span{color:#9cdbff;font-size:14px}
+.gs-starter button{padding:10px 15px;background:#1168cc}
+.gs-start{max-width:960px}
+.gs-start .gs-grid{grid-template-columns:repeat(auto-fit,minmax(min(210px,46%),1fr))}
+.gs-start canvas{border-bottom:1px solid #324560}
+.gs-panel{background:linear-gradient(140deg,#1e4d77,#102c49 75%);box-shadow:inset 0 1px #ffffff1a,0 16px 32px #03101f30}
+.gs-panel select{border:1px solid #416381;border-radius:10px;min-height:38px;padding-inline:10px;background:#092139;color:#ecf7ff}
+.gs-panel input[type=range]{accent-color:#57c7ff}
+.gs-panel h3{letter-spacing:.035em}
+.gs-panel button[aria-pressed=true]{border-color:#60d9ff;box-shadow:inset 0 0 0 1px #60d9ff}
+.gs-panel [aria-label="Trucker hat builder"] img{background:radial-gradient(ellipse,#2b4666,#122a41);border-radius:10px;padding:6px}
+.gs-tools button svg{color:#99deff}
+.gs-tools button:first-child svg{color:white}
+.gs-preview{box-shadow:0 12px 45px #02081160,0 0 0 1px #315376}
+@media(max-width:800px){
+.gs-left:has(.gs-object) .gs-preview canvas{max-width:calc(24svh * 1.4545)}
+.gs-object{gap:1px}
+.gs-object button{padding:0 6px;min-width:34px}
+.gs-progress{margin-bottom:12px;font-size:10px}
+.gs-tools{gap:5px}
+.gs-panel select{min-width:0}
+.gs-start .gs-grid span{font-size:13px;overflow-wrap:anywhere}
+}

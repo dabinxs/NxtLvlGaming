@@ -2,7 +2,11 @@
 // Includes real local patch assets + SVG die-cut patch backing frames & accessories
 // while keeping prices null until confirmed supplier pricing is provided.
 
-const svgDataUri = (svg) => `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
+// Canvas source cropping needs intrinsic dimensions, especially for long chains.
+const svgDataUri = svg => {
+  const sized = svg.replace(/viewBox="0 0 (\d+) (\d+)"/, 'width="$1" height="$2" $&');
+  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(sized)}`;
+};
 
 const DIE_CUT_PATCH_FRAMES = [
   {
