@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { ArrowUpRight, ArrowLeft, Check, Camera, Upload, Type, Undo2, Sticker } from "lucide-react";
+import { ArrowUpRight, ArrowLeft, Check, Camera, Upload, Type, Undo2, Sticker, Redo2, Expand, CircleHelp, X, ChevronRight, RotateCcw, Download, SlidersHorizontal, Layers, Minus } from "lucide-react";
 import "./guidedStudio.css";
 
 // Step labels are independent from the existing editor's section names.
@@ -17,14 +17,49 @@ export const catalog = {
   "license-plate": ["License Plates", "license-plates", "Templates:Templates|Text:Text|Frame:Border & Frame,Mounting", "US states", "Custom background"],
 };
 
+const guides = {
+  "trucker-hats": ["Wearables", "Choose your colors, then tap a patch to place it. Switch views to decorate another side."],
+  "hats-beanies": ["Wearables", "Pick a cuff color. Upload a logo or add a sticker and drag it onto the cuff."],
+  "custom-socks": ["Wearables", "Choose both socks or just one. Add a photo, then use Multiply in Picture to adjust the repeat."],
+  "custom-bracelets": ["Jewelry", "Select a numbered bead or apply a color to all. Use Bead style to spell a name."],
+  "intention-bracelets": ["Jewelry", "Pick your cord and metal finish, then stamp a word on the plate."],
+  "stamped-rings": ["Jewelry", "Set the size and finish first. Add a separate message inside or outside."],
+  "pillow-dolls": ["Photo gifts", "Use Head cutout to trace a face. Choose an outfit and drag the face onto the doll."],
+  "sequence-pillows": ["Photo gifts", "Choose your sequins. Add a hidden photo or collage, then try the reveal."],
+  "plush-bags": ["Photo gifts", "Choose the bag shape, mix character parts, then add your patch or photo."],
+  "laser-keychains": ["Accessories", "Choose your material and shape. Personalize the front and back separately."],
+  "license-plate": ["Accessories", "Browse designs or search the state gallery. Tap the plate lettering to change it."],
+};
+
+function StudioDialog({ title, close, children }) {
+  const ref = React.useRef(null);
+  React.useEffect(() => {
+    const dialog = ref.current;
+    dialog.showModal();
+    return () => dialog.close();
+  }, []);
+  return <dialog className="gs-dialog" ref={ref} aria-label={title}
+    onCancel={e => { e.preventDefault(); close(); }}
+    onClick={e => { if (e.target === ref.current) close(); }}>
+    <section>
+      <div className="gs-row"><h2>{title}</h2><button aria-label="Close" onClick={close}><X size={20}/></button></div>
+      {children}
+    </section>
+  </dialog>;
+}
+
 export function ProductPicker({ choose, guest, ticket, track }) {
+  const [category, setCategory] = useState("All");
   return <main className="gs gs-picker">
+    <div className="gs-brand"><Layers size={18}/> Next Level <span>Design Studio</span></div>
     <h1>What are we making?</h1>
-    <p>Pick a product to get started.{guest && " One ticket per guest."}</p>
+    <p>Pick a product, choose a template and make it yours.{guest && " One ticket per guest."}</p>
     {ticket && <button className="gs-ticket" onClick={track}>Last ticket #{ticket.ticketNumber} · View live status</button>}
-    <div className="gs-grid">{Object.entries(catalog).map(([id, [title, image]]) =>
-      <button key={id} onClick={() => choose(id)}>
-        <img src={`/novelty-cards/${image}.webp`} alt="" />
+    <div className="gs-tabs gs-filter">{["All", ...new Set(Object.values(guides).map(g => g[0]))].map(label =>
+      <button key={label} aria-pressed={category===label} onClick={() => setCategory(label)}>{label}</button>)}</div>
+    <div className="gs-grid">{Object.entries(catalog).filter(([id]) => category==="All" || guides[id][0]===category).map(([id, [title, image]]) =>
+      <button key={id} onClick={() => { choose(id); window.scrollTo(0,0); }}>
+        <img src={id==="hats-beanies" ? "/novelty-templates/beanie-front.png" : `/novelty-cards/${image}.webp`} alt="" />
         <span>{title}<ArrowUpRight size={19}/></span>
       </button>)}</div>
   </main>;
@@ -39,7 +74,10 @@ export default function GuidedStudio({ id, back, reset, preview, views, apply, r
   steps.push({ label: "Review", tabs: [] });
   const [index, setIndex] = useState(-1);
   const [section, setSection] = useState(0);
-  const [preset, setPreset] = useState("");
+
+  const [dialog, open] = useState("");
+  const [progress, mark] = useState({});
+  const close = () => open("");
   const last = steps.length - 1;
   const current = steps[index];
   const tab = current?.tabs[section];
@@ -51,44 +89,91 @@ export default function GuidedStudio({ id, back, reset, preview, views, apply, r
     if (steps[i].tabs.length) tools.activate(steps[i].tabs[0]);
     window.scrollTo(0, 0);
   };
-  const start = (choice, label) => { apply(choice); setPreset(label); go(0); };
+  const advance = status => {
+    mark(previous => ({ ...previous, [index]: status }));
+    go(index+1);
+  };
+  const start = choice => { apply(choice); go(0); };
   const editing = index >= 0;
   const photo = !["stamped-rings","custom-bracelets","intention-bracelets","laser-keychains","sequence-pillows"].includes(id);
   return <main className="gs gs-studio">
+    {dialog && <StudioDialog close={close} title={{
+      leave: "Go back to products?", reset: "Start over?", help: "How to customize", zoom: "Design preview", send: "Send your design?"
+    }[dialog]}>
+      {dialog==="send" ? <>
+        <p>This will use your one ticket for the event. Check your {title.toLowerCase()} before sending.</p>
+        <div className="gs-actions">
+          <button onClick={close}>Keep editing</button>
+          <button className="gs-send" onClick={() => { close(); tools.send(); }}>Confirm and send</button>
+        </div>
+      </> : dialog==="zoom" ? <>
+        <canvas className="w-full" width={960} height={660} ref={node => { if (node) tools.preview(node); }}/>
+        <button className="gs-primary" onClick={tools.save}>Download preview</button>
+      </> : dialog==="help" ? <>
+        <p>{guides[id][1]}</p>
+        <p>Tap any step to jump to it. Skip leaves your current choices in place. You can revisit them before sending.</p>
+        <p>Save sketch downloads a picture. Send to queue creates your pickup ticket.</p>
+        <button className="gs-primary" onClick={close}>Got it</button>
+      </> : <>
+        <p>Your edits will be cleared. You can download a picture of this design first.</p>
+        <button className="gs-link" onClick={tools.save}><Download size={16}/> Save sketch</button>
+        <div className="gs-actions">
+          <button autoFocus onClick={close}>Keep editing</button>
+          <button className="gs-send" onClick={() => { close(); window.scrollTo(0,0); if (dialog==="leave") back(); else reset(); }}>
+            {dialog==="leave" ? "Leave design" : "Reset design"}
+          </button>
+        </div>
+      </>}
+    </StudioDialog>}
     <div className="gs-head">
-      <button disabled={busy} onClick={() => { if (!editing || window.confirm("Leave this design and choose another product?")) back(); }}><ArrowLeft size={16}/> Products</button>
+      <button disabled={busy} onClick={() => editing ? open("leave") : back()}><ArrowLeft size={16}/> Products</button>
       <strong>{title}</strong>
-      {editing ? <button disabled={busy} onClick={() => { if (window.confirm("Reset your design and choose a new template?")) reset(); }}>Reset</button> : <span/>}
+      {editing ? <button disabled={busy} onClick={() => open("reset")}><RotateCcw size={14}/> Reset</button> : <span/>}
     </div>
     {ticket && <button className="gs-ticket" onClick={showTicket}>Ticket #{ticket.ticketNumber} · View live status</button>}
     {!editing && <section className="gs-start">
-      <h1>Choose a template</h1><p>Start with a look you like. You can change it later.</p>
+      <h1>Choose a template</h1><p>{guides[id][1]}</p>
       <div className="gs-grid">{[first, second].map((name,i) =>
-        <button key={name} onClick={() => start(i+1, name)}>
+        <button key={name} onClick={() => start(i+1)}>
           <canvas width={480} height={330} className="w-full" ref={canvas => { if (canvas) tools.draw(canvas, i+1); }}/>
           <span>{name}<ArrowUpRight size={18}/></span>
         </button>)}</div>
-      <button className="gs-primary" onClick={() => start(0,"Custom")}>Create your own</button>
+      <button className="gs-primary" onClick={() => start(0)}>Create your own</button>
     </section>}
     <div className="gs-work" hidden={!editing}>
       <div className="gs-left">
         <div className="gs-preview">{preview}</div>
+        <div className="gs-bar">
+          <button aria-label="Undo" disabled={!tools.canUndo} onClick={tools.undo}><Undo2 size={17}/></button>
+          <button aria-label="Redo" disabled={!tools.canRedo} onClick={tools.redo}><Redo2 size={17}/></button>
+          <button onClick={() => open("help")}><CircleHelp size={16}/> How to</button>
+          <button aria-label="Expand preview" onClick={() => open("zoom")}><Expand size={16}/></button>
+        </div>
         <div className="gs-views">{views}</div>
       </div>
       {editing && <section className="gs-right">
         <nav aria-label="Customization steps">{steps.map(({label},i) =>
           <button key={label} aria-current={i===index ? "step" : undefined} onClick={() => go(i)}>
-            <b>{i<index ? <Check size={15}/> : i+1}</b>{label}
+            <b>{i===index || !progress[i] ? i+1 : progress[i]==="skip" ? <Minus size={15}/> : <Check size={15}/>}</b>{label}
           </button>)}</nav>
         {error && <p role="alert">{error}</p>}
         <div className="gs-panel" key={index}>
           {index===last ? <>
             <h2>Review your design</h2>
-            <p>{preset} · Check your design before sending.{guest && " You get one ticket."}</p>
+            <p>Check your design before sending.{guest && " You get one ticket."}</p>
+            <div className="gs-summary">
+              <strong>{title}</strong>
+              <p>{tools.summary.filter(Boolean).join(" · ")}</p>
+              <div className="gs-tabs">{steps.slice(0,last).map(({label},i) =>
+                <button key={label} disabled={busy} onClick={() => go(i)}>Edit {label.toLowerCase()}</button>)}</div>
+            </div>
             {review}
           </> : <>
+            <div className="gs-row gs-step"><h2>{current.label}</h2>
+              <button onClick={() => tools.advanced(tab)}><SlidersHorizontal size={15}/> Advanced Editor</button>
+            </div>
             {photo && <div className="gs-tools">
-              {[[Upload,"Upload",tools.upload],[Camera,"Camera",tools.camera],[Type,"Text",tools.text],[Sticker,"Stickers",tools.stickers],[Undo2,"Undo",tools.undo]].map(([Icon,label,fn]) =>
+              {[[Upload,"Upload",tools.upload],[Camera,"Camera",tools.camera],[Type,"Text",tools.text],[Sticker,"Stickers",tools.stickers],...(id==="pillow-dolls" ? [[Layers,"Cutout",tools.cutout]] : [])].map(([Icon,label,fn]) =>
                 <button key={label} onClick={fn}><Icon size={17}/>{label}</button>)}
             </div>}
             {current.tabs.length>1 && <div className="gs-tabs">{current.tabs.map((name,i) =>
@@ -98,17 +183,17 @@ export default function GuidedStudio({ id, back, reset, preview, views, apply, r
             {photo && <details><summary>More photo tools</summary>
               <div className="gs-tabs"><button onClick={tools.fuse}>Fuse two images</button>{tools.cutout && <button onClick={tools.cutout}>Head cutout</button>}</div>
             </details>}
-            <button className="gs-link" onClick={() => tools.advanced(tab)}>Advanced Editor</button>
+
           </>}
         </div>
         <div className="gs-actions">
           {index>0 && <button disabled={busy} onClick={() => go(index-1)}>Back</button>}
           {index<last ? <>
-            <button onClick={() => go(index+1)}>Skip step</button>
-            <button className="gs-primary" onClick={() => go(index+1)}>{index===last-1 ? "Review" : "Continue"}</button>
+            <button onClick={() => advance("skip")}>Skip step</button>
+            <button className="gs-primary" onClick={() => advance("done")}>{index===last-1 ? "Review" : "Continue"} <ChevronRight size={16}/></button>
           </> : <>
             <button disabled={busy} onClick={tools.save}>Save sketch</button>
-            <button disabled={busy} className="gs-send" onClick={tools.send}>{busy ? "Sending…" : "Send to queue"}</button>
+            <button disabled={busy} key="submit-job" className="gs-send" onClick={() => guest ? open("send") : tools.send()}>{busy ? "Sending…" : "Send to queue"}</button>
           </>}
         </div>
       </section>}

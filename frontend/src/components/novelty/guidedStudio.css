@@ -70,3 +70,70 @@ body:has(.gs) .cms-access-button{display:none}
 @media(min-width:801px){
   .gs-actions{position:sticky;bottom:0;z-index:33;background:#0f253b;padding:12px 0}
 }
+.gs-picker{background:radial-gradient(ellipse at 10% 0,#103255,transparent 52%),#05111c;padding-top:clamp(24px,4vw,56px)}
+.gs-brand,.gs-bar,.gs-row,.gs-row button,.gs-link,.gs-actions button,.gs-tools button{display:flex;gap:8px;align-items:center}
+.gs-brand{font-size:14px;font-weight:800;letter-spacing:.04em;margin-bottom:28px;color:#e7f6ff}
+.gs-brand svg{color:#54baff}
+.gs-brand span{border-left:1px solid #476481;padding-left:10px;font-weight:500;color:#a6c4de}
+.gs-picker h1{text-transform:none;font-size:clamp(26px,3.4vw,48px)}
+.gs-filter{margin:24px 0 12px}
+.gs-filter button{border-radius:32px;min-height:38px;font-size:13px;background:#11283f;border:1px solid #284961}
+.gs-grid button{transition:border-color .2s,background .2s;box-shadow:0 10px 20px #0002}
+.gs-grid button:hover{background:#163450}
+.gs-grid span svg{background:#203953;border-radius:50%;padding:4px;width:26px;height:26px}
+.gs-grid button:hover svg{background:#1472db;color:white}
+.gs-head{border-bottom:1px solid #213b53}
+.gs-head strong{font-size:16px}
+.gs-right{background:linear-gradient(155deg,#112d49,#0b1d31)}
+.gs-panel{border:1px solid #315575;background:linear-gradient(160deg,#1b446c,#113150)}
+.gs-left{padding:5%}
+.gs-preview{border:1px solid #233e57}
+.gs-bar{justify-content:center;margin:8px 0;gap:4px}
+.gs-bar button,.gs-row button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:40px;min-width:42px;border-radius:12px;font-size:13px;color:#d6eaff;background:#0e253c}
+.gs-bar button:nth-child(3){margin-left:auto;padding:0 14px}
+.gs-bar button:disabled{opacity:.4}
+.gs-row{justify-content:space-between}
+.gs-step{margin-bottom:14px}
+.gs-step button{padding:0 12px;background:#143659;color:#cae6ff}
+.gs-actions button,.gs-tools button{justify-content:center}
+.gs-tools button{border:1px solid #36638e;background:#133656}
+.gs-tools button:first-child{background:#1069c8;border-color:#288af0}
+.gs-actions{border-top:1px solid #ffffff15}
+.gs-actions .gs-primary{padding-inline:22px}
+.gs-right nav button:has(~ [aria-current]) b{background:#215383}
+.gs-dialog{width:min(92vw,500px);margin:auto;border:1px solid #365675;border-radius:22px;background:#102a44;color:white;box-shadow:0 25px 100px #0008}
+.gs-dialog:has(canvas){width:min(94vw,860px)}
+.gs-dialog section{padding:22px}
+.gs-dialog::backdrop{background:#020914ca;backdrop-filter:blur(6px)}
+.gs-dialog h2{font-size:20px;font-weight:700}
+.gs-dialog canvas{margin:18px 0;border-radius:14px}
+.gs-dialog .gs-actions{position:static;background:none;padding:16px 0 0}
+body:has(.gs-dialog[open]){overflow:hidden}
+@media(max-width:800px){
+.gs-left{padding:6px 12px}
+.gs-preview canvas{max-width:calc(29svh * 1.4545)}
+.gs-bar{margin:4px 0}
+.gs-views>div{margin-top:0}
+.gs-panel .gs-tools button{display:grid;font-size:12px}
+.gs-step h2{font-size:17px}
+.gs-head strong{font-size:14px}
+.gs-grid span{gap:4px}
+.gs-filter{gap:6px}
+.gs-filter button{font-size:12px;padding:8px 11px}
+.gs-right nav button{min-width:0}
+.gs-right nav button+button:before{top:16px}
+.gs-right nav b{width:32px;height:32px}
+}
+@media(max-width:380px){
+.gs-actions .gs-primary{padding-inline:6px}
+.gs-head{padding:6px 10px}
+.gs-head button{font-size:12px}
+.gs-step button{font-size:12px;padding:0 7px}
+}
+.gs-summary{padding:16px;background:#0c2945;border-radius:15px;margin-bottom:18px}
+.gs-summary .gs-tabs{margin:0}
+.gs-summary .gs-tabs button{font-size:12px;border:1px solid #335a80;padding:8px 12px;min-height:38px}
+.gs-grid img[src$="beanie-front.png"]{object-fit:contain;background:linear-gradient(145deg,#284874,#102439)}
+.gs-filter{flex-wrap:nowrap;overflow:auto;scrollbar-width:none}
+.gs-filter button{flex:none}
+@media(max-width:430px){.gs-filter{gap:4px}.gs-filter button{font-size:11px;padding:8px}}

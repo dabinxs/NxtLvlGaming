@@ -2734,8 +2734,12 @@ const BuildNovelty = ({ guided = false, demo = false, product, back, reset }) =>
     e.target.value = "";
 
     const reader = new FileReader();
+    const failed = () => setDesignError("Could not open this photo. Try a JPEG or PNG.");
+    reader.onerror = failed;
+    setDesignError("");
     reader.onload = (event) => {
       const img = new Image();
+      img.onerror = failed;
       img.onload = () => {
         const canvas = getActiveCanvas() || compactCanvasRef.current;
         if (!canvas) return;
@@ -2909,6 +2913,7 @@ const BuildNovelty = ({ guided = false, demo = false, product, back, reset }) =>
   };
 
   // Undo / Redo
+  const restoreSequence = useRef(0);
   const restoreHistorySnapshot = (index) => {
     const snapshot = historyRef.current[index];
     if (!snapshot) return;
@@ -2939,14 +2944,16 @@ const BuildNovelty = ({ guided = false, demo = false, product, back, reset }) =>
     const drawingCtx = drawingLayer.getContext("2d");
     drawingCtx.clearRect(0, 0, drawingLayer.width, drawingLayer.height);
     const drawingImage = new Image();
+    const request = ++restoreSequence.current;
     drawingImage.onload = () => {
+      if (request !== restoreSequence.current) return;
       drawingCtx.clearRect(0, 0, drawingLayer.width, drawingLayer.height);
       drawingCtx.drawImage(drawingImage, 0, 0, drawingLayer.width, drawingLayer.height);
-      redrawCanvas();
+      redrawCanvasLatestRef.current?.();
     };
     drawingImage.src = snapshot.drawing;
     setTimeout(() => {
-      skipNextHistoryCaptureRef.current = false;
+      if (request === restoreSequence.current) skipNextHistoryCaptureRef.current = false;
     }, 200);
   };
 
@@ -3926,15 +3933,21 @@ const BuildNovelty = ({ guided = false, demo = false, product, back, reset }) =>
     (sockTarget === "both" ? ["left", "right"] : [sockTarget]).forEach((side) => { next[side] = { ...next[side], ...updates }; });
     return next;
   });
+  const addSockPhoto = (src, name) => {
+    const img = new Image();
+    img.onload = () => {
+      updateSockPattern({ enabled: true, source: { name, imgObj: img } });
+      setDesignError("");
+    };
+    img.onerror = () => setDesignError("This photo could not be opened. Try a JPEG or PNG.");
+    img.src = src;
+  };
   const handleSockPatternUpload = (event) => {
     const file = event.target.files?.[0];
     if (!file) return;
     const reader = new FileReader();
-    reader.onload = () => {
-      const img = new Image();
-      img.onload = () => updateSockPattern({ enabled: true, source: { name: file.name, imgObj: img } });
-      img.src = reader.result;
-    };
+    reader.onload = () => addSockPhoto(reader.result, file.name);
+    reader.onerror = () => setDesignError("Unable to read this file. Choose another photo.");
     reader.readAsDataURL(file);
     event.target.value = "";
   };
@@ -4828,7 +4841,29 @@ const BuildNovelty = ({ guided = false, demo = false, product, back, reset }) =>
           camera: () => setShowCameraModal(true),
           stickers: () => setIsStickerPanelOpen(true),
           text: openStyleTextStudio,
+          summary: {
+            "trucker-hats": [hatColors.panel + " panel", hatColors.brim + " brim"],
+            "hats-beanies": [beanieColors.body + " body", beanieColors.cuff + " cuff"],
+            "custom-socks": [sockStyle, ...["left", "right"].map(side => {
+                const { body, cuff, heel, toe } = sockColors[side];
+                return (side === "left" ? "Left" : "Right") + ": " +
+                  (new Set([body, cuff, heel, toe]).size === 1 ? body : body + " body, " + cuff + " cuff, " + heel + " heel, " + toe + " toe");
+              }),
+              (sockPatterns.left.enabled || sockPatterns.right.enabled) && "Repeat pattern"],
+            "custom-bracelets": [braceletDesign.beads.length + " beads", braceletDesign.nameplate?.text],
+            "pillow-dolls": [pillowDollDesign.mode, pillowDollDesign.sizePreset],
+            "sequence-pillows": [sequinDesign.sequinColor, sequinDesign.shape, sequinDesign.size],
+            "intention-bracelets": [intentionDesign.shape, intentionDesign.finish, intentionDesign.word],
+            "laser-keychains": [keychainDesign.material, keychainDesign.shape, keychainDesign.size, keychainDesign.activeSide + " view"],
+            "stamped-rings": [ringDesign.metal, ringDesign.finish, "Size " + ringDesign.size],
+            "plush-bags": [plushBagDesign.style, plushBagDesign.color, plushBagDesign.material],
+            "license-plate": [plateDesign.category, plateDesign.category==="Modern US (50 States)" && plateDesign.usStateCode, plateDesign.main],
+          }[selectedProductId],
           undo: handleUndo,
+          redo: handleRedo,
+          canUndo: historyIndex > 0,
+          canRedo: historyIndex < history.length - 1,
+          preview: canvas => redrawCanvasOnTarget(canvas, false),
           cutout: showHeadCutout ? () => setShowHeadCutoutModal(true) : null,
           fuse: () => setShowImageFusionModal(true),
           clearError: () => setDesignError(""),
@@ -6060,7 +6095,7 @@ const BuildNovelty = ({ guided = false, demo = false, product, back, reset }) =>
       <CameraCaptureModal
         isOpen={showCameraModal}
         onClose={() => setShowCameraModal(false)}
-        onCapturePhoto={handleAddDataUrlImageToCanvas}
+        onCapturePhoto={guided && !isFullSketchMode && selectedProductId === "custom-socks" ? addSockPhoto : handleAddDataUrlImageToCanvas}
       />
       <EdgeSmootherModal
         isOpen={showEdgeSmootherModal}
