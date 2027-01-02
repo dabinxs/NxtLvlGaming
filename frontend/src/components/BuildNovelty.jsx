@@ -1,4 +1,6 @@
 import "./novelty/mobileStudio.css";
+import { ticketAllowance } from "./novelty/ticketAllowance";
+import GuidedStudio, { ProductPicker } from "./novelty/GuidedStudio";
 import React, { useState, useRef, useEffect, useCallback } from "react";
 import { useSearchParams, useNavigate } from "react-router-dom";
 import {
@@ -1272,12 +1274,12 @@ const drawSockCustomization = (ctx, image, bounds, view, colors, patterns, style
   ctx.drawImage(off, bounds.x, bounds.y, bounds.width, bounds.height);
 };
 
-const BuildNovelty = () => {
+const BuildNovelty = ({ guided = false, demo = false, product, back, reset }) => {
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
 
   // Selected novelty product state
-  const selectedIdFromUrl = searchParams.get("product");
+  const selectedIdFromUrl = product || searchParams.get("product");
   const [selectedProductId, setSelectedProductId] = useState(
     selectedIdFromUrl || "trucker-hats"
   );
@@ -1307,7 +1309,7 @@ const BuildNovelty = () => {
   const [showPhoneBridgeModal, setShowPhoneBridgeModal] = useState(false);
   const [kioskPinPrompt, setKioskPinPrompt] = useState({ open: false, mode: "unlock", onApproved: null });
   const [showQRModal, setShowQRModal] = useState(false);
-  const [queuedTicketJob, setQueuedTicketJob] = useState(null);
+  const [queuedTicketJob, setQueuedTicketJob] = useState(() => guided ? lastTicket(demo) : null);
   const [showGuestTicketModal, setShowGuestTicketModal] = useState(false);
   const [isSendingToPrinter, setIsSendingToPrinter] = useState(false);
   const [waitingQueueCount, setWaitingQueueCount] = useState(() => loadLocalPrintQueue().filter((j) => j.status !== "printed").length);
@@ -1583,7 +1585,7 @@ const BuildNovelty = () => {
   };
 
   useEffect(() => {
-    const productParam = searchParams.get("product");
+    const productParam = product || searchParams.get("product");
     const nextProductId = NOVELTY_PRODUCTS.some((product) => product.id === productParam)
       ? productParam
       : NOVELTY_PRODUCTS[0].id;
@@ -1612,7 +1614,7 @@ const BuildNovelty = () => {
       setSelectedProductId(nextProductId);
       setActiveView("front");
     }
-  }, [resetProductDesign, searchParams, selectedProductId]);
+  }, [resetProductDesign, searchParams, selectedProductId, product]);
 
   // Set default style selections when product changes
   useEffect(() => {
@@ -1818,7 +1820,7 @@ const BuildNovelty = () => {
 
   // Redraw Canvas (called whenever layers, tool, or view changes)
   const redrawCanvasOnTarget = useCallback(
-    (canvas, includeSelection = true, forPrintProduction = false, designOnly = false) => {
+    (canvas, includeSelection = true, forPrintProduction = false, designOnly = false, starter = {}) => {
       if (!canvas) return;
       let ctx = canvas.getContext("2d");
       const w = 640;
@@ -1864,17 +1866,17 @@ const BuildNovelty = () => {
           designHeight *= dollBodySize.height / DEFAULT_DOLL_BODY_SIZE.height;
         }
         if (selectedProductId === "license-plate") {
-          const ratio = getPlateRatio(plateDesign);
+          const ratio = getPlateRatio((starter.plateDesign || plateDesign));
           designWidth = Math.min(w * 0.86, h * 0.82 * ratio);
           designHeight = designWidth / ratio;
         }
         if (selectedProductId === "sequence-pillows") {
-          const bounds = getSequinPillowBounds(w, h, productTemplateImg, sequinDesign);
+          const bounds = getSequinPillowBounds(w, h, productTemplateImg, (starter.sequinDesign || sequinDesign));
           designWidth = bounds.width;
           designHeight = bounds.height;
         }
         if (selectedProductId === "intention-bracelets") {
-          const bounds = getIntentionBraceletBounds({ x: 0, y: 0, width: designWidth, height: designHeight }, intentionDesign.size);
+          const bounds = getIntentionBraceletBounds({ x: 0, y: 0, width: designWidth, height: designHeight }, (starter.intentionDesign || intentionDesign).size);
           designWidth = bounds.width;
           designHeight = bounds.height;
         }
@@ -1905,17 +1907,17 @@ const BuildNovelty = () => {
           drawH *= dollBodySize.height / DEFAULT_DOLL_BODY_SIZE.height;
         }
         if (selectedProductId === "license-plate") {
-          const ratio = getPlateRatio(plateDesign);
+          const ratio = getPlateRatio((starter.plateDesign || plateDesign));
           drawW = Math.min(w * .86, h * .82 * ratio);
           drawH = drawW / ratio;
         }
         if (selectedProductId === "sequence-pillows") {
-          const sequinBounds = getSequinPillowBounds(w, h, productTemplateImg, sequinDesign);
+          const sequinBounds = getSequinPillowBounds(w, h, productTemplateImg, (starter.sequinDesign || sequinDesign));
           drawW = sequinBounds.width;
           drawH = sequinBounds.height;
         }
         if (selectedProductId === "intention-bracelets") {
-          const intentionBounds = getIntentionBraceletBounds({ x: 0, y: 0, width: drawW, height: drawH }, intentionDesign.size);
+          const intentionBounds = getIntentionBraceletBounds({ x: 0, y: 0, width: drawW, height: drawH }, (starter.intentionDesign || intentionDesign).size);
           drawW = intentionBounds.width;
           drawH = intentionBounds.height;
         }
@@ -1924,19 +1926,19 @@ const BuildNovelty = () => {
         productBounds = { x: drawX, y: drawY, width: drawW, height: drawH };
 
         if (selectedProductId === "custom-socks" && sockSheetConfig.sheetMode) {
-          productBounds = drawSockLegalPatternSheet(ctx, w, h, sockColors, sockPatterns, sockSheetConfig);
+          productBounds = drawSockLegalPatternSheet(ctx, w, h, (starter.sockColors || sockColors), sockPatterns, sockSheetConfig);
         } else {
-          if (selectedProductId === "sequence-pillows") drawSequinPillow(ctx, productTemplateImg, productBounds, forPrintProduction ? { ...sequinDesign, revealMode: "revealed" } : sequinDesign, activeView);
-          else if (selectedProductId === "pillow-dolls") drawPillowDollCustomization(ctx, productTemplateImg, productBounds, forPrintProduction ? { ...pillowDollDesign, showCutStitchGuide: false } : pillowDollDesign, activeView);
-          else if (selectedProductId === "intention-bracelets") drawIntentionBracelet(ctx, productTemplateImg, productBounds, intentionDesign, activeView);
-          else if (selectedProductId === "laser-keychains") drawKeychain(ctx, productTemplateImg, productBounds, keychainDesign, keychainPhotoImages[keychainDesign.activeSide.toLowerCase()]);
-          else if (selectedProductId === "stamped-rings") drawRing(ctx, productTemplateImg, productBounds, forPrintProduction ? { ...ringDesign, magnifyPreview: false } : ringDesign);
-          else if (selectedProductId === "plush-bags") drawPlushBag(ctx, productTemplateImg, productBounds, plushBagDesign, plushArtImage);
-          else if (selectedProductId === "license-plate") drawLicensePlate(ctx, productTemplateImg, productBounds, plateDesign, { forPrintProduction, activeTextKey: includeSelection && !advancedProductPreview ? activePlateTextKey : null, hoveredTextKey: includeSelection && !advancedProductPreview ? hoveredPlateTextKey : null });
-          else if (selectedProductId === "trucker-hats") drawHatColors(ctx, productTemplateImg, productBounds, activeView, hatColors);
-          else if (selectedProductId === "hats-beanies") drawBeanieColors(ctx, productTemplateImg, productBounds, beanieColors);
-          else if (selectedProductId === "custom-socks") drawSockCustomization(ctx, displayTemplate, productBounds, activeView, sockColors, sockPatterns, sockStyle);
-          else if (selectedProductId === "custom-bracelets") drawBraceletCustomization(ctx, productTemplateImg, productBounds, activeView, braceletDesign);
+          if (selectedProductId === "sequence-pillows") drawSequinPillow(ctx, productTemplateImg, productBounds, forPrintProduction ? { ...sequinDesign, revealMode: "revealed" } : (starter.sequinDesign || sequinDesign), activeView);
+          else if (selectedProductId === "pillow-dolls") drawPillowDollCustomization(ctx, productTemplateImg, productBounds, forPrintProduction ? { ...pillowDollDesign, showCutStitchGuide: false } : (starter.pillowDollDesign || pillowDollDesign), activeView);
+          else if (selectedProductId === "intention-bracelets") drawIntentionBracelet(ctx, productTemplateImg, productBounds, (starter.intentionDesign || intentionDesign), activeView);
+          else if (selectedProductId === "laser-keychains") drawKeychain(ctx, productTemplateImg, productBounds, (starter.keychainDesign || keychainDesign), keychainPhotoImages[(starter.keychainDesign || keychainDesign).activeSide.toLowerCase()]);
+          else if (selectedProductId === "stamped-rings") drawRing(ctx, productTemplateImg, productBounds, forPrintProduction ? { ...ringDesign, magnifyPreview: false } : (starter.ringDesign || ringDesign));
+          else if (selectedProductId === "plush-bags") drawPlushBag(ctx, productTemplateImg, productBounds, (starter.plushBagDesign || plushBagDesign), plushArtImage);
+          else if (selectedProductId === "license-plate") drawLicensePlate(ctx, productTemplateImg, productBounds, (starter.plateDesign || plateDesign), { forPrintProduction, activeTextKey: includeSelection && !advancedProductPreview ? activePlateTextKey : null, hoveredTextKey: includeSelection && !advancedProductPreview ? hoveredPlateTextKey : null });
+          else if (selectedProductId === "trucker-hats") drawHatColors(ctx, productTemplateImg, productBounds, activeView, (starter.hatColors || hatColors));
+          else if (selectedProductId === "hats-beanies") drawBeanieColors(ctx, productTemplateImg, productBounds, (starter.beanieColors || beanieColors));
+          else if (selectedProductId === "custom-socks") drawSockCustomization(ctx, displayTemplate, productBounds, activeView, (starter.sockColors || sockColors), sockPatterns, sockStyle);
+          else if (selectedProductId === "custom-bracelets") drawBraceletCustomization(ctx, productTemplateImg, productBounds, activeView, (starter.braceletDesign || braceletDesign));
           else ctx.drawImage(displayTemplate, drawX, drawY, drawW, drawH);
         }
         ctx.restore();
@@ -3044,65 +3046,63 @@ const BuildNovelty = () => {
   };
 
   // Cross-device Limited (1/Guest) & Per-Ticket Unlock Validator
+  const reserveTicket = () => ticketAllowance({
+    demo, guest: isGuestQrMode, limited: kioskLimitMode === "limited",
+    signals: fetchLatestKioskSignals,
+    previous: () => (isGuestQrMode && lastTicket(false)?.ticketNumber) || localStorage.getItem(LAST_GUEST_TICKET_KEY),
+    deny: setDesignError,
+  });
+
   const checkAndConsumeGuestCreationQuota = async () => {
-    if (kioskLimitMode !== "limited") return true;
-    const { latestEpoch, unlockedTickets } = await fetchLatestKioskSignals();
-    const epochKey = String(latestEpoch || "default");
-    if (localStorage.getItem("nxtlvl-guest-created-in-epoch") === epochKey) {
-      const myLastTicket = localStorage.getItem(LAST_GUEST_TICKET_KEY);
-      if (
-        myLastTicket &&
-        unlockedTickets.has(String(myLastTicket)) &&
-        localStorage.getItem(`nxtlvl-ticket-unlock-used-${myLastTicket}`) !== "1"
-      ) {
-        localStorage.setItem(`nxtlvl-ticket-unlock-used-${myLastTicket}`, "1");
-        return true;
-      }
-      setDesignError(
-        `Limited Event Mode: 1 creation per guest${myLastTicket ? ` (Your Ticket #${myLastTicket})` : ""}. Ask the Print Station operator to unlock another creation.`
-      );
-      return false;
-    }
-    localStorage.setItem("nxtlvl-guest-created-in-epoch", epochKey);
+    const commit = await reserveTicket();
+    if (!commit) return false;
+    commit();
     return true;
   };
 
   // 1-Click Send to Printer Queue (/print-station & /thank-you Ticket # workflow)
+  const sendingRef = useRef(false);
   const handleSendToPrinterQueue = async () => {
-    let url = exportCleanDesignDataUrl(true, true);
-    if (!url && selectedProductId !== "license-plate") {
-      url = exportCleanDesignDataUrl(true, false);
-    }
-    if (!url) {
-      setDesignError("Add text, a photo, drawing, or sticker first before sending to the printer queue.");
-      return;
-    }
-    const allowed = await checkAndConsumeGuestCreationQuota();
-    if (!allowed) return;
+    if (sendingRef.current) return;
+    sendingRef.current = true;
     setIsSendingToPrinter(true);
     setDesignError("");
     try {
-      const job = await enqueueNoveltyPrintJob({
-        imageDataUrl: url,
-        productId: selectedProduct.id,
-        productTitle: selectedProduct.title,
-        title: designTitle.trim() || undefined,
-        mirror: selectedProductId === "custom-socks" ? sockSheetConfig.mirrorMode : false,
-        notes: description,
-      });
-      saveDesignToLocalGallery({
-        id: job.id,
-        imageDataUrl: url,
-        imageUrl: job.imageUrl,
-        productId: selectedProduct.id,
-        productTitle: selectedProduct.title,
-        title: job.title,
-      });
-      const count = await fetchCrossDeviceWaitingQueueCount();
-      setWaitingQueueCount(count);
-      setQueuedTicketJob(job);
-      setShowGuestTicketModal(true);
+      const send = async () => {
+        const commit = await reserveTicket();
+        if (!commit) return;
+        const job = await enqueueNoveltyPrintJob({
+          imageDataUrl: url,
+          productId: selectedProduct.id,
+          productTitle: selectedProduct.title,
+          title: designTitle.trim() || undefined,
+          mirror: selectedProductId === "custom-socks" && sockSheetConfig.mirrorMode,
+          notes: description,
+          requireRemote: guided,
+        });
+        setQueuedTicketJob(job);
+        setShowGuestTicketModal(true);
+        commit();
+        if (guided) {
+          const { id, ticketNumber, productTitle, status } = job;
+          localStorage.setItem(ticketKey(demo), JSON.stringify({ id, ticketNumber, productTitle, status }));
+        }
+        saveDesignToLocalGallery({ id: job.id, imageDataUrl: url, imageUrl: job.imageUrl,
+          productId: selectedProduct.id, productTitle: selectedProduct.title, title: job.title });
+        if (!guided) setWaitingQueueCount(await fetchCrossDeviceWaitingQueueCount());
+      };
+      let url = exportCleanDesignDataUrl(true, true);
+      if (!url && selectedProductId !== "license-plate") url = exportCleanDesignDataUrl(true, false);
+      if (!url) {
+        setDesignError("Add text or artwork before sending your design.");
+        return;
+      }
+      if (isGuestQrMode && navigator.locks) await navigator.locks.request("novelty-ticket", send);
+      else await send();
+    } catch (error) {
+      setDesignError("Could not confirm delivery. Check your connection or ask the print station for help.");
     } finally {
+      sendingRef.current = false;
       setIsSendingToPrinter(false);
     }
   };
@@ -3852,15 +3852,20 @@ const BuildNovelty = () => {
 
   const renderProductViewControls = () => {
     if (selectedProductId === "license-plate") return null;
-    const isTwoViewProduct = ["pillow-dolls", "sequence-pillows", "intention-bracelets"].includes(selectedProductId);
+    const keychain = selectedProductId === "laser-keychains";
+    const isTwoViewProduct = keychain || ["pillow-dolls", "sequence-pillows", "intention-bracelets"].includes(selectedProductId);
     const views = isTwoViewProduct
       ? [["front", "Front"], ["back", "Back"]]
       : ["trucker-hats", "hats-beanies", "custom-socks", "custom-bracelets"].includes(selectedProductId)
         ? [["front", "Front"], ["right", "Right"], ["back", "Back"], ["left", "Left"]]
         : [["front", "Front"], ["side", "Side"], ["back", "Back"]];
-    const currentViewKey = isTwoViewProduct ? normalizePillowDollView(activeView) : activeView;
+    const currentViewKey = keychain ? keychainDesign.activeSide.toLowerCase() : isTwoViewProduct ? normalizePillowDollView(activeView) : activeView;
+    const selectView = view => {
+      if (keychain) setKeychainDesign(current => ({ ...current, activeSide: view === "back" ? "Back" : "Front" }));
+      setActiveView(view);
+    };
     return <div className="absolute bottom-2.5 sm:bottom-3 left-1/2 z-30 flex max-w-[calc(100%-16px)] -translate-x-1/2 items-center gap-0.5 sm:gap-1 rounded-full border border-[#168fff]/35 bg-[#061426]/95 p-1 sm:p-1.5 shadow-[0_8px_24px_rgba(0,0,0,0.45)] backdrop-blur-md" role="group" aria-label={`${selectedProduct.title} view`}>
-      {views.map(([view, label]) => <button key={view} type="button" onClick={() => setActiveView(view)} aria-pressed={currentViewKey === view} className={`whitespace-nowrap rounded-full px-2.5 sm:px-3.5 py-1.5 text-[10px] font-bold uppercase tracking-wide transition-colors ${currentViewKey === view ? "bg-[#087fc4] text-white shadow-[0_0_12px_rgba(0,153,255,0.25)]" : "text-white/65 hover:bg-white/10 hover:text-white"}`}>{label}</button>)}
+      {views.map(([view, label]) => <button key={view} type="button" onClick={() => selectView(view)} aria-pressed={currentViewKey === view} className={`whitespace-nowrap rounded-full px-2.5 sm:px-3.5 py-1.5 text-[10px] font-bold uppercase tracking-wide transition-colors ${currentViewKey === view ? "bg-[#087fc4] text-white shadow-[0_0_12px_rgba(0,153,255,0.25)]" : "text-white/65 hover:bg-white/10 hover:text-white"}`}>{label}</button>)}
   </div>;
   };
 
@@ -4285,8 +4290,46 @@ const BuildNovelty = () => {
     </div>;
   };
 
-  const renderStyleTabPanel = () => {
-    const tab = activeStyleTab;
+  // The gallery and the editable canvas use the same product renderers.
+  const starterFor = choice => {
+    const first = choice === 1;
+    const color = first ? "Red" : "Black";
+    const metal = first ? "Gold" : "Black";
+    const pair = { ...DEFAULT_SOCK_COLORS, cuff: color, toe: color, heel: color };
+    switch (selectedProductId) {
+      case "trucker-hats": return { hatColors: { ...DEFAULT_HAT_COLORS, mesh: color, brim: color, strap: color, panel: first ? "White" : "Black" } };
+      case "hats-beanies": return { beanieColors: { ...DEFAULT_BEANIE_COLORS, cuff: color } };
+      case "custom-socks": return { sockColors: { left: pair, right: { ...pair } } };
+      case "custom-bracelets": return { braceletDesign: { ...braceletDesign, beads: braceletDesign.beads.map((b,i) => i%2 ? b : { ...b, color }) } };
+      case "pillow-dolls": return { pillowDollDesign: { ...pillowDollDesign, mode: first ? "wardrobe" : "mascot" } };
+      case "sequence-pillows": return { sequinDesign: { ...sequinDesign, sequinColor: metal } };
+      case "intention-bracelets": return { intentionDesign: { ...intentionDesign, leftCord: color, rightCord: color } };
+      case "laser-keychains": return { keychainDesign: { ...keychainDesign, shape: first ? "Heart" : "Circle" } };
+      case "stamped-rings": return { ringDesign: { ...ringDesign, metal } };
+      case "plush-bags": return { plushBagDesign: { ...plushBagDesign, color } };
+      case "license-plate": return { plateDesign: { ...plateDesign, category: first ? "Modern US (50 States)" : "Custom / Blank" } };
+      default: return {};
+    }
+  };
+  const applyStarter = choice => {
+    if (!choice) return;
+    const setters = {
+      hatColors: setHatColors,
+      beanieColors: setBeanieColors,
+      sockColors: setSockColors,
+      braceletDesign: setBraceletDesign,
+      pillowDollDesign: setPillowDollDesign,
+      sequinDesign: setSequinDesign,
+      intentionDesign: setIntentionDesign,
+      keychainDesign: setKeychainDesign,
+      ringDesign: setRingDesign,
+      plushBagDesign: setPlushBagDesign,
+      plateDesign: setPlateDesign,
+    };
+    Object.entries(starterFor(choice)).forEach(([name,value]) => setters[name](value));
+  };
+
+  const renderStyleTabPanel = (tab = activeStyleTab) => {
     let content = null;
     if (selectedProductId === "trucker-hats") {
       if (tab === "Hat Color") content = renderHatColorControls();
@@ -4515,7 +4558,7 @@ const BuildNovelty = () => {
   return (
     <div className="min-h-screen bg-[#040c17] text-white font-sans selection:bg-[#0099FF] selection:text-white flex flex-col justify-between">
       {/* Dedicated compact studio app bar (no marketing header or overlapping bottom mobile dock) */}
-      <header className="sticky top-0 z-50 border-b border-white/10 bg-[#061426]/95 backdrop-blur-md">
+      {!guided && <header className="sticky top-0 z-50 border-b border-white/10 bg-[#061426]/95 backdrop-blur-md">
         <div className="mx-auto flex h-14 max-w-[1520px] items-center justify-between gap-2 px-3 sm:px-6 lg:px-10">
           <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
             <a
@@ -4732,7 +4775,7 @@ const BuildNovelty = () => {
             )}
           </div>
         )}
-      </header>
+      </header>}
 
       {/* Hidden File Inputs */}
       <input
@@ -4751,6 +4794,55 @@ const BuildNovelty = () => {
       />
       <input type="file" ref={sockPatternInputRef} onChange={handleSockPatternUpload} accept="image/png,image/jpeg,image/webp" className="hidden" aria-label="Upload sock pattern image" />
 
+      {guided ? <GuidedStudio
+        id={selectedProductId} guest={!demo} back={back} reset={reset}
+        preview={<>{renderPlateCanvasOverlayBanner()}
+                <canvas
+                  ref={compactCanvasRef}
+                  width={640}
+                  height={440}
+                  onPointerDown={advancedProductPreview ? startSurfaceDrag : (e) => startDrawing(e, compactCanvasRef)}
+                  onPointerMove={advancedProductPreview ? moveSurfaceArtwork : (e) => draw(e, compactCanvasRef)}
+                  onPointerUp={advancedProductPreview ? stopSurfaceDrag : stopDrawing}
+                  onPointerCancel={advancedProductPreview ? stopSurfaceDrag : stopDrawing}
+                  onPointerLeave={() => { if (hoveredPlateTextKey) setHoveredPlateTextKey(null); }}
+                  className="cursor-move" />
+        </>}
+        views={renderProductViewControls()}
+        apply={applyStarter}
+        renderPanel={renderStyleTabPanel}
+        adjustment={selectedDesignObject && renderObjectControls("compact")}
+        error={designError}
+        busy={isSendingToPrinter}
+        ticket={queuedTicketJob}
+        showTicket={() => setShowGuestTicketModal(true)}
+        review={<>
+          {selectedProductId === "trucker-hats" && renderTruckerHatBuilder("review")}
+          <label>Special instructions (optional)
+            <textarea rows={3} value={description} onChange={e => setDescription(e.target.value)} />
+          </label>
+        </>}
+        tools={{
+          draw: (canvas, choice) => redrawCanvasOnTarget(canvas, false, false, false, starterFor(choice)),
+          upload: () => selectedProductId === "custom-socks" ? sockPatternInputRef.current?.click() : fileInputRef.current?.click(),
+          camera: () => setShowCameraModal(true),
+          stickers: () => setIsStickerPanelOpen(true),
+          text: openStyleTextStudio,
+          undo: handleUndo,
+          cutout: showHeadCutout ? () => setShowHeadCutoutModal(true) : null,
+          fuse: () => setShowImageFusionModal(true),
+          clearError: () => setDesignError(""),
+          activate: togglePill,
+          advanced: tab => { setActiveStyleTab(tab); setFullSketchMobileTab("tools"); setIsFullSketchMode(true); },
+          save: () => {
+            const link = document.createElement("a");
+            link.download = selectedProductId + ".png";
+            link.href = exportCleanDesignDataUrl(false);
+            link.click();
+          },
+          send: handleSendToPrinterQueue,
+        }}
+      /> :
       <main className="pt-4 sm:pt-6 pb-20 lg:pb-16 px-3.5 sm:px-6 lg:px-10 max-w-[1520px] mx-auto w-full flex-1 overflow-x-clip">
 
         {/* Visible Studio Alert / Kiosk Status Banner (never hidden below the fold) */}
@@ -5448,9 +5540,9 @@ const BuildNovelty = () => {
             </div>
           </div>
         </div>
-      </main>
+      </main>}
 
-      {/* ================= DEDICATED FULL SKETCH STUDIO MODE OVERLAY ================= */}
+      {/* ================= DEDICATED {guided ? "ADVANCED EDITOR" : "FULL SKETCH STUDIO"} MODE OVERLAY ================= */}
       {isFullSketchMode && (
         <div className="novelty-workspace fixed inset-0 z-[80] flex h-dvh min-h-0 flex-col overflow-hidden bg-[#040c17] text-white animate-in fade-in duration-200">
           
@@ -5506,23 +5598,23 @@ const BuildNovelty = () => {
                 <Trash2 className="h-4 w-4" />
               </button>
 
-              <button
+              {!guided && <button
                 type="button"
-                onClick={handleOpenPostDesignEditor}
+                onClick={ handleOpenPostDesignEditor }
                 className="hidden lg:inline-flex items-center gap-1.5 rounded-full border border-emerald-400/40 bg-emerald-500/15 px-4 py-2 text-xs font-bold uppercase tracking-wider text-emerald-200 hover:bg-emerald-500/25"
               >
                 <Printer className="h-3.5 w-3.5" />
                 <span>Edit &amp; Print</span>
-              </button>
+              </button>}
 
-              <button
+              {!guided && <button
                 type="button"
-                onClick={handleSendToPrinterQueue}
+                onClick={ handleSendToPrinterQueue }
                 className="hidden lg:inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-amber-500 to-orange-600 px-4 py-2 text-xs font-bold uppercase tracking-wider text-white hover:brightness-110"
               >
                 <Printer className="h-3.5 w-3.5" />
                 <span>Send to Queue</span>
-              </button>
+              </button>}
 
               <button
                 onClick={() => setIsFullSketchMode(false)}
@@ -5669,14 +5761,14 @@ const BuildNovelty = () => {
                   <ImageIcon className="h-4 w-4 text-[#0099FF]" />
                   <span>Library &amp; Stencils</span>
                 </button>
-                <button
+                {!guided && <button
                   type="button"
-                  onClick={() => setShowQRModal(true)}
+                  onClick={ () => setShowQRModal(true) }
                   className="w-full flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/5 p-2.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-white/10"
                 >
                   <QrCode className="h-4 w-4 text-[#0099FF]" />
                   <span>QR Decal &amp; Poster</span>
-                </button>
+                </button>}
                 {showHeadCutout && <button
                   type="button"
                   onClick={() => setShowHeadCutoutModal(true)}
@@ -5853,23 +5945,23 @@ const BuildNovelty = () => {
           {/* MOBILE STICKY ACTION BAR INSIDE FULL STUDIO (send to printer / edit without leaving editor) */}
           {designError && <p role="alert" className="lg:hidden shrink-0 bg-[#061426] px-3 pt-2 text-xs text-amber-200">{designError}</p>}
           <div className="lg:hidden shrink-0 border-t border-white/10 bg-[#061426] px-3 py-2.5 flex items-center gap-2">
-            <button
+            {!guided && <button
               type="button"
               disabled={isSendingToPrinter}
-              onClick={handleSendToPrinterQueue}
+              onClick={ handleSendToPrinterQueue }
               className="flex-1 inline-flex h-10 items-center justify-center gap-1.5 rounded-full bg-gradient-to-r from-amber-500 to-orange-600 px-3 text-[11px] font-extrabold uppercase tracking-wider text-white shadow-[0_0_16px_rgba(245,158,11,0.35)] disabled:opacity-40"
             >
               <Printer className="h-3.5 w-3.5 shrink-0" />
               <span>{isSendingToPrinter ? "Sending…" : "Send to Printer"}</span>
-            </button>
-            <button
+            </button>}
+            {!guided && <button
               type="button"
-              onClick={handleOpenPostDesignEditor}
+              onClick={ handleOpenPostDesignEditor }
               className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-full border border-emerald-400/45 bg-emerald-500/15 px-3.5 text-[11px] font-bold uppercase tracking-wider text-emerald-200"
             >
               <SlidersHorizontal className="h-3.5 w-3.5" />
               <span>Edit/Print</span>
-            </button>
+            </button>}
           </div>
         </div>
       )}
@@ -6117,9 +6209,30 @@ const BuildNovelty = () => {
         onAddQrToCanvas={handleAddDataUrlImageToCanvas}
       />
 
-      <Footer />
+      {!guided && <Footer />}
     </div>
   );
 };
 
-export default BuildNovelty;
+const ticketKey = demo => demo ? "nxtlvl-demo-ticket" : "nxtlvl-guided-ticket";
+function lastTicket(demo) {
+  try { return JSON.parse(localStorage.getItem(ticketKey(demo))); }
+  catch { return null; }
+}
+
+export default function StudioEntry({ demo = false }) {
+  const [params] = useSearchParams();
+  const [product, choose] = useState(null);
+  const [revision, restart] = useState(0);
+  const [tracking, setTracking] = useState(false);
+  if (!demo && params.get("guest") !== "1") return <BuildNovelty />;
+  if (!product) {
+    const previous = lastTicket(demo);
+    return <>
+      <ProductPicker choose={choose} guest={!demo} ticket={previous} track={() => setTracking(true)} />
+      {tracking && <GuestTicketModal isOpen onClose={() => setTracking(false)} job={previous} />}
+    </>;
+  }
+  return <BuildNovelty key={product + revision} product={product} guided demo={demo}
+    back={() => choose(null)} reset={() => restart(n => n + 1)} />;
+}

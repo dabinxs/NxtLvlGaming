@@ -6,7 +6,7 @@ import Footer from "./Footer";
 import Navbar from "./Navbar";
 import "./NoveltyAccess.css";
 
-const NOVELTY_CUSTOMIZATION_SITE = "https://nextleveltattoos.org";
+const Studio = React.lazy(() => import("./BuildNovelty"));
 
 const NoveltyAccess = () => {
   const [email, setEmail] = useState("");
@@ -116,9 +116,7 @@ const NoveltyAccess = () => {
     return () => window.clearInterval(timer);
   }, [status, checkAccess, quickSessionToken]);
 
-  useEffect(() => {
-    if (status === "allowed") window.location.replace(NOVELTY_CUSTOMIZATION_SITE);
-  }, [status]);
+
 
   const authenticate = async (event) => {
     event.preventDefault();
@@ -178,7 +176,7 @@ const NoveltyAccess = () => {
   };
 
   if (status === "checking") return <div className="novelty-access-loading">Checking studio access…</div>;
-  if (status === "allowed") return <div className="novelty-access-loading">Access confirmed. Redirecting to the customization site…</div>;
+  if (status === "allowed") return <React.Suspense fallback={<div className="novelty-access-loading">Opening studio…</div>}><Studio demo /></React.Suspense>;
 
   return (
     <div className="novelty-access-page">

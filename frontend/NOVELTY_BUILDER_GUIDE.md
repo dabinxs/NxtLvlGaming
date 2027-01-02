@@ -2,7 +2,10 @@
 
 ## Entry and navigation
 
-- `App.js` mounts `BuildNovelty` at `/admin/build-novelty`. `/build` and `/build-novelty` mount `NoveltyAccess`, which checks Supabase access and redirects to the external tattoo site. The direct admin route currently renders the builder without that wrapper. Database policies determine which remote operations succeed.
+- The station QR poster points to `/admin/build-novelty?guest=1`. This opens all 11 products, including for older guest links with a product parameter. Guests choose a template or Create your own. Each editor supports skipping ahead, review and the optional Advanced Editor.
+- `/build` and `/build-novelty` use NoveltyAccess and render the same guided studio after successful authentication. These demos are repeatable. The existing `/admin/build-novelty` operator route still opens the full original workspace.
+- Guest limits use browser storage, event signals and operator unlocks. They do not establish a unique student identity. Guest tabs use the Web Locks API where available. The guided flow consumes the allowance after queue image upload. The station also reads image listings when the metadata insert fails. A stored ticket can be reopened from the catalog to track printed status.
+- The guided catalog mounts a fresh builder per selection. The following product URL and switching behavior describes the operator workspace.
 - `BuildNovelty.jsx` owns the selected product, view, canvas layers, product settings and modal state. The `product` query parameter selects a catalog entry. The header selector and product cards call `handleSelectProduct`.
 - Switching products clears the current canvas, resets product settings and updates the URL. The URL synchronization effect also resets state when the selected product changes through navigation. Save a design before switching if it is needed later.
 - Style tabs choose which controls are visible. Product controls update their own state objects. Full Studio shares the same state and drawing functions as the compact canvas. On mobile its tabs show product options, drawing and upload tools, or stickers and layers.

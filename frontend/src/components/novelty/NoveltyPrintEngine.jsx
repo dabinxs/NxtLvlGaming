@@ -254,6 +254,7 @@ export async function enqueueNoveltyPrintJob({
   title,
   mirror = false,
   notes = "",
+  requireRemote = false,
 }) {
   // Coordinate sequential ticket numbers across all event iPads/phones via cms-media list
   let ticketNumber = getNextQueueTicketNumber();
@@ -306,10 +307,11 @@ export async function enqueueNoveltyPrintJob({
       cacheControl: "3600",
       upsert: false,
     });
+    if (requireRemote && upErr) throw upErr;
     if (!upErr) {
       const { data: pub } = supabase.storage.from(CMS_MEDIA_BUCKET).getPublicUrl(storagePath);
       if (pub?.publicUrl) finalImageUrl = pub.publicUrl;
-      await supabase.from("novelty_design_submissions").insert({
+      const { error: metadataError } = await supabase.from("novelty_design_submissions").insert({
         id,
         product_id: productId || safeProd,
         product_title: productTitle || "Custom Novelty",
@@ -319,8 +321,11 @@ export async function enqueueNoveltyPrintJob({
         description: `[PRINT QUEUE #${ticketNumber}] ${title || productTitle}${notes ? ` — ${notes}` : ""}`,
         status: "new", // Matches CHECK (status in ('new','reviewing','quoted','complete')) & anon RLS!
       });
+      // The station lists uploaded queue images independently of the metadata table.
+      if (metadataError) console.warn("Queue metadata unavailable", metadataError.message);
     }
-  } catch {
+  } catch (error) {
+    if (requireRemote && finalImageUrl === imageDataUrl) throw error;
     // Offline conference Wi-Fi fallback: local queue still works instantaneously
   }
 
@@ -342,7 +347,13 @@ export async function enqueueNoveltyPrintJob({
   };
 
   const nextQueue = [job, ...existing];
-  saveLocalPrintQueue(nextQueue);
+  try {
+    saveLocalPrintQueue(nextQueue);
+  } catch (error) {
+    if (!requireRemote) throw error;
+    // The station can already retrieve the uploaded image.
+    console.warn("Could not cache the remote job", error);
+  }
   return job;
 }
 
@@ -2931,7 +2942,7 @@ export const QRDesignerModal = ({ isOpen, onClose, selectedProduct, onAddQrToCan
   useEffect(() => {
     if (isOpen && mode === "kiosk-poster" && selectedProduct) {
       setUrlText(
-        `${window.location.origin}/admin/build-novelty?product=${selectedProduct.id}&guest=1`
+        `${window.location.origin}/admin/build-novelty?guest=1`
       );
     }
   }, [isOpen, mode, selectedProduct]);
@@ -3013,7 +3024,7 @@ export const QRDesignerModal = ({ isOpen, onClose, selectedProduct, onAddQrToCan
     pctx.fillStyle = "#0066FD";
     pctx.font = "900 64px Arial, sans-serif";
     pctx.fillText(
-      (selectedProduct?.title || "CUSTOM NOVELTY STATION").toUpperCase(),
+      "CHOOSE YOUR NOVELTY",
       poster.width / 2,
       280,
       poster.width - 160
@@ -3093,7 +3104,7 @@ export const QRDesignerModal = ({ isOpen, onClose, selectedProduct, onAddQrToCan
               : "border-white/15 bg-white/5 text-white/70"
           }`}
         >
-          Station Kiosk QR Poster ({selectedProduct?.title})
+          All products · Guest QR poster
         </button>
       </div>
 
