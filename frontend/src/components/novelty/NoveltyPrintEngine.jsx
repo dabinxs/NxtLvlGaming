@@ -1,3 +1,4 @@
+import qrcode from "qrcode-generator";
 import React, { useState, useRef, useEffect, useCallback } from "react";
 import {
   Printer,
@@ -29,6 +30,7 @@ import { supabase, CMS_MEDIA_BUCKET } from "../../lib/supabase";
 // ============================================================================
 export const PAPER_SPECS = [
   { id: "letter", label: 'Letter (8.5 × 11")', wIn: 8.5, hIn: 11, cssSize: "8.5in 11in" },
+  { id: "decal-2", label: "QR decal (2 × 2 inches)", wIn: 2, hIn: 2, cssSize: "2in 2in" },
   { id: "legal", label: 'Legal — Socks Sheet (8.5 × 14")', wIn: 8.5, hIn: 14, cssSize: "8.5in 14in" },
   { id: "hat-3x4", label: 'Hat Design Box (3 × 4")', wIn: 3, hIn: 4, cssSize: "3in 4in" },
   { id: "plate-12x6", label: 'License Plate (12 × 6")', wIn: 6, hIn: 12, cssSize: "6in 12in" },
@@ -69,18 +71,29 @@ const LOCAL_EPOCH_KEY = "nxtlvl-novelty-creation-epoch-v1";
 const LAST_GUEST_TICKET_KEY = "nxtlvl-last-guest-ticket-v1";
 const OPERATOR_PIN_KEY = "nxtlvl-operator-pin-v1";
 
-// Valid 1x1 PNG blob (< 100 bytes) for RLS-compliant status/kiosk beacons under `novelty-designs/%`
-let tinyStatusPngBlobCache = null;
-async function getStatusBeaconPngBlob() {
-  if (tinyStatusPngBlobCache) return tinyStatusPngBlobCache;
-  const c = document.createElement("canvas");
-  c.width = 1;
-  c.height = 1;
-  const ctx = c.getContext("2d");
-  ctx.fillStyle = "#10b981";
-  ctx.fillRect(0, 0, 1, 1);
-  tinyStatusPngBlobCache = await new Promise((resolve) => c.toBlob((b) => resolve(b), "image/png"));
-  return tinyStatusPngBlobCache;
+// A create-only storage marker reserves a number across simultaneous guest devices.
+function getStatusBeaconPngBlob() {
+  const png = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=";
+  return new Blob([Uint8Array.from(atob(png), ch => ch.charCodeAt(0))], { type: "image/png" });
+}
+
+function alreadyExists(error) {
+  return Number(error?.statusCode || error?.status) === 409 ||
+    /duplicate|already exists/i.test([error?.error, error?.message].join(" "));
+}
+
+async function reserveTicketNumber(first) {
+  const bucket = supabase.storage.from(CMS_MEDIA_BUCKET);
+  const marker = getStatusBeaconPngBlob();
+  for (let candidate = first; candidate < first + 100; candidate++) {
+    const { error } = await bucket.upload(
+      `novelty-designs/ticket-numbers/${candidate}.png`, marker,
+      { contentType: "image/png", upsert: false }
+    );
+    if (!error) return candidate;
+    if (!alreadyExists(error)) throw error;
+  }
+  throw new Error("Ticket numbers busy. Retry the submission.");
 }
 
 export function getNextQueueTicketNumber() {
@@ -150,7 +163,7 @@ export async function fetchRemotePrintedIdsSet() {
     const { data } = await supabase.storage
       .from(CMS_MEDIA_BUCKET)
       .list("novelty-designs/print-status", {
-        limit: 100,
+        limit: 500,
         sortBy: { column: "created_at", order: "desc" },
       });
     if (Array.isArray(data)) {
@@ -169,15 +182,16 @@ export async function writeRemotePrintedBeacon(jobId) {
   try {
     const blob = await getStatusBeaconPngBlob();
     if (!blob || !jobId) return;
-    await supabase.storage
+    const { error } = await supabase.storage
       .from(CMS_MEDIA_BUCKET)
       .upload(`novelty-designs/print-status/printed__${jobId}.png`, blob, {
         contentType: "image/png",
         cacheControl: "300",
         upsert: false,
       });
+    return !error || alreadyExists(error);
   } catch {
-    // Ignore duplicate beacon or offline state
+    return false;
   }
 }
 
@@ -188,7 +202,7 @@ export async function fetchCrossDeviceWaitingQueueCount() {
   try {
     const [queueRes, printedIds] = await Promise.all([
       supabase.storage.from(CMS_MEDIA_BUCKET).list("novelty-designs/print-queue", {
-        limit: 80,
+        limit: 500,
         sortBy: { column: "created_at", order: "desc" },
       }),
       fetchRemotePrintedIdsSet(),
@@ -262,7 +276,7 @@ export async function enqueueNoveltyPrintJob({
   try {
     const [queueListRes, printedIds] = await Promise.all([
       supabase.storage.from(CMS_MEDIA_BUCKET).list("novelty-designs/print-queue", {
-        limit: 100,
+        limit: 500,
         sortBy: { column: "created_at", order: "desc" },
       }),
       fetchRemotePrintedIdsSet(),
@@ -301,6 +315,8 @@ export async function enqueueNoveltyPrintJob({
   // (100% compliant with cms_setup.sql RLS for both anon guest kiosks and authenticated operators!)
   try {
     const { blob, contentType, ext } = await prepareQueueUploadBlob(imageDataUrl);
+    ticketNumber = await reserveTicketNumber(ticketNumber);
+    localStorage.setItem(LOCAL_TICKET_COUNTER_KEY, String(ticketNumber));
     const storagePath = `novelty-designs/print-queue/t${ticketNumber}__${safeProd}__${mirror ? "m1" : "m0"}__${id}${ext}`;
     const { error: upErr } = await supabase.storage.from(CMS_MEDIA_BUCKET).upload(storagePath, blob, {
       contentType,
@@ -341,6 +357,7 @@ export async function enqueueNoveltyPrintJob({
     title: title || `${productTitle} #${ticketNumber}`,
     imageUrl: finalImageUrl,
     localDataUrl: imageDataUrl,
+    notes,
     mirror,
     status: "queued",
     createdAt: new Date().toISOString(),
@@ -511,11 +528,12 @@ export function triggerZeroMarginHardwarePrint(
     return;
   }
 
+  const escapeHtml = value => String(value).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   const pagesHtml = pageDataUrls
     .map(
       (src) => `
       <div class="sheet-page">
-        <img src="${src}" alt="Print Sheet" class="scaled-art" />
+        <img src="${escapeHtml(src)}" alt="Print Sheet" class="scaled-art" />
       </div>`
     )
     .join("");
@@ -525,7 +543,7 @@ export function triggerZeroMarginHardwarePrint(
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <title>${jobTitle}</title>
+  <title>${escapeHtml(jobTitle)}</title>
   <style>
     @page {
       size: ${wIn}in ${hIn}in;
@@ -571,6 +589,10 @@ export function triggerZeroMarginHardwarePrint(
   <script>
     window.onload = function() {
       setTimeout(function() {
+        if (Array.from(document.images).some(img => !img.naturalWidth)) {
+          document.body.textContent = "Artwork failed to load. Close this window and retry the print.";
+          return;
+        }
         window.focus();
         window.print();
       }, 250);
@@ -1644,11 +1666,13 @@ export const PrintStationModal = ({
   onOpenBatchInComposer,
   onEditQueuedJob,
   onQueueCountChange,
+  onGuestPoster,
 }) => {
   const [activeTab, setActiveTab] = useState("queue");
   const [stationFilter, setStationFilter] = useState("all");
   const [jobs, setJobs] = useState(() => loadLocalPrintQueue());
   const [selectedIds, setSelectedIds] = useState([]);
+  const [stationMessage, setStationMessage] = useState("");
   const [autoPrint, setAutoPrint] = useState(false);
   const [mirrorEvent, setMirrorEvent] = useState(false);
   const [autoFlipLandscape, setAutoFlipLandscape] = useState(false);
@@ -1670,7 +1694,7 @@ export const PrintStationModal = ({
     try {
       const [queueStorageRes, remotePrintedIds] = await Promise.all([
         supabase.storage.from(CMS_MEDIA_BUCKET).list("novelty-designs/print-queue", {
-          limit: 80,
+          limit: 500,
           sortBy: { column: "created_at", order: "desc" },
         }),
         fetchRemotePrintedIdsSet(),
@@ -1739,11 +1763,14 @@ export const PrintStationModal = ({
             }
             return;
           }
+          if (!String(row.description || "").startsWith("[PRINT QUEUE #")) return;
+          const notes = String(row.description).split(" — ").slice(1).join(" — ");
           const isComplete = row.status === "complete" || remotePrintedIds.has(row.id);
           if (!byId.has(row.id)) {
             const ticketMatch = String(row.description || "").match(/#(\d+)/);
             byId.set(row.id, {
               id: row.id,
+              notes,
               ticketNumber: ticketMatch ? Number(ticketMatch[1]) : 100,
               productId: row.product_id,
               productTitle: row.product_title,
@@ -1753,8 +1780,9 @@ export const PrintStationModal = ({
               status: isComplete ? "printed" : "queued",
               createdAt: row.created_at,
             });
-          } else if (isComplete) {
-            byId.set(row.id, { ...byId.get(row.id), status: "printed" });
+          } else {
+            const existing = byId.get(row.id);
+            byId.set(row.id, { ...existing, notes, status: isComplete ? "printed" : existing.status });
           }
         });
 
@@ -1789,15 +1817,21 @@ export const PrintStationModal = ({
   }, [isOpen, refreshQueueAndData]);
 
   const updateJobStatuses = useCallback(async (ids, nextStatus) => {
+    if (nextStatus === "printed") {
+      const results = await Promise.all(ids.map(id => writeRemotePrintedBeacon(id)));
+      if (!results.every(Boolean)) {
+        setStationMessage("Pickup status could not sync. Check the connection and try Mark printed again.");
+        return;
+      }
+      setStationMessage("Ready for pickup. Guest status updated.");
+    }
     setJobs((curr) => {
       const updated = curr.map((j) => (ids.includes(j.id) ? { ...j, status: nextStatus } : j));
       saveLocalPrintQueue(updated);
       onQueueCountChange?.(updated.filter((j) => j.status !== "printed").length);
       return updated;
     });
-    if (nextStatus === "printed") {
-      await Promise.all(ids.map((id) => writeRemotePrintedBeacon(id)));
-    }
+
     try {
       const dbStatus = nextStatus === "printed" ? "complete" : "new";
       await supabase.from("novelty_design_submissions").update({ status: dbStatus }).in("id", ids);
@@ -1817,9 +1851,9 @@ export const PrintStationModal = ({
         scalePct: headScalePct,
         jobTitle: `Ticket #${job.ticketNumber} · ${job.productTitle}`,
       });
-      updateJobStatuses([job.id], "printed");
+      setStationMessage(`Ticket #${job.ticketNumber} · Check the physical print, then select Mark printed to notify the guest.`);
     },
-    [autoFlipLandscape, headScalePct, mirrorEvent, updateJobStatuses]
+    [autoFlipLandscape, headScalePct, mirrorEvent]
   );
 
   // Functional Auto-Print Engine: dispatches newly queued unprinted jobs automatically!
@@ -2010,9 +2044,13 @@ export const PrintStationModal = ({
       onClose={onClose}
       titleId="operator-print-station-title"
       title="Operator Print Station, Live Auto-Print & Event Reports"
-      subtitle="Live 3s cross-device sync across all 11 novelty stations, functional Auto-Print, Head Size 100–250% scaler, Pick 4 → Sheet/PDF, and per-ticket unlock"
+      subtitle="Print or download the job, then mark it printed once it is ready for pickup."
       maxWidth="max-w-6xl"
     >
+      <div className="flex flex-wrap items-center gap-3 mb-3">
+        {onGuestPoster && <button type="button" onClick={onGuestPoster} className="flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-3 text-sm font-bold"><QrCode size={17}/> Guest QR poster</button>}
+        <p role="status" className="text-sm text-sky-200">{stationMessage}</p>
+      </div>
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4 mb-4">
         <div className="flex flex-wrap gap-2">
           {[
@@ -2311,6 +2349,12 @@ export const PrintStationModal = ({
                       <p className="mt-2 truncate text-xs font-bold text-white">
                         {job.productTitle || job.title}
                       </p>
+                      <p className="text-xs text-sky-200">
+                        {PAPER_SPECS.find(p => p.id === getNoveltyPrintSettings(job.productId).paperId)?.label}
+                        {" · "}{autoFlipLandscape ? "landscape" : getNoveltyPrintSettings(job.productId).orientation}
+                        {" · "}{mirrorEvent || job.mirror ? "Mirrored" : "Normal"} · {headScalePct}%
+                      </p>
+                      {job.notes && <p className="mt-2 break-words text-xs text-amber-200">Notes: {job.notes}</p>}
                       <p className="text-[10px] text-white/45">
                         {job.createdAt ? new Date(job.createdAt).toLocaleTimeString() : ""}
                       </p>
@@ -2354,14 +2398,12 @@ export const PrintStationModal = ({
                       )}
                       <button
                         type="button"
-                        onClick={() =>
-                          updateJobStatuses([job.id], isPrinted ? "queued" : "printed")
-                        }
+                        disabled={isPrinted} onClick={() => updateJobStatuses([job.id], "printed")}
                         className={`${
                           onEditQueuedJob ? "" : "col-span-2"
                         } rounded-lg border border-white/15 bg-white/5 py-1.5 text-[11px] font-semibold text-white/80 hover:bg-white/10`}
                       >
-                        {isPrinted ? "Unmark" : "Mark Done"}
+                        {isPrinted ? "Printed" : "Mark printed"}
                       </button>
                     </div>
                   </article>
@@ -2560,7 +2602,7 @@ export const GuestTicketModal = ({ isOpen, onClose, job }) => {
       const { data } = await supabase.storage
         .from(CMS_MEDIA_BUCKET)
         .list("novelty-designs/print-queue", {
-          limit: 80,
+          limit: 500,
           sortBy: { column: "created_at", order: "desc" },
         });
       const hit = (data || []).find((f) => String(f?.name || "").startsWith(`t${num}__`));
@@ -2732,205 +2774,22 @@ export const GuestTicketModal = ({ isOpen, onClose, job }) => {
 };
 
 // ============================================================================
-// 5. PURE-JS ISO/IEC 18004 SCANNABLE QR MATRIX ENCODER (Versions 1..6, Up to 134 Bytes!)
-// ============================================================================
-const QR_SPECS = [
-  { ver: 1, size: 21, data: 16, blocks: 1, blockData: 16, blockEc: 10, align: [], formatBits: 0x5412 },
-  { ver: 2, size: 25, data: 28, blocks: 1, blockData: 28, blockEc: 16, align: [6, 18], formatBits: 0x5412 },
-  { ver: 3, size: 29, data: 44, blocks: 1, blockData: 44, blockEc: 26, align: [6, 22], formatBits: 0x5412 },
-  { ver: 4, size: 33, data: 64, blocks: 2, blockData: 32, blockEc: 18, align: [6, 26], formatBits: 0x5412 },
-  { ver: 5, size: 37, data: 86, blocks: 2, blockData: 43, blockEc: 24, align: [6, 30], formatBits: 0x5412 },
-  { ver: 6, size: 41, data: 108, blocks: 4, blockData: 27, blockEc: 16, align: [6, 34], formatBits: 0x5412 },
-  { ver: 6, size: 41, data: 136, blocks: 2, blockData: 68, blockEc: 18, align: [6, 34], formatBits: 0x77c4 }, // V6-L for long URLs up to 134 chars
-];
-
-function gfMul(a, b, exp, log) {
-  return a === 0 || b === 0 ? 0 : exp[(log[a] + log[b]) % 255];
-}
-
-function computeReedSolomon(dataBytes, ecLen) {
-  const exp = new Uint8Array(512);
-  const log = new Uint8Array(256);
-  let x = 1;
-  for (let i = 0; i < 255; i++) {
-    exp[i] = x;
-    log[x] = i;
-    x <<= 1;
-    if (x & 0x100) x ^= 0x11d;
-  }
-  for (let i = 255; i < 512; i++) exp[i] = exp[i - 255];
-
-  let gen = [1];
-  for (let i = 0; i < ecLen; i++) {
-    const next = new Array(gen.length + 1).fill(0);
-    const factor = exp[i];
-    for (let j = 0; j < gen.length; j++) {
-      next[j] ^= gen[j];
-      next[j + 1] ^= gfMul(gen[j], factor, exp, log);
-    }
-    gen = next;
-  }
-
-  const msg = new Uint8Array(dataBytes.length + ecLen);
-  msg.set(dataBytes, 0);
-  for (let i = 0; i < dataBytes.length; i++) {
-    const coef = msg[i];
-    if (coef !== 0) {
-      for (let j = 0; j < gen.length; j++) {
-        msg[i + j] ^= gfMul(gen[j], coef, exp, log);
-      }
-    }
-  }
-  return msg.slice(dataBytes.length);
-}
-
+// One standards-based encoder for guest posters, decals and phone uploads.
 export function encodeScannableQrMatrix(text) {
-  const utf8 = Array.from(
-    new TextEncoder().encode((text || "https://nextlevelgamingevents.com").slice(0, 134))
-  );
-  const spec =
-    QR_SPECS.find((s) => utf8.length + 2 <= s.data) || QR_SPECS[QR_SPECS.length - 1];
-
-  const bits = [];
-  const pushBits = (val, len) => {
-    for (let i = len - 1; i >= 0; i--) bits.push((val >> i) & 1);
-  };
-  pushBits(0b0100, 4);
-  pushBits(utf8.length, 8);
-  utf8.forEach((b) => pushBits(b, 8));
-  const maxBits = spec.data * 8;
-  for (let i = 0; i < 4 && bits.length < maxBits; i++) bits.push(0);
-  while (bits.length % 8 !== 0) bits.push(0);
-
-  const dataBytes = [];
-  for (let i = 0; i < bits.length; i += 8) {
-    let byte = 0;
-    for (let b = 0; b < 8; b++) byte = (byte << 1) | bits[i + b];
-    dataBytes.push(byte);
-  }
-  let padToggle = true;
-  while (dataBytes.length < spec.data) {
-    dataBytes.push(padToggle ? 0xec : 0x11);
-    padToggle = !padToggle;
-  }
-
-  // Generic ISO/IEC 18004 multi-block Reed-Solomon interleaving
-  const dataBlocks = [];
-  const ecBlocks = [];
-  for (let b = 0; b < spec.blocks; b++) {
-    const slice = Uint8Array.from(
-      dataBytes.slice(b * spec.blockData, (b + 1) * spec.blockData)
-    );
-    dataBlocks.push(slice);
-    ecBlocks.push(computeReedSolomon(slice, spec.blockEc));
-  }
-  const finalCodewords = [];
-  for (let i = 0; i < spec.blockData; i++) {
-    for (let b = 0; b < spec.blocks; b++) finalCodewords.push(dataBlocks[b][i]);
-  }
-  for (let i = 0; i < spec.blockEc; i++) {
-    for (let b = 0; b < spec.blocks; b++) finalCodewords.push(ecBlocks[b][i]);
-  }
-
-  const size = spec.size;
-  const grid = Array.from({ length: size }, () => new Int8Array(size));
-  const reserved = Array.from({ length: size }, () => new Uint8Array(size));
-
-  const setModule = (r, c, dark) => {
-    if (r < 0 || c < 0 || r >= size || c >= size) return;
-    grid[r][c] = dark ? 1 : -1;
-    reserved[r][c] = 1;
-  };
-
-  const placeFinder = (row, col) => {
-    for (let dr = -1; dr <= 7; dr++) {
-      for (let dc = -1; dc <= 7; dc++) {
-        const inOuter = dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6;
-        const onBorder = dr === 0 || dr === 6 || dc === 0 || dc === 6;
-        const inCore = dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4;
-        setModule(row + dr, col + dc, inOuter && (onBorder || inCore));
-      }
-    }
-  };
-
-  placeFinder(0, 0);
-  placeFinder(0, size - 7);
-  placeFinder(size - 7, 0);
-
-  if (spec.align.length) {
-    const [a0, a1] = spec.align;
-    [
-      [a0, a0],
-      [a0, a1],
-      [a1, a0],
-      [a1, a1],
-    ].forEach(([cr, cc]) => {
-      if (reserved[cr][cc]) return;
-      for (let dr = -2; dr <= 2; dr++) {
-        for (let dc = -2; dc <= 2; dc++) {
-          const dark = Math.max(Math.abs(dr), Math.abs(dc)) === 2 || (dr === 0 && dc === 0);
-          setModule(cr + dr, cc + dc, dark);
-        }
-      }
-    });
-  }
-
-  for (let i = 8; i < size - 8; i++) {
-    if (!reserved[6][i]) setModule(6, i, i % 2 === 0);
-    if (!reserved[i][6]) setModule(i, 6, i % 2 === 0);
-  }
-
-  setModule(size - 8, 8, true);
-  for (let i = 0; i < 9; i++) {
-    if (!reserved[8][i]) reserved[8][i] = 1;
-    if (!reserved[i][8]) reserved[i][8] = 1;
-  }
-  for (let i = 0; i < 8; i++) {
-    reserved[8][size - 1 - i] = 1;
-    reserved[size - 1 - i][8] = 1;
-  }
-
-  const allBits = [];
-  finalCodewords.forEach((b) => {
-    for (let i = 7; i >= 0; i--) allBits.push((b >> i) & 1);
-  });
-
-  let bitIdx = 0;
-  let upward = true;
-  for (let right = size - 1; right >= 1; right -= 2) {
-    if (right === 6) right = 5;
-    for (let step = 0; step < size; step++) {
-      const r = upward ? size - 1 - step : step;
-      for (let dc = 0; dc < 2; dc++) {
-        const c = right - dc;
-        if (!reserved[r][c]) {
-          let bit = bitIdx < allBits.length ? allBits[bitIdx++] : 0;
-          if ((r + c) % 2 === 0) bit ^= 1;
-          grid[r][c] = bit ? 1 : -1;
-        }
-      }
-    }
-    upward = !upward;
-  }
-
-  const formatBits = spec.formatBits;
-  const fBit = (i) => ((formatBits >> i) & 1) === 1;
-  for (let i = 0; i <= 5; i++) setModule(8, i, fBit(14 - i));
-  setModule(8, 7, fBit(8));
-  setModule(8, 8, fBit(7));
-  setModule(7, 8, fBit(6));
-  for (let i = 0; i < 6; i++) setModule(5 - i, 8, fBit(5 - i));
-
-  for (let i = 0; i < 8; i++) setModule(8, size - 1 - i, fBit(i));
-  for (let i = 0; i < 7; i++) setModule(size - 7 + i, 8, fBit(14 - i));
-
-  return { size, modules: grid.map((row) => Array.from(row, (v) => v === 1)) };
+  const qr = qrcode(0, "H");
+  const bytes = new TextEncoder().encode(text || "https://nextlevelgamingevents.com");
+  qr.addData(String.fromCharCode(...bytes), "Byte");
+  qr.make();
+  const size = qr.getModuleCount();
+  const modules = Array.from({ length: size }, (_, row) =>
+    Array.from({ length: size }, (_, col) => qr.isDark(row, col)));
+  return { size, modules };
 }
 
 export const QRDesignerModal = ({ isOpen, onClose, selectedProduct, onAddQrToCanvas }) => {
   const qrCanvasRef = useRef(null);
   const logoInputRef = useRef(null);
-  const [mode, setMode] = useState("decal");
+  const [mode, setMode] = useState("kiosk-poster");
   const [urlText, setUrlText] = useState("https://nextlevelgamingevents.com");
   const [dotStyle, setDotStyle] = useState("rounded");
   const [dotsColor, setDotsColor] = useState("#0066FD");
@@ -2939,33 +2798,30 @@ export const QRDesignerModal = ({ isOpen, onClose, selectedProduct, onAddQrToCan
   const [transparentBg, setTransparentBg] = useState(false);
   const [centerLogoImg, setCenterLogoImg] = useState(null);
 
-  useEffect(() => {
-    if (isOpen && mode === "kiosk-poster" && selectedProduct) {
-      setUrlText(
-        `${window.location.origin}/admin/build-novelty?guest=1`
-      );
-    }
-  }, [isOpen, mode, selectedProduct]);
+  const posterMode = mode === "kiosk-poster";
+  const destination = posterMode ? `${window.location.origin}/admin/build-novelty?guest=1` : urlText;
+  useEffect(() => { if (isOpen) setMode("kiosk-poster"); }, [isOpen]);
 
   const drawQrCanvas = useCallback(() => {
     const canvas = qrCanvasRef.current;
     if (!canvas) return;
-    const pxSize = 520;
-    canvas.width = pxSize;
-    canvas.height = pxSize;
+    const { size, modules } = encodeScannableQrMatrix(destination);
+    const quiet = 4;
+    const cell = Math.max(4, Math.ceil(520 / (size + quiet * 2)));
+    const pxSize = cell * (size + quiet * 2);
+    canvas.width = canvas.height = pxSize;
     const ctx = canvas.getContext("2d");
-    ctx.clearRect(0, 0, pxSize, pxSize);
-
-    if (!transparentBg) {
-      ctx.fillStyle = bgColor;
-      ctx.beginPath();
-      ctx.roundRect(0, 0, pxSize, pxSize, 28);
-      ctx.fill();
+    if (posterMode || !transparentBg) {
+      ctx.fillStyle = posterMode ? "#fff" : bgColor;
+      ctx.fillRect(0,0,pxSize,pxSize);
     }
-
-    const { size, modules } = encodeScannableQrMatrix(urlText);
-    const quiet = 3;
-    const cell = pxSize / (size + quiet * 2);
+    if (posterMode) {
+      ctx.fillStyle = "#05111c";
+      modules.forEach((row, r) => row.forEach((dark, c) => {
+        if (dark) ctx.fillRect((c+quiet)*cell, (r+quiet)*cell, cell, cell);
+      }));
+      return;
+    }
 
     const isFinderZone = (r, c) =>
       (r < 7 && c < 7) || (r < 7 && c >= size - 7) || (r >= size - 7 && c < 7);
@@ -2998,7 +2854,7 @@ export const QRDesignerModal = ({ isOpen, onClose, selectedProduct, onAddQrToCan
       ctx.fill();
       ctx.drawImage(centerLogoImg, bx, by, box, box);
     }
-  }, [urlText, dotStyle, dotsColor, eyesColor, bgColor, transparentBg, centerLogoImg]);
+  }, [destination, posterMode, dotStyle, dotsColor, eyesColor, bgColor, transparentBg, centerLogoImg]);
 
   useEffect(() => {
     if (isOpen) drawQrCanvas();
@@ -3113,7 +2969,7 @@ export const QRDesignerModal = ({ isOpen, onClose, selectedProduct, onAddQrToCan
           <div className="rounded-2xl border border-white/15 bg-[#081220] p-4">
             <canvas ref={qrCanvasRef} className="w-64 h-64 object-contain rounded-xl" />
           </div>
-          <span className="text-[11px] text-white/50">100% Scannable ISO QR · Up to 134 chars</span>
+          <span className="text-[11px] text-white/50">{posterMode ? "Scan to open all 11 products" : "Test the code before printing"}</span>
         </div>
 
         <div className="md:col-span-6 flex flex-col gap-3.5">
@@ -3121,13 +2977,14 @@ export const QRDesignerModal = ({ isOpen, onClose, selectedProduct, onAddQrToCan
             Destination URL or Text
             <input
               type="text"
-              value={urlText}
+              value={destination} readOnly={posterMode} maxLength={240}
               onChange={(e) => setUrlText(e.target.value)}
               placeholder="https://your-website.com"
               className="rounded-xl border border-white/15 bg-[#040c18] px-3 py-2 text-xs text-white"
             />
           </label>
 
+          {posterMode ? <p className="text-sm text-sky-200">Print one poster for the table. Guests can choose a product, send one job and follow their ticket from their phone.</p> : <>
           <div>
             <span className="text-[10px] font-bold uppercase tracking-widest text-white/55 block mb-1">
               Dot Module Style
@@ -3200,6 +3057,7 @@ export const QRDesignerModal = ({ isOpen, onClose, selectedProduct, onAddQrToCan
             </button>
           </div>
 
+          </>}
           <div className="grid grid-cols-2 gap-2 pt-2 border-t border-white/10">
             {mode === "kiosk-poster" ? (
               <>
@@ -3258,13 +3116,13 @@ export const QRDesignerModal = ({ isOpen, onClose, selectedProduct, onAddQrToCan
               onClick={() => {
                 if (!qrCanvasRef.current) return;
                 triggerZeroMarginHardwarePrint([qrCanvasRef.current.toDataURL("image/png")], {
-                  paperId: "letter",
-                  jobTitle: "2x2 QR Decal Print",
+                  paperId: posterMode ? "letter" : "decal-2",
+                  jobTitle: posterMode ? "Guest QR" : "2x2 QR Decal Print",
                 });
               }}
               className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-white/5 py-2 text-xs font-bold text-white/85 hover:bg-white/10"
             >
-              <Printer className="h-3.5 w-3.5" /> Print QR Now
+              <Printer className="h-3.5 w-3.5" /> {posterMode ? "Print QR only" : "Print 2″ decal"}
             </button>
           </div>
         </div>

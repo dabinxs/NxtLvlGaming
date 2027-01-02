@@ -6248,6 +6248,7 @@ const BuildNovelty = ({ guided = false, demo = false, product, back, reset }) =>
           const count = await fetchCrossDeviceWaitingQueueCount();
           setWaitingQueueCount(count);
         }}
+        onGuestPoster={() => { setShowPrintStationModal(false); setShowQRModal(true); }}
         onQueueCountChange={setWaitingQueueCount}
         products={NOVELTY_PRODUCTS}
         onOpenBatchInComposer={(batchList) => handleOpenPrintSheetComposer(null, batchList)}

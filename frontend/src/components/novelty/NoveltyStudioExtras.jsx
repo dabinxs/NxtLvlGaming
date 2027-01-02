@@ -309,7 +309,7 @@ function renderQrToCanvas(canvas, text, fg = "#041224", bg = "#ffffff") {
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, pxSize, pxSize);
   const { size, modules } = encodeScannableQrMatrix(text);
-  const quiet = 3;
+  const quiet = 4;
   const cell = pxSize / (size + quiet * 2);
   ctx.fillStyle = fg;
   for (let r = 0; r < size; r++) {
